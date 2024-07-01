@@ -16,8 +16,21 @@
       {
         "command": "chatjpt.helloWorld",
         "title": "Hello World"
+      },
+      {
+        "command": "ftl-preview-enhanced.openPreviewToTheSide",
+        "title": "%ftl-preview-enhanced.openPreviewToTheSide.title%",
+        "category": "Ftl"
       }
-    ]
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "ftl-preview-enhanced.openPreviewToTheSide",
+          "when": "editorLangId == javascript"
+        }
+      ]
+    }
   },
   "scripts": {
     "vscode:prepublish": "pnpm run package",
