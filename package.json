@@ -1,17 +1,29 @@
 {
   "name": "chatjpt",
-  "displayName": "Chat吉PT",
-  "description": "将AI工具与神奇代码岛平台无缝对接，构建高效的数据传输通道。",
+  "icon": "images/icon.png",
+  "displayName": "神岛ArenaPro编辑器",
+  "publisher": "神岛实验室",
+  "description": "通过VSCode的协同开发功能，能够无缝融入神奇代码岛平台，尽享高效协同的编程体验。融入了图形化节点编程，使得数据传输通道的构建变得直观且高效。这种创新的技术融合，将助力我们打造更加流畅、智能的数据传输生态。",
+  "keywords": [
+    "box3",
+    "dao3",
+    "神岛实验室",
+    "Chat吉PT",
+    "NODA",
+    "神奇代码岛",
+    "Arena"
+  ],
   "version": "0.0.1",
   "engines": {
     "vscode": "^1.90.0"
   },
   "categories": [
-    "Other"
+    "Extension Packs"
   ],
   "activationEvents": [],
   "main": "./dist/extension.js",
   "contributes": {
+    "title": "神岛ArenaPro编辑器",
     "commands": [
       {
         "command": "chatjpt.helloWorld",
@@ -28,6 +40,24 @@
         {
           "command": "ftl-preview-enhanced.openPreviewToTheSide",
           "when": "editorLangId == javascript"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "vs-sidebar-view",
+          "title": "VSCode extension demo",
+          "icon": "src/image/noda.svg"
+        }
+      ]
+    },
+    "views": {
+      "vs-sidebar-view": [
+        {
+          "type": "webview",
+          "id": "vs-sidebar-view",
+          "name": "demo page"
         }
       ]
     }
