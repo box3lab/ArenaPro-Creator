@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
+
 export class SidebarProvider implements vscode.WebviewViewProvider {
 	constructor(protected context: vscode.ExtensionContext) { }
-
 	public resolveWebviewView(webviewView: vscode.WebviewView) {
 		webviewView.webview.options = {
 			enableScripts: true,
@@ -97,7 +97,6 @@ padding: 0 0px!important;
 }
 
 export function activate(context: vscode.ExtensionContext) {
-
 	console.log('Congratulations, your extension "chatjpt" is now active!');
 	const sidebarPanel = new SidebarProvider(context);
 	context.subscriptions.push(
@@ -107,7 +106,6 @@ export function activate(context: vscode.ExtensionContext) {
 
 	const disposable = vscode.commands.registerCommand('chatjpt.helloWorld', () => {
 		vscode.window.showInformationMessage('Hello World from Chat吉PT!');
-
 	});
 	context.subscriptions.push(disposable);
 	const disposable2 = vscode.commands.registerCommand('ftl-preview-enhanced.openPreviewToTheSide', () => {
