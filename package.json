@@ -20,26 +20,49 @@
   "categories": [
     "Extension Packs"
   ],
-  "activationEvents": [],
+  "activationEvents": [
+    "onLanguage:javascript",
+    "onLanguage:typescript"
+  ],
   "main": "./dist/extension.js",
   "contributes": {
     "title": "神岛ArenaPro编辑器",
     "commands": [
+      {
+        "command": "extension.myCommand",
+        "title": "My Command",
+        "category": "My Extension"
+      },
       {
         "command": "chatjpt.helloWorld",
         "title": "Hello World"
       },
       {
         "command": "ftl-preview-enhanced.openPreviewToTheSide",
-        "title": "%ftl-preview-enhanced.openPreviewToTheSide.title%",
-        "category": "Ftl"
+        "title": "%ftl-preview-enhanced.openPreviewToTheSide.title%"
+      }
+
+    ],
+    "submenus": [
+      {
+        "id": "344343",
+        "label": "2323"
       }
     ],
     "menus": {
       "editor/context": [
         {
+          "submenu": "344343",
+          "title": "3443",
+          "when": "editorLangId == javascript ",
+          "group": "2_cosy"
+        }
+      ],
+      "344343": [
+        {
           "command": "ftl-preview-enhanced.openPreviewToTheSide",
-          "when": "editorLangId == javascript"
+          "title": "%ftl-preview-enhanced.openPreviewToTheSide.title%",
+          "group": "navigation@1"
         }
       ]
     },
