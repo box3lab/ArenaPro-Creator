@@ -8,6 +8,50 @@ function insertString(originalStr: string, insertStr: string, index: number): st
     return `${start}${insertStr}${end}`;
 }
 
+/**
+ * Concatenate a string or array of strings with another string or array of strings.
+ * @param originalStr The original string or array of strings.
+ * @param args The string or array of strings to concatenate.
+ * @returns The concatenated string or array of strings.
+ * @example
+ * concatString('Hello', ' World'); // 'Hello World'
+ * concatString(['Hello', 'World'], ' '); // 'Hello World'
+ * concatString('Hello', [' ', 'World']); // 'Hello World'
+ * concatString(['Hello', 'World'], [' ', ' ']); // 'Hello World '
+ * concatString(['Hello', 'World'], [' ', 'World']); // 'Hello World World'
+ * concatString(['Hello', 'World'], [' ', 'my ', '!']); // 'Hello my World!'
+ */
+function concatString(originalStr: string, args: string | string[]): string;
+function concatString(originalStr: string[], args: string): string;
+function concatString(originalStr: string[], args: string[]): string;
+function concatString(originalStr: string | string[], args: string | string[]): string {
+    if (Array.isArray(originalStr)) {
+        if (Array.isArray(args)) {
+            // 当 originalStr 和 args 都是数组时，交替连接它们的元素
+            let output = [];
+            for (let i = 0; i < originalStr.length; i++) {
+                output.push(originalStr[i]);
+                if (i < args.length) {
+                    output.push(args[i]);
+                }
+            }
+            return output.join('');
+        } else {
+            // 当 originalStr 是数组而 args 是字符串时，在第一个数组元素后连接 args 字符串
+            return [originalStr[0], args, ...originalStr.slice(1)].join('');
+        }
+    } else {
+        if (Array.isArray(args)) {
+            // 当 originalStr 是字符串而 args 是数组时，将 originalStr 与 args 数组连接
+            return [originalStr, ...args].join('');
+        } else {
+            // 当 originalStr 和 args 都是字符串时，直接连接它们
+            return originalStr + args;
+        }
+    }
+}
+
 export {
-    insertString
+    insertString,
+    concatString
 };

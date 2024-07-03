@@ -1,4 +1,6 @@
+import { ScriptsConfig } from "@/types/translate";
 import { insertString } from "@/utils/data";
+import { fileName, forEachFile } from "@/utils/fs";
 
 
 /**
@@ -15,7 +17,7 @@ function requireReplacer(
     content: string,
     replace: (path: string) => string
 ) {
-    // 如果双引号内包含require语句，提出问题
+    // 用于解决客户
     if (content.match(/"[^"]*require\(\s*['"][^'"]+['"]\s*\)[^"]*"/g)) {
         throw new Error("Double quotes should not contain require statements.");
     }
@@ -48,8 +50,72 @@ function importReplacer(
 
 const JSReplacer = (path: string) => `${path.startsWith("./") ? "" : "./"}${path}.js`;
 
+/**
+ * Use this function to solve naming conflicts
+ * @param paths absolute paths
+ */
+function resolveConflict(paths: string[]): Map<string, string> {
+    const solved = new Map<string, string>();
+    paths.forEach(path => {
+        const match = path.match(/([^\/]+)(?=\.\w+$)/); // 正则表达式匹配不带扩展名的文件名
+        if (match) {
+            let filename = match[0];
+            if (solved.has(filename)) { // 如果已经有了这个文件名，就使用别名
+                let i = 1;
+                while (solved.has(`${filename}_${i}`)) {
+                    i++;
+                    if (i > 1000) { throw new Error("Cannot solve naming conflict for more than 1000 files."); }
+                }
+                filename = `${filename}_${i}`;
+            }
+            solved.set(filename, path);
+        }
+    });
+    return solved;
+}
+
+/*
+- 编译前准备
+1. 创建文件名别名（防止打平目录时文件名冲突）
+    - 获得每个文件相对于基本目录的相对地址
+    - 创建别名
+    - 检查每个文件中的import语句
+    - 将每个import语句的地址与别名匹配，修改为./${别名}.ts
+    - ?可能要添加对于动态导入的处理
+    - 记得提高index和clientIndex的优先级（防止被当成别名）
+2. 将修改过import的文件按照别名写入temp
+
+- 编译后补丁
+1. 修补所有的require语句
+*/
+
+class Scripts {
+    constructor(config: ScriptsConfig) { }
+    
+}
+
+class FolderReader {
+    static instance: FolderReader;
+    static getInstance() {
+        if (!FolderReader.instance) {
+            FolderReader.instance = new FolderReader();
+        }
+        return FolderReader.instance;
+    }
+    constructor() { }
+
+    async getFilePaths(dirPath: string): Promise<string[]> {
+        return await forEachFile(dirPath);
+    }
+    async forEachFile(dirPath: string, cb: (path: string) => any): Promise<void> {
+        return void await forEachFile(dirPath, cb);
+    }
+}
+
 export {
+    FolderReader,
     requireReplacer,
     importReplacer,
-    JSReplacer
+    JSReplacer,
+    resolveConflict,
 };

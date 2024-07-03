@@ -1,6 +1,6 @@
 # chatjpt README
 
-This is the README for your extension "chatjpt". After writing up a brief description, we recommend including the following sections.
+通过VSCode的协同开发功能，能够无缝融入神奇代码岛平台，尽享高效协同的编程体验。融入了图形化节点编程，使得数据传输通道的构建变得直观且高效。这种创新的技术融合，将助力我们打造更加流畅、智能的数据传输生态。
 
 ## Features
 

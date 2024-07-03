@@ -2,21 +2,23 @@ import fs from "fs/promises";
 import path from "path";
 
 /**
- * tranverse folder
- * @param dirPath dir path
- * @returns file paths
+ * Recursively iterate over all files in a directory and its subdirectories.  
+ * returns a list of all file paths.
  */
-async function traverseFolder(dirPath: string): Promise<string[]> {
+async function forEachFile(dirPath: string, cb?: (path: string) => any): Promise<string[]> {
     const files = await fs.readdir(dirPath);
     const result: string[] = [];
     for (const file of files) {
         const filePath = path.join(dirPath, file);
         const stat = await fs.stat(filePath);
         if (stat.isDirectory()) {
-            const subFiles = await traverseFolder(filePath);
+            const subFiles = await forEachFile(filePath);
             result.push(...subFiles);
         } else {
             result.push(filePath);
+        }
+        if (cb) {
+            cb(filePath);
         }
     }
     return result;
@@ -34,16 +36,21 @@ async function writeFile(filePath: string, data: string): Promise<void> {
     return await fs.writeFile(filePath, data);
 }
 
-async function updateFile(filePath: string, cb: (data: string) => string | Promise<string>): Promise<void> {
+async function updateFile(filePath: string, cb: (data: string) => string | Promise<string>): Promise<string> {
     const data = await readFile(filePath);
     const newData = await cb(data);
     await writeFile(filePath, newData);
-    return;
+    return newData;
+}
+
+function fileName(filePath: string): string {
+    return path.basename(filePath);
 }
 
 export {
-    traverseFolder,
+    forEachFile,
     copyFile,
     writeFile,
-    updateFile
+    updateFile,
+    fileName
 };
