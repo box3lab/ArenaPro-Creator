@@ -1,9 +1,10 @@
 import { ScriptsConfig } from "../types/translate";
-import { insertString } from "../utils/data";
-import { fileName, forEachFile } from "../utils/fs";
+import { fileName, forEachFile } from "../util/fs";
 import path from "path";
 import fs from "fs/promises";
 
+import webpack from "webpack";
+import { getWebpackConfig } from "./webpack.config";
 
 /**
  * Replace all instances of a keyword in a string with a new string.
@@ -19,7 +20,6 @@ function requireReplacer(
     content: string,
     replace: (path: string) => string
 ) {
-    // 用于解决客户
     if (content.match(/"[^"]*require\(\s*['"][^'"]+['"]\s*\)[^"]*"/g)) {
         throw new Error("Double quotes should not contain require statements.");
     }
@@ -60,7 +60,6 @@ const JSReplacer = (path: string) => `${path.startsWith("./") ? "" : "./"}${path
 function resolveConflict(paths: string[]): Map<string, string> {
     const solved = new Map<string, string>();
     paths.forEach(p => {
-        // const match = path.match(/([^\/]+)(?=\.\w+$)/); // 正则表达式匹配不带扩展名的文件名
         const parsed = path.parse(p);
         if (parsed.ext === ".ts") {
             let filename = parsed.name;
@@ -89,16 +88,30 @@ function resolveConflict(paths: string[]): Map<string, string> {
  *     - 记得提高index和clientIndex的优先级（防止被当成别名）
  * 2. 将修改过import的文件按照别名写入temp
  * 
+ * - 编译
+ * 
  * - 编译后补丁
  * 1. 修补所有的require语句
-*/
+ */
 class Scripts {
     constructor(protected config: ScriptsConfig) { }
-    
-    async prepare() {
+
+    /**
+     * 编译前准备
+     */
+    public async prepare() {
         // 获得每个文件相对于基本目录的相对地址
         const paths = (await this.config.folderReader.getFilePaths(this.config.baseDir))
             .map(p => path.relative(this.config.baseDir, p)); // ex: src/index.ts
+
+        // 将index和clientIndex提前
+        ["clientIndex.ts", "index.ts"].forEach(fileName => {
+            const index = paths.findIndex(p => p === fileName);
+            if (index !== -1) {
+                paths.splice(index, 1);
+                paths.unshift(fileName);
+            }
+        });
 
         // 创建别名
         const solved = resolveConflict(paths);
@@ -121,12 +134,19 @@ class Scripts {
             const content = await this.config.folderReader.readFile(path.resolve(this.config.baseDir, filePath));
             const relativeImportee = path.resolve(this.config.baseDir, filePath);
             const newContent = importReplacer(content, (p) => {
+                if (!p.startsWith(".")) {
+                    throw new Error(`Imported module ${p} is not allowed.`);
+                }
+
                 const relativeImported = path.resolve(path.parse(relativeImportee).dir, p) + ".ts";
+                if (path.relative(this.config.baseDir, relativeImported).startsWith("..")) {
+                    throw new Error(`Imported file ${relativeImported} is outside of the base directory.`);
+                }
 
                 for (const [alias, pa] of solved.entries()) {
                     const relativeAlias = path.resolve(this.config.baseDir, pa);
                     if (relativeImported === relativeAlias) {
-                        return `./${alias}.ts`;
+                        return `./${alias}`;
                     }
                 }
                 return p;
@@ -135,7 +155,46 @@ class Scripts {
         }
         return files;
     }
-    
+    public async pack(): Promise<void> {
+        const compiler = webpack(getWebpackConfig({
+            entry: this.config.entry,
+            dist: path.parse(this.config.output).dir,
+            filename: fileName(this.config.output),
+            mode: "production"
+        }));
+        await this.writeTSConfig();
+        return new Promise<void>((resolve, reject) => {
+            compiler.run((err, stats) => {
+                if (err) {
+                    reject(err);
+                }
+                if (!stats || stats.hasErrors()) {
+                    reject((stats || "").toString({
+                        colors: true,
+                    }));
+                }
+                resolve();
+            });
+        });
+    }
+    async writeTSConfig() {
+        const tsconfig = {
+            "compilerOptions": {
+                "target": "ESNext",
+                "module": "commonjs",
+                "outDir": "./dist",
+                "strict": true,
+                "esModuleInterop": true,
+                "skipLibCheck": true,
+                "forceConsistentCasingInFileNames": true,
+                "moduleResolution": "node",
+                "baseUrl": "./",
+                "rootDir": "./",
+            }
+        };
+        return await this.config.folderReader.writeFile(path.resolve(this.config.tempDir, "tsconfig.json"), JSON.stringify(tsconfig, null, 4));
+    }
+
 }
 
 class FolderReader {

@@ -12,10 +12,19 @@ export type ScriptsConfig = {
     tempDir: string;
     /**
      * 输出目录，打包后的js目录
+     * @deprecated
      */
     distDir: string;
     /**
      * 目录阅读器
      */
-    folderReader: FolderReader
+    folderReader: FolderReader,
+    /**
+     * 项目入口文件
+     */
+    entry: string;
+    /**
+     * 输出文件
+     */
+    output: string;
 };
