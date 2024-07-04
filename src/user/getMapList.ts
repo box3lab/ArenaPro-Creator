@@ -1,4 +1,4 @@
-import { Box3Post, escapeHtml } from "../request";
+import { Box3Post, escapeHtml } from "../util/request";
 
 /**
  * 共享的物品属性，包含名称和图像URL。
@@ -12,14 +12,14 @@ type SharedItemProperties = {
  */
 interface Item extends SharedItemProperties {
     describe: string;
-    id: number; 
+    id: string;
 }
 
 /**
  * 数据项接口，扩展了共享的物品属性，添加了标题和描述。
  */
 interface DataItem extends SharedItemProperties {
-    id: any;
+    id: string;
     title: string;
     description: string;
 }
@@ -41,7 +41,7 @@ const requestOptions = {
 
 /**
  * 异步获取扩展地图列表数组。
- * @returns 返回承诺，可能解析为字符串错误消息或数据项数组。
+ * @returns 返回承诺，解析为数据项数组。
  */
 export default async function getBox3MapList(): Promise<DataItem[]> {
     try {
@@ -61,7 +61,7 @@ export default async function getBox3MapList(): Promise<DataItem[]> {
         const dataSource: DataItem[] = response.data.rows.map((item: Item) => ({
             title: `${escapeHtml(item.name)}`,
             description: `${escapeHtml(item.describe)}`,
-            id: item.id
+            id: item.id.toString()
         }));
         return dataSource;
     } catch (error) {

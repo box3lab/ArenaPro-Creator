@@ -1,6 +1,8 @@
 import * as vscode from "vscode";
 import * as cp from "child_process";
-import * as fs from 'fs';
+
+
+import updatePackageJson from './util/updatePackageJson';
 import getBox3MapList from './user/getMapList';
 export class SidebarProvider implements vscode.WebviewViewProvider {
     constructor(protected context: vscode.ExtensionContext) { }
@@ -106,68 +108,57 @@ export function activate(context: vscode.ExtensionContext) {
     context.subscriptions.push(
         vscode.commands.registerCommand("chatjpt.helloWorld", async () => {
 
-            getBox3MapList().then(
-                async (res) => {
-                    const itemsccc: vscode.QuickPickItem[] = res.map((item) => ({
-                        label: item.title,
-                        description: item.id.toString(),
-                        detail: item.description,
-                    }));
-                    vscode.window.showInformationMessage(JSON.stringify(itemsccc));
-                    const selectedOption = await vscode.window.showQuickPick(itemsccc, {
-                        title: "请选择需要同步的扩展地图",
-                        matchOnDescription: true,
-                        canPickMany: false,
-                    });
-                    if (selectedOption) {
-                        vscode.window.showInformationMessage(`你选择了: ${selectedOption.description}`);
-                    } else {
-                        vscode.window.showInformationMessage("未选择任何选项");
-                    }
+            // getBox3MapList().then(
+            //     async (res) => {
+            //         const itemsccc: vscode.QuickPickItem[] = res.map((item) => ({
+            //             label: item.title,
+            //             description: item.id,
+            //             detail: item.description,
+            //         }));
+            //         vscode.window.showInformationMessage(JSON.stringify(itemsccc));
+            //         const selectedOption = await vscode.window.showQuickPick(itemsccc, {
+            //             title: "请选择需要同步的扩展地图",
+            //             matchOnDescription: true,
+            //             canPickMany: false,
+            //         });
+            //         if (selectedOption) {
+            //             vscode.window.showInformationMessage(`你选择了: ${selectedOption.description}`);
+            //         } else {
+            //             vscode.window.showInformationMessage("未选择任何选项");
+            //         }
+            //     }
+            // );
+
+
+            updatePackageJson('dkkd', {
+                ss: "dsds",
+                cdcc: "dsjjjjdsc"
+            }).then(
+                () => {
+                    vscode.window.showInformationMessage("更新成功");
                 }
             );
 
-            // 获取工作区根路径
-            const workspaceFolder = vscode.workspace.workspaceFolders[0].uri.fsPath;
-
-            // 指定文件路径
-            const filePath = `${workspaceFolder}/package.json`;
-            try {
-                // 读取文件内容
-                const data = await new Promise<string>((resolve, reject) => {
-                    fs.readFile(filePath, 'utf8', (err, data) => {
-                        if (err) {
-                            reject(err);
-                        } else {
-                            resolve(data);
-                        }
-                    });
-
-                });
-
-                console.log('File content:', data);
-            } catch (error) {
-                console.error('Failed to read file:', error);
-                vscode.window.showErrorMessage('Failed to read a.json');
-            }
 
 
-            // 显示输入框并获取用户输入
-            const userInput = await vscode.window.showInputBox({
-                prompt: "请输入一些信息:", // 输入框的提示信息
-                placeHolder: "这是一个示例占位符", // 输入框内的默认占位文本
-            });
 
-            if (userInput) {
-                // 用户点击确定或输入了内容
-                vscode.window.showInformationMessage(
-                    `你输入的内容是: ${userInput}`
-                );
-                // 这里可以添加更多逻辑来处理用户输入
-            } else {
-                // 用户点击取消或者关闭了输入框
-                vscode.window.showInformationMessage("你没有输入任何内容！");
-            }
+
+            // // 显示输入框并获取用户输入
+            // const userInput = await vscode.window.showInputBox({
+            //     prompt: "请输入一些信息:", // 输入框的提示信息
+            //     placeHolder: "这是一个示例占位符", // 输入框内的默认占位文本
+            // });
+
+            // if (userInput) {
+            //     // 用户点击确定或输入了内容
+            //     vscode.window.showInformationMessage(
+            //         `你输入的内容是: ${userInput}`
+            //     );
+            //     // 这里可以添加更多逻辑来处理用户输入
+            // } else {
+            //     // 用户点击取消或者关闭了输入框
+            //     vscode.window.showInformationMessage("你没有输入任何内容！");
+            // }
 
 
             // // 获取当前工作区的根目录
