@@ -1,7 +1,7 @@
 {
   "name": "box3arenapro",
   "icon": "src/image/icon.png",
-  "displayName": "神岛ArenaPro编辑器",
+  "displayName": "ArenaPro",
   "publisher": "神岛实验室",
   "description": "通过VSCode的协同开发功能，能够无缝融入神奇代码岛平台，尽享高效协同的编程体验。融入了图形化节点编程，使得数据传输通道的构建变得直观且高效。这种创新的技术融合，将助力我们打造更加流畅、智能的数据传输生态。",
   "keywords": [
@@ -34,8 +34,8 @@
         "category": "My Extension"
       },
       {
-        "command": "chatjpt.helloWorld",
-        "title": "Hello World"
+        "command": "userCenterTool.showBar",
+        "title": "userCenterTool"
       },
       {
         "command": "ftl-preview-enhanced.openPreviewToTheSide",
