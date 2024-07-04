@@ -1,5 +1,5 @@
-import { BodyInit } from "@/types/request";
-import { concatString } from "@/utils/data";
+import { BodyInit } from "../types/request";
+import { concatString } from "../utils/data";
 import { FolderReader } from "./translate";
 
 type ClientConfig = {

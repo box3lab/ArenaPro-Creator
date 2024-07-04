@@ -1,20 +1,16 @@
 {
-	"compilerOptions": {
-		"module": "Node16",
-		"target": "ES2022",
-		"lib": [
-			"ES2022"
-		],
-		"sourceMap": true,
-		"rootDir": "src",
-		"strict": true,	   /* enable all strict type-checking options */
-		/* Additional Checks */
-		// "noImplicitReturns": true, /* Report error when not all code paths in function return a value. */
-		// "noFallthroughCasesInSwitch": true, /* Report errors for fallthrough cases in switch statement. */
-		// "noUnusedParameters": true,  /* Report errors on unused parameters. */
-
-		"paths": {
-			"@/*": ["./src/*"]
-		}
-	}
+    "compilerOptions": {
+        "module": "Node16",
+        "target": "ES2022",
+        "lib": [
+            "ES2022"
+        ],
+        "sourceMap": false, // 禁用 source map
+        "rootDir": "src",
+        "strict": true,
+        "outDir": "dist", // 指定输出文件夹为 dist
+		"baseUrl": "."
+    },
+    "include": ["src/**/*"],
+	"exclude": ["node_modules"]
 }

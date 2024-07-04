@@ -1,6 +1,8 @@
-import { ScriptsConfig } from "@/types/translate";
-import { insertString } from "@/utils/data";
-import { fileName, forEachFile } from "@/utils/fs";
+import { ScriptsConfig } from "../types/translate";
+import { insertString } from "../utils/data";
+import { fileName, forEachFile } from "../utils/fs";
+import path from "path";
+import fs from "fs/promises";
 
 
 /**
@@ -42,7 +44,7 @@ function importReplacer(
     for (const match of matches) {
         const path = match.match(/('|")[^'"]+\1/);
         if (!path) { continue; }
-        content = content.replace(path[0], replace(path[0].slice(1, -1)));
+        content = content.replace(path[0], `"${replace(path[0].slice(1, -1))}"`);
     }
 
     return content;
@@ -51,15 +53,17 @@ function importReplacer(
 const JSReplacer = (path: string) => `${path.startsWith("./") ? "" : "./"}${path}.js`;
 
 /**
- * Use this function to solve naming conflicts
+ * Use this function to solve naming conflicts  
+ * names will be suffixed with _1, _2, _3, ... (with no extension)
  * @param paths absolute paths
  */
 function resolveConflict(paths: string[]): Map<string, string> {
     const solved = new Map<string, string>();
-    paths.forEach(path => {
-        const match = path.match(/([^\/]+)(?=\.\w+$)/); // 正则表达式匹配不带扩展名的文件名
-        if (match) {
-            let filename = match[0];
+    paths.forEach(p => {
+        // const match = path.match(/([^\/]+)(?=\.\w+$)/); // 正则表达式匹配不带扩展名的文件名
+        const parsed = path.parse(p);
+        if (parsed.ext === ".ts") {
+            let filename = parsed.name;
             if (solved.has(filename)) { // 如果已经有了这个文件名，就使用别名
                 let i = 1;
                 while (solved.has(`${filename}_${i}`)) {
@@ -68,29 +72,69 @@ function resolveConflict(paths: string[]): Map<string, string> {
                 }
                 filename = `${filename}_${i}`;
             }
-            solved.set(filename, path);
+            solved.set(filename, p);
         }
     });
     return solved;
 }
 
-/*
-- 编译前准备
-1. 创建文件名别名（防止打平目录时文件名冲突）
-    - 获得每个文件相对于基本目录的相对地址
-    - 创建别名
-    - 检查每个文件中的import语句
-    - 将每个import语句的地址与别名匹配，修改为./${别名}.ts
-    - ?可能要添加对于动态导入的处理
-    - 记得提高index和clientIndex的优先级（防止被当成别名）
-2. 将修改过import的文件按照别名写入temp
-
-- 编译后补丁
-1. 修补所有的require语句
+/** 
+ * - 编译前准备
+ * 1. 创建文件名别名（防止打平目录时文件名冲突）
+ *     - 获得每个文件相对于基本目录的相对地址
+ *     - 创建别名
+ *     - 检查每个文件中的import语句
+ *     - 将每个import语句的地址与别名匹配，修改为./${别名}.ts
+ *     - ?可能要添加对于动态导入的处理
+ *     - 记得提高index和clientIndex的优先级（防止被当成别名）
+ * 2. 将修改过import的文件按照别名写入temp
+ * 
+ * - 编译后补丁
+ * 1. 修补所有的require语句
 */
-
 class Scripts {
-    constructor(config: ScriptsConfig) { }
+    constructor(protected config: ScriptsConfig) { }
+    
+    async prepare() {
+        // 获得每个文件相对于基本目录的相对地址
+        const paths = (await this.config.folderReader.getFilePaths(this.config.baseDir))
+            .map(p => path.relative(this.config.baseDir, p)); // ex: src/index.ts
+
+        // 创建别名
+        const solved = resolveConflict(paths);
+
+        // 检查每个文件中的import语句
+        const files = await this.replaceImports(solved);
+
+        // 将修改过import的文件按照别名写入temp
+        await this.config.folderReader.createDir(this.config.tempDir);
+        await Promise.all([...files.entries()].map(async ([name, content]) => {
+            const filePath = path.resolve(this.config.tempDir, name);
+            await this.config.folderReader.createDir(path.dirname(filePath));
+
+            return await this.config.folderReader.writeFile(`${filePath}.ts`, content);
+        }));
+    }
+    async replaceImports(solved: Map<string, string>): Promise<Map<string, string>> {
+        const files = new Map<string, string>();
+        for (const [name, filePath] of solved.entries()) {
+            const content = await this.config.folderReader.readFile(path.resolve(this.config.baseDir, filePath));
+            const relativeImportee = path.resolve(this.config.baseDir, filePath);
+            const newContent = importReplacer(content, (p) => {
+                const relativeImported = path.resolve(path.parse(relativeImportee).dir, p) + ".ts";
+
+                for (const [alias, pa] of solved.entries()) {
+                    const relativeAlias = path.resolve(this.config.baseDir, pa);
+                    if (relativeImported === relativeAlias) {
+                        return `./${alias}.ts`;
+                    }
+                }
+                return p;
+            });
+            files.set(name, newContent);
+        }
+        return files;
+    }
     
 }
 
@@ -107,12 +151,22 @@ class FolderReader {
     async getFilePaths(dirPath: string): Promise<string[]> {
         return await forEachFile(dirPath);
     }
+    async writeFile(filePath: string, data: string): Promise<void> {
+        return await fs.writeFile(filePath, data);
+    }
+    async createDir(dirPath: string): Promise<void> {
+        return void await fs.mkdir(dirPath, { recursive: true });
+    }
     async forEachFile(dirPath: string, cb: (path: string) => any): Promise<void> {
         return void await forEachFile(dirPath, cb);
+    }
+    async readFile(filePath: string): Promise<string> {
+        return (await fs.readFile(filePath, "utf-8")).toString();
     }
 }
 
 export {
+    Scripts,
     FolderReader,
     requireReplacer,
     importReplacer,

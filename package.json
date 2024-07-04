@@ -41,7 +41,6 @@
         "command": "ftl-preview-enhanced.openPreviewToTheSide",
         "title": "%ftl-preview-enhanced.openPreviewToTheSide.title%"
       }
-
     ],
     "submenus": [
       {
@@ -50,19 +49,19 @@
       }
     ],
     "menus": {
+      "344343": [
+        {
+          "command": "ftl-preview-enhanced.openPreviewToTheSide",
+          "title": "%ftl-preview-enhanced.openPreviewToTheSide.title%",
+          "group": "navigation@1"
+        }
+      ],
       "editor/context": [
         {
           "submenu": "344343",
           "title": "3443",
           "when": "editorLangId == javascript ",
           "group": "2_cosy"
-        }
-      ],
-      "344343": [
-        {
-          "command": "ftl-preview-enhanced.openPreviewToTheSide",
-          "title": "%ftl-preview-enhanced.openPreviewToTheSide.title%",
-          "group": "navigation@1"
         }
       ]
     },
@@ -88,6 +87,7 @@
   "scripts": {
     "vscode:prepublish": "pnpm run package",
     "compile": "webpack",
+    "build": "tsc && tsc-alias",
     "watch": "webpack --watch",
     "package": "webpack --mode production --devtool hidden-source-map",
     "compile-tests": "tsc -p . --outDir out",
@@ -106,6 +106,8 @@
     "@vscode/test-electron": "^2.4.0",
     "eslint": "^8.57.0",
     "ts-loader": "^9.5.1",
+    "tsc-alias": "^1.8.10",
+    "tsconfig-paths": "^4.2.0",
     "typescript": "^5.4.5",
     "webpack": "^5.92.1",
     "webpack-cli": "^5.1.4"

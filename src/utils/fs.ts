@@ -3,7 +3,7 @@ import path from "path";
 
 /**
  * Recursively iterate over all files in a directory and its subdirectories.  
- * returns a list of all file paths.
+ * returns a list of all file paths. (absolute path)
  */
 async function forEachFile(dirPath: string, cb?: (path: string) => any): Promise<string[]> {
     const files = await fs.readdir(dirPath);
