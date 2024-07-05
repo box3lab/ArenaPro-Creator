@@ -1,4 +1,4 @@
-import { ScriptsConfig } from "../types/translate";
+import { PackageScriptsConfig, ScriptsConfig } from "../types/translate";
 import { fileName, forEachFile } from "../util/fs";
 import path from "path";
 import fs from "fs/promises";
@@ -94,6 +94,26 @@ function resolveConflict(paths: string[]): Map<string, string> {
  * 1. 修补所有的require语句
  */
 class Scripts {
+    static createScripts(config: PackageScriptsConfig) {
+        const folderReader = FolderReader.getInstance();
+        return {
+            server: new Scripts({
+                baseDir: config.server,
+                tempDir: path.resolve(config.temp, "server"),
+                folderReader,
+                entry: path.resolve(config.server, "index.ts"),
+                output: path.resolve(config.temp, "server/dist/index.js"),
+            }),
+            client: new Scripts({
+                baseDir: config.client,
+                tempDir: path.resolve(config.temp, "client"),
+                folderReader,
+                entry: path.resolve(config.client, "clientIndex.ts"),
+                output: path.resolve(config.temp, "client/dist/clientIndex.js"),
+            }),
+        };
+    }
+
     constructor(protected config: ScriptsConfig) { }
 
     /**
@@ -155,7 +175,7 @@ class Scripts {
         }
         return files;
     }
-    public async pack(): Promise<void> {
+    public async pack(): Promise<string> {
         const compiler = webpack(getWebpackConfig({
             entry: this.config.entry,
             dist: path.parse(this.config.output).dir,
@@ -163,7 +183,7 @@ class Scripts {
             mode: "production"
         }));
         await this.writeTSConfig();
-        return new Promise<void>((resolve, reject) => {
+        return new Promise<string>((resolve, reject) => {
             compiler.run((err, stats) => {
                 if (err) {
                     reject(err);
@@ -173,7 +193,7 @@ class Scripts {
                         colors: true,
                     }));
                 }
-                resolve();
+                resolve(path.resolve(this.config.output));
             });
         });
     }
