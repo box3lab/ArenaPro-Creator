@@ -43,7 +43,7 @@ const requestOptions = {
  * 异步获取扩展地图列表数组。
  * @returns 返回承诺，解析为数据项数组。
  */
-export default async function getBox3MapList(): Promise<DataItem[]> {
+export default async function getBox3MapList(): Promise<DataItem[] | Error> {
     try {
         /**
          * 发送请求并等待响应。
@@ -64,10 +64,11 @@ export default async function getBox3MapList(): Promise<DataItem[]> {
             id: item.id.toString()
         }));
         return dataSource;
-    } catch (error) {
+    } catch (error: any) {
         /**
          * 如果发生异常，返回异常对象。
          */
         console.log(error);
+        return error;
     }
 }
