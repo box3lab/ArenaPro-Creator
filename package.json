@@ -29,60 +29,73 @@
     "title": "神岛ArenaPro编辑器",
     "commands": [
       {
-        "command": "extension.myCommand",
-        "title": "My Command",
-        "category": "My Extension"
+        "command": "ap.code.uploadFileToServer",
+        "title": "uploadFileToServer",
+        "category": "ArenaPro"
       },
       {
-        "command": "userCenterTool.showBar",
-        "title": "userCenterTool"
+        "command": "ap.code.uploadFileToClient",
+        "title": "uploadFileToClient",
+        "category": "ArenaPro"
       },
       {
-        "command": "ftl-preview-enhanced.openPreviewToTheSide",
-        "title": "%ftl-preview-enhanced.openPreviewToTheSide.title%"
+        "command": "ap.code.packFileToServer",
+        "title": "packFileToServer",
+        "category": "ArenaPro"
+      },
+      {
+        "command": "ap.code.packFileToClient",
+        "title": "packFileToClient",
+        "category": "ArenaPro"
+      },
+      {
+        "command": "ap.code.mapConfigureSteer",
+        "title": "mapConfigureSteer",
+        "category": "ArenaPro"
       }
     ],
     "submenus": [
       {
-        "id": "344343",
-        "label": "2323"
+        "id": "ArenaPro",
+        "label": "ArenaPro"
       }
     ],
     "menus": {
-      "344343": [
+      "ArenaPro": [
         {
-          "command": "ftl-preview-enhanced.openPreviewToTheSide",
-          "title": "%ftl-preview-enhanced.openPreviewToTheSide.title%",
+          "command": "ap.code.mapConfigureSteer",
+          "title": "mapConfigureSteer",
           "group": "navigation@1"
         }
       ],
       "editor/context": [
         {
-          "submenu": "344343",
-          "title": "3443",
-          "when": "editorLangId == javascript ",
+          "submenu": "ArenaPro",
+          "title": "ArenaPro",
+          "when": "editorLangId == javascript || editorLangId == typescript ",
           "group": "2_cosy"
         }
       ]
     },
-    "viewsContainers": {
-      "activitybar": [
-        {
-          "id": "vs-sidebar-view",
-          "title": "VSCode extension demo",
-          "icon": "src/image/noda.svg"
-        }
-      ]
-    },
-    "views": {
-      "vs-sidebar-view": [
-        {
-          "type": "webview",
-          "id": "vs-sidebar-view",
-          "name": "demo page"
-        }
-      ]
-    }
+   
+    "walkthroughs": [
+      {
+        "id": "ArenaProTool",
+        "title": "%ap.language.walkthroughs.title%",
+        "description": "%ap.language.walkthroughs.description%",
+        "icon": "./image/arena.svg",
+        "steps": [
+          {
+            "id": "login",
+            "title": "%ap.language.walkthroughs.login.title%",
+            "description": "%ap.language.walkthroughs.login.description%",
+            "media": {
+              "markdown": "./README.md"
+            }
+          }
+        ]
+      }
+    ]
   },
   "scripts": {
     "vscode:prepublish": "pnpm run package",

@@ -7,20 +7,26 @@ import { setVSCodeExtensionContext } from './util/request';
  * @param context 扩展的激活上下文，提供了访问扩展生命周期钩子和存储数据的方法。
  */
 export function activate(context: vscode.ExtensionContext) {
+
+
     // 设置 VS Code 扩展上下文，以便后续操作可以使用此上下文。
     setVSCodeExtensionContext(context);
-    
+
     // 将用户中心工具的订阅项添加到扩展的订阅列表中。
     context.subscriptions.push(box3Command.userCenterTool);
-    
+
     // 注册用户中心工具条显示命令。
-    context.subscriptions.push(vscode.commands.registerCommand("userCenterTool.showBar", box3Command.userCenterToolShowBar));
-    
+    context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.showBar", box3Command.userCenterToolShowBar));
+
     // 注册用户登录命令。
-    context.subscriptions.push(vscode.commands.registerCommand("userCenterTool.accountsLogin", box3Command.login));
-    
+    context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.accountsLogin", box3Command.login));
+
     // 注册用户登出命令。
-    context.subscriptions.push(vscode.commands.registerCommand("userCenterTool.accountsLogout", box3Command.logout));
+    context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.accountsLogout", box3Command.logout));
+
+    // 注册地图运行命令。
+    context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.showMap", box3Command.box3MapView));
+
 }
 /**
  * 扩展停用函数。

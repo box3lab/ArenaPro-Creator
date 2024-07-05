@@ -1,0 +1,62 @@
+import * as vscode from "vscode";
+import { getPackageJson } from '../util/packageJson';
+import { auth } from "../util/request";
+import { showErrorMessage } from "../util/vscode/message";
+
+export default function box3MapView() {
+    getPackageJson('ArenaPro')
+        .then((packageJson) => {
+            if (packageJson?.mapHash && auth && packageJson?.mapHash.length > 0) {
+                const mapHash = encodeHTML(packageJson.mapHash);
+                const authEncoded = encodeHTML(auth);
+                const web = vscode.window.createWebviewPanel(
+                    'ArenaPro',
+                    'Arena创作端',
+                    vscode.ViewColumn.Active,
+                    { enableScripts: true, retainContextWhenHidden: true }
+                );
+                web.webview.html = getWebviewContent(mapHash, authEncoded);
+            } else {
+                showErrorMessage('请登录并确认已正确配置mapHash以继续');
+            }
+        })
+        .catch(error => {
+            showErrorMessage("初始化地图视图失败，请尝试重新打开插件。");
+        });
+}
+
+function getWebviewContent(mapHash: string, auth: string) {
+    return `
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+        body {
+            padding: 0 0px!important;
+        }
+    </style>
+</head>
+<body>
+<iframe id="box3iframe" name="box3iframe" height="100%" width="100%" src="https://staging.dao3.fun/edit/${mapHash}?token=${auth}" scrolling="auto" frameborder="0"></iframe>
+<script>
+    function changeFrameHeightAndWidth() { 
+        var box3iframe = document.getElementById("box3iframe"); 
+        box3iframe.height = document.documentElement.clientHeight;
+        box3iframe.width = document.documentElement.clientWidth;
+    }
+    changeFrameHeightAndWidth();
+    window.onresize = function() {
+        changeFrameHeightAndWidth(); 
+    }
+</script>
+</body>
+</html>`;
+}
+
+// 假设的encodeHTML函数，用于编码HTML字符
+// 实际中应使用成熟的库函数，如DOMPurify等来处理
+function encodeHTML(str: string): string {
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}

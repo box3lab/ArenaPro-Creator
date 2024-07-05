@@ -2,7 +2,7 @@ import * as vscode from "vscode";
 import * as cp from "child_process";
 
 
-import updatePackageJson from './util/updatePackageJson';
+import { updatePackageJson } from './util/packageJson';
 import getBox3MapList from './user/getMapList';
 export class SidebarProvider implements vscode.WebviewViewProvider {
     constructor(protected context: vscode.ExtensionContext) { }

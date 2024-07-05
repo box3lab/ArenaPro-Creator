@@ -6,7 +6,7 @@ const STATUS_BAR_TOOLTIP = "神奇代码岛ArenaPro管理器";
 export const STATUS_BAR_COLOR = "#ff8100";
 export const STATUS_SUCCESS_COLOR = '#00ff00';
 
-const COMMAND_ID = "userCenterTool.showBar";
+const COMMAND_ID = "ap.userCenterTool.showBar";
 
 // 扩展QuickPickItem接口以包含自定义的command字段
 interface ExtendedQuickPickItem extends vscode.QuickPickItem {
@@ -16,27 +16,27 @@ interface ExtendedQuickPickItem extends vscode.QuickPickItem {
 // 工具条项目定义分离出来，便于管理和可能的扩展
 export const userCenterToolItems: ExtendedQuickPickItem[] = [
     {
-        label: "$(accounts-view-bar-icon) 登陆账户",
+        label: "$(accounts-view-bar-icon) 登录账户",
         description: "",
-        command: "userCenterTool.accountsLogin"
+        command: "ap.userCenterTool.accountsLogin"
     },
     // {
     //     label: "$(tools) 地图链接配置",
     //     description: "",
-    //     command: "chatjpt.userCenter"
+    //     command: "ap.userCenterTool.mapId"
     // },
-    // {
-    //     label: "$(debug-alt) 打开工作区地图",
-    //     description: "",
-    //     command: "chatjpt.userCenter"
-    // },
+    {
+        label: "$(debug-alt) 打开工作区地图",
+        description: "",
+        command: "ap.userCenterTool.showMap"
+    },
     // {
     //     label: "$(notebook) 插件帮助文档",
     //     command: "chatjpt.userCenter"
     // },
     {
         label: "$(log-out) 退出登录",
-        command: "userCenterTool.accountsLogout"
+        command: "ap.userCenterTool.accountsLogout"
     },
     
 ];

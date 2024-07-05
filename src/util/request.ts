@@ -23,7 +23,7 @@ export let auth: string = "";
  */
 export async function setVSCodeExtensionContext(context: vscode.ExtensionContext) {
     vscodeExtensionContext = context;
-    auth = vscodeExtensionContext.globalState.get<string>('box3auth') ?? '';
+    auth = vscodeExtensionContext?.globalState.get<string>('box3auth') ?? '';
     if (!await login(false)) {
         auth = '';
     }
@@ -37,7 +37,7 @@ export async function setVSCodeExtensionContext(context: vscode.ExtensionContext
  */
 export function setUserAuth(context: string) {
     auth = context;
-    vscodeExtensionContext.globalState.update('box3auth', auth);
+    vscodeExtensionContext?.globalState.update('box3auth', auth);
 };
 
 /**
@@ -55,7 +55,7 @@ export function setUserData(context?: Record<string, any>) {
     } else {
         userData = {};
         auth = '';
-        vscodeExtensionContext.globalState.update('box3auth', '');
+        vscodeExtensionContext?.globalState.update('box3auth', '');
         vscode.window.showInformationMessage(`神奇代码岛<->VSCode账户退出成功`);
     }
 };

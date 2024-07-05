@@ -44,30 +44,25 @@ const requestOptions = {
  * @returns 返回承诺，解析为数据项数组。
  */
 export default async function getBox3MapList(): Promise<DataItem[]> {
-    try {
-        /**
-         * 发送请求并等待响应。
-         */
-        const response = await Box3Post(requestOptions);
-        /**
-         * 检查响应是否成功，如果不成功则返回错误消息。
-         */
-        if (!response || response.code !== 200) {
-            console.log(`Failed to fetch content list. Response code: ${response?.code}`);
-        }
-        /**
-         * 处理响应数据，映射物品到数据项格式，并转义HTML字符以防止XSS攻击。
-         */
-        const dataSource: DataItem[] = response.data.rows.map((item: Item) => ({
-            title: `${escapeHtml(item.name)}`,
-            description: `${escapeHtml(item.describe)}`,
-            id: item.id.toString()
-        }));
-        return dataSource;
-    } catch (error) {
-        /**
-         * 如果发生异常，返回异常对象。
-         */
-        console.log(error);
+
+    /**
+     * 发送请求并等待响应。
+     */
+    const response = await Box3Post(requestOptions);
+    /**
+     * 检查响应是否成功，如果不成功则返回错误消息。
+     */
+    if (!response || response.code !== 200) {
+        console.log(`Failed to fetch content list. Response code: ${response?.code}`);
     }
+    /**
+     * 处理响应数据，映射物品到数据项格式，并转义HTML字符以防止XSS攻击。
+     */
+    const dataSource: DataItem[] = response.data.rows.map((item: Item) => ({
+        title: `${escapeHtml(item.name)}`,
+        description: `${escapeHtml(item.describe)}`,
+        id: item.id.toString()
+    }));
+    return dataSource;
+
 }
