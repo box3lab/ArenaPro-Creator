@@ -1,3 +1,4 @@
+import { DeepPartial } from "src/types/util";
 
 /**
  * Insert a string into another string at a specific index.
@@ -51,7 +52,24 @@ function concatString(originalStr: string | string[], args: string | string[]): 
     }
 }
 
+/**
+ * 合并两个对象  
+ * ? 这个函数可能会导致性能问题
+ */
+function mergeObject<T extends Record<string, any>>(originalObj: DeepPartial<T>, newObj: T): T {
+    const obj = JSON.parse(JSON.stringify(originalObj));
+    for (const key in newObj) {
+        if ((newObj[key] as any) instanceof Object && (newObj[key] as any) !== null) {
+            obj[key] = mergeObject(obj[key], newObj[key] as any);
+        } else {
+            obj[key] = newObj[key];
+        }
+    }
+    return obj;
+}
+
 export {
     insertString,
-    concatString
+    concatString,
+    mergeObject,
 };

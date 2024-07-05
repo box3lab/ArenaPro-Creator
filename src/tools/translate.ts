@@ -20,12 +20,8 @@ function requireReplacer(
     content: string,
     replace: (path: string) => string
 ) {
-    if (content.match(/"[^"]*require\(\s*['"][^'"]+['"]\s*\)[^"]*"/g)) {
-        throw new Error("Double quotes should not contain require statements.");
-    }
-
     // 匹配require语句
-    const requireRegex = /require\(\s*['"]([^'"]+)['"]\s*\)/g;
+    const requireRegex = /require\(\s*['"]([^'"]+)['"]\s*\)(?![^"']*['"])/g;
     return content.replace(requireRegex, (_, path) => {
         return (`require("${replace(path)}")`);
     });
@@ -36,7 +32,7 @@ function importReplacer(
     replace: (path: string) => string
 ) {
     // 匹配import语句
-    const importRegex = /import\s+((\*\s+as\s+[a-zA-Z_$][a-zA-Z_$0-9]*|[a-zA-Z_$][a-zA-Z_$0-9]*)(\s*,\s*{[^}]+})?|{[^}]+})(\s*from\s*('|")[^'"]+\5)/g;
+    const importRegex = /import\s+((\*\s+as\s+[a-zA-Z_$][a-zA-Z_$0-9]*|[a-zA-Z_$][a-zA-Z_$0-9]*)(\s*,\s*{[^}]+}|\s*,\s*[\s\S]+?)?|{[\s\S]+?})(\s*from\s*('|")[^'"]+\5)/g;
     const matches = content.match(importRegex);
     if (!matches) { return content; }
 
@@ -45,6 +41,12 @@ function importReplacer(
         const path = match.match(/('|")[^'"]+\1/);
         if (!path) { continue; }
         content = content.replace(path[0], `"${replace(path[0].slice(1, -1))}"`);
+    }
+
+    const dynamicImportRegex = /import\(\s*['"]([^'"]+)['"]\s*\)(?![^"']*['"])/g;
+    const dynamicMatches = content.match(dynamicImportRegex);
+    if (dynamicMatches?.length) {
+        throw new Error("请不要使用动态导入语句，无法分析路径: " + dynamicMatches[0]);
     }
 
     return content;
@@ -117,9 +119,18 @@ class Scripts {
     constructor(protected config: ScriptsConfig) { }
 
     /**
-     * 编译前准备
+     * 编译前准备  
+     * 1. 创建文件名别名（防止打平目录时文件名冲突）
+     * 2. 将修改过import的文件按照别名写入temp
      */
     public async prepare() {
+        if (path.basename(this.config.tempDir) !== "temp") {
+            // 出于安全考虑，用户可能会填错地址或填成父级目录
+            throw new Error("temp文件夹的名字必须是temp");
+        }
+
+        await this.config.folderReader.cleanDirContents(this.config.tempDir);
+
         // 获得每个文件相对于基本目录的相对地址
         const paths = (await this.config.folderReader.getFilePaths(this.config.baseDir))
             .map(p => path.relative(this.config.baseDir, p)); // ex: src/index.ts
@@ -155,12 +166,12 @@ class Scripts {
             const relativeImportee = path.resolve(this.config.baseDir, filePath);
             const newContent = importReplacer(content, (p) => {
                 if (!p.startsWith(".")) {
-                    throw new Error(`Imported module ${p} is not allowed.`);
+                    throw new Error(`导入模块 ${p} 是不允许的`);
                 }
 
                 const relativeImported = path.resolve(path.parse(relativeImportee).dir, p) + ".ts";
                 if (path.relative(this.config.baseDir, relativeImported).startsWith("..")) {
-                    throw new Error(`Imported file ${relativeImported} is outside of the base directory.`);
+                    throw new Error(`导入文件 ${relativeImported} 超出允许的范围: ${this.config.baseDir}`);
                 }
 
                 for (const [alias, pa] of solved.entries()) {
@@ -175,14 +186,22 @@ class Scripts {
         }
         return files;
     }
+    /**
+     * 编译并且打包
+     * @returns 打包后的文件路径
+     */
     public async pack(): Promise<string> {
+        // webpack打包
         const compiler = webpack(getWebpackConfig({
             entry: this.config.entry,
             dist: path.parse(this.config.output).dir,
             filename: fileName(this.config.output),
             mode: "production"
         }));
+
+        // 由于ts对于rootDir的要求，需要临时写入tsconfig.json
         await this.writeTSConfig();
+
         return new Promise<string>((resolve, reject) => {
             compiler.run((err, stats) => {
                 if (err) {
@@ -214,7 +233,9 @@ class Scripts {
         };
         return await this.config.folderReader.writeFile(path.resolve(this.config.tempDir, "tsconfig.json"), JSON.stringify(tsconfig, null, 4));
     }
-
+    public async readDist(): Promise<Buffer> {
+        return await this.config.folderReader.readRaw(path.resolve(this.config.output));
+    }
 }
 
 class FolderReader {
@@ -241,6 +262,16 @@ class FolderReader {
     }
     async readFile(filePath: string): Promise<string> {
         return (await fs.readFile(filePath, "utf-8")).toString();
+    }
+    async cleanDirContents(dirPath: string): Promise<void> {
+        const files = await fs.readdir(dirPath);
+        for (const file of files) {
+            const filePath = path.join(dirPath, file);
+            await fs.rm(filePath, { recursive: true, force: true });
+        }
+    }
+    async readRaw(filePath: string): Promise<Buffer> {
+        return await fs.readFile(filePath);
     }
 }
 
