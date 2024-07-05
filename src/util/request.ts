@@ -55,7 +55,7 @@ export function setUserData(context?: Record<string, any>) {
         userData = {};
         auth = '';
         vscodeExtensionContext?.globalState.update('box3auth', '');
-        vscode.window.showInformationMessage(`神奇代码岛<->VSCode账户退出成功`);
+        vscode.window.showInformationMessage(`神岛账户退出成功`);
     }
 };
 
