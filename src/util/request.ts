@@ -7,7 +7,7 @@ import { login } from "../user/accountsLogin";
 let url: string = 'https://staging-code-api-pc.dao3.fun/';
 
 // 导出一个变量，用于存储VS Code扩展的上下文。这在扩展的生命周期中可能被设置和访问。
-export let vscodeExtensionContext: vscode.ExtensionContext | undefined;
+export let vscodeExtensionContext: vscode.ExtensionContext;
 
 // 导出一个用户账户信息对象，方便直接访问用户账户信息。
 export let userData: Record<string, any> = {};

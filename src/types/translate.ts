@@ -1,5 +1,11 @@
 import type { FolderReader } from "../tools/translate";
 
+export type PackageScriptsConfig = {
+    temp: string;
+    server: string;
+    client: string;
+};
+
 export type ScriptsConfig = {
     /**
      * 基本目录，ts项目根目录  
@@ -14,7 +20,7 @@ export type ScriptsConfig = {
      * 输出目录，打包后的js目录
      * @deprecated
      */
-    distDir: string;
+    distDir?: string;
     /**
      * 目录阅读器
      */

@@ -5,12 +5,12 @@
         "lib": [
             "ES2022"
         ],
-        "sourceMap": false, // 禁用 source map
+        "sourceMap": false,
         "rootDir": "src",
         "strict": true,
-        "outDir": "dist", // 指定输出文件夹为 dist
+        "outDir": "dist",
 		"baseUrl": "."
     },
     "include": ["src/**/*"],
-	"exclude": ["node_modules"]
+	"exclude": ["node_modules/**/*", "dist/**/*"]
 }
