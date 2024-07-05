@@ -60,6 +60,21 @@ export function setUserData(context?: Record<string, any>) {
 };
 
 /**
+ * 设置请求头信息。 
+ * @param headers 一个键值对对象，用于存储请求头的信息。键是头部字段的名称，值是头部字段的值。
+ * @returns 返回更新后的请求头对象。
+ */
+function setHeader(headers: Record<string, any>) {
+    // 设置Content-Type头部，指定数据格式为JSON
+    headers["Content-Type"] = "application/json";
+    // 设置Authorization头部，用于身份验证。这里的auth变量应事先定义并包含有效的认证信息。
+    headers["Authorization"] = auth;
+    // 设置User-Agent头部，模拟浏览器发送请求，以避免一些服务器对非浏览器请求的限制。
+    headers["User-Agent"] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0';
+    return headers;
+}
+
+/**
  * 使用axios库发送一个POST请求。
  * @param {Object} prop - 请求配置对象。
  * @param {string} prop.url - 请求的URL路径。
@@ -72,10 +87,7 @@ export async function Box3Post(prop: {
     data: any,
     headers?: Record<string, any>
 }): Promise<Record<string, any>> {
-    prop.headers = prop.headers ?? {};
-    prop.headers["Content-Type"] = "application/json";
-    prop.headers["Authorization"] = auth;
-    prop.headers["User-Agent"] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0';
+    prop.headers = setHeader(prop.headers ?? {});
     return (await axios.post(url + prop.url, prop.data, { headers: prop.headers })).data;
 };
 /**
@@ -89,10 +101,7 @@ export async function Box3Get(prop: {
     url: string,
     headers?: Record<string, any>
 }): Promise<Record<string, any>> {
-    prop.headers = prop.headers ?? {};
-    prop.headers["Content-Type"] = "application/json";
-    prop.headers["Authorization"] = auth;
-    prop.headers["User-Agent"] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0';
+    prop.headers = setHeader(prop.headers ?? {});
     return (await axios.get(url + prop.url, { headers: prop.headers })).data;
 };
 

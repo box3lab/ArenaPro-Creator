@@ -20,19 +20,11 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
         description: "",
         command: "ap.userCenterTool.accountsLogin"
     },
-<<<<<<< HEAD
     { 
         label: "$(tools) 地图链接配置",
         description: "",
         command: "ap.userCenterTool.mapTool"
     },
-=======
-    // { 
-    //     label: "$(tools) 地图链接配置",
-    //     description: "",
-    //     command: "chatjpt.userCenter"
-    // },
->>>>>>> b0e472a78b8151e5f96ae329ea7c3a982b94c6cb
     {
         label: "$(debug-alt) 打开工作区地图",
         description: "",
