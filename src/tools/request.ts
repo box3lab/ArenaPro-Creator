@@ -2,6 +2,8 @@ import { BodyInit } from "../types/request";
 import { concatString } from "../util/data";
 import { FolderReader } from "./translate";
 
+import FormData from "form-data";
+
 type ClientConfig = {
     token: string;
     mapId: string;
@@ -9,21 +11,46 @@ type ClientConfig = {
     folderReader: FolderReader;
 };
 
-/**
- * @deprecated 改用@/util/request.ts
- */
 class Client {
-    static BASE_URL = "";
-    static BASE_URL_DEV = "";
+    static BASE_URL = "https://code-api-pc.dao3.fun";
+    static BASE_URL_DEV = "https://staging-code-api-pc.dao3.fun";
     static Endpoints = {
-        update: "",
+        update: "/open/script/save-or-update",
+    };
+    static FileMetas = {
+        0: {
+            file: "index.js",
+        },
+        1: {
+            file: "clientIndex.js",
+        },
     };
 
-    constructor(protected config: ClientConfig) {}
+    constructor(protected config: ClientConfig) { }
 
-    async updateFile() {} // @TODO: Implement this method
-    async updateAllFiles() {} // @TODO: Implement this method
-    async constructFormData() {} // @TODO: Implement this method
+    async updateFile(type: keyof typeof Client.FileMetas, content: string | Buffer): Promise<void> {
+        const fileMeta = Client.FileMetas[type];
+        const fileContent = Buffer.isBuffer(content) ? content : Buffer.from(content, "utf-8");
+
+        const formData = new FormData();
+        formData.append("mapId", this.config.mapId);
+        formData.append("name", fileMeta.file);
+        formData.append("type", type.toString());
+        formData.append("file", fileContent, {
+            filename: fileMeta.file,
+            contentType: 'application/javascript',
+        });
+
+        await this.request(Client.Endpoints.update, formData, {
+            method: "POST",
+            headers: {
+                ...formData.getHeaders(),
+            },
+        });
+    }
+    async updateAllFiles(files: [string | Buffer, string | Buffer]): Promise<void> {
+        await Promise.all(files.map((content, type) => this.updateFile(type as 0 | 1, content)));
+    }
 
     /**
      * 构建请求

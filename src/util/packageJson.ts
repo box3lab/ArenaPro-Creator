@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import { promisify } from 'util';
 import path from 'path';
 import { showErrorMessage } from "../util/vscode/message";
+import { DeepPartial } from "src/types/util";
 const readFileAsync = promisify(fs.readFile);
 const writeFileAsync = promisify(fs.writeFile);
 
@@ -94,7 +95,7 @@ export async function updatePackageJson(key: string, value: any): Promise<string
  * @param key 要更新的属性键。
  * @returns 返回一个 Promise，表示key的值。
  */
-export async function getPackageJson(key: string): Promise<Record<string, any> | void> {
+export async function getPackageJson<T = Record<string, any>>(key: string): Promise<DeepPartial<T> | void> {
     if (!vscode.workspace.workspaceFolders || vscode.workspace.workspaceFolders.length === 0) {
         showErrorMessage('请在工作区中打开至少一个文件夹。');
         return;
