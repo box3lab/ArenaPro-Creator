@@ -4,10 +4,10 @@ import { auth } from "../util/request";
 import { showErrorMessage } from "../util/vscode/message";
 
 export default function box3MapView() {
-    getPackageJson('ArenaPro')
+    getPackageJson('ArenaPro-Map')
         .then((packageJson) => {
-            if (packageJson?.mapHash && auth && packageJson?.mapHash.length > 0) {
-                const mapHash = encodeHTML(packageJson.mapHash);
+            if (packageJson?.editHash && auth && packageJson?.editHash.length > 0) {
+                const editHash = encodeHTML(packageJson.editHash);
                 const authEncoded = encodeHTML(auth);
                 const web = vscode.window.createWebviewPanel(
                     'ArenaPro',
@@ -15,17 +15,17 @@ export default function box3MapView() {
                     vscode.ViewColumn.Active,
                     { enableScripts: true, retainContextWhenHidden: true }
                 );
-                web.webview.html = getWebviewContent(mapHash, authEncoded);
+                web.webview.html = getWebviewContent(editHash, authEncoded);
             } else {
-                showErrorMessage('请登录并确认已正确配置mapHash以继续');
+                showErrorMessage('请登录并确认已正确配置editHash以继续');
             }
         })
         .catch(error => {
-            showErrorMessage("初始化地图视图失败，请尝试重新打开插件。");
+            showErrorMessage("初始化地图视图失败，请尝试重新打开插件");
         });
 }
 
-function getWebviewContent(mapHash: string, auth: string) {
+function getWebviewContent(editHash: string, auth: string) {
     return `
 <!DOCTYPE html>
 <html lang="zh">
@@ -39,7 +39,7 @@ function getWebviewContent(mapHash: string, auth: string) {
     </style>
 </head>
 <body>
-<iframe id="box3iframe" name="box3iframe" height="100%" width="100%" src="https://staging.dao3.fun/edit/${mapHash}?token=${auth}" scrolling="auto" frameborder="0"></iframe>
+<iframe id="box3iframe" name="box3iframe" height="100%" width="100%" src="https://staging.dao3.fun/edit/${editHash}?token=${auth}" scrolling="auto" frameborder="0"></iframe>
 <script>
     function changeFrameHeightAndWidth() { 
         var box3iframe = document.getElementById("box3iframe"); 

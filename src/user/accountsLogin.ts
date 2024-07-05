@@ -1,4 +1,4 @@
-import { Box3Get, setUserAuth, setUserData } from "../util/request";
+import { Box3Get, setUserAuth, setUserData, auth } from "../util/request";
 import * as vscode from "vscode";
 import { userCenterTool, STATUS_BAR_COLOR, STATUS_SUCCESS_COLOR, userCenterToolItems } from "../user/userCenterTool";
 import { showErrorMessage } from "../util/vscode/message";
@@ -6,7 +6,7 @@ import { showErrorMessage } from "../util/vscode/message";
  * 请求选项配置，定义了获取内容列表的API请求参数。
  */
 const requestOptions = {
-    url: "auth/user", // 考虑将URL配置化，这里保持原样
+    url: "auth/user", 
 };
 
 /**
@@ -14,6 +14,11 @@ const requestOptions = {
  * @returns 返回承诺，解析为数据项数组。
  */
 export async function login(isShowInput: boolean = true) {
+    if (isShowInput) {
+        if (auth) {
+            return;
+        }
+    }
     try {
         if (isShowInput) {
             if (!await inputAuth()) {
@@ -28,11 +33,14 @@ export async function login(isShowInput: boolean = true) {
          * 检查响应是否成功，如果不成功则返回错误消息。
          */
         if (!response || response.code !== 200) {
-            const errorMsg = isShowInput ? `神奇代码岛<->VSCode授权失败：${response?.msg}` : `神奇代码岛<->VSCode账户Token已失效`;
+            const errorMsg = isShowInput ? `神岛账户登录失败：${response?.msg}` : `神岛账户Token已失效，请尝试重新登录`;
             showErrorMessage(errorMsg);
             return;
         }
         setUserData(response);
+        if (isShowInput) {
+            vscode.window.showInformationMessage(`神岛账户登录成功：${response.data.nickname}(${response.data.userId})`);
+        }
         updateUIWithResponse(response);
         return true;
     } catch (error) {

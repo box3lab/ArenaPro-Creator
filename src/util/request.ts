@@ -51,7 +51,6 @@ export function setUserAuth(context: string) {
 export function setUserData(context?: Record<string, any>) {
     if (context) {
         userData = context;
-        vscode.window.showInformationMessage(`神奇代码岛<->VSCode授权成功：${userData.data.nickname}(${userData.data.userId})`);
     } else {
         userData = {};
         auth = '';
