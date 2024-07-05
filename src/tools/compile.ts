@@ -6,6 +6,13 @@ import { FolderReader, Scripts } from "./translate";
 import type { PackageScriptsConfig } from "src/types/translate";
 import type { PackageConfig } from "src/types/config";
 
+import path from "path";
+import * as vscode from "vscode";
+
+function solveIfNotAbsolute(temp: string) {
+    const packagePath = vscode.workspace.workspaceFolders![0].uri.fsPath;
+    return path.isAbsolute(temp) ? temp : path.resolve(packagePath, temp);
+}
 
 export async function buildNUpload() {
     const arenaProFileConfig = await getPackageJson<PackageConfig["ArenaPro-File"]>("ArenaPro-File");
@@ -20,11 +27,12 @@ export async function buildNUpload() {
         dev: true,
         folderReader: FolderReader.getInstance(),
     });
-    const scripts = Scripts.createScripts(mergeObject<PackageScriptsConfig>(arenaProFileConfig.typescript, {
-        temp: "temp",
-        server: "server",
-        client: "client",
-    }));
+
+    const scripts = Scripts.createScripts({
+        temp: solveIfNotAbsolute(arenaProFileConfig.typescript.temp || "temp"),
+        server: solveIfNotAbsolute(arenaProFileConfig.typescript.server || "server"),
+        client: solveIfNotAbsolute(arenaProFileConfig.typescript.client || "client"),
+    });
 
     const paths = await Promise.all([
         scripts.server.prepare().then(scripts.server.pack),

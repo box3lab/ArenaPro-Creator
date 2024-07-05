@@ -31,7 +31,7 @@ export function activate(context: vscode.ExtensionContext) {
     context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.mapTool", box3Command.selectBox3Map));
 
     // 注册编译并上传命令。
-    context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.buildNUpload", box3Command.buildNUpload));
+    context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.upload", box3Command.buildNUpload));
 
 }
 /**
