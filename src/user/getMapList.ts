@@ -38,7 +38,12 @@ const requestOptions = {
  * 异步获取扩展地图列表数组。
  * @returns 返回承诺，解析为数据项数组。
  */
+<<<<<<< HEAD
 async function getBox3MapList(): Promise<ExtendedQuickPickItem[]> {
+=======
+export default async function getBox3MapList(): Promise<DataItem[]> {
+
+>>>>>>> b0e472a78b8151e5f96ae329ea7c3a982b94c6cb
     /**
      * 发送请求并等待响应。
      */
@@ -47,7 +52,11 @@ async function getBox3MapList(): Promise<ExtendedQuickPickItem[]> {
      * 检查响应是否成功，如果不成功则返回错误消息。
      */
     if (!response || response.code !== 200) {
+<<<<<<< HEAD
         showErrorMessage(`获取扩展地图失败: ${response?.code}`);
+=======
+        console.log(`Failed to fetch content list. Response code: ${response?.code}`);
+>>>>>>> b0e472a78b8151e5f96ae329ea7c3a982b94c6cb
     }
     /**
      * 处理响应数据，映射物品到数据项格式，并转义HTML字符以防止XSS攻击。
