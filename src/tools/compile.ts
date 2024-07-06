@@ -27,7 +27,7 @@ export async function buildNUpload() {
             const client = new Client({
                 token: auth,
                 mapId: arenaProMapConfig.mapId,
-                dev: true,
+                dev: arenaProMapConfig.dev || false,
                 folderReader: FolderReader.getInstance(),
                 ua: arenaProFileConfig.userAgent,
             });
