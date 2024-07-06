@@ -52,6 +52,11 @@
         "command": "ap.code.mapConfigureSteer",
         "title": "mapConfigureSteer",
         "category": "ArenaPro"
+      },
+      {
+        "command": "ap.userCenterTool.upload",
+        "title": "upload",
+        "category": "ArenaPro"
       }
     ],
     "submenus": [
@@ -127,6 +132,7 @@
   "dependencies": {
     "axios": "^1.7.2",
     "form-data": "^4.0.0",
+    "terser-webpack-plugin": "^5.3.10",
     "vscode": "^1.1.37"
   }
 }

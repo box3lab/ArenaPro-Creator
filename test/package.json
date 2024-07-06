@@ -1,0 +1,18 @@
+{
+    "ArenaPro-File": {
+        "typescript": {
+            "temp": "./temp",
+            "server": "./server",
+            "client": "./client"
+        },
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0"
+    },
+    "ArenaPro-Map": {
+        "mapId": "100002689",
+        "editHash": "5aca9a1e983aa52f88b5"
+    },
+    "devDependencies": {
+        "ts-loader": "^9.5.1",
+        "typescript": "^5.5.3"
+    }
+}

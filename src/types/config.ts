@@ -7,6 +7,7 @@ export type PackageConfig = Record<string, any> & {
             "server": string;
             "client": string;
         };
+        "userAgent": string;
     };
     "ArenaPro-Map": {
         "mapId": string;

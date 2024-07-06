@@ -1,10 +1,9 @@
-import path from 'path';
-
 type WebpackConfig = import('webpack').Configuration;
 
 export function getWebpackConfig(
-    { entry, dist, filename, mode }: 
-    { entry: string, dist: string, filename: string, mode?: "none" | "development" | "production" }
+    { entry, dist, filename, mode, libraryTarget }: 
+    { entry: string, dist: string, filename: string, mode?: "none" | "development" | "production", libraryTarget?: "commonjs2" | "module"},
+    options: Partial<WebpackConfig> = {}
 ): WebpackConfig {
     return {
         target: "node",
@@ -13,19 +12,14 @@ export function getWebpackConfig(
         output: {
             path: dist,
             filename,
-            libraryTarget: "commonjs2"
+            libraryTarget: libraryTarget || "commonjs2"
         },
         resolve: {
-            extensions: [".ts", ".js"]
+            extensions: [".js"]
         },
         module: {
-            rules: [
-                {
-                    test: /\.ts$/,
-                    exclude: /node_modules/,
-                    use: "ts-loader"
-                }
-            ]
+            rules: []
         },
+        ...options
     };
 }

@@ -9,6 +9,6 @@ export class App extends Singleton<App>(){
     }
     
     public update(){
-        console.log("App update");
+        console.log("App update!");
     }
 }
