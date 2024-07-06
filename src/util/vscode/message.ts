@@ -15,3 +15,18 @@ export function showErrorMessage(error: any): void {
     }
 }
 
+export function showInformationMessage(message: string): void {
+    vscode.window.showInformationMessage(message);
+}
+
+export function showWarningMessage(message: string): void {
+    vscode.window.showWarningMessage(message);
+}
+
+export async function showProgress(message: string, task: (progress: vscode.Progress<{ message?: string; increment?: number }>) => Thenable<any>): Promise<void> {
+    await vscode.window.withProgress({
+        location: vscode.ProgressLocation.Notification,
+        title: message,
+        cancellable: false
+    }, task);
+}

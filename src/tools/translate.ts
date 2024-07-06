@@ -1,10 +1,15 @@
 import { PackageScriptsConfig, ScriptsConfig } from "../types/translate";
 import { fileName, forEachFile } from "../util/fs";
+import { getWebpackConfig } from "./webpack.config";
+
+import { promisify } from 'util';
+import { exec as execCallback } from 'child_process';
+import webpack from "webpack";
 import path from "path";
 import fs from "fs/promises";
+import TerserPlugin from "terser-webpack-plugin";
 
-import webpack from "webpack";
-import { getWebpackConfig } from "./webpack.config";
+const exec = promisify(execCallback);
 
 /**
  * Replace all instances of a keyword in a string with a new string.
@@ -21,7 +26,7 @@ function requireReplacer(
     replace: (path: string) => string
 ) {
     // 匹配require语句
-    const requireRegex = /require\(\s*['"]([^'"]+)['"]\s*\)(?![^"']*['"])/g;
+    const requireRegex = /require\(\s*['"]([^'"]+)['"]\s*\)/g;
     return content.replace(requireRegex, (_, path) => {
         return (`require("${replace(path)}")`);
     });
@@ -104,14 +109,14 @@ class Scripts {
                 tempDir: path.resolve(config.temp, "server"),
                 folderReader,
                 entry: path.resolve(config.server, "index.ts"),
-                output: path.resolve(config.temp, "server/dist/index.js"),
+                output: path.resolve(config.temp, "./server/dist/index.js"),
             }),
             client: new Scripts({
                 baseDir: config.client,
                 tempDir: path.resolve(config.temp, "client"),
                 folderReader,
                 entry: path.resolve(config.client, "clientIndex.ts"),
-                output: path.resolve(config.temp, "client/dist/clientIndex.js"),
+                output: path.resolve(config.temp, "./client/dist/clientIndex.js"),
             }),
         };
     }
@@ -124,11 +129,12 @@ class Scripts {
      * 2. 将修改过import的文件按照别名写入temp
      */
     public async prepare() {
-        if (path.basename(this.config.tempDir) !== "temp") {
+        if (path.basename(path.dirname(this.config.tempDir)) !== "temp") {
             // 出于安全考虑，用户可能会填错地址或填成父级目录
             throw new Error("temp文件夹的名字必须是temp");
         }
 
+        await this.config.folderReader.createDir(this.config.tempDir);
         await this.config.folderReader.cleanDirContents(this.config.tempDir);
 
         // 获得每个文件相对于基本目录的相对地址
@@ -191,16 +197,52 @@ class Scripts {
      * @returns 打包后的文件路径
      */
     public async pack(): Promise<string> {
-        // webpack打包
-        const compiler = webpack(getWebpackConfig({
-            entry: this.config.entry,
-            dist: path.parse(this.config.output).dir,
-            filename: fileName(this.config.output),
-            mode: "production"
-        }));
-
         // 由于ts对于rootDir的要求，需要临时写入tsconfig.json
         await this.writeTSConfig();
+
+        try {
+            const entry = path.resolve(this.config.tempDir, path.parse(this.config.entry).name + ".ts").replace(/\\/g, path.sep);
+            const { stdout, stderr } = await exec(`tsc "${entry}"`);
+            console.log('stdout:', stdout);
+            console.error('stderr:', stderr);
+        } catch (error) {
+            throw new Error('tsc编译失败: ' + error);
+        }
+
+        // 替换所有的require语句
+        const filePaths = (await this.config.folderReader.getFilePaths(this.config.tempDir))
+            .filter(p => p.endsWith(".js"));
+        await this.addExtensions(filePaths);
+
+        // webpack打包
+        const isClient = path.basename(this.config.tempDir) === "client";
+        const webpackConfig = getWebpackConfig({
+            entry: path.resolve(this.config.tempDir, path.parse(this.config.entry).name + ".js"),
+            dist: path.parse(this.config.output).dir,
+            filename: fileName(this.config.output),
+            mode: "production",
+            ...(isClient ? { libraryTarget: "module" } : {})
+        }, {
+            optimization: {
+                minimize: false,
+                minimizer: [],
+            },
+            ...(isClient ? {
+                experiments: {
+                    outputModule: true,
+                },
+                output: {
+                    chunkFormat: 'module',
+                    path: path.parse(this.config.output).dir,
+                    filename: fileName(this.config.output),
+                    libraryTarget: "module",
+                }
+            }: {})
+        });
+
+        console.log("Webpack config:", webpackConfig);
+
+        const compiler = webpack(webpackConfig);
 
         return new Promise<string>((resolve, reject) => {
             compiler.run((err, stats) => {
@@ -221,7 +263,6 @@ class Scripts {
             "compilerOptions": {
                 "target": "ESNext",
                 "module": "commonjs",
-                "outDir": "./dist",
                 "strict": true,
                 "esModuleInterop": true,
                 "skipLibCheck": true,
@@ -229,9 +270,25 @@ class Scripts {
                 "moduleResolution": "node",
                 "baseUrl": "./",
                 "rootDir": "./",
-            }
+                "outDir": "./",
+            },
+            "include": [
+                "./**/*.ts"
+            ],
+            "exclude": [
+                "node_modules"
+            ]
         };
         return await this.config.folderReader.writeFile(path.resolve(this.config.tempDir, "tsconfig.json"), JSON.stringify(tsconfig, null, 4));
+    }
+    async addExtensions(filePaths: string[]) {
+        await Promise.all(filePaths.map(async p => {
+            const content = await this.config.folderReader.readFile(p);
+            const newContent = requireReplacer(content, JSReplacer);
+
+            console.log("Writing file:", p);
+            return await this.config.folderReader.writeFile(p, newContent);
+        }));
     }
     public async readDist(): Promise<Buffer> {
         return await this.config.folderReader.readRaw(path.resolve(this.config.output));

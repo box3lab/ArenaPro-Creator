@@ -49,7 +49,7 @@ export async function login(isShowInput: boolean = true) {
 }
 
 /**
- * 退出登陆，删除本地用户信息。
+ * 退出登录，删除本地用户信息。
  */
 export async function logout() {
     try {

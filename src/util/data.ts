@@ -68,8 +68,18 @@ function mergeObject<T extends Record<string, any>>(originalObj: DeepPartial<T>,
     return obj;
 }
 
+async function tasks<T>(fns: (() => Promise<T>)[], delay = 1000): Promise<T[]> {
+    const res: T[] = [];
+    for (const fn of fns) {
+        res.push(await fn());
+        await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+    return res;
+}
+
 export {
     insertString,
     concatString,
     mergeObject,
+    tasks,
 };
