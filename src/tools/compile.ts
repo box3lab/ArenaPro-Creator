@@ -18,9 +18,9 @@ function solveIfNotAbsolute(temp: string) {
 export async function buildNUpload() {
     showProgress("正在构建并上传", async (progress) => {
         try {
-            const arenaProFileConfig = await getPackageJson<PackageConfig["ArenaPro-File"]>("ArenaPro-File");
-            const arenaProMapConfig = await getPackageJson<PackageConfig["ArenaPro-Map"]>("ArenaPro-Map");
-            if (!arenaProFileConfig || !arenaProMapConfig || !arenaProFileConfig.typescript || !arenaProMapConfig.mapId) {
+            const arenaProFileConfig = await getPackageJson("file");
+            const arenaProMapConfig = await getPackageJson("map");
+            if (!arenaProFileConfig || !arenaProMapConfig || !arenaProFileConfig.typescript || !arenaProMapConfig.id) {
                 return;
             }
 
