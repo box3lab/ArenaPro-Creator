@@ -6,7 +6,7 @@ import { showErrorMessage } from "../util/vscode/message";
  * 请求选项配置，定义了获取内容列表的API请求参数。
  */
 const requestOptions = {
-    url: "auth/user", 
+    url: "auth/user",
 };
 
 /**
@@ -85,30 +85,9 @@ async function inputAuth(): Promise<boolean> {
 
     // 对用户输入进行验证，确保输入内容的安全性
     if (userInput) {
-        if (validateUserInput(userInput)) {
-            setUserAuth(userInput);
-            return true;
-        } else {
-            showErrorMessage("输入的账户Token格式不正确");
-            return false;
-        }
+        setUserAuth(userInput);
+        return true;
     }
     return false;
 }
 
-/**
- * 验证用户输入的Token是否合法
- * @param userInput 用户输入的内容
- * @returns 返回一个布尔值，表示用户输入是否合法
- */
-function validateUserInput(userInput: string): boolean {
-    // JWT格式至少需要包含两个点以分割三部分
-    if (userInput.split('.').length !== 3) {
-        return false;
-    }
-    // 简单验证每一部分是否Base64Url编码，注意Base64Url编码是Base64编码的URL安全版本，
-    // 它将 "+" 替换为 "-"，"/" 替换为 "_"，并且末尾可能有 "=" 用于填充。
-    // 这里只做基本验证，不深入校验Base64Url编码的有效性。
-    const base64UrlPattern = /^[A-Za-z0-9-_]+$/;
-    return userInput.split('.').every(part => base64UrlPattern.test(part));
-}

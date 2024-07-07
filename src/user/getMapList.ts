@@ -15,6 +15,7 @@ interface Item {
 
 // 扩展QuickPickItem接口以包含自定义的command字段
 interface ExtendedQuickPickItem extends vscode.QuickPickItem {
+    playHash: any;// 游玩端Hash
     editHash: string; // 编辑端Hash
 }
 
@@ -70,15 +71,16 @@ export default async function selectBox3Map() {
     try {
         const dataSource = await getBox3MapList();
         const selectedOption = await vscode.window.showQuickPick(dataSource, {
-            title: '请选择其中一个扩展地图',
+            title: '请选择一个扩展地图',
             matchOnDescription: true,
             canPickMany: false,
         });
 
         if (selectedOption) {
-            updatePackageJson('ArenaPro-Map', {
-                mapId: selectedOption.description,
-                editHash: selectedOption.editHash
+            updatePackageJson('map', {
+                id: selectedOption.description,
+                editHash: selectedOption.editHash,
+                playHash: selectedOption.playHash
             });
             vscode.window.showInformationMessage(`已链接扩展地图: ${selectedOption.label}， package.json 成功配置`);
         }

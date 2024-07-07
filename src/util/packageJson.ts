@@ -3,10 +3,9 @@ import * as fs from 'fs';
 import { promisify } from 'util';
 import path from 'path';
 import { showErrorMessage } from "../util/vscode/message";
-import { DeepPartial } from "src/types/util";
 const readFileAsync = promisify(fs.readFile);
 const writeFileAsync = promisify(fs.writeFile);
-
+const BASE_KEY = 'ArenaPro';
 /**
  * 检查给定的键是否合法。
  * @param key 要检查的键。
@@ -37,7 +36,7 @@ async function readJsonFile(filePath: string): Promise<any> {
 }
 
 /**
- * 更新 package.json 文件中的特定属性。
+ * 更新 package.json 文件中ArenaPro键下的特定属性。
  * @param key 要更新的属性键。
  * @param value 要更新的属性值。
  * @returns 返回一个 Promise，表示文件更新操作是否成功。
@@ -70,7 +69,7 @@ export async function updatePackageJson(key: string, value: any): Promise<string
 
     if (!fileContent) {
         try {
-            await writeFileAsync(filePath, JSON.stringify({ [key]: value }, null, 2));
+            await writeFileAsync(filePath, JSON.stringify({ BASE_KEY: { key: value } }, null, 2));
             return filePath;
         } catch (writeError) {
             showErrorMessage(`创建 package.json 时发生错误:${writeError}`);
@@ -78,7 +77,7 @@ export async function updatePackageJson(key: string, value: any): Promise<string
         }
     }
 
-    fileContent[key] = value;
+    fileContent[BASE_KEY][key] = value;
     const updatedContent = JSON.stringify(fileContent, null, 2);
     try {
         await writeFileAsync(filePath, updatedContent);
@@ -91,11 +90,11 @@ export async function updatePackageJson(key: string, value: any): Promise<string
 
 
 /**
- * 读取 package.json 文件中的特定属性。
+ * 读取 package.json 文件中ArenaPro键下的特定属性。
  * @param key 要更新的属性键。
  * @returns 返回一个 Promise，表示key的值。
  */
-export async function getPackageJson<T = Record<string, any>>(key: string): Promise<DeepPartial<T> | void> {
+export async function getPackageJson(key: string): Promise<Record<string, any> | void> {
     if (!vscode.workspace.workspaceFolders || vscode.workspace.workspaceFolders.length === 0) {
         showErrorMessage('请在工作区中打开至少一个文件夹。');
         return;
@@ -116,7 +115,7 @@ export async function getPackageJson<T = Record<string, any>>(key: string): Prom
         return;
     }
     if (fileContent) {
-        return fileContent[key];
+        return fileContent[BASE_KEY][key];
     }
 }
 
