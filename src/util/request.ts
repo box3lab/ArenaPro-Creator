@@ -90,7 +90,7 @@ export async function Box3Post(prop: {
     data: any,
     headers?: Record<string, any>
 }): Promise<Record<string, any>> {
-    const pkg = await getPackageJson<PackageConfig["map"]>("map");
+    const pkg = await getPackageJson<PackageConfig["file"]>("file");
     const url = pkg && pkg.dev ? stagingUrl : prodUrl;
 
     prop.headers = await setHeader(prop.headers ?? {});
@@ -107,7 +107,7 @@ export async function Box3Get(prop: {
     url: string,
     headers?: Record<string, any>
 }): Promise<Record<string, any>> {
-    const pkg = await getPackageJson<PackageConfig["map"]>("map");
+    const pkg = await getPackageJson<PackageConfig["file"]>("file");
     const url = pkg && pkg.dev ? stagingUrl : prodUrl;
 
     prop.headers = await setHeader(prop.headers ?? {});

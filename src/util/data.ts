@@ -1,3 +1,4 @@
+import { exec } from "child_process";
 import { DeepPartial } from "src/types/util";
 
 /**
@@ -77,9 +78,35 @@ async function tasks<T>(fns: (() => Promise<T>)[], delay = 1000): Promise<T[]> {
     return res;
 }
 
+async function isInstalledInNpm(name: string, cwd?: string): Promise<boolean> {
+    return new Promise<boolean>((resolve) => {
+        exec(`npm list ${name}`, {
+            cwd,
+        }, (_, stdout) => {
+            if (stdout.includes(name)) {
+                resolve(true);
+            } else {
+                resolve(false);
+            }
+        });
+    });
+}
+async function npmInstall(name: string, cwd?: string): Promise<void> {
+    return new Promise<void>((resolve) => {
+        exec(`npm install ${name}`, {
+            cwd,
+        }, (_, stdout) => {
+            console.log(stdout);
+            resolve();
+        });
+    });
+}
+
 export {
     insertString,
     concatString,
     mergeObject,
     tasks,
+    isInstalledInNpm,
+    npmInstall,
 };

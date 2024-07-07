@@ -1,10 +1,11 @@
 import { PackageScriptsConfig, ScriptsConfig } from "../types/translate";
 import { fileName, forEachFile } from "../util/fs";
 import { getWebpackConfig } from "./webpack.config";
+import { isInstalledInNpm } from "../util/data";
+import { showProgress } from "../util/vscode/message";
 
 import { promisify } from 'util';
-import { exec as execCallback } from 'child_process';
-import webpack from "webpack";
+import { exec as execCallback, spawn } from 'child_process';
 import path from "path";
 import fs from "fs/promises";
 
@@ -234,8 +235,7 @@ class Scripts {
             ...(isClient ? { libraryTarget: "module" } : {})
         }, {
             optimization: {
-                minimize: false,
-                minimizer: [],
+                minimize: true,
             },
             ...(isClient ? {
                 experiments: {
@@ -247,24 +247,43 @@ class Scripts {
                     filename: fileName(this.config.output),
                     libraryTarget: "module",
                 }
-            }: {})
+            } : {})
         });
 
         console.log("Webpack config:", webpackConfig);
 
-        const compiler = webpack(webpackConfig);
+        // 由于TerserPlugin的问题，需要使用webpack-cli
+        await this.config.folderReader.writeFile(
+            path.resolve(this.config.tempDir, "webpack.config.js"),
+            this.configToString(webpackConfig as any)
+        );
+        await this.config.folderReader.createDir(path.resolve(this.config.tempDir, "dist"));
 
-        return new Promise<string>((resolve, reject) => {
-            compiler.run((err, stats) => {
-                if (err) {
-                    reject(err);
+        return await this.webpackProcess();
+    }
+    async webpackProcess() {
+        return new Promise<string>(async (resolve, reject) => {
+            showProgress("正在运行Webpack", async (progress) => {
+                if (!await isInstalledInNpm("webpack-cli", this.config.tempDir)) {
+                    console.log("Installing webpack-cli");
+                    progress.report({ message: "正在安装Webpack-cli" });
+                    await exec("npm install -D webpack-cli", {
+                        cwd: this.config.tempDir,
+                    });
                 }
-                if (!stats || stats.hasErrors()) {
-                    reject((stats || "").toString({
-                        colors: true,
-                    }));
-                }
-                resolve(path.resolve(this.config.output));
+
+                progress.report({ message: "正在运行Webpack" });
+                const webpackProcess = spawn('npx', ['webpack', '--config', path.resolve(this.config.tempDir, "webpack.config.js")], { shell: true, cwd: this.config.tempDir });
+                webpackProcess.stdout.on('data', (data) => {
+                    console.log(`stdout: ${data}`);
+                });
+                webpackProcess.stderr.on('data', (data) => {
+                    console.error(`stderr: ${data}`);
+                });
+                webpackProcess.on('close', (code) => {
+                    console.log(`child process exited with code ${code}`);
+                    resolve(path.resolve(this.config.output));
+                });
             });
         });
     }
@@ -302,6 +321,20 @@ class Scripts {
     }
     public async readDist(): Promise<Buffer> {
         return await this.config.folderReader.readRaw(path.resolve(this.config.output));
+    }
+
+    /**
+     * @todo 重构
+     */
+    configToString(config: Record<string, Object | number | string | any[] | RegExp>): string {
+        const head = "module.exports =";
+        const body = JSON.stringify(config, (key, value) => {
+            if (value instanceof RegExp) {
+                return value.toString();
+            }
+            return value;
+        }, 4);
+        return head + body + ";\n";
     }
 }
 
