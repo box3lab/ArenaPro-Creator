@@ -2,10 +2,9 @@ import * as vscode from "vscode";
 import { getPackageJson } from '../util/packageJson';
 import { auth } from "../util/request";
 import { showErrorMessage } from "../util/vscode/message";
-import { PackageConfig } from "src/types/config";
 
 export default function box3MapView() {
-    getPackageJson<PackageConfig["ArenaPro-Map"]>('ArenaPro-Map')
+    getPackageJson('map')
         .then((packageJson) => {
             if (packageJson?.editHash && auth && packageJson?.editHash.length > 0) {
                 const editHash = encodeHTML(packageJson.editHash);

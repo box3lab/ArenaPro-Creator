@@ -55,7 +55,7 @@
       },
       {
         "command": "ap.userCenterTool.upload",
-        "title": "upload",
+        "title": "%ap.language.menus.buildNUpload%",
         "category": "ArenaPro"
       }
     ],
@@ -68,8 +68,8 @@
     "menus": {
       "ArenaPro": [
         {
-          "command": "ap.code.mapConfigureSteer",
-          "title": "mapConfigureSteer",
+          "command": "ap.userCenterTool.upload",
+          "title": "%ap.language.menus.buildNUpload%",
           "group": "navigation@1"
         }
       ],
