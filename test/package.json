@@ -10,8 +10,12 @@
         },
         "map": {
             "id": "100002689",
+<<<<<<< HEAD
             "editHash": "5aca9a1e983aa52f88b5",
             "playHash": "2ecf97124cbbe4e8f1c1"
+=======
+            "editHash": "5aca9a1e983aa52f88b5"
+>>>>>>> b96d4fcff56792825f75914c747c41a76785ac78
         }
     },
     "devDependencies": {

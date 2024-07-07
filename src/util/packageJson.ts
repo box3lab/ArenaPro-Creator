@@ -69,7 +69,11 @@ export async function updatePackageJson(key: string, value: any): Promise<string
 
     if (!fileContent) {
         try {
+<<<<<<< HEAD
             await writeFileAsync(filePath, JSON.stringify({ BASE_KEY: { key: value } }, null, 4));
+=======
+            await writeFileAsync(filePath, JSON.stringify({ BASE_KEY: { key: value } }, null, 2));
+>>>>>>> b96d4fcff56792825f75914c747c41a76785ac78
             return filePath;
         } catch (writeError) {
             showErrorMessage(`创建 package.json 时发生错误:${writeError}`);
@@ -78,7 +82,11 @@ export async function updatePackageJson(key: string, value: any): Promise<string
     }
 
     fileContent[BASE_KEY][key] = value;
+<<<<<<< HEAD
     const updatedContent = JSON.stringify(fileContent, null, 4);
+=======
+    const updatedContent = JSON.stringify(fileContent, null, 2);
+>>>>>>> b96d4fcff56792825f75914c747c41a76785ac78
     try {
         await writeFileAsync(filePath, updatedContent);
         return filePath;
