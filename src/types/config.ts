@@ -12,6 +12,7 @@ export type PackageConfig = Record<string, any> & {
     "ArenaPro-Map": {
         "mapId": string;
         "editHash": string;
+        "dev"?: boolean;
     };
 };
 

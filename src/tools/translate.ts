@@ -7,7 +7,6 @@ import { exec as execCallback } from 'child_process';
 import webpack from "webpack";
 import path from "path";
 import fs from "fs/promises";
-import TerserPlugin from "terser-webpack-plugin";
 
 const exec = promisify(execCallback);
 
