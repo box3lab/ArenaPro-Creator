@@ -3,8 +3,10 @@ import axios from 'axios';
 import * as vscode from "vscode";
 import { login } from "../user/accountsLogin";
 import { getPackageJson } from '../util/packageJson';
+import { PackageConfig } from 'src/types/config';
 // 定义一个URL字符串，用于指定API的地址。这个地址是用于扩展与后端服务通信的。
-let url: string = 'https://staging-code-api-pc.dao3.fun/';
+let stagingUrl: string = 'https://staging-code-api-pc.dao3.fun/';
+let prodUrl: string = 'https://code-api-pc.dao3.fun/';
 
 // 导出一个变量，用于存储VS Code扩展的上下文。这在扩展的生命周期中可能被设置和访问。
 export let vscodeExtensionContext: vscode.ExtensionContext;
@@ -88,6 +90,9 @@ export async function Box3Post(prop: {
     data: any,
     headers?: Record<string, any>
 }): Promise<Record<string, any>> {
+    const pkg = await getPackageJson<PackageConfig["map"]>("map");
+    const url = pkg && pkg.dev ? stagingUrl : prodUrl;
+
     prop.headers = await setHeader(prop.headers ?? {});
     return (await axios.post(url + prop.url, prop.data, { headers: prop.headers })).data;
 };
@@ -102,6 +107,9 @@ export async function Box3Get(prop: {
     url: string,
     headers?: Record<string, any>
 }): Promise<Record<string, any>> {
+    const pkg = await getPackageJson<PackageConfig["map"]>("map");
+    const url = pkg && pkg.dev ? stagingUrl : prodUrl;
+
     prop.headers = await setHeader(prop.headers ?? {});
     return (await axios.get(url + prop.url, { headers: prop.headers })).data;
 };

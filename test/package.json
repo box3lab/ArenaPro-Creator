@@ -11,7 +11,8 @@
         "map": {
             "id": "100002689",
             "editHash": "5aca9a1e983aa52f88b5",
-            "playHash": "2ecf97124cbbe4e8f1c1"
+            "playHash": "2ecf97124cbbe4e8f1c1",
+            "dev": true
         }
     },
     "devDependencies": {

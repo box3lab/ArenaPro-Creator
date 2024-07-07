@@ -1,7 +1,7 @@
 import { DeepPartial } from "./util";
 
 export type PackageConfig = Record<string, any> & {
-    "ArenaPro-File": {
+    "file": {
         "typescript": {
             "temp": string;
             "server": string;
@@ -9,9 +9,10 @@ export type PackageConfig = Record<string, any> & {
         };
         "userAgent": string;
     };
-    "ArenaPro-Map": {
+    "map": {
         "mapId": string;
         "editHash": string;
+        "playHash": string;
         "dev"?: boolean;
     };
 };

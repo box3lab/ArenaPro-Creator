@@ -99,6 +99,17 @@ function resolveConflict(paths: string[]): Map<string, string> {
  * - 编译后补丁
  * 1. 修补所有的require语句
  */
+/**
+ * @class
+ * @classdesc 用于编译和打包ts文件
+ * @param {ScriptsConfig} config 配置
+ * @example
+ * const scripts = Scripts.createScripts({
+ *    temp: "./temp",
+ *    server: "./server",
+ *    client: "./client",
+ * });
+ */
 class Scripts {
     static createScripts(config: PackageScriptsConfig) {
         const folderReader = FolderReader.getInstance();
