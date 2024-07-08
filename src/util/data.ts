@@ -101,6 +101,29 @@ async function npmInstall(name: string, cwd?: string): Promise<void> {
         });
     });
 }
+async function parseJSON<T, U>(json: string, defaultValue: U): Promise<T | U> {
+    try {
+        return JSON.parse(json);
+    } catch (e) {
+        return defaultValue;
+    }
+}
+
+function tryRun<T, U>(fn: () => Promise<T>, defaultValue: U): () => Promise<T | U>;
+function tryRun<T, U>(fn: () => Promise<T>, defaultValue: (e: Error) => U): () => Promise<T | U>;
+function tryRun<T, U>(fn: () => Promise<T>, defaultValue: U | ((e: Error) => U)): () => Promise<T | U> {
+    return async () => {
+        try {
+            return await fn();
+        } catch (e: any) {
+            if (typeof defaultValue === 'function') {
+                return (defaultValue as Function)(e as Error);
+            } else {
+                return defaultValue;
+            }
+        }
+    };
+}
 
 export {
     insertString,
@@ -109,4 +132,6 @@ export {
     tasks,
     isInstalledInNpm,
     npmInstall,
+    parseJSON,
+    tryRun,
 };

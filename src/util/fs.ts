@@ -32,6 +32,19 @@ async function readFile(filePath: string): Promise<string> {
     return await fs.readFile(filePath, "utf-8");
 }
 
+async function createFile(filePath: string): Promise<void> {
+    return await fs.writeFile(filePath, "");
+}
+
+async function isFileExists(filePath: string): Promise<boolean> {
+    try {
+        await fs.access(filePath);
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
+
 async function writeFile(filePath: string, data: string): Promise<void> {
     return await fs.writeFile(filePath, data);
 }
@@ -60,6 +73,38 @@ function fileName(filePath: string): string {
     return path.basename(filePath);
 }
 
+const ReadMode = {
+    READ: 0x1,
+    CREATE: 0x2,
+    CREATE_DIR: 0x4,
+};
+
+async function read(file: string, config: {
+    mode: typeof ReadMode[keyof typeof ReadMode],
+}): Promise<string | null> {
+    const { mode } = config;
+
+    // 如果模式包含 CREATE，处理文件创建逻辑
+    if (mode & ReadMode.CREATE) {
+        // 如果还需要创建目录，先创建目录
+        if (mode & ReadMode.CREATE_DIR) {
+            await createDirIfNotExists(path.dirname(file));
+        }
+        // 如果文件不存在，创建文件
+        if (!await isFileExists(file)) {
+            await createFile(file);
+        }
+    }
+
+    // 如果模式包含 READ，直接读取文件
+    if (mode & ReadMode.READ) {
+        return await readFile(file);
+    }
+
+    // 如果既不是 READ 也不是 CREATE 模式，返回null
+    return null;
+}
+
 export {
     forEachFile,
     copyFile,
@@ -68,4 +113,7 @@ export {
     fileName,
     createDirAndWriteFile,
     createDirIfNotExists,
+    isFileExists,
+    read,
+    ReadMode
 };
