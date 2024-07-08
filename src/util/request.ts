@@ -17,6 +17,9 @@ export let userData: Record<string, any> = {};
 // 导出一个授权令牌变量，这个令牌用于授权访问受保护的资源。
 export let auth: string = "";
 
+//UA设置默认值
+const DEFAULT_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0';
+
 /**
  * 设置VS Code扩展的上下文。
  * 这个函数被设计为在扩展激活时被调用，以便存储当前的扩展上下文。
@@ -73,7 +76,8 @@ async function setHeader(headers: Record<string, any>) {
     headers["Authorization"] = auth;
     // 设置User-Agent头部，模拟浏览器发送请求，以避免一些服务器对非浏览器请求的限制。
     const ua = await getPackageJson("userAgent");
-    headers["User-Agent"] = ua || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0';
+    headers["User-Agent"] = ua ?? DEFAULT_USER_AGENT;
+    headers["X-Dao-Ua"] = ua ?? DEFAULT_USER_AGENT; 
     return headers;
 }
 

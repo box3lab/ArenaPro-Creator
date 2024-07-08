@@ -17,6 +17,26 @@ export type PackageConfig = Record<string, any> & {
     };
 };
 
+/**
+ * 初始化配置对象。
+ * 
+ * 此对象用于配置项目的文件组织结构和一些关键标识信息。
+ */
+export const initializeConfig: PackageConfig = {
+    "file": {
+        "typescript": {
+            "temp": "./temp",
+            "server": "./server",
+            "client": "./client"
+        },
+        "userAgent": "",
+    },
+    "map": {
+        "id": "",
+        "editHash": "",
+        "playHash": ""
+    }
+};
 export type UserPackageConfig = DeepPartial<PackageConfig>;
 
 

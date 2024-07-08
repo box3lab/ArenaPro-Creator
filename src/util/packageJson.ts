@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import { promisify } from 'util';
 import path from 'path';
 import { showErrorMessage } from "../util/vscode/message";
+import { initializeConfig } from '../types/config';
 const readFileAsync = promisify(fs.readFile);
 const writeFileAsync = promisify(fs.writeFile);
 const BASE_KEY = 'ArenaPro';
@@ -69,16 +70,18 @@ export async function updatePackageJson(key: string, value: any): Promise<string
 
     if (!fileContent) {
         try {
-            await writeFileAsync(filePath, JSON.stringify({ BASE_KEY: { key: value } }, null, 4));
+            await writeFileAsync(filePath, JSON.stringify({ [BASE_KEY]: initializeConfig }, null, 2));
             return filePath;
         } catch (writeError) {
             showErrorMessage(`创建 package.json 时发生错误:${writeError}`);
             return;
         }
     }
-
+    if (!fileContent[BASE_KEY]) {
+        fileContent[BASE_KEY] = initializeConfig;
+    }
     fileContent[BASE_KEY][key] = value;
-    const updatedContent = JSON.stringify(fileContent, null, 4);
+    const updatedContent = JSON.stringify(fileContent, null, 2);
     try {
         await writeFileAsync(filePath, updatedContent);
         return filePath;
@@ -115,7 +118,11 @@ export async function getPackageJson<T = any>(key: string): Promise<T | void> {
         return;
     }
     if (fileContent) {
-        return fileContent[BASE_KEY][key];
+        try {
+            return fileContent[BASE_KEY][key];
+        } catch (err) {
+            return;
+        }
     }
 }
 
