@@ -36,6 +36,19 @@ async function writeFile(filePath: string, data: string): Promise<void> {
     return await fs.writeFile(filePath, data);
 }
 
+async function createDirAndWriteFile(filePath: string, data: string): Promise<void> {
+    await fs.mkdir(path.dirname(filePath), { recursive: true });
+    return await writeFile(filePath, data);
+}
+
+async function createDirIfNotExists(dirPath: string): Promise<void> {
+    try {
+        await fs.access(dirPath);
+    } catch (e) {
+        await fs.mkdir(dirPath, { recursive: true });
+    }
+}
+
 async function updateFile(filePath: string, cb: (data: string) => string | Promise<string>): Promise<string> {
     const data = await readFile(filePath);
     const newData = await cb(data);
@@ -52,5 +65,7 @@ export {
     copyFile,
     writeFile,
     updateFile,
-    fileName
+    fileName,
+    createDirAndWriteFile,
+    createDirIfNotExists,
 };

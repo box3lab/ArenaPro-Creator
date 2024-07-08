@@ -3,5 +3,6 @@
     "ap.language.walkthroughs.description": "神奇代码岛是一个3D多人联机的青少年编程创作平台，有趣的创造和探索将从这里开始；",
     "ap.language.walkthroughs.login.title": "登录神岛账户",
     "ap.language.walkthroughs.login.description": "登录后享受更多便利，如：地图运行，代码同步...\n[打开ArenaPro管理器](command:ap.userCenterTool.showBar)",
-    "ap.language.menus.buildNUpload": "构建->上传"
+    "ap.language.menus.buildNUpload": "构建->上传",
+    "ap.language.menus.createProject": "新建Arena项目"
 }
