@@ -1,9 +1,9 @@
 {
   "name": "box3arenapro",
-  "icon": "src/image/icon.png",
+  "icon": "image/icon.png",
   "displayName": "ArenaPro",
   "publisher": "神岛实验室",
-  "description": "通过VSCode的协同开发功能，能够无缝融入神奇代码岛平台，尽享高效协同的编程体验。融入了图形化节点编程，使得数据传输通道的构建变得直观且高效。这种创新的技术融合，将助力我们打造更加流畅、智能的数据传输生态。",
+  "description": "神岛·VSCode互联：重塑开发，共创未来",
   "keywords": [
     "box3",
     "dao3",
@@ -28,31 +28,6 @@
   "contributes": {
     "title": "神岛ArenaPro编辑器",
     "commands": [
-      {
-        "command": "ap.code.uploadFileToServer",
-        "title": "uploadFileToServer",
-        "category": "ArenaPro"
-      },
-      {
-        "command": "ap.code.uploadFileToClient",
-        "title": "uploadFileToClient",
-        "category": "ArenaPro"
-      },
-      {
-        "command": "ap.code.packFileToServer",
-        "title": "packFileToServer",
-        "category": "ArenaPro"
-      },
-      {
-        "command": "ap.code.packFileToClient",
-        "title": "packFileToClient",
-        "category": "ArenaPro"
-      },
-      {
-        "command": "ap.code.mapConfigureSteer",
-        "title": "mapConfigureSteer",
-        "category": "ArenaPro"
-      },
       {
         "command": "ap.userCenterTool.upload",
         "title": "%ap.language.menus.buildNUpload%",
@@ -134,6 +109,6 @@
     "axios": "^1.7.2",
     "form-data": "^4.0.0",
     "uglify-js": "^3.18.0",
-    "vscode": "^1.1.37"
+    "@types/vscode": "^1.1.37"
   }
 }

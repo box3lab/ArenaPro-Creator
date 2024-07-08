@@ -1,6 +1,6 @@
 
 import axios from 'axios';
-import * as vscode from "vscode";
+import * as vscode from "vscode"; 
 import { login } from "../user/accountsLogin";
 import { getPackageJson } from '../util/packageJson';
 import { PackageConfig } from 'src/types/config';
