@@ -22,7 +22,8 @@
   ],
   "activationEvents": [
     "onLanguage:javascript",
-    "onLanguage:typescript"
+    "onLanguage:typescript",
+    "onLanguage:json"
   ],
   "main": "./dist/extension.js",
   "contributes": {
@@ -86,6 +87,14 @@
             }
           }
         ]
+      }
+    ],
+    "jsonValidation": [
+      {
+        "fileMatch": [
+          "/package.json"
+        ],
+        "url": "./src/package-schema.json"
       }
     ]
   },

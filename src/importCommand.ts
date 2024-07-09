@@ -6,6 +6,7 @@ import { login, logout } from './user/accountsLogin';
 import box3MapView from './user/mapWebview';
 import { buildNUpload } from './tools/compile';
 import { createSkeleton } from './tools/skeleton';
+import { activate as jsonProvier } from './tools/json/provider';
 
 export {
     updatePackageJson,
@@ -17,4 +18,5 @@ export {
     box3MapView,
     buildNUpload,
     createSkeleton,
+    jsonProvier
 };

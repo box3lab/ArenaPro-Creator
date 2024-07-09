@@ -35,6 +35,9 @@ export function activate(context: vscode.ExtensionContext) {
 
     // 注册文件资源管理器右键菜单的“创建项目”命令
     context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.createProject", box3Command.createSkeleton));
+
+    // 注册json schema提供者
+    box3Command.jsonProvier(context);
 }
 /**
  * 扩展停用函数。
