@@ -14,11 +14,6 @@ const requestOptions = {
  * @returns 返回承诺，解析为数据项数组。
  */
 export async function login(isShowInput: boolean = true) {
-    if (isShowInput) {
-        if (auth) {
-            return;
-        }
-    }
     try {
         if (isShowInput) {
             if (!await inputAuth()) {

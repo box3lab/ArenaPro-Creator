@@ -1,9 +1,10 @@
 
 import axios from 'axios';
-import * as vscode from "vscode"; 
+import * as vscode from "vscode";
 import { login } from "../user/accountsLogin";
 import { getPackageJson } from '../util/packageJson';
 import { PackageConfig } from 'src/types/config';
+import { showErrorMessage } from "../util/vscode/message";
 // 定义一个URL字符串，用于指定API的地址。这个地址是用于扩展与后端服务通信的。
 let stagingUrl: string = 'https://staging-code-api-pc.dao3.fun/';
 let prodUrl: string = 'https://code-api-pc.dao3.fun/';
@@ -16,9 +17,6 @@ export let userData: Record<string, any> = {};
 
 // 导出一个授权令牌变量，这个令牌用于授权访问受保护的资源。
 export let auth: string = "";
-
-//UA设置默认值
-const DEFAULT_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0';
 
 /**
  * 设置VS Code扩展的上下文。
@@ -75,10 +73,13 @@ async function setHeader(headers: Record<string, any>) {
     // 设置Authorization头部，用于身份验证。这里的auth变量应事先定义并包含有效的认证信息。
     headers["Authorization"] = auth;
     // 设置User-Agent头部，模拟浏览器发送请求，以避免一些服务器对非浏览器请求的限制。
-    const ua = await getPackageJson("userAgent");
-    headers["User-Agent"] = ua ?? DEFAULT_USER_AGENT;
-    headers["X-Dao-Ua"] = ua ?? DEFAULT_USER_AGENT; 
-    return headers;
+    const ua = await getPackageJson<PackageConfig["file"]>("file");
+    if (ua && ua.userAgent) {
+        headers["User-Agent"] = ua.userAgent;
+        headers["X-Dao-Ua"] = ua.userAgent;
+        return headers;
+    }
+    return;
 }
 
 /**
@@ -98,6 +99,10 @@ export async function Box3Post(prop: {
     const url = pkg && pkg.dev ? stagingUrl : prodUrl;
 
     prop.headers = await setHeader(prop.headers ?? {});
+    if (!prop.headers) {
+        showErrorMessage('缺少User-Agent配置。');
+        return {};
+    }
     return (await axios.post(url + prop.url, prop.data, { headers: prop.headers })).data;
 };
 /**
@@ -115,6 +120,10 @@ export async function Box3Get(prop: {
     const url = pkg && pkg.dev ? stagingUrl : prodUrl;
 
     prop.headers = await setHeader(prop.headers ?? {});
+    if (!prop.headers) {
+        showErrorMessage('缺少User-Agent配置。');
+        return {};
+    }
     return (await axios.get(url + prop.url, { headers: prop.headers })).data;
 };
 
