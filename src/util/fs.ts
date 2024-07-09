@@ -32,6 +32,10 @@ async function readFile(filePath: string): Promise<string> {
     return await fs.readFile(filePath, "utf-8");
 }
 
+async function readRawFile(filePath: string): Promise<Buffer> {
+    return await fs.readFile(filePath);
+}
+
 async function createFile(filePath: string): Promise<void> {
     return await fs.writeFile(filePath, "");
 }
@@ -69,6 +73,23 @@ async function updateFile(filePath: string, cb: (data: string) => string | Promi
     return newData;
 }
 
+async function isFolderEmpty(dirPath: string, except?: (RegExp | string)[]): Promise<boolean> {
+    const files = await fs.readdir(dirPath);
+    for (const file of files) {
+        if (except && except.some(e => {
+            if (e instanceof RegExp) {
+                return e.test(file);
+            } else {
+                return e === file;
+            }
+        })) {
+            continue;
+        }
+        return false;
+    }
+    return true;
+}
+
 function fileName(filePath: string): string {
     return path.basename(filePath);
 }
@@ -81,7 +102,8 @@ const ReadMode = {
 
 async function read(file: string, config: {
     mode: typeof ReadMode[keyof typeof ReadMode],
-}): Promise<string | null> {
+    raw?: boolean
+}): Promise<string | Buffer | null> {
     const { mode } = config;
 
     // 如果模式包含 CREATE，处理文件创建逻辑
@@ -98,7 +120,7 @@ async function read(file: string, config: {
 
     // 如果模式包含 READ，直接读取文件
     if (mode & ReadMode.READ) {
-        return await readFile(file);
+        return await (config.raw ? readRawFile(file) : readFile(file));
     }
 
     // 如果既不是 READ 也不是 CREATE 模式，返回null
@@ -114,6 +136,7 @@ export {
     createDirAndWriteFile,
     createDirIfNotExists,
     isFileExists,
+    isFolderEmpty,
     read,
     ReadMode
 };

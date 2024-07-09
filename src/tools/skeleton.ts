@@ -1,5 +1,5 @@
 import path from "path";
-import { createDirAndWriteFile, createDirIfNotExists } from "../util/fs";
+import { createDirAndWriteFile, createDirIfNotExists, isFolderEmpty } from "../util/fs";
 import { showWarningMessage } from "../util/vscode/message";
 import * as vscode from "vscode";
 
@@ -11,7 +11,7 @@ enum FileType {
 const Skeleton: {
     type: FileType,
     path: string,
-    defaultContent?: string,
+    defaultContent?: string | ((context: vscode.ExtensionContext) => Thenable<string> | Promise<string>),
 }[] = [
         {
             type: FileType.File,
@@ -35,17 +35,37 @@ const Skeleton: {
         },
         {
             type: FileType.File,
+            path: "./server/GameAPI.d.ts",
+            defaultContent: (context) => vscode.workspace.fs.readFile(vscode.Uri.file(
+                context.asAbsolutePath("src/static/GameAPI.d.ts")
+            )).then(data => data.toString()),
+        },
+        {
+            type: FileType.File,
             path: "./client/clientIndex.ts",
         },
+        {
+            type: FileType.File,
+            path: "./client/ClientAPI.d.ts",
+            defaultContent: (context) => vscode.workspace.fs.readFile(vscode.Uri.file(
+                context.asAbsolutePath("src/static/ClientAPI.d.ts")
+            )).then(data => data.toString()),
+        },
+        {
+            type: FileType.File,
+            path: "./.gitignore",
+            defaultContent: `out\ndist\ncache\nnode_modules\ntemp`
+        }
     ];
 
-export async function skeleton(basepath: string) {
+export async function skeleton(context: vscode.ExtensionContext, basepath: string) {
     const tasks = [];
     for (const item of Skeleton) {
         const { type, path: p, defaultContent } = item;
         if (type === FileType.File) {
             const filePath = path.resolve(basepath, p);
-            tasks.push(createDirAndWriteFile(filePath, defaultContent || ""));
+            const value = typeof defaultContent === "function" ? await defaultContent(context) : defaultContent;
+            tasks.push(createDirAndWriteFile(filePath, value || ""));
         } else if (type === FileType.Folder) {
             tasks.push(createDirIfNotExists(path.resolve(basepath, p)));
         }
@@ -53,13 +73,19 @@ export async function skeleton(basepath: string) {
     return await Promise.all(tasks);
 }
 
-export async function createSkeleton(filepath: vscode.Uri) {
+export async function createSkeleton(context: vscode.ExtensionContext, filepath: vscode.Uri) {
     if (!filepath) {
         showWarningMessage("请至少打开一个文件夹");
         return;
     }
     const basepath = filepath.fsPath;
-    await skeleton(basepath);
+
+    if (!await isFolderEmpty(basepath, ["node_modules", "package.json"])) {
+        showWarningMessage("文件夹不为空");
+        return;
+    }
+
+    await skeleton(context, basepath);
     vscode.window.showInformationMessage("骨架创建完成: " + basepath);
 }
 
