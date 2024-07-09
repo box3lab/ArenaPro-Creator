@@ -16,29 +16,29 @@ interface ExtendedQuickPickItem extends vscode.QuickPickItem {
 // 工具条项目定义分离出来，便于管理和可能的扩展
 export const userCenterToolItems: ExtendedQuickPickItem[] = [
     {
-        label: "$(accounts-view-bar-icon) 登录账户",
+        label: "$(accounts-view-bar-icon) 登录神岛账户",
         description: "",
         command: "ap.userCenterTool.accountsLogin"
     },
-    { 
-        label: "$(tools) 项目初始化配置",
+    {
+        label: "$(tools) 地图链接配置",
         description: "",
         command: "ap.userCenterTool.mapTool"
     },
     {
-        label: "$(debug-alt) 打开创作端地图",
+        label: "$(debug-alt) 打开创作地图",
         description: "",
         command: "ap.userCenterTool.showMap"
     },
-    // {
-    //     label: "$(notebook) 插件帮助文档",
-    //     command: "chatjpt.userCenter"
-    // },
+    {
+        label: "$(notebook) 插件帮助文档",
+        command: "ap.userCenterTool.help"
+    },
     {
         label: "$(log-out) 退出登录",
         command: "ap.userCenterTool.accountsLogout"
     },
-    
+
 ];
 
 // 初始化状态栏项

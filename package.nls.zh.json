@@ -4,5 +4,6 @@
     "ap.language.walkthroughs.login.title": "登录神岛账户",
     "ap.language.walkthroughs.login.description": "登录后享受更多便利，如：地图运行，代码同步...\n[打开ArenaPro管理器](command:ap.userCenterTool.showBar)",
     "ap.language.menus.buildNUpload": "构建->上传",
-    "ap.language.menus.createProject": "新建Arena项目"
+    "ap.language.menus.createProject": "新建Arena项目",
+    "ap.language.activation": "激活ArenaPro插件"
 }

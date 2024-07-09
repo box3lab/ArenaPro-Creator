@@ -74,12 +74,10 @@ async function setHeader(headers: Record<string, any>) {
     headers["Authorization"] = auth;
     // 设置User-Agent头部，模拟浏览器发送请求，以避免一些服务器对非浏览器请求的限制。
     const ua = await getPackageJson<PackageConfig["file"]>("file");
-    if (ua && ua.userAgent) {
-        headers["User-Agent"] = ua.userAgent;
-        headers["X-Dao-Ua"] = ua.userAgent;
-        return headers;
-    }
-    return;
+    headers["User-Agent"] = ua?.userAgent || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0';
+    headers["X-Dao-Ua"] = ua?.userAgent || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0';
+    return headers;
+
 }
 
 /**
@@ -95,15 +93,11 @@ export async function Box3Post(prop: {
     data: any,
     headers?: Record<string, any>
 }): Promise<Record<string, any>> {
-    const pkg = await getPackageJson<PackageConfig["file"]>("file");
-    const url = pkg && pkg.dev ? stagingUrl : prodUrl;
+    // const pkg = await getPackageJson<PackageConfig["file"]>("file");
+    // const url = pkg && pkg.dev ? stagingUrl : prodUrl;
 
     prop.headers = await setHeader(prop.headers ?? {});
-    if (!prop.headers) {
-        showErrorMessage('缺少User-Agent配置。');
-        return {};
-    }
-    return (await axios.post(url + prop.url, prop.data, { headers: prop.headers })).data;
+    return (await axios.post(prodUrl + prop.url, prop.data, { headers: prop.headers })).data;
 };
 /**
  * 使用axios库发送一个GET请求。
@@ -116,15 +110,11 @@ export async function Box3Get(prop: {
     url: string,
     headers?: Record<string, any>
 }): Promise<Record<string, any>> {
-    const pkg = await getPackageJson<PackageConfig["file"]>("file");
-    const url = pkg && pkg.dev ? stagingUrl : prodUrl;
+    // const pkg = await getPackageJson<PackageConfig["file"]>("file");
+    // const url = pkg && pkg.dev ? stagingUrl : prodUrl;
 
     prop.headers = await setHeader(prop.headers ?? {});
-    if (!prop.headers) {
-        showErrorMessage('缺少User-Agent配置。');
-        return {};
-    }
-    return (await axios.get(url + prop.url, { headers: prop.headers })).data;
+    return (await axios.get(prodUrl + prop.url, { headers: prop.headers })).data;
 };
 
 /**

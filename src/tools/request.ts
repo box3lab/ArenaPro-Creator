@@ -51,9 +51,10 @@ class Client {
         console.log("file", fileContent.toString());
 
         return new Promise((resolve, reject) => {
+            
             console.log({
                 method: "post",
-                url: Client.BASE_URL_DEV + Client.Endpoints.update,
+                url: Client.BASE_URL + Client.Endpoints.update,
                 headers: {
                     'Authorization': auth,
                     'X-Dao-Ua': this.config.ua || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0'
@@ -63,7 +64,7 @@ class Client {
             });
             axios({
                 method: "post",
-                url: Client.BASE_URL_DEV + Client.Endpoints.update,
+                url: Client.BASE_URL + Client.Endpoints.update,
                 headers: {
                     'Authorization': auth,
                     'X-Dao-Ua': this.config.ua || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0'
