@@ -14,11 +14,6 @@ const requestOptions = {
  * @returns 返回承诺，解析为数据项数组。
  */
 export async function login(isShowInput: boolean = true) {
-    if (isShowInput) {
-        if (auth) {
-            return;
-        }
-    }
     try {
         if (isShowInput) {
             if (!await inputAuth()) {
@@ -72,7 +67,7 @@ function updateUIWithResponse(response?: Record<string, any>): void {
     } else {
         // 如果response不存在，则设置用户中心工具的颜色为默认状态的颜色，并更新标签为授权提示信息。
         userCenterTool.color = STATUS_BAR_COLOR;
-        userCenterToolItems[0].label = `$(accounts-view-bar-icon) 登录账户`;
+        userCenterToolItems[0].label = `$(accounts-view-bar-icon) 登录神岛账户`;
     }
 }
 

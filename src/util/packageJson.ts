@@ -6,8 +6,6 @@ import { showErrorMessage } from "../util/vscode/message";
 import { initializeConfig, PackageConfig } from '../types/config';
 import { read, ReadMode, writeFile } from "./fs";
 import { parseJSON, tryRun } from "./data";
-const readFileAsync = promisify(fs.readFile);
-const writeFileAsync = promisify(fs.writeFile);
 const BASE_KEY = 'ArenaPro';
 /**
  * 检查给定的键是否合法。
@@ -44,7 +42,7 @@ function getPackageJsonPath(): string | null {
         return null;
     }
     const workspaceFolder = vscode.workspace.workspaceFolders[0].uri.fsPath;
-    return path.join(workspaceFolder, 'package.json');
+    return path.join(workspaceFolder, 'dao3.config.json');
 }
 
 async function writeTo(filePath: string, content: Record<string, any>): Promise<Error | void> {
@@ -56,8 +54,8 @@ async function writeTo(filePath: string, content: Record<string, any>): Promise<
 }
 
 /**
- * 读取 package.json 文件中的 ArenaPro 键下的配置。
- * @returns 返回一个 Promise，表示读取 package.json 文件中的 ArenaPro 键下的配置。
+ * 读取 dao3.config.json 文件中的 ArenaPro 键下的配置。
+ * @returns 返回一个 Promise，表示读取 dao3.config.json 文件中的 ArenaPro 键下的配置。
  * 
  * 已包装键
  */
@@ -71,7 +69,7 @@ async function loadPackageJson(allowDefault: boolean = false): Promise<null | Pa
         (await writeTo(filePath, { [BASE_KEY]: initializeConfig })) instanceof Error
     ) {
         // 如果读取文件失败且写入文件失败，提示错误信息
-        showErrorMessage('创建 package.json 时发生错误: ' + fileContent.message);
+        showErrorMessage('创建 dao3.config.json 时发生错误: ' + fileContent.message);
         return allowDefault ? initializeConfig : null;
     }
 
@@ -86,9 +84,9 @@ async function loadPackageJson(allowDefault: boolean = false): Promise<null | Pa
 }
 
 /**
- * 写入 package.json 文件中的 ArenaPro 键下的配置。
+ * 写入 dao3.config.json 文件中的 ArenaPro 键下的配置。
  * @param content 要写入的配置。
- * @returns 返回一个 Promise，表示写入 package.json 文件中的 ArenaPro 键下的配置。
+ * @returns 返回一个 Promise，表示写入 dao3.config.json 文件中的 ArenaPro 键下的配置。
  * 
  * 已包装键
  */
@@ -98,7 +96,7 @@ async function writePackageJson(content: PackageConfig): Promise<Error | void> {
     
     const fileContent = await readJsonFile(filePath);
     if (fileContent instanceof Error) {
-        showErrorMessage('读取 package.json 时发生错误: ' + fileContent.message);
+        showErrorMessage('读取 dao3.config.json 时发生错误: ' + fileContent.message);
         return;
     }
 
@@ -108,13 +106,13 @@ async function writePackageJson(content: PackageConfig): Promise<Error | void> {
     };
     const wrote = await writeTo(filePath, updatedContent);
     if (wrote instanceof Error) {
-        showErrorMessage('写回 package.json 时发生错误: ' + wrote.message);
+        showErrorMessage('写回 dao3.config.json 时发生错误: ' + wrote.message);
         return;
     }
 }
 
 /**
- * 更新 package.json 文件中ArenaPro键下的特定属性。
+ * 更新 dao3.config.json 文件中ArenaPro键下的特定属性。
  * @param key 要更新的属性键。
  * @param value 要更新的属性值。
  * @returns 返回一个 Promise，表示文件更新操作是否成功。
@@ -135,7 +133,7 @@ export async function updatePackageJson(key: string, value: any): Promise<string
 
 
 /**
- * 读取 package.json 文件中ArenaPro键下的特定属性。
+ * 读取 dao3.config.json 文件中ArenaPro键下的特定属性。
  * @param key 要更新的属性键。
  * @returns 返回一个 Promise，表示key的值。
  */

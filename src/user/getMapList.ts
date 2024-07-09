@@ -50,6 +50,7 @@ async function getBox3MapList(): Promise<ExtendedQuickPickItem[]> {
      */
     if (!response || response.code !== 200) {
         showErrorMessage(`获取扩展地图失败: ${response?.code}`);
+        return [];
     }
     /**
      * 处理响应数据，映射物品到数据项格式，并转义HTML字符以防止XSS攻击。
@@ -72,8 +73,11 @@ export default async function selectBox3Map() {
     }
     try {
         const dataSource = await getBox3MapList();
+        if (!dataSource || !dataSource.length) {
+            return;
+        }
         const selectedOption = await vscode.window.showQuickPick(dataSource, {
-            title: '请选择一个扩展地图',
+            title: '链接你的扩展地图到本地项目',
             matchOnDescription: true,
             canPickMany: false,
         });
@@ -84,7 +88,7 @@ export default async function selectBox3Map() {
                 editHash: selectedOption.editHash,
                 playHash: selectedOption.playHash
             });
-            vscode.window.showInformationMessage(`已链接扩展地图: ${selectedOption.label}， package.json 成功配置`);
+            vscode.window.showInformationMessage(`已链接到扩展地图: ${selectedOption.label}，脚手架配置完毕`);
         }
     } catch (error) {
         // 处理可能的用户取消操作或其他异常

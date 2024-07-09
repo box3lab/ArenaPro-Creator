@@ -30,9 +30,6 @@
                         "userAgent": {
                             "type": "string"
                         },
-                        "dev": {
-                            "type": "boolean"
-                        },
                         "development": {
                             "type": "boolean"
                         }
@@ -57,8 +54,7 @@
                     },
                     "required": [
                         "id",
-                        "editHash",
-                        "playHash"
+                        "editHash"
                     ]
                 }
             }

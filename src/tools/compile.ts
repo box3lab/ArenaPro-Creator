@@ -14,14 +14,23 @@ function solveIfNotAbsolute(temp: string) {
     const packagePath = vscode.workspace.workspaceFolders![0].uri.fsPath;
     return path.isAbsolute(temp) ? temp : path.resolve(packagePath, temp);
 }
-
+/**
+ * 构建并上传代码。
+ * 此函数负责协调整个构建和上传过程，包括读取配置、准备脚本、打包代码和上传打包后的文件。
+ * 它使用了进度条来反馈过程中的状态。
+ */
 export async function buildNUpload() {
+    // 显示一个进度条，用于指示构建和上传的总体进度。
     showProgress("正在构建并上传", async (progress) => {
         try {
+            // 记录开始时间，用于计算整个过程的耗时。
             const time = Date.now();
 
+            // 分别获取文件和地图的配置信息。
             const arenaProFileConfig = await getPackageJson<PackageConfig["file"]>("file");
             const arenaProMapConfig = await getPackageJson<PackageConfig["map"]>("map");
+
+            // 校验配置信息是否完整，如果不完整则显示错误消息并终止操作。
             if (!arenaProFileConfig || !arenaProMapConfig) {
                 showErrorMessage("请先配置文件和地图信息");
                 return;
@@ -30,19 +39,21 @@ export async function buildNUpload() {
                 showErrorMessage("请先配置typescript信息");
                 return;
             }
-            if (!arenaProMapConfig.id || !arenaProMapConfig.editHash || !arenaProMapConfig.playHash) {
-                showErrorMessage("请先配置地图信息: id, editHash, playHash");
+            if (!arenaProMapConfig.id || !arenaProMapConfig.editHash) {
+                showErrorMessage("请先配置地图信息: id, editHash");
                 return;
             }
 
+            // 根据配置信息初始化客户端对象，用于后续的上传操作。
             const client = new Client({
                 token: auth,
                 mapId: arenaProMapConfig.id,
-                dev: arenaProFileConfig.dev || false,
+                dev: false,
                 folderReader: FolderReader.getInstance(),
                 ua: arenaProFileConfig.userAgent,
             });
 
+            // 根据配置信息初始化脚本对象，用于代码的打包。
             const scripts = Scripts.createScripts({
                 temp: solveIfNotAbsolute(arenaProFileConfig.typescript.temp || "temp"),
                 server: solveIfNotAbsolute(arenaProFileConfig.typescript.server || "server"),
@@ -50,15 +61,20 @@ export async function buildNUpload() {
                 development: !!arenaProFileConfig.development
             });
 
+            // 报告进度，表示正在准备阶段。
             progress.report({ message: "正在准备" });
+
+            // 准备服务器和客户端的脚本。
             await Promise.all([
                 scripts.server.prepare(),
                 scripts.client.prepare(),
             ]);
 
+            // 报告进度，表示正在打包阶段。
             progress.report({ message: "正在打包" });
-            let paths: [string, string] = ['', ''];
 
+            // 打包服务器和客户端的代码，根据配置决定是否并行打包。
+            let paths: [string, string] = ['', ''];
             if (AppConfig.extension.compile.typescript.allowParallel) {
                 paths = await Promise.all<Promise<string>>([
                     scripts.server.pack(),
@@ -81,14 +97,17 @@ export async function buildNUpload() {
                 }
             }
 
+            // 检查打包结果是否存在，如果不存在则显示错误消息。
             if (!auth) {
-                showErrorMessage("打包结束，如需上传，请先登录。用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
+                showErrorMessage("打包结束，上传前请先登录神岛账号。用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
                 return;
             }
 
+            // 报告进度，表示正在上传阶段。
             progress.report({ message: "正在上传" });
 
-            if (!paths[0] || !paths[1] || !(await isFileExists(paths[0])) || !await(isFileExists(paths[1]))) {
+            // 读取打包后的文件内容，准备上传。
+            if (!paths[0] || !paths[1] || !(await isFileExists(paths[0])) || !await (isFileExists(paths[1]))) {
                 showErrorMessage("Webpack打包失败!");
                 return;
             }
@@ -99,9 +118,13 @@ export async function buildNUpload() {
                     read(path, { mode: READ, raw: true })
                 ) as [Promise<Buffer>, Promise<Buffer>]
             );
+
+            // 上传文件内容。
             await client.updateAllFiles(contents);
+            // 完成上传，显示成功消息和耗时。
             showInformationMessage("上传完成! 用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
-        } catch (err: any) {
+        } catch (err) {
+            // 如果过程中出现错误，显示错误消息。
             console.log(err);
             showErrorMessage((err instanceof Error) ? (err.message + "\n" + err.stack) : "出现错误: " + err);
         }

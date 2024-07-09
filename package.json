@@ -21,9 +21,7 @@
     "Extension Packs"
   ],
   "activationEvents": [
-    "onLanguage:javascript",
-    "onLanguage:typescript",
-    "onLanguage:json"
+    "workspaceContains:dao3.config.json"
   ],
   "main": "./dist/extension.js",
   "contributes": {
@@ -37,6 +35,11 @@
       {
         "command": "ap.userCenterTool.createProject",
         "title": "%ap.language.menus.createProject%",
+        "category": "ArenaPro"
+      },
+      {
+        "command": "ap.activation",
+        "title": "%ap.language.activation%",
         "category": "ArenaPro"
       }
     ],
@@ -92,7 +95,7 @@
     "jsonValidation": [
       {
         "fileMatch": [
-          "/package.json"
+          "/dao3.config.json"
         ],
         "url": "./src/package-schema.json"
       }

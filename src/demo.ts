@@ -207,7 +207,7 @@ export function activate(context: vscode.ExtensionContext) {
     statusBarItem.tooltip = "Click me for more info"; // 鼠标悬停时显示的提示
     statusBarItem.color = "#00ff00"; // 自定义颜色
 
-    statusBarItem.command = "extension.myCommand"; // 命令ID，需要在package.json中定义
+    statusBarItem.command = "extension.myCommand"; // 命令ID，需要在dao3.config.json中定义
     context.subscriptions.push(statusBarItem); // 记得在订阅中添加，以便在插件关闭时清理
     statusBarItem.show(); // 显示状态栏条目
     context.subscriptions.push(

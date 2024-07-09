@@ -3,6 +3,7 @@
     "ap.language.walkthroughs.description": "BOX3 is a 3D multiplayer online youth programming creation platform, interesting creation and exploration will start from here;",
     "ap.language.walkthroughs.login.title": "Login",
     "ap.language.walkthroughs.login.description": "Enjoy more convenience after login, such as: map running, code synchronization...\n[Open the ArenaPro manager](command:ap.userCenterTool.showBar)",
-    "ap.language.menus.buildNUpload": "Package->Upload",
-    "ap.language.menus.createProject": "Create new Arena Project"
+    "ap.language.menus.buildNUpload": "Build->Upload",
+    "ap.language.menus.createProject": "Create new Arena Project",
+    "ap.language.activation": "Activate ArenaPro plugin"
 }

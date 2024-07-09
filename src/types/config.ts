@@ -8,10 +8,10 @@ export type PackageConfig = Record<string, any> & {
             "client": string;
         };
         "userAgent": string;
-        /**
-         * @internal
-         */
-        "dev"?: boolean;
+        // /**
+        //  * @internal
+        //  */
+        // "dev"?: boolean;
         "development"?: boolean;
     };
     "map": {
@@ -33,7 +33,7 @@ export const initializeConfig: PackageConfig = {
             "server": "./server",
             "client": "./client"
         },
-        "userAgent": "",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0",
     },
     "map": {
         "id": "",

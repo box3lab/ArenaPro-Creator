@@ -5,7 +5,7 @@ export function activate(context: vscode.ExtensionContext) {
         './src/package-schema.json',
         {
             uri: context.asAbsolutePath('./src/package-schema.json'),
-            fileMatch: ['package.json']
+            fileMatch: ['dao3.config.json']
         },
         vscode.ConfigurationTarget.Workspace
     );

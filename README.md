@@ -1,71 +1,16 @@
-# chatjpt README
+## ArenaPro_VSCode插件简介
 
-通过VSCode的协同开发功能，能够无缝融入神奇代码岛平台，尽享高效协同的编程体验。融入了图形化节点编程，使得数据传输通道的构建变得直观且高效。这种创新的技术融合，将助力我们打造更加流畅、智能的数据传输生态。
+### 【引领未来开发新纪元 —— 神岛·VSCode互联平台】
+在创新的浪潮中，神岛VSCode插件版横空出世，它以革命性的姿态，重塑了软件开发的边界，将高效协同的梦想照进现实。这不仅仅是一款工具，它是通往未来开发新世代的神秘岛屿，等待着每一位探索者扬帆启航。
 
-## Features
+### 【跨界融合，重塑开发体验】
+神岛深度融合VSCode——这一全球开发者钟爱的编辑器，将其强大的功能与我们的创新理念无缝对接。我们打破了传统开发方式的桎梏，让代码编写、调试、部署等流程如行云流水般顺畅，每一次敲击键盘，都是对效率极限的挑战与超越。
 
-Describe specific features of your extension including screenshots of your extension in action. Image paths are relative to this README file.
+### 【高效协同，共创未来】
+在神岛的世界里，距离不再是障碍，团队成员无论身处何方，都能实现即时沟通、无缝协作。我们构建的不仅是代码的世界，更是智慧与灵感的交汇点。通过神岛，每个创意都能迅速转化为现实，每一次合作都能激发出前所未有的火花。
 
-For example if there is an image subfolder under your extension project workspace:
+### 【智能驱动，引领变革】
+神岛内置智能引擎，能够智能分析代码、预测需求、优化流程，让开发者从繁琐的重复劳动中解脱出来，专注于创意与价值的创造。我们相信，技术的力量在于赋能于人，让每一位开发者都能成为改变世界的推手。
 
-\!\[feature X\]\(images/feature-x.png\)
-
-> Tip: Many popular extensions utilize animations. This is an excellent way to show off your extension! We recommend short, focused animations that are easy to follow.
-
-## Requirements
-
-If you have any requirements or dependencies, add a section describing those and how to install and configure them.
-
-## Extension Settings
-
-Include if your extension adds any VS Code settings through the `contributes.configuration` extension point.
-
-For example:
-
-This extension contributes the following settings:
-
-* `myExtension.enable`: Enable/disable this extension.
-* `myExtension.thing`: Set to `blah` to do something.
-
-## Known Issues
-
-Calling out known issues can help limit users opening duplicate issues against your extension.
-
-## Release Notes
-
-Users appreciate release notes as you update your extension.
-
-### 1.0.0
-
-Initial release of ...
-
-### 1.0.1
-
-Fixed issue #.
-
-### 1.1.0
-
-Added features X, Y, and Z.
-
----
-
-## Following extension guidelines
-
-Ensure that you've read through the extensions guidelines and follow the best practices for creating your extension.
-
-* [Extension Guidelines](https://code.visualstudio.com/api/references/extension-guidelines)
-
-## Working with Markdown
-
-You can author your README using Visual Studio Code. Here are some useful editor keyboard shortcuts:
-
-* Split the editor (`Cmd+\` on macOS or `Ctrl+\` on Windows and Linux).
-* Toggle preview (`Shift+Cmd+V` on macOS or `Shift+Ctrl+V` on Windows and Linux).
-* Press `Ctrl+Space` (Windows, Linux, macOS) to see a list of Markdown snippets.
-
-## For more information
-
-* [Visual Studio Code's Markdown Support](http://code.visualstudio.com/docs/languages/markdown)
-* [Markdown Syntax Reference](https://help.github.com/articles/markdown-basics/)
-
-**Enjoy!**
+### 【开启新世代，共创辉煌】
+现在，就让我们携手并进，踏入神岛这片充满无限可能的领域。在这里，每一次创新都将被铭记，每一份努力都将铸就辉煌。神岛·VSCode互联平台，不仅是您开发旅程中的得力助手，更是您通往成功彼岸的坚实桥梁。
