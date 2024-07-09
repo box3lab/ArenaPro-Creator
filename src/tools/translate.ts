@@ -286,7 +286,7 @@ class Scripts {
                     });
                 };
 
-                const requirements = ["webpack", "webpack-cli"];
+                const requirements = ["webpack", "webpack-cli", "acorn", "terser-webpack-plugin"];
                 await install(requirements);
 
                 progress.report({ message: "正在运行Webpack" });
