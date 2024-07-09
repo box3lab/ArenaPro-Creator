@@ -121,6 +121,7 @@ class Scripts {
                 folderReader,
                 entry: path.resolve(config.server, "index.ts"),
                 output: path.resolve(config.temp, "./server/dist/index.js"),
+                development: config.development,
             }),
             client: new Scripts({
                 baseDir: config.client,
@@ -128,6 +129,7 @@ class Scripts {
                 folderReader,
                 entry: path.resolve(config.client, "clientIndex.ts"),
                 output: path.resolve(config.temp, "./client/dist/clientIndex.js"),
+                development: config.development,
             }),
         };
     }
@@ -231,11 +233,11 @@ class Scripts {
             entry: path.resolve(this.config.tempDir, path.parse(this.config.entry).name + ".js"),
             dist: path.parse(this.config.output).dir,
             filename: fileName(this.config.output),
-            mode: "production",
+            mode: this.config.development ? "development" : "production",
             ...(isClient ? { libraryTarget: "module" } : {})
         }, {
             optimization: {
-                minimize: true,
+                minimize: !this.config.development,
             },
             ...(isClient ? {
                 experiments: {
@@ -247,7 +249,11 @@ class Scripts {
                     filename: fileName(this.config.output),
                     libraryTarget: "module",
                 }
-            } : {})
+            } : {}),
+            cache: {
+                type: "filesystem",
+                cacheDirectory: path.resolve(this.config.tempDir, ".cache"),
+            }
         });
 
         console.log("Webpack config:", webpackConfig);

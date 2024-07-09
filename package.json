@@ -22,7 +22,8 @@
   ],
   "activationEvents": [
     "onLanguage:javascript",
-    "onLanguage:typescript"
+    "onLanguage:typescript",
+    "onLanguage:json"
   ],
   "main": "./dist/extension.js",
   "contributes": {
@@ -31,6 +32,11 @@
       {
         "command": "ap.userCenterTool.upload",
         "title": "%ap.language.menus.buildNUpload%",
+        "category": "ArenaPro"
+      },
+      {
+        "command": "ap.userCenterTool.createProject",
+        "title": "%ap.language.menus.createProject%",
         "category": "ArenaPro"
       }
     ],
@@ -55,6 +61,14 @@
           "when": "editorLangId == javascript || editorLangId == typescript ",
           "group": "2_cosy"
         }
+      ],
+      "explorer/context": [
+        {
+          "when": "explorerResourceIsFolder",
+          "title": "%ap.language.menus.createProject%",
+          "command": "ap.userCenterTool.createProject",
+          "group": "ArenaPro"
+        }
       ]
     },
     "walkthroughs": [
@@ -73,6 +87,14 @@
             }
           }
         ]
+      }
+    ],
+    "jsonValidation": [
+      {
+        "fileMatch": [
+          "/package.json"
+        ],
+        "url": "./src/package-schema.json"
       }
     ]
   },

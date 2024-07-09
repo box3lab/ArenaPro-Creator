@@ -1,0 +1,68 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "PackageConfig",
+    "type": "object",
+    "properties": {
+        "ArenaPro": {
+            "properties": {
+                "file": {
+                    "type": "object",
+                    "properties": {
+                        "typescript": {
+                            "type": "object",
+                            "properties": {
+                                "temp": {
+                                    "type": "string"
+                                },
+                                "server": {
+                                    "type": "string"
+                                },
+                                "client": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "temp",
+                                "server",
+                                "client"
+                            ]
+                        },
+                        "userAgent": {
+                            "type": "string"
+                        },
+                        "dev": {
+                            "type": "boolean"
+                        },
+                        "development": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": [
+                        "typescript",
+                        "userAgent"
+                    ]
+                },
+                "map": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": "string"
+                        },
+                        "editHash": {
+                            "type": "string"
+                        },
+                        "playHash": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "editHash",
+                        "playHash"
+                    ]
+                }
+            }
+        }
+    },
+    "additionalProperties": true
+}

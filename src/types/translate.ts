@@ -4,6 +4,7 @@ export type PackageScriptsConfig = {
     temp: string;
     server: string;
     client: string;
+    development?: boolean;
 };
 
 export type ScriptsConfig = {
@@ -33,4 +34,8 @@ export type ScriptsConfig = {
      * 输出文件
      */
     output: string;
+    /**
+     * 是否为开发模式
+     */
+    development?: boolean;
 };

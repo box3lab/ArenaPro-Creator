@@ -9,6 +9,7 @@ import type { PackageConfig } from "../types/config";
 import path from "path";
 import * as vscode from "vscode";
 import { showErrorMessage, showInformationMessage, showProgress } from "../util/vscode/message";
+import AppConfig from "./config";
 
 function solveIfNotAbsolute(temp: string) {
     const packagePath = vscode.workspace.workspaceFolders![0].uri.fsPath;
@@ -38,6 +39,7 @@ export async function buildNUpload() {
                 temp: solveIfNotAbsolute(arenaProFileConfig.typescript.temp || "temp"),
                 server: solveIfNotAbsolute(arenaProFileConfig.typescript.server || "server"),
                 client: solveIfNotAbsolute(arenaProFileConfig.typescript.client || "client"),
+                development: !!arenaProFileConfig.development
             });
 
             progress.report({ message: "正在准备" });
@@ -47,20 +49,28 @@ export async function buildNUpload() {
             ]);
 
             progress.report({ message: "正在打包" });
-            const paths: [string, string] = ['', ''];
-            try {
-                paths[0] = await scripts.server.pack();
-            } catch (error) {
-                showErrorMessage('Server pack failed:' + error);
-                console.log(error);
-                return;
-            }
-            try {
-                paths[1] = await scripts.client.pack();
-            } catch (error) {
-                showErrorMessage('Client pack failed:' + error);
-                console.log(error);
-                return;
+            let paths: [string, string] = ['', ''];
+
+            if (AppConfig.extension.compile.typescript.allowParallel) {
+                paths = await Promise.all<Promise<string>>([
+                    scripts.server.pack(),
+                    scripts.client.pack()
+                ]) as [string, string];
+            } else {
+                const m = {
+                    server: 0,
+                    client: 1,
+                };
+                for (const key of Object.keys(m)) {
+                    try {
+                        const k: "server" | "client" = key as any as "server" | "client";
+                        paths[m[k]] = await scripts[k].pack();
+                    } catch (error) {
+                        showErrorMessage(`${key} pack failed: ${error}`);
+                        console.log(error);
+                        return;
+                    }
+                }
             }
 
             progress.report({ message: "正在上传" });

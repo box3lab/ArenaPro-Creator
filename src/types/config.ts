@@ -8,7 +8,11 @@ export type PackageConfig = Record<string, any> & {
             "client": string;
         };
         "userAgent": string;
+        /**
+         * @internal
+         */
         "dev"?: boolean;
+        "development"?: boolean;
     };
     "map": {
         "id": string;
