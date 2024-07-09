@@ -91,6 +91,23 @@ async function isInstalledInNpm(name: string, cwd?: string): Promise<boolean> {
         });
     });
 }
+async function isAllInstalledInNpm(names: string[], cwd?: string): Promise<boolean> {
+    return new Promise<boolean>(async(resolve) => {
+        const list = await new Promise<string>((resolve) => {
+            exec(`npm list`, {
+                cwd,
+            }, (_, stdout) => {
+                resolve(stdout);
+            });
+        });
+        for (const name of names) {
+            if (!list.includes(name)) {
+                resolve(false);
+            }
+        }
+        resolve(true);
+    });
+}
 async function npmInstall(name: string, cwd?: string): Promise<void> {
     return new Promise<void>((resolve) => {
         exec(`npm install ${name}`, {
@@ -131,6 +148,7 @@ export {
     mergeObject,
     tasks,
     isInstalledInNpm,
+    isAllInstalledInNpm,
     npmInstall,
     parseJSON,
     tryRun,

@@ -1,8 +1,8 @@
 import { PackageScriptsConfig, ScriptsConfig } from "../types/translate";
 import { fileName, forEachFile } from "../util/fs";
 import { getWebpackConfig } from "./webpack.config";
-import { isInstalledInNpm } from "../util/data";
-import { showProgress } from "../util/vscode/message";
+import { isAllInstalledInNpm, isInstalledInNpm } from "../util/data";
+import { showErrorMessage, showProgress } from "../util/vscode/message";
 
 import { promisify } from 'util';
 import { exec as execCallback, spawn } from 'child_process';
@@ -218,6 +218,7 @@ class Scripts {
             const { stdout, stderr } = await exec(`tsc "${entry}"`);
             console.log('stdout:', stdout);
             console.error('stderr:', stderr);
+            showErrorMessage(stderr);
         } catch (error) {
             throw new Error('tsc编译失败: ' + error);
         }
@@ -270,13 +271,23 @@ class Scripts {
     async webpackProcess() {
         return new Promise<string>(async (resolve, reject) => {
             showProgress("正在运行Webpack", async (progress) => {
-                if (!await isInstalledInNpm("webpack-cli", this.config.tempDir)) {
-                    console.log("Installing webpack-cli");
-                    progress.report({ message: "正在安装Webpack-cli" });
-                    await exec("npm install -D webpack-cli", {
-                        cwd: this.config.tempDir,
+                const install = async (name: string | string[]) => {
+                    if (await isAllInstalledInNpm(Array.isArray(name) ? name : [name], this.config.tempDir)) {
+                        return Promise.resolve();
+                    }
+                    return await new Promise<void>(async (resolve, reject) => {
+                        const required = Array.isArray(name) ? name : [name];
+                        console.log("Installing", required.join(", "));
+                        progress.report({ message: `正在安装${required.join(", ")}` });
+                        await exec(`npm install -D ${required.join(" ")}`, {
+                            cwd: this.config.tempDir,
+                        });
+                        resolve();
                     });
-                }
+                };
+
+                const requirements = ["webpack", "webpack-cli"];
+                await install(requirements);
 
                 progress.report({ message: "正在运行Webpack" });
                 const webpackProcess = spawn('npx', ['webpack', '--config', path.resolve(this.config.tempDir, "webpack.config.js")], { shell: true, cwd: this.config.tempDir });

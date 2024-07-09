@@ -1,5 +1,5 @@
 import path from "path";
-import { createDirAndWriteFile, createDirIfNotExists } from "../util/fs";
+import { createDirAndWriteFile, createDirIfNotExists, isFolderEmpty } from "../util/fs";
 import { showWarningMessage } from "../util/vscode/message";
 import * as vscode from "vscode";
 
@@ -59,6 +59,12 @@ export async function createSkeleton(filepath: vscode.Uri) {
         return;
     }
     const basepath = filepath.fsPath;
+
+    if (!await isFolderEmpty(basepath, ["node_modules", "package.json"])) {
+        showWarningMessage("文件夹不为空");
+        return;
+    }
+
     await skeleton(basepath);
     vscode.window.showInformationMessage("骨架创建完成: " + basepath);
 }

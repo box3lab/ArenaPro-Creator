@@ -1,15 +1,14 @@
-import { mergeObject } from "../util/data";
 import { getPackageJson } from "../util/packageJson";
 import { Client } from "./request";
 import { auth } from "../util/request";
 import { FolderReader, Scripts } from "./translate";
-import type { PackageScriptsConfig } from "../types/translate";
 import type { PackageConfig } from "../types/config";
+import { showErrorMessage, showInformationMessage, showProgress } from "../util/vscode/message";
+import AppConfig from "./config";
+import { isFileExists, read, ReadMode } from "../util/fs";
 
 import path from "path";
 import * as vscode from "vscode";
-import { showErrorMessage, showInformationMessage, showProgress } from "../util/vscode/message";
-import AppConfig from "./config";
 
 function solveIfNotAbsolute(temp: string) {
     const packagePath = vscode.workspace.workspaceFolders![0].uri.fsPath;
@@ -23,7 +22,16 @@ export async function buildNUpload() {
 
             const arenaProFileConfig = await getPackageJson<PackageConfig["file"]>("file");
             const arenaProMapConfig = await getPackageJson<PackageConfig["map"]>("map");
-            if (!arenaProFileConfig || !arenaProMapConfig || !arenaProFileConfig.typescript || !arenaProMapConfig.id) {
+            if (!arenaProFileConfig || !arenaProMapConfig) {
+                showErrorMessage("请先配置文件和地图信息");
+                return;
+            }
+            if (!arenaProFileConfig.typescript) {
+                showErrorMessage("请先配置typescript信息");
+                return;
+            }
+            if (!arenaProMapConfig.id || !arenaProMapConfig.editHash || !arenaProMapConfig.playHash) {
+                showErrorMessage("请先配置地图信息: id, editHash, playHash");
                 return;
             }
 
@@ -73,10 +81,23 @@ export async function buildNUpload() {
                 }
             }
 
+            if (!auth) {
+                showErrorMessage("打包结束，如需上传，请先登录。用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
+                return;
+            }
+
             progress.report({ message: "正在上传" });
 
+            if (!paths[0] || !paths[1] || !(await isFileExists(paths[0])) || !await(isFileExists(paths[1]))) {
+                showErrorMessage("Webpack打包失败!");
+                return;
+            }
+
+            const { READ } = ReadMode;
             const contents: [Buffer, Buffer] = await Promise.all<[Promise<Buffer>, Promise<Buffer>]>(
-                paths.map((path) => FolderReader.getInstance().readRaw(path)) as [Promise<Buffer>, Promise<Buffer>]
+                paths.map((path) =>
+                    read(path, { mode: READ, raw: true })
+                ) as [Promise<Buffer>, Promise<Buffer>]
             );
             await client.updateAllFiles(contents);
             showInformationMessage("上传完成! 用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
