@@ -6,7 +6,6 @@ export type BodyInit =
   | FormData
   | Iterable<Uint8Array>
   | NodeJS.ArrayBufferView
-  | URLSearchParams
   | null
   | string;
 

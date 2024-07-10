@@ -132,6 +132,7 @@ export {
     copyFile,
     writeFile,
     updateFile,
+    createFile,
     fileName,
     createDirAndWriteFile,
     createDirIfNotExists,
