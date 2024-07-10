@@ -72,8 +72,9 @@ function updateUIWithResponse(response?: Record<string, any>): void {
 }
 
 async function inputAuth(): Promise<boolean> {
+
     const userInput = await vscode.window.showInputBox({
-        prompt: "输入账户Token，获取您的账户信息",
+        prompt: "输入账户Token，获取您的账户信息。【登陆显示 FORBIDDEN ，代表请求头不匹配】",
         placeHolder: "eyJ0eXAiO...",
         ignoreFocusOut: true
     });
