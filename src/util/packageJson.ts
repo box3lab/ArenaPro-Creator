@@ -59,19 +59,11 @@ async function writeTo(filePath: string, content: Record<string, any>): Promise<
  * 
  * 已包装键
  */
-async function loadPackageJson(allowDefault: boolean = false): Promise<null | PackageConfig> {
+async function loadPackageJson(): Promise<null | PackageConfig> {
     const filePath = getPackageJsonPath();
     if (!filePath) { return null; }
 
     let fileContent: Record<string, any> | Error = await readJsonFile(filePath);
-    if (
-        fileContent instanceof Error && 
-        (await writeTo(filePath, { [BASE_KEY]: initializeConfig })) instanceof Error
-    ) {
-        // 如果读取文件失败且写入文件失败，提示错误信息
-        showErrorMessage('创建 dao3.config.json 时发生错误: ' + fileContent.message);
-        return allowDefault ? initializeConfig : null;
-    }
 
     const fileJson = fileContent as Record<string, any>;
     if (!fileJson[BASE_KEY]) {

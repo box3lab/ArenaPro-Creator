@@ -10,7 +10,7 @@ interface Item {
     name: string;
     describe: string;
     id: string;
-    playHash: any;// 游玩端Hash
+    playHash: string;// 游玩端Hash
     editHash: string; // 编辑端Hash
 }
 
@@ -88,7 +88,7 @@ export default async function selectBox3Map() {
                 editHash: selectedOption.editHash,
                 playHash: selectedOption.playHash
             });
-            vscode.window.showInformationMessage(`已链接到扩展地图: ${selectedOption.label}，脚手架配置完毕`);
+            vscode.window.showInformationMessage(`已链接到扩展地图: ${selectedOption.label}`);
         }
     } catch (error) {
         // 处理可能的用户取消操作或其他异常

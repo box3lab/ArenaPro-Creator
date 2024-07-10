@@ -5,7 +5,7 @@ import { userCenterTool, userCenterToolShowBar } from './user/userCenterTool';
 import { login, logout } from './user/accountsLogin';
 import box3MapView from './user/mapWebview';
 import { buildNUpload } from './tools/compile';
-
+import createProject from './util/createProject';
 export {
     updatePackageJson,
     selectBox3Map,
@@ -15,4 +15,5 @@ export {
     userCenterToolShowBar,
     box3MapView,
     buildNUpload,
+    createProject
 };

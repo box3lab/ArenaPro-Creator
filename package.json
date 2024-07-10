@@ -36,36 +36,8 @@
         "command": "ap.userCenterTool.createProject",
         "title": "%ap.language.menus.createProject%",
         "category": "ArenaPro"
-      },
-      {
-        "command": "ap.activation",
-        "title": "%ap.language.activation%",
-        "category": "ArenaPro"
       }
     ],
-    "submenus": [
-      {
-        "id": "ArenaPro",
-        "label": "ArenaPro"
-      }
-    ],
-    "menus": {
-      "ArenaPro": [
-        {
-          "command": "ap.userCenterTool.upload",
-          "title": "%ap.language.menus.buildNUpload%",
-          "group": "navigation@1"
-        }
-      ],
-      "editor/context": [
-        {
-          "submenu": "ArenaPro",
-          "title": "ArenaPro",
-          "when": "editorLangId == javascript || editorLangId == typescript ",
-          "group": "2_cosy"
-        }
-      ]
-    },
     "walkthroughs": [
       {
         "id": "ArenaProTool",

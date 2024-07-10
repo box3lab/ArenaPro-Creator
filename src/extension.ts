@@ -16,12 +16,10 @@ export function activate(context: vscode.ExtensionContext) {
     // 将用户中心工具的订阅项添加到扩展的订阅列表中。
     context.subscriptions.push(box3Command.userCenterTool);
 
+    // //注册激活插件命令。
+    // context.subscriptions.push(vscode.commands.registerCommand("ap.activation", () => {
 
-
-    //注册激活插件命令。
-    context.subscriptions.push(vscode.commands.registerCommand("ap.activation", () => {
-
-    }));
+    // }));
 
     // 注册用户中心工具条显示命令。
     context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.showBar", box3Command.userCenterToolShowBar));
@@ -45,6 +43,10 @@ export function activate(context: vscode.ExtensionContext) {
 
     // 注册编译并上传命令。
     context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.upload", box3Command.buildNUpload));
+
+    // 注册创建Arena项目命令。
+    context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.createProject", box3Command.createProject));
+
 }
 /**
  * 扩展停用函数。

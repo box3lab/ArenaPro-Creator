@@ -17,28 +17,30 @@ interface ExtendedQuickPickItem extends vscode.QuickPickItem {
 export const userCenterToolItems: ExtendedQuickPickItem[] = [
     {
         label: "$(accounts-view-bar-icon) 登录神岛账户",
-        description: "",
+        description: "输入账户Token，以便后续自动操作",
         command: "ap.userCenterTool.accountsLogin"
     },
     {
-        label: "$(tools) 地图链接配置",
-        description: "",
-        command: "ap.userCenterTool.mapTool"
-    },
-    {
-        label: "$(debug-alt) 打开创作地图",
-        description: "",
+        label: "$(breakpoints-view-icon) 打开创作地图",
+        description: "在VSCode中访问地图创作端",
         command: "ap.userCenterTool.showMap"
     },
     {
+        label: "$(debug-console-view-icon) 构建项目并上传",
+        description: "打包项目并上传至地图创作端",
+        command: "ap.userCenterTool.upload"
+    },
+    {
         label: "$(notebook) 插件帮助文档",
+        description: "",
         command: "ap.userCenterTool.help"
     },
     {
         label: "$(log-out) 退出登录",
+        description: "销毁本地账户Token",
         command: "ap.userCenterTool.accountsLogout"
     },
-
+    
 ];
 
 // 初始化状态栏项
