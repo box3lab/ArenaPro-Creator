@@ -69,6 +69,7 @@ async function getBox3MapList(): Promise<ExtendedQuickPickItem[]> {
 export default async function selectBox3Map() {
     if (!auth) {
         showErrorMessage(`请先登录神岛账户，再尝试获取扩展地图`);
+        vscode.commands.executeCommand('ap.userCenterTool.accountsLogin');
         return;
     }
     try {

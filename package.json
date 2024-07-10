@@ -2,18 +2,17 @@
   "name": "box3arenapro",
   "icon": "image/icon.png",
   "displayName": "ArenaPro",
-  "publisher": "神岛实验室",
+  "publisher": "box3lab",
   "description": "神岛·VSCode互联：重塑开发，共创未来",
   "keywords": [
     "box3",
     "dao3",
     "神岛实验室",
     "Chat吉PT",
-    "NODA",
     "神奇代码岛",
     "Arena"
   ],
-  "version": "0.0.1",
+  "version": "0.1.0",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -27,6 +26,11 @@
   "contributes": {
     "title": "神岛ArenaPro编辑器",
     "commands": [
+      {
+        "command": "ap.userCenterTool.accountsLogin",
+        "title": "%ap.language.menus.accountsLogin%",
+        "category": "ArenaPro"
+      },
       {
         "command": "ap.userCenterTool.upload",
         "title": "%ap.language.menus.buildNUpload%",

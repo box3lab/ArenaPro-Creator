@@ -5,5 +5,7 @@
     "ap.language.walkthroughs.login.description": "Enjoy more convenience after login, such as: map running, code synchronization...\n[Open the ArenaPro manager](command:ap.userCenterTool.showBar)",
     "ap.language.menus.buildNUpload": "Build->Upload",
     "ap.language.menus.createProject": "Create new Arena Project",
-    "ap.language.menus.mapTool": "Project link Map Configuration"
+    "ap.language.menus.mapTool": "Project link Map Configuration",
+    "ap.language.menus.accountsLogin": "Login BOX3 Account"
+    
 }
