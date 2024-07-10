@@ -36,24 +36,11 @@
         "command": "ap.userCenterTool.createProject",
         "title": "%ap.language.menus.createProject%",
         "category": "ArenaPro"
-      }
-    ],
-    "walkthroughs": [
+      },
       {
-        "id": "ArenaProTool",
-        "title": "%ap.language.walkthroughs.title%",
-        "description": "%ap.language.walkthroughs.description%",
-        "icon": "./image/arena.svg",
-        "steps": [
-          {
-            "id": "login",
-            "title": "%ap.language.walkthroughs.login.title%",
-            "description": "%ap.language.walkthroughs.login.description%",
-            "media": {
-              "markdown": "./README.md"
-            }
-          }
-        ]
+        "command": "ap.userCenterTool.mapTool",
+        "title": "%ap.language.menus.mapTool%",
+        "category": "ArenaPro"
       }
     ],
     "jsonValidation": [
