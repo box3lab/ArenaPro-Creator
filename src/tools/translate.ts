@@ -8,6 +8,7 @@ import { promisify } from 'util';
 import { exec as execCallback, spawn } from 'child_process';
 import path from "path";
 import fs from "fs/promises";
+import AppConfig from "./config";
 
 const exec = promisify(execCallback);
 
@@ -112,6 +113,10 @@ function resolveConflict(paths: string[]): Map<string, string> {
  * });
  */
 class Scripts {
+    static Declarations = {
+        server: "GameAPI.d.ts",
+        client: "ClientAPI.d.ts",
+    };
     static createScripts(config: PackageScriptsConfig) {
         const folderReader = FolderReader.getInstance();
         return {
@@ -122,6 +127,7 @@ class Scripts {
                 entry: path.resolve(config.server, "index.ts"),
                 output: path.resolve(config.temp, "./server/dist/index.js"),
                 development: config.development,
+                type: "server"
             }),
             client: new Scripts({
                 baseDir: config.client,
@@ -130,6 +136,7 @@ class Scripts {
                 entry: path.resolve(config.client, "clientIndex.ts"),
                 output: path.resolve(config.temp, "./client/dist/clientIndex.js"),
                 development: config.development,
+                type: "client"
             }),
         };
     }
@@ -214,11 +221,30 @@ class Scripts {
         await this.writeTSConfig();
 
         try {
-            const entry = path.resolve(this.config.tempDir, path.parse(this.config.entry).name + ".ts").replace(/\\/g, path.sep);
-            const { stdout, stderr } = await exec(`tsc "${entry}"`);
-            console.log('stdout:', stdout);
-            console.error('stderr:', stderr);
-            showErrorMessage(stderr);
+            const tscProcess = spawn('npx', ['tsc', '--project', path.resolve(this.config.tempDir, "tsconfig.json")], {
+                cwd: this.config.tempDir,
+                shell: true,
+            });
+
+            tscProcess.stdout.on('data', (data) => {
+                console.log('stdout:', data.toString());
+            });
+
+
+            await new Promise<void>((resolve, reject) => {
+                tscProcess.on('close', (code) => {
+                    if (code === 0) {
+                        resolve();
+                    } else {
+                        reject(new Error('tsc编译失败，退出码: ' + code));
+                    }
+                });
+                tscProcess.stderr.on('data', (data) => {
+                    console.error('stderr:', data.toString());
+                    showErrorMessage(data.toString());
+                    reject(new Error('tsc编译失败: ' + data.toString()));
+                });
+            });
         } catch (error) {
             throw new Error('tsc编译失败: ' + error);
         }
@@ -226,7 +252,7 @@ class Scripts {
         // 替换所有的require语句
         const filePaths = (await this.config.folderReader.getFilePaths(this.config.tempDir))
             .filter(p => p.endsWith(".js"));
-        await this.addExtensions(filePaths);
+        // await this.addExtensions(filePaths);
 
         // webpack打包
         const isClient = path.basename(this.config.tempDir) === "client";
@@ -268,27 +294,26 @@ class Scripts {
 
         return await this.webpackProcess();
     }
+    async installRequirements() {
+        return await this.installPackage(AppConfig.extension.compile.requirements);
+    }
+    protected async installPackage(name: string | string[]) {
+        if (await isAllInstalledInNpm(Array.isArray(name) ? name : [name], this.config.tempDir)) {
+            return Promise.resolve();
+        }
+        return await new Promise<void>(async (resolve, reject) => {
+            const required = Array.isArray(name) ? name : [name];
+            console.log("Installing", required.join(", "));
+            await exec(`npm install -D ${required.join(" ")}`, {
+                cwd: this.config.tempDir,
+            });
+            resolve();
+        });
+    }
+
     async webpackProcess() {
         return new Promise<string>(async (resolve, reject) => {
             showProgress("正在运行Webpack", async (progress) => {
-                const install = async (name: string | string[]) => {
-                    if (await isAllInstalledInNpm(Array.isArray(name) ? name : [name], this.config.tempDir)) {
-                        return Promise.resolve();
-                    }
-                    return await new Promise<void>(async (resolve, reject) => {
-                        const required = Array.isArray(name) ? name : [name];
-                        console.log("Installing", required.join(", "));
-                        progress.report({ message: `正在安装${required.join(", ")}` });
-                        await exec(`npm install -D ${required.join(" ")}`, {
-                            cwd: this.config.tempDir,
-                        });
-                        resolve();
-                    });
-                };
-
-                const requirements = ["webpack", "webpack-cli", "acorn", "terser-webpack-plugin"];
-                await install(requirements);
-
                 progress.report({ message: "正在运行Webpack" });
                 const webpackProcess = spawn('npx', ['webpack', '--config', path.resolve(this.config.tempDir, "webpack.config.js")], { shell: true, cwd: this.config.tempDir });
                 webpackProcess.stdout.on('data', (data) => {
@@ -317,12 +342,17 @@ class Scripts {
                 "baseUrl": "./",
                 "rootDir": "./",
                 "outDir": "./",
+                "declaration": true,
             },
             "include": [
-                "./**/*.ts"
+                "./**/*.ts",
+                "./**/*.d.ts"
             ],
             "exclude": [
                 "node_modules"
+            ],
+            "types": [
+                path.resolve(this.config.tempDir, Scripts.Declarations[this.config.type])
             ]
         };
         return await this.config.folderReader.writeFile(path.resolve(this.config.tempDir, "tsconfig.json"), JSON.stringify(tsconfig, null, 4));
@@ -384,7 +414,10 @@ class FolderReader {
         const files = await fs.readdir(dirPath);
         for (const file of files) {
             const filePath = path.join(dirPath, file);
-            await fs.rm(filePath, { recursive: true, force: true });
+            const stat = await fs.stat(filePath);
+            if (stat.isFile()) {
+                await fs.rm(filePath, { force: true });
+            }
         }
     }
     async readRaw(filePath: string): Promise<Buffer> {

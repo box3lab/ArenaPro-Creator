@@ -38,4 +38,5 @@ export type ScriptsConfig = {
      * 是否为开发模式
      */
     development?: boolean;
+    type: "server" | "client";
 };

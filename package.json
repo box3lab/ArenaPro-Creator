@@ -64,14 +64,6 @@
           "when": "editorLangId == javascript || editorLangId == typescript ",
           "group": "2_cosy"
         }
-      ],
-      "explorer/context": [
-        {
-          "when": "explorerResourceIsFolder",
-          "title": "%ap.language.menus.createProject%",
-          "command": "ap.userCenterTool.createProject",
-          "group": "ArenaPro"
-        }
       ]
     },
     "walkthroughs": [
@@ -97,7 +89,7 @@
         "fileMatch": [
           "/dao3.config.json"
         ],
-        "url": "./src/package-schema.json"
+        "url": "https://gist.githubusercontent.com/helloyork/f859765899f5072bcdf8cf3526ed22ed/raw/2fee5027ec6b86d9847d0a03d29ca8ef8437bed8/package-schema.json"
       }
     ]
   },

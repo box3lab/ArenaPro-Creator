@@ -70,6 +70,10 @@ export async function buildNUpload() {
                 scripts.client.prepare(),
             ]);
 
+            // 安装依赖
+            progress.report({ message: "正在安装依赖" });
+            await scripts.server.installRequirements();
+
             // 报告进度，表示正在打包阶段。
             progress.report({ message: "正在打包" });
 
