@@ -1,8 +1,8 @@
 import { PackageScriptsConfig, ScriptsConfig } from "../types/translate";
 import { fileName, forEachFile } from "../util/fs";
 import { getWebpackConfig } from "./webpack.config";
-import { isAllInstalledInNpm, isInstalledInNpm } from "../util/data";
-import { showErrorMessage, showProgress } from "../util/vscode/message";
+import { isAllInstalledInNpm, isInstalledInNpm, Logger } from "../util/data";
+import { showErrorMessage, showInformationMessage, showProgress } from "../util/vscode/message";
 
 import { promisify } from 'util';
 import { exec as execCallback, spawn } from 'child_process';
@@ -219,33 +219,50 @@ class Scripts {
     public async pack(): Promise<string> {
         // 由于ts对于rootDir的要求，需要临时写入tsconfig.json
         await this.writeTSConfig();
+        await this.config.folderReader.createDir(path.resolve(this.config.tempDir, ".log"));
+
+        const logFile = path.resolve(this.config.tempDir, ".log", Date.now() + "-log.log");
+        const logger = new Logger("TypeScript Compiler",logFile);
 
         try {
+            const tasks: Promise<void>[] = [];
+
             const tscProcess = spawn('npx', ['tsc', '--project', path.resolve(this.config.tempDir, "tsconfig.json")], {
                 cwd: this.config.tempDir,
                 shell: true,
             });
 
-            tscProcess.stdout.on('data', (data) => {
-                console.log('stdout:', data.toString());
-            });
 
 
             await new Promise<void>((resolve, reject) => {
+                tscProcess.stdout.on('data', (data) => {
+                    console.log('stdout:', data.toString());
+                    if(data.toString().includes(":error TS")) {
+                        tasks.push(logger.error(data.toString()));
+                    } else {
+                        tasks.push(logger.info(data.toString()));
+                    }
+                });
                 tscProcess.on('close', (code) => {
                     if (code === 0) {
                         resolve();
+                        tasks.push(logger.info('tsc编译结束'));
                     } else {
                         reject(new Error('tsc编译失败，退出码: ' + code));
+                        tasks.push(logger.error('tsc编译失败，退出码: ' + code));
+                        showErrorMessage('tsc编译失败，一个log文件已经生成: ' + logFile);
                     }
                 });
                 tscProcess.stderr.on('data', (data) => {
                     console.error('stderr:', data.toString());
                     showErrorMessage(data.toString());
+                    tasks.push(logger.error(data.toString()));
                     reject(new Error('tsc编译失败: ' + data.toString()));
                 });
             });
+            await Promise.all(tasks);
         } catch (error) {
+            showErrorMessage("tsc编译失败: " + error);
             throw new Error('tsc编译失败: ' + error);
         }
 
