@@ -252,7 +252,7 @@ class Scripts {
         // 替换所有的require语句
         const filePaths = (await this.config.folderReader.getFilePaths(this.config.tempDir))
             .filter(p => p.endsWith(".js"));
-        // await this.addExtensions(filePaths);
+        await this.addExtensions(filePaths);
 
         // webpack打包
         const isClient = path.basename(this.config.tempDir) === "client";
