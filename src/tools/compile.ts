@@ -11,8 +11,11 @@ import path from "path";
 import * as vscode from "vscode";
 
 function solveIfNotAbsolute(temp: string) {
-    const packagePath = vscode.workspace.workspaceFolders![0].uri.fsPath;
+    const packagePath = getWorkspaceFolder();
     return path.isAbsolute(temp) ? temp : path.resolve(packagePath, temp);
+}
+function getWorkspaceFolder() {
+    return vscode.workspace.workspaceFolders![0].uri.fsPath;
 }
 /**
  * 构建并上传代码。
@@ -54,11 +57,13 @@ export async function buildNUpload() {
             });
 
             // 根据配置信息初始化脚本对象，用于代码的打包。
+            Scripts.setRootDir(getWorkspaceFolder());
             const scripts = Scripts.createScripts({
                 temp: solveIfNotAbsolute(arenaProFileConfig.typescript.temp || "temp"),
                 server: solveIfNotAbsolute(arenaProFileConfig.typescript.server || "server"),
                 client: solveIfNotAbsolute(arenaProFileConfig.typescript.client || "client"),
-                development: !!arenaProFileConfig.development
+                development: !!arenaProFileConfig.development,
+                strict: arenaProFileConfig.typescript.strict,
             });
 
             // 报告进度，表示正在准备阶段。
