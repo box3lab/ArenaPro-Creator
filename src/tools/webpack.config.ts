@@ -1,8 +1,19 @@
 type WebpackConfig = import('webpack').Configuration;
 
 export function getWebpackConfig(
-    { entry, dist, filename, mode, libraryTarget }: 
-    { entry: string, dist: string, filename: string, mode?: "none" | "development" | "production", libraryTarget?: "commonjs2" | "module"},
+    {
+        entry,
+        dist,
+        filename,
+        mode,
+        libraryTarget,
+    }: {
+        entry: string,
+        dist: string,
+        filename: string,
+        mode?: "none" | "development" | "production",
+        libraryTarget?: "commonjs2" | "module"
+    },
     options: Partial<WebpackConfig> = {}
 ): WebpackConfig {
     return {

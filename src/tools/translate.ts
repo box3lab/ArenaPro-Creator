@@ -1,16 +1,13 @@
 import { PackageScriptsConfig, ScriptsConfig } from "../types/translate";
-import { fileName, forEachFile } from "../util/fs";
+import { fileName, forEachFile, isFileExists } from "../util/fs";
 import { getWebpackConfig } from "./webpack.config";
-import { isAllInstalledInNpm, isInstalledInNpm } from "../util/data";
-import { showErrorMessage, showProgress } from "../util/vscode/message";
-
-import { promisify } from 'util';
-import { exec as execCallback, spawn } from 'child_process';
-import path from "path";
-import fs from "fs/promises";
+import { isAllInstalledInNpm, Logger } from "../util/data";
+import { showErrorMessage, showProgress, showWarningMessage } from "../util/vscode/message";
 import AppConfig from "./config";
 
-const exec = promisify(execCallback);
+import { spawn } from 'child_process';
+import path from "path";
+import fs from "fs/promises";
 
 /**
  * Replace all instances of a keyword in a string with a new string.
@@ -113,6 +110,10 @@ function resolveConflict(paths: string[]): Map<string, string> {
  * });
  */
 class Scripts {
+    static rootDir = "";
+    static setRootDir(dir: string) {
+        Scripts.rootDir = dir;
+    }
     static Declarations = {
         server: "GameAPI.d.ts",
         client: "ClientAPI.d.ts",
@@ -127,7 +128,8 @@ class Scripts {
                 entry: path.resolve(config.server, "index.ts"),
                 output: path.resolve(config.temp, "./server/dist/index.js"),
                 development: config.development,
-                type: "server"
+                type: "server",
+                strict: config.strict,
             }),
             client: new Scripts({
                 baseDir: config.client,
@@ -136,7 +138,8 @@ class Scripts {
                 entry: path.resolve(config.client, "clientIndex.ts"),
                 output: path.resolve(config.temp, "./client/dist/clientIndex.js"),
                 development: config.development,
-                type: "client"
+                type: "client",
+                strict: config.strict,
             }),
         };
     }
@@ -149,6 +152,10 @@ class Scripts {
      * 2. 将修改过import的文件按照别名写入temp
      */
     public async prepare() {
+        if (!await isFileExists(this.config.entry)) {
+            throw new Error("入口文件不存在: " + this.config.entry);
+        }
+
         if (path.basename(path.dirname(this.config.tempDir)) !== "temp") {
             // 出于安全考虑，用户可能会填错地址或填成父级目录
             throw new Error("temp文件夹的名字必须是temp");
@@ -219,33 +226,48 @@ class Scripts {
     public async pack(): Promise<string> {
         // 由于ts对于rootDir的要求，需要临时写入tsconfig.json
         await this.writeTSConfig();
+        await this.config.folderReader.createDir(path.resolve(this.config.tempDir, ".log"));
+
+        const logFile = path.resolve(this.config.tempDir, ".log", Date.now() + "_typescript-log.log");
+        const logger = new Logger("TypeScript Compiler",logFile);
 
         try {
+            const tasks: Promise<void>[] = [];
+
             const tscProcess = spawn('npx', ['tsc', '--project', path.resolve(this.config.tempDir, "tsconfig.json")], {
                 cwd: this.config.tempDir,
                 shell: true,
             });
 
-            tscProcess.stdout.on('data', (data) => {
-                console.log('stdout:', data.toString());
-            });
-
-
             await new Promise<void>((resolve, reject) => {
+                tscProcess.stdout.on('data', (data) => {
+                    console.log('stdout:', data.toString());
+                    if(data.toString().includes(":error TS")) {
+                        tasks.push(logger.error(data.toString()));
+                    } else {
+                        tasks.push(logger.info(data.toString()));
+                    }
+                });
                 tscProcess.on('close', (code) => {
                     if (code === 0) {
                         resolve();
+                        tasks.push(logger.info('tsc编译结束'));
                     } else {
                         reject(new Error('tsc编译失败，退出码: ' + code));
+                        tasks.push(logger.error('tsc编译失败，退出码: ' + code));
+                        showErrorMessage('tsc编译失败，一个log文件已经生成: ' + logFile);
                     }
                 });
                 tscProcess.stderr.on('data', (data) => {
                     console.error('stderr:', data.toString());
                     showErrorMessage(data.toString());
+                    tasks.push(logger.error(data.toString()));
                     reject(new Error('tsc编译失败: ' + data.toString()));
                 });
             });
+            await Promise.all(tasks);
         } catch (error) {
+            showErrorMessage("tsc编译失败: " + error);
             throw new Error('tsc编译失败: ' + error);
         }
 
@@ -298,21 +320,45 @@ class Scripts {
         return await this.installPackage(AppConfig.extension.compile.requirements);
     }
     protected async installPackage(name: string | string[]) {
-        if (await isAllInstalledInNpm(Array.isArray(name) ? name : [name], this.config.tempDir)) {
+        const rootDir = path.resolve(Scripts.rootDir);
+        if (await isAllInstalledInNpm(Array.isArray(name) ? name : [name], rootDir)) {
             return Promise.resolve();
         }
         return await new Promise<void>(async (resolve, reject) => {
             const required = Array.isArray(name) ? name : [name];
-            console.log("Installing", required.join(", "));
-            await exec(`npm install -D ${required.join(" ")}`, {
-                cwd: this.config.tempDir,
+            console.log("Installing", required.join(", "), "in", rootDir);
+            const npmProcess = spawn('npm', ['install', '-D', ...required], { cwd: rootDir, shell: true });
+    
+            npmProcess.stdout.on('data', (data) => {
+                console.log(`stdout: ${data}`);
             });
-            resolve();
+    
+            npmProcess.stderr.on('data', (data) => {
+                console.error(`stderr: ${data}`);
+            });
+    
+            npmProcess.on('error', (err) => {
+                console.error(`Failed to start subprocess: ${err}`);
+                reject(err);
+            });
+    
+            npmProcess.on('close', (code) => {
+                console.log(`child process exited with code ${code}`);
+                if (code === 0) {
+                    resolve();
+                } else {
+                    reject(new Error("安装失败"));
+                }
+            });
+    
+            npmProcess.on('exit', (code) => {
+                console.log(`child process exited with code ${code}`);
+            });
         });
     }
 
     async webpackProcess() {
-        return new Promise<string>(async (resolve, reject) => {
+        return new Promise<string>(async (resolve) => {
             showProgress("正在运行Webpack", async (progress) => {
                 progress.report({ message: "正在运行Webpack" });
                 const webpackProcess = spawn('npx', ['webpack', '--config', path.resolve(this.config.tempDir, "webpack.config.js")], { shell: true, cwd: this.config.tempDir });
@@ -330,6 +376,9 @@ class Scripts {
         });
     }
     async writeTSConfig() {
+        if (this.config.strict === false) {
+            showWarningMessage("TS严格模式为假，将不会有类型检查。");
+        }
         const tsconfig = {
             "compilerOptions": {
                 "target": "ESNext",
@@ -343,6 +392,31 @@ class Scripts {
                 "rootDir": "./",
                 "outDir": "./",
                 "declaration": true,
+                ...(this.config.strict === false ?  {
+                    "esModuleInterop": true,
+                    "skipLibCheck": true,
+                    "forceConsistentCasingInFileNames": true,
+                    "moduleResolution": "node",
+                    "baseUrl": "./",
+                    "rootDir": "./",
+                    "outDir": "./",
+                    "declaration": true,
+                    "strict": false,
+                    "noImplicitAny": false,
+                    "strictNullChecks": false,
+                    "strictFunctionTypes": false,
+                    "strictPropertyInitialization": false,
+                    "noImplicitThis": false,
+                    "alwaysStrict": false,
+                    "noImplicitReturns": false,
+                    "noFallthroughCasesInSwitch": false,
+                    "noUnusedLocals": false,
+                    "noUnusedParameters": false,
+                    "noImplicitOverride": false,
+                    "noPropertyAccessFromIndexSignature": false,
+                    "strictBindCallApply": false,
+                    "stripInternal": false,
+                } : {})
             },
             "include": [
                 "./**/*.ts",

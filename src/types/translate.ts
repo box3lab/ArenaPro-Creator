@@ -5,6 +5,7 @@ export type PackageScriptsConfig = {
     server: string;
     client: string;
     development?: boolean;
+    strict?: boolean;
 };
 
 export type ScriptsConfig = {
@@ -39,4 +40,5 @@ export type ScriptsConfig = {
      */
     development?: boolean;
     type: "server" | "client";
+    strict?: boolean;
 };

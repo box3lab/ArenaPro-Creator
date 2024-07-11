@@ -6,6 +6,7 @@ export type PackageConfig = Record<string, any> & {
             "temp": string;
             "server": string;
             "client": string;
+            "strict"?: boolean;
         };
         "userAgent": string;
         // /**

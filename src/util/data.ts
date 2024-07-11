@@ -1,5 +1,6 @@
 import { exec } from "child_process";
-import { DeepPartial } from "src/types/util";
+import { DeepPartial } from "../types/util";
+import fs from "fs/promises";
 
 /**
  * Insert a string into another string at a specific index.
@@ -142,7 +143,49 @@ function tryRun<T, U>(fn: () => Promise<T>, defaultValue: U | ((e: Error) => U))
     };
 }
 
+class Logger {
+    static Levels = {
+        DEBUG: "DEBUG",
+        INFO: "INFO",
+        WARN: "WARN",
+        ERROR: "ERROR",
+    };
+    constructor(private prefix: string, private filepath: string) { }
+    private generate(level: string, message: string): string {
+        const time = new Date().toLocaleString();
+        return (`${time} ${this.prefix}: [${level}] ${message}`);
+    }
+    async createIfNotExist(): Promise<void> {
+        try {
+            await fs.access(this.filepath);
+        } catch {
+            await fs.writeFile(this.filepath, '');
+        }
+    }
+    async debug(message: string): Promise<void> {
+        await this.createIfNotExist();
+        return await fs.appendFile(this.filepath, this.generate(Logger.Levels.DEBUG, message) + '\n');
+    }
+    async info(message: string): Promise<void> {
+        await this.createIfNotExist();
+        return await fs.appendFile(this.filepath, this.generate(Logger.Levels.INFO, message) + '\n');
+    }
+    async warn(message: string): Promise<void> {
+        await this.createIfNotExist();
+        return await fs.appendFile(this.filepath, this.generate(Logger.Levels.WARN, message) + '\n');
+    }
+    async error(message: string): Promise<void> {
+        await this.createIfNotExist();
+        return await fs.appendFile(this.filepath, this.generate(Logger.Levels.ERROR, message) + '\n');
+    }
+    async log(level: string, message: string): Promise<void> {
+        await this.createIfNotExist();
+        return await fs.appendFile(this.filepath, this.generate(level, message) + '\n');
+    }
+}
+
 export {
+    Logger,
     insertString,
     concatString,
     mergeObject,
