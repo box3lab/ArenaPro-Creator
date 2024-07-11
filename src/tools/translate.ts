@@ -125,8 +125,8 @@ class Scripts {
                 baseDir: config.server,
                 tempDir: path.resolve(config.temp, "server"),
                 folderReader,
-                entry: path.resolve(config.server, "index.ts"),
-                output: path.resolve(config.temp, "./server/dist/index.js"),
+                entry: path.resolve(config.server, "App.ts"),
+                output: path.resolve(config.temp, "./server/dist/App.js"),
                 development: config.development,
                 type: "server",
                 strict: config.strict,
@@ -135,8 +135,8 @@ class Scripts {
                 baseDir: config.client,
                 tempDir: path.resolve(config.temp, "client"),
                 folderReader,
-                entry: path.resolve(config.client, "clientIndex.ts"),
-                output: path.resolve(config.temp, "./client/dist/clientIndex.js"),
+                entry: path.resolve(config.client, "clientApp.ts"),
+                output: path.resolve(config.temp, "./client/dist/clientApp.js"),
                 development: config.development,
                 type: "client",
                 strict: config.strict,
@@ -166,10 +166,10 @@ class Scripts {
 
         // 获得每个文件相对于基本目录的相对地址
         const paths = (await this.config.folderReader.getFilePaths(this.config.baseDir))
-            .map(p => path.relative(this.config.baseDir, p)); // ex: src/index.ts
+            .map(p => path.relative(this.config.baseDir, p)); // ex: src/App.ts
 
-        // 将index和clientIndex提前
-        ["clientIndex.ts", "index.ts"].forEach(fileName => {
+        // 将App和clientApp提前
+        ["clientApp.ts", "App.ts"].forEach(fileName => {
             const index = paths.findIndex(p => p === fileName);
             if (index !== -1) {
                 paths.splice(index, 1);
@@ -255,7 +255,7 @@ class Scripts {
                     } else {
                         reject(new Error('tsc编译失败，退出码: ' + code));
                         tasks.push(logger.error('tsc编译失败，退出码: ' + code));
-                        showErrorMessage('tsc编译失败，一个log文件已经生成: ' + logFile);
+                        showErrorMessage('tsc编译失败，日志文件: ' + logFile);
                     }
                 });
                 tscProcess.stderr.on('data', (data) => {

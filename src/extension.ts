@@ -10,6 +10,14 @@ import { setVSCodeExtensionContext } from './util/request';
 export function activate(context: vscode.ExtensionContext) {
 
 
+    vscode.commands.registerCommand('ap.pluginActivated', () => {
+        /**
+         * 执行 'setContext' 命令，更新名为 'ap.activated' 的上下文值为 true。
+         * 这表示插件已经激活，可以进行后续操作或提供服务。
+         */
+        vscode.commands.executeCommand('setContext', 'ap.activated', true);
+    });
+
     // 设置 VS Code 扩展上下文，以便后续操作可以使用此上下文。
     setVSCodeExtensionContext(context);
 
