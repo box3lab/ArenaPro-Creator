@@ -3,7 +3,9 @@ import type { FolderReader } from "../tools/translate";
 export type PackageScriptsConfig = {
     temp: string;
     server: string;
+    serverEntry: string;
     client: string;
+    clientEntry: string;
     development?: boolean;
     strict?: boolean;
 };
