@@ -64,6 +64,8 @@ export async function buildNUpload() {
                 client: solveIfNotAbsolute(arenaProFileConfig.typescript.client || "client"),
                 development: !!arenaProFileConfig.development,
                 strict: arenaProFileConfig.typescript.strict,
+                serverEntry: arenaProFileConfig.typescript.serverEntry || "App.ts",
+                clientEntry: arenaProFileConfig.typescript.clientEntry || "clientApp.ts",
             });
 
             // 报告进度，表示正在准备阶段。

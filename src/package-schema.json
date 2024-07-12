@@ -17,8 +17,20 @@
                                 "server": {
                                     "type": "string"
                                 },
+                                "serverEntry": {
+                                    "type": "string",
+                                    "default": "App.ts"
+                                },
                                 "client": {
                                     "type": "string"
+                                },
+                                "clientEntry": {
+                                    "type": "string",
+                                    "default": "clientApp.ts"
+                                },
+                                "strict": {
+                                    "type": "boolean",
+                                    "default": true
                                 }
                             },
                             "required": [
@@ -31,7 +43,8 @@
                             "type": "string"
                         },
                         "development": {
-                            "type": "boolean"
+                            "type": "boolean",
+                            "default": false
                         }
                     },
                     "required": [

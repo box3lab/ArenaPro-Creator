@@ -5,7 +5,9 @@ export type PackageConfig = Record<string, any> & {
         "typescript": {
             "temp": string;
             "server": string;
+            "serverEntry"?: string;
             "client": string;
+            "clientEntry"?: string;
             "strict"?: boolean;
         };
         "userAgent": string;
