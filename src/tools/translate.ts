@@ -125,21 +125,23 @@ class Scripts {
                 baseDir: config.server,
                 tempDir: path.resolve(config.temp, "server"),
                 folderReader,
-                entry: path.resolve(config.server, "App.ts"),
+                entry: path.resolve(config.server, config.serverEntry),
                 output: path.resolve(config.temp, "./server/dist/" + (config.serverEntry)),
                 development: config.development,
                 type: "server",
                 strict: config.strict,
+                allowJs: config.allowJs,
             }),
             client: new Scripts({
                 baseDir: config.client,
                 tempDir: path.resolve(config.temp, "client"),
                 folderReader,
-                entry: path.resolve(config.client, "clientApp.ts"),
+                entry: path.resolve(config.client, config.clientEntry),
                 output: path.resolve(config.temp, "./client/dist/", (config.clientEntry)),
                 development: config.development,
                 type: "client",
                 strict: config.strict,
+                allowJs: config.allowJs,
             }),
         };
     }
@@ -169,7 +171,7 @@ class Scripts {
             .map(p => path.relative(this.config.baseDir, p)); // ex: src/App.ts
 
         // 将App和clientApp提前
-        ["clientApp.ts", "App.ts"].forEach(fileName => {
+        [this.config.entry].forEach(fileName => {
             const index = paths.findIndex(p => p === fileName);
             if (index !== -1) {
                 paths.splice(index, 1);
@@ -416,11 +418,13 @@ class Scripts {
                     "noPropertyAccessFromIndexSignature": false,
                     "strictBindCallApply": false,
                     "stripInternal": false,
-                } : {})
+                } : {}),
+                allowJs: this.config.allowJs,
             },
             "include": [
                 "./**/*.ts",
-                "./**/*.d.ts"
+                "./**/*.d.ts",
+                ...(this.config.allowJs ? ["./**/*.js"] : [])
             ],
             "exclude": [
                 "node_modules"

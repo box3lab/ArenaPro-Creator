@@ -66,6 +66,7 @@ export async function buildNUpload() {
                 strict: arenaProFileConfig.typescript.strict,
                 serverEntry: arenaProFileConfig.typescript.serverEntry || "App.ts",
                 clientEntry: arenaProFileConfig.typescript.clientEntry || "clientApp.ts",
+                allowJs: !!arenaProFileConfig.allowJs,
             });
 
             // 报告进度，表示正在准备阶段。

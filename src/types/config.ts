@@ -16,6 +16,7 @@ export type PackageConfig = Record<string, any> & {
         //  */
         // "dev"?: boolean;
         "development"?: boolean;
+        "allowJs"?: boolean;
     };
     "map": {
         "id": string;
