@@ -1,5 +1,5 @@
 import { PackageScriptsConfig, ScriptsConfig } from "../types/translate";
-import { fileName, forEachFile, isFileExists } from "../util/fs";
+import { areFoldersOverlapping, fileName, forEachFile, isFileExists } from "../util/fs";
 import { getWebpackConfig } from "./webpack.config";
 import { isAllInstalledInNpm, Logger } from "../util/data";
 import { showErrorMessage, showProgress, showWarningMessage } from "../util/vscode/message";
@@ -119,27 +119,34 @@ class Scripts {
         client: "ClientAPI.d.ts",
     };
     static createScripts(config: PackageScriptsConfig) {
+        // 检查文件夹是否重叠
+        if (areFoldersOverlapping(config.client, config.server)) {
+            throw new Error("Client文件夹和Server文件夹需要是不同的文件夹");
+        }
+
         const folderReader = FolderReader.getInstance();
         return {
             server: new Scripts({
+                type: "server",
+                folderReader,
+                development: config.development,
+                strict: config.strict,
+                allowJs: config.allowJs,
                 baseDir: config.server,
                 tempDir: path.resolve(config.temp, "server"),
-                folderReader,
-                entry: path.resolve(config.server, "App.ts"),
+                entry: path.resolve(config.server, config.serverEntry),
                 output: path.resolve(config.temp, "./server/dist/" + (config.serverEntry)),
-                development: config.development,
-                type: "server",
-                strict: config.strict,
             }),
             client: new Scripts({
-                baseDir: config.client,
-                tempDir: path.resolve(config.temp, "client"),
-                folderReader,
-                entry: path.resolve(config.client, "clientApp.ts"),
-                output: path.resolve(config.temp, "./client/dist/", (config.clientEntry)),
-                development: config.development,
                 type: "client",
+                folderReader,
+                baseDir: config.client,
+                development: config.development,
                 strict: config.strict,
+                allowJs: config.allowJs,
+                tempDir: path.resolve(config.temp, "client"),
+                entry: path.resolve(config.client, config.clientEntry),
+                output: path.resolve(config.temp, "./client/dist/", (config.clientEntry)),
             }),
         };
     }
@@ -169,7 +176,7 @@ class Scripts {
             .map(p => path.relative(this.config.baseDir, p)); // ex: src/App.ts
 
         // 将App和clientApp提前
-        ["clientApp.ts", "App.ts"].forEach(fileName => {
+        [this.config.entry].forEach(fileName => {
             const index = paths.findIndex(p => p === fileName);
             if (index !== -1) {
                 paths.splice(index, 1);
@@ -416,11 +423,13 @@ class Scripts {
                     "noPropertyAccessFromIndexSignature": false,
                     "strictBindCallApply": false,
                     "stripInternal": false,
-                } : {})
+                } : {}),
+                allowJs: this.config.allowJs,
             },
             "include": [
                 "./**/*.ts",
-                "./**/*.d.ts"
+                "./**/*.d.ts",
+                ...(this.config.allowJs ? ["./**/*.js"] : [])
             ],
             "exclude": [
                 "node_modules"

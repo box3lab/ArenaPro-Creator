@@ -8,6 +8,7 @@ export type PackageScriptsConfig = {
     clientEntry: string;
     development?: boolean;
     strict?: boolean;
+    allowJs?: boolean;
 };
 
 export type ScriptsConfig = {
@@ -43,4 +44,5 @@ export type ScriptsConfig = {
     development?: boolean;
     type: "server" | "client";
     strict?: boolean;
+    allowJs?: boolean;
 };

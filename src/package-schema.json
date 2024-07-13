@@ -45,6 +45,10 @@
                         "development": {
                             "type": "boolean",
                             "default": false
+                        },
+                        "allowJs": {
+                            "type": "boolean",
+                            "default": false
                         }
                     },
                     "required": [
