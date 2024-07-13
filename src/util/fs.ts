@@ -127,6 +127,25 @@ async function read(file: string, config: {
     return null;
 }
 
+/**
+ * 检测两个文件夹路径是否有重叠
+ * @param folder1 第一个文件夹路径
+ * @param folder2 第二个文件夹路径
+ * @returns 如果有重叠返回 true，否则返回 false
+ */
+function areFoldersOverlapping(folder1: string, folder2: string): boolean {
+    // 标准化路径
+    const normalizedFolder1 = path.resolve(folder1);
+    const normalizedFolder2 = path.resolve(folder2);
+
+    // 检查 folder1 是否包含 folder2
+    const isFolder1ContainsFolder2 = normalizedFolder2.startsWith(normalizedFolder1 + path.sep);
+    // 检查 folder2 是否包含 folder1
+    const isFolder2ContainsFolder1 = normalizedFolder1.startsWith(normalizedFolder2 + path.sep);
+
+    return isFolder1ContainsFolder2 || isFolder2ContainsFolder1;
+}
+
 export {
     forEachFile,
     copyFile,
@@ -139,5 +158,6 @@ export {
     isFileExists,
     isFolderEmpty,
     read,
+    areFoldersOverlapping,
     ReadMode
 };
