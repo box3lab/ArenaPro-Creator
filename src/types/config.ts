@@ -11,12 +11,11 @@ export type PackageConfig = Record<string, any> & {
             "strict"?: boolean;
         };
         "userAgent": string;
-        // /**
-        //  * @internal
-        //  */
-        // "dev"?: boolean;
         "development"?: boolean;
         "allowJs"?: boolean;
+        "experimental"?: {
+            "allowNodeModules"?: boolean;
+        };
     };
     "map": {
         "id": string;

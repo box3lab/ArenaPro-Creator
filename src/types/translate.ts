@@ -1,4 +1,5 @@
 import type { FolderReader } from "../tools/translate";
+import { PackageConfig } from "./config";
 
 export type PackageScriptsConfig = {
     temp: string;
@@ -9,6 +10,7 @@ export type PackageScriptsConfig = {
     development?: boolean;
     strict?: boolean;
     allowJs?: boolean;
+    experimental?: Partial<PackageConfig["file"]["experimental"]>;
 };
 
 export type ScriptsConfig = {
@@ -45,4 +47,5 @@ export type ScriptsConfig = {
     type: "server" | "client";
     strict?: boolean;
     allowJs?: boolean;
+    experimental?: Partial<PackageConfig["file"]["experimental"]>;
 };
