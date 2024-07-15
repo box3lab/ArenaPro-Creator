@@ -62,19 +62,19 @@ const JSReplacer = (path: string) => `${path.startsWith("./") ? "" : "./"}${path
  * names will be suffixed with _1, _2, _3, ... (with no extension)
  * @param paths absolute paths
  */
-function resolveConflict(paths: string[]): Map<string, string> {
+function resolveConflict(paths: string[], { allowJs }: { allowJs: boolean | undefined }): Map<string, string> {
     const solved = new Map<string, string>();
     paths.forEach(p => {
         const parsed = path.parse(p);
-        if (parsed.ext === ".ts") {
-            let filename = parsed.name;
+        if (parsed.ext === ".ts" || (allowJs && parsed.ext === ".js")) {
+            let filename = parsed.name + parsed.ext;
             if (solved.has(filename)) { // 如果已经有了这个文件名，就使用别名
                 let i = 1;
-                while (solved.has(`${filename}_${i}`)) {
+                while (solved.has(`${filename}_${i}${parsed.ext}`)) {
                     i++;
                     if (i > 1000) { throw new Error("Cannot solve naming conflict for more than 1000 files."); }
                 }
-                filename = `${filename}_${i}`;
+                filename = `${filename}_${i}${parsed.ext}`;
             }
             solved.set(filename, p);
         }
@@ -124,6 +124,10 @@ class Scripts {
             throw new Error("Client文件夹和Server文件夹需要是不同的文件夹");
         }
 
+        if (!config.allowJs && (!config.serverEntry.endsWith(".ts") || !config.clientEntry.endsWith(".ts"))) {
+            throw new Error("在非混用js/ts的情况下，入口文件必须是ts文件");
+        }
+
         const folderReader = FolderReader.getInstance();
         return {
             server: new Scripts({
@@ -136,6 +140,7 @@ class Scripts {
                 tempDir: path.resolve(config.temp, "server"),
                 entry: path.resolve(config.server, config.serverEntry),
                 output: path.resolve(config.temp, "./server/dist/" + (config.serverEntry)),
+                experimental: config.experimental,
             }),
             client: new Scripts({
                 type: "client",
@@ -147,6 +152,7 @@ class Scripts {
                 tempDir: path.resolve(config.temp, "client"),
                 entry: path.resolve(config.client, config.clientEntry),
                 output: path.resolve(config.temp, "./client/dist/", (config.clientEntry)),
+                experimental: config.experimental,
             }),
         };
     }
@@ -169,7 +175,10 @@ class Scripts {
         }
 
         await this.config.folderReader.createDir(this.config.tempDir);
-        await this.config.folderReader.cleanDirContents(this.config.tempDir);
+        await this.config.folderReader.cleanDirContents(this.config.tempDir, [
+            AppConfig.extension.compile.tscOutputDir,
+            "dist",
+        ]);
 
         // 获得每个文件相对于基本目录的相对地址
         const paths = (await this.config.folderReader.getFilePaths(this.config.baseDir))
@@ -185,7 +194,9 @@ class Scripts {
         });
 
         // 创建别名
-        const solved = resolveConflict(paths);
+        const solved = resolveConflict(paths, {
+            allowJs: this.config.allowJs,
+        });
 
         // 检查每个文件中的import语句
         const files = await this.replaceImports(solved);
@@ -196,7 +207,7 @@ class Scripts {
             const filePath = path.resolve(this.config.tempDir, name);
             await this.config.folderReader.createDir(path.dirname(filePath));
 
-            return await this.config.folderReader.writeFile(`${filePath}.ts`, content);
+            return await this.config.folderReader.writeFile(`${filePath}`, content);
         }));
     }
     async replaceImports(solved: Map<string, string>): Promise<Map<string, string>> {
@@ -205,8 +216,13 @@ class Scripts {
             const content = await this.config.folderReader.readFile(path.resolve(this.config.baseDir, filePath));
             const relativeImportee = path.resolve(this.config.baseDir, filePath);
             const newContent = importReplacer(content, (p) => {
+
                 if (!p.startsWith(".")) {
-                    throw new Error(`导入模块 ${p} 是不允许的`);
+                    if (this.config.experimental?.allowNodeModules) {
+                        return p;
+                    } else {
+                        throw new Error(`导入模块 ${p} 是不允许的`);
+                    }
                 }
 
                 const relativeImported = path.resolve(path.parse(relativeImportee).dir, p) + ".ts";
@@ -236,7 +252,7 @@ class Scripts {
         await this.config.folderReader.createDir(path.resolve(this.config.tempDir, ".log"));
 
         const logFile = path.resolve(this.config.tempDir, ".log", Date.now() + "_typescript-log.log");
-        const logger = new Logger("TypeScript Compiler",logFile);
+        const logger = new Logger("TypeScript Compiler", logFile);
 
         try {
             const tasks: Promise<void>[] = [];
@@ -249,7 +265,7 @@ class Scripts {
             await new Promise<void>((resolve, reject) => {
                 tscProcess.stdout.on('data', (data) => {
                     console.log('stdout:', data.toString());
-                    if(data.toString().includes(":error TS")) {
+                    if (data.toString().includes(":error TS")) {
                         tasks.push(logger.error(data.toString()));
                     } else {
                         tasks.push(logger.info(data.toString()));
@@ -286,7 +302,7 @@ class Scripts {
         // webpack打包
         const isClient = path.basename(this.config.tempDir) === "client";
         const webpackConfig = getWebpackConfig({
-            entry: path.resolve(this.config.tempDir, path.parse(this.config.entry).name + ".js"),
+            entry: path.resolve(this.config.tempDir, AppConfig.extension.compile.tscOutputDir, path.parse(this.config.entry).name + ".js"),
             dist: path.parse(this.config.output).dir,
             filename: fileName(this.config.output),
             mode: this.config.development ? "development" : "production",
@@ -309,7 +325,16 @@ class Scripts {
             cache: {
                 type: "filesystem",
                 cacheDirectory: path.resolve(this.config.tempDir, ".cache"),
-            }
+            },
+            resolve: {
+                extensions: [".js"],
+                ...(this.config.experimental?.allowNodeModules ? {
+                    modules: [
+                        "node_modules",
+                        path.resolve(this.config.baseDir, "node_modules"),
+                    ]
+                } : {})
+            },
         });
 
         console.log("Webpack config:", webpackConfig);
@@ -317,7 +342,9 @@ class Scripts {
         // 由于TerserPlugin的问题，需要使用webpack-cli
         await this.config.folderReader.writeFile(
             path.resolve(this.config.tempDir, "webpack.config.js"),
-            this.configToString(webpackConfig as any)
+            this.configToString(
+                webpackConfig as any,
+            )
         );
         await this.config.folderReader.createDir(path.resolve(this.config.tempDir, "dist"));
 
@@ -335,20 +362,20 @@ class Scripts {
             const required = Array.isArray(name) ? name : [name];
             console.log("Installing", required.join(", "), "in", rootDir);
             const npmProcess = spawn('npm', ['install', '-D', ...required], { cwd: rootDir, shell: true });
-    
+
             npmProcess.stdout.on('data', (data) => {
                 console.log(`stdout: ${data}`);
             });
-    
+
             npmProcess.stderr.on('data', (data) => {
                 console.error(`stderr: ${data}`);
             });
-    
+
             npmProcess.on('error', (err) => {
                 console.error(`Failed to start subprocess: ${err}`);
                 reject(err);
             });
-    
+
             npmProcess.on('close', (code) => {
                 console.log(`child process exited with code ${code}`);
                 if (code === 0) {
@@ -357,7 +384,7 @@ class Scripts {
                     reject(new Error("安装失败"));
                 }
             });
-    
+
             npmProcess.on('exit', (code) => {
                 console.log(`child process exited with code ${code}`);
             });
@@ -397,9 +424,9 @@ class Scripts {
                 "moduleResolution": "node",
                 "baseUrl": "./",
                 "rootDir": "./",
-                "outDir": "./",
+                "outDir": path.resolve(this.config.tempDir, AppConfig.extension.compile.tscOutputDir),
                 "declaration": true,
-                ...(this.config.strict === false ?  {
+                ...(this.config.strict === false ? {
                     "esModuleInterop": true,
                     "skipLibCheck": true,
                     "forceConsistentCasingInFileNames": true,
@@ -443,7 +470,7 @@ class Scripts {
     async addExtensions(filePaths: string[]) {
         await Promise.all(filePaths.map(async p => {
             const content = await this.config.folderReader.readFile(p);
-            const newContent = requireReplacer(content, JSReplacer);
+            const newContent = requireReplacer(content, p => p.startsWith(".") ? JSReplacer(p) : p);
 
             console.log("Writing file:", p);
             return await this.config.folderReader.writeFile(p, newContent);
@@ -453,18 +480,23 @@ class Scripts {
         return await this.config.folderReader.readRaw(path.resolve(this.config.output));
     }
 
-    /**
-     * @todo 重构
-     */
-    configToString(config: Record<string, Object | number | string | any[] | RegExp>): string {
-        const head = "module.exports =";
-        const body = JSON.stringify(config, (key, value) => {
+    configToString(config: Record<string, Object | number | string | String | any[] | RegExp>, content?: string): string {
+        const head = (content || "") + "\n" + "module.exports = ";
+        const body = JSON.stringify(config, (_, value) => {
             if (value instanceof RegExp) {
-                return value.toString();
+                return `__REGEXP__${value.toString()}__REGEXP__`;
+            } else if (value instanceof String) {
+                return `__STRING__${value.toString()}__STRING__`;
             }
             return value;
         }, 4);
-        return head + body + ";\n";
+    
+        // 替换标记为字符串和正则表达式的部分
+        const finalBody = body
+            .replace(/"__STRING__(.*?)__STRING__"/g, (match, p1) => p1)
+            .replace(/"__REGEXP__(.*?)__REGEXP__"/g, (match, p1) => p1);
+    
+        return head + finalBody + ";\n";
     }
 }
 
@@ -493,13 +525,15 @@ class FolderReader {
     async readFile(filePath: string): Promise<string> {
         return (await fs.readFile(filePath, "utf-8")).toString();
     }
-    async cleanDirContents(dirPath: string): Promise<void> {
+    async cleanDirContents(dirPath: string, includedFolders: (string)[]): Promise<void> {
         const files = await fs.readdir(dirPath);
         for (const file of files) {
             const filePath = path.join(dirPath, file);
             const stat = await fs.stat(filePath);
             if (stat.isFile()) {
                 await fs.rm(filePath, { force: true });
+            } else if (stat.isDirectory() && includedFolders.includes(file)) {
+                await fs.rm(filePath, { force: true, recursive: true });
             }
         }
     }
