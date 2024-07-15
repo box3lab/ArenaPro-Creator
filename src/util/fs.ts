@@ -94,6 +94,26 @@ function fileName(filePath: string): string {
     return path.basename(filePath);
 }
 
+function cleanFolder(dirPath: string, except?: (RegExp | string)[]): Promise<void> {
+    return new Promise((resolve, reject) => {
+        fs.readdir(dirPath).then(files => {
+            const promises = files.map(file => {
+                if (except && except.some(e => {
+                    if (e instanceof RegExp) {
+                        return e.test(file);
+                    } else {
+                        return e === file;
+                    }
+                })) {
+                    return Promise.resolve();
+                }
+                return fs.rm(path.join(dirPath, file), { recursive: true });
+            });
+            Promise.all(promises).then(() => resolve()).catch(e => reject(e));
+        }).catch(e => reject(e));
+    });
+}
+
 const ReadMode = {
     READ: 0x1,
     CREATE: 0x2,
@@ -159,5 +179,6 @@ export {
     isFolderEmpty,
     read,
     areFoldersOverlapping,
+    cleanFolder,
     ReadMode
 };
