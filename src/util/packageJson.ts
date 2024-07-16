@@ -5,6 +5,7 @@ import { initializeConfig, PackageConfig } from '../types/config';
 import { read, ReadMode, writeFile } from "./fs";
 import { parseJSON, tryRun } from "./data";
 import { setTempPath } from "./tempPath";
+import path from 'path';
 const BASE_KEY = 'ArenaPro';
 export const BASE_CFG_JSON = 'dao3.config.json';
 
@@ -58,8 +59,7 @@ async function loadPackageJson(isTempPath?: boolean): Promise<null | PackageConf
     const filePath = await getFilePath();
     if (!filePath) { return null; }
     if (isTempPath) { setTempPath(filePath); }
-    let fileContent: Record<string, any> | Error = await readJsonFile(filePath + BASE_CFG_JSON);
-
+    let fileContent: Record<string, any> | Error = await readJsonFile(path.join(filePath, BASE_CFG_JSON));
     const fileJson = fileContent as Record<string, any>;
     if (!fileJson[BASE_KEY]) {
         fileJson[BASE_KEY] = initializeConfig;

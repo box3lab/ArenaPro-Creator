@@ -37,7 +37,6 @@ export async function buildNUpload() {
             // 分别获取文件和地图的配置信息。
             const arenaProFileConfig = await getPackageJson<PackageConfig["file"]>("file");
             const arenaProMapConfig = await getPackageJson<PackageConfig["map"]>("map");
-
             // 校验配置信息是否完整，如果不完整则显示错误消息并终止操作。
             if (!arenaProFileConfig || !arenaProMapConfig) {
                 showErrorMessage("请先配置文件和地图信息");
