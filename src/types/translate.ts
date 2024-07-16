@@ -11,6 +11,7 @@ export type PackageScriptsConfig = {
     strict?: boolean;
     allowJs?: boolean;
     experimental?: Partial<PackageConfig["file"]["experimental"]>;
+    tsconfig?: Record<string, any>;
 };
 
 export type ScriptsConfig = {
@@ -48,4 +49,5 @@ export type ScriptsConfig = {
     strict?: boolean;
     allowJs?: boolean;
     experimental?: Partial<PackageConfig["file"]["experimental"]>;
+    tsconfig?: Record<string, any>;
 };

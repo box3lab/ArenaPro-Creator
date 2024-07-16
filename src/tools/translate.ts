@@ -1,7 +1,7 @@
 import { PackageScriptsConfig, ScriptsConfig } from "../types/translate";
 import { areFoldersOverlapping, fileName, forEachFile, isFileExists } from "../util/fs";
 import { getWebpackConfig } from "./webpack.config";
-import { isAllInstalledInNpm, Logger } from "../util/data";
+import { isAllInstalledInNpm, Logger, mergeObject } from "../util/data";
 import { showErrorMessage, showProgress, showWarningMessage, tscErrorMsg } from "../util/vscode/message";
 import AppConfig from "./config";
 
@@ -141,6 +141,7 @@ class Scripts {
                 entry: path.resolve(config.server, config.serverEntry),
                 output: path.resolve(config.temp, "./server/dist/" + (config.serverEntry)),
                 experimental: config.experimental,
+                tsconfig: config.tsconfig,
             }),
             client: new Scripts({
                 type: "client",
@@ -153,6 +154,7 @@ class Scripts {
                 entry: path.resolve(config.client, config.clientEntry),
                 output: path.resolve(config.temp, "./client/dist/", (config.clientEntry)),
                 experimental: config.experimental,
+                tsconfig: config.tsconfig,
             }),
         };
     }
@@ -469,7 +471,8 @@ class Scripts {
                 path.resolve(this.config.tempDir, Scripts.Declarations[this.config.type])
             ]
         };
-        return await this.config.folderReader.writeFile(path.resolve(this.config.tempDir, "tsconfig.json"), JSON.stringify(tsconfig, null, 4));
+        const config = mergeObject(tsconfig as any, this.config.tsconfig as any);
+        return await this.config.folderReader.writeFile(path.resolve(this.config.tempDir, "tsconfig.json"), JSON.stringify(config, null, 4));
     }
     async addExtensions(filePaths: string[]) {
         await Promise.all(filePaths.map(async p => {
