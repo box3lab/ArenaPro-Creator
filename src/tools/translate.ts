@@ -426,8 +426,6 @@ class Scripts {
                 "rootDir": "./",
                 "outDir": path.resolve(this.config.tempDir, AppConfig.extension.compile.tscOutputDir),
                 "declaration": true,
-                "allowImportingTsExtensions": true,
-                "noEmit": true,
                 ...(this.config.strict === false ? {
                     "esModuleInterop": true,
                     "skipLibCheck": true,
