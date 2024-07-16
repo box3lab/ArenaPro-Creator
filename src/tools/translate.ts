@@ -69,12 +69,12 @@ function resolveConflict(paths: string[], { allowJs }: { allowJs: boolean | unde
         if (parsed.ext === ".ts" || (allowJs && parsed.ext === ".js")) {
             let filename = parsed.name + parsed.ext;
             if (solved.has(filename)) { // 如果已经有了这个文件名，就使用别名
-                let i = 1;
-                while (solved.has(`${filename}_${i}${parsed.ext}`)) {
+                let i = 1, fn = `${filename}_${i}${parsed.ext}`;
+                while (solved.has(fn)) {
                     i++;
                     if (i > 1000) { throw new Error("Cannot solve naming conflict for more than 1000 files."); }
                 }
-                filename = `${filename}_${i}${parsed.ext}`;
+                filename = fn;
             }
             solved.set(filename, p);
         }
@@ -197,6 +197,7 @@ class Scripts {
         const solved = resolveConflict(paths, {
             allowJs: this.config.allowJs,
         });
+        console.log(Object.fromEntries(solved.entries()));
 
         // 检查每个文件中的import语句
         const files = await this.replaceImports(solved);
@@ -212,6 +213,7 @@ class Scripts {
     }
     async replaceImports(solved: Map<string, string>): Promise<Map<string, string>> {
         const files = new Map<string, string>();
+        const extMap = new Map<string, string>([[".ts", ""], [".js", ".js"]]);
         for (const [name, filePath] of solved.entries()) {
             const content = await this.config.folderReader.readFile(path.resolve(this.config.baseDir, filePath));
             const relativeImportee = path.resolve(this.config.baseDir, filePath);
@@ -233,7 +235,9 @@ class Scripts {
                 for (const [alias, pa] of solved.entries()) {
                     const relativeAlias = path.resolve(this.config.baseDir, pa);
                     if (relativeImported === relativeAlias) {
-                        return `./${alias}`;
+                        const filename = path.parse(pa).name;
+                        const ext = extMap.get(path.parse(pa).ext);
+                        return `./${filename}${ext}`;
                     }
                 }
                 return p;
