@@ -10,50 +10,6 @@
 
 在配置文件(`dao3.config.json`)中，你可以配置编译和上传行为
 
-1. **编译行为**
-
-一个完整编译配置是这样的: 
-
-```json
-{
-    "ArenaPro": {
-        "file": {
-            "typescript": {
-                // temp文件夹
-                "temp": "./temp",
-
-                // server文件夹
-                "server": "./server",
-                // server入口文件名，可选
-                "serverEntry": "App.ts",
-                
-                // client文件夹
-                "client": "./client",
-                // client入口文件名，可选
-                "clientEntry": "clientApp.js",
-                
-                // 是否启用严格模式，在非严格模式下将不会有TS错误提示，可选
-                "strict": true
-            },
-            // 用户代理，需要从浏览器中获取，见下文
-            "userAgent": "<userAgent>",
-            // 是否允许混用JS文件，可选
-            "allowJs": false,
-            // 是否开启开发模式，开发模式下打包速度更快，可选
-            "development": false
-        },
-        "map": {
-            // 地图ID
-            "id": "<mapId>",
-            // 编辑哈希
-            "editHash": "<editHash>",
-            // 游玩哈希，可选
-            "playHash": "<playHash>"
-        }
-    }
-}
-```
-
 #### 用户代理
 
 用户代理是一个用于验证身份的字符串，你可以从浏览器中获取，步骤如下：
