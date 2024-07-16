@@ -30,3 +30,14 @@ export async function showProgress(message: string, task: (progress: vscode.Prog
         cancellable: false
     }, task);
 }
+
+export function tscErrorMsg(logFile: string): void {
+    vscode.window.showErrorMessage('tsc编译失败，日志文件: ' + logFile, "打开日志", "知道了")
+        .then(function (select) {
+            if (select === '打开日志') {
+                vscode.workspace.openTextDocument(vscode.Uri.file(logFile)).then(doc => {
+                    return vscode.window.showTextDocument(doc);
+                });
+            }
+        });
+}

@@ -2,7 +2,7 @@ import { PackageScriptsConfig, ScriptsConfig } from "../types/translate";
 import { areFoldersOverlapping, fileName, forEachFile, isFileExists } from "../util/fs";
 import { getWebpackConfig } from "./webpack.config";
 import { isAllInstalledInNpm, Logger } from "../util/data";
-import { showErrorMessage, showProgress, showWarningMessage } from "../util/vscode/message";
+import { showErrorMessage, showProgress, showWarningMessage, tscErrorMsg } from "../util/vscode/message";
 import AppConfig from "./config";
 
 import { spawn } from 'child_process';
@@ -278,7 +278,7 @@ class Scripts {
                     } else {
                         reject(new Error('tsc编译失败，退出码: ' + code));
                         tasks.push(logger.error('tsc编译失败，退出码: ' + code));
-                        showErrorMessage('tsc编译失败，日志文件: ' + logFile);
+                        tscErrorMsg(logFile);
                     }
                 });
                 tscProcess.stderr.on('data', (data) => {
@@ -426,6 +426,7 @@ class Scripts {
                 "rootDir": "./",
                 "outDir": path.resolve(this.config.tempDir, AppConfig.extension.compile.tscOutputDir),
                 "declaration": true,
+                "allowImportingTsExtensions": false,
                 ...(this.config.strict === false ? {
                     "esModuleInterop": true,
                     "skipLibCheck": true,
@@ -490,12 +491,12 @@ class Scripts {
             }
             return value;
         }, 4);
-    
+
         // 替换标记为字符串和正则表达式的部分
         const finalBody = body
             .replace(/"__STRING__(.*?)__STRING__"/g, (match, p1) => p1)
             .replace(/"__REGEXP__(.*?)__REGEXP__"/g, (match, p1) => p1);
-    
+
         return head + finalBody + ";\n";
     }
 }
