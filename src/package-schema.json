@@ -31,6 +31,9 @@
                                 "strict": {
                                     "type": "boolean",
                                     "default": true
+                                },
+                                "tsconfig": {
+                                    "type": "object"
                                 }
                             },
                             "required": [

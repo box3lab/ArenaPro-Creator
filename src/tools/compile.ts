@@ -80,6 +80,7 @@ export async function buildNUpload() {
                 clientEntry: arenaProFileConfig.typescript.clientEntry || "clientApp.ts",
                 allowJs: !!arenaProFileConfig.allowJs,
                 experimental: arenaProFileConfig.experimental || {},
+                tsconfig: arenaProFileConfig.typescript.tsconfig || {},
             });
 
             // 报告进度，表示正在准备阶段。

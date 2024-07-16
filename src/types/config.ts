@@ -9,6 +9,7 @@ export type PackageConfig = Record<string, any> & {
             "client": string;
             "clientEntry"?: string;
             "strict"?: boolean;
+            "tsconfig"?: Record<string, any>;
         };
         "userAgent": string;
         "development"?: boolean;

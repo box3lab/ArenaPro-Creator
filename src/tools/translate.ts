@@ -1,7 +1,7 @@
 import { PackageScriptsConfig, ScriptsConfig } from "../types/translate";
 import { areFoldersOverlapping, fileName, forEachFile, isFileExists } from "../util/fs";
 import { getWebpackConfig } from "./webpack.config";
-import { isAllInstalledInNpm, Logger } from "../util/data";
+import { isAllInstalledInNpm, Logger, mergeObject } from "../util/data";
 import { showErrorMessage, showProgress, showWarningMessage, tscErrorMsg } from "../util/vscode/message";
 import AppConfig from "./config";
 
@@ -69,12 +69,12 @@ function resolveConflict(paths: string[], { allowJs }: { allowJs: boolean | unde
         if (parsed.ext === ".ts" || (allowJs && parsed.ext === ".js")) {
             let filename = parsed.name + parsed.ext;
             if (solved.has(filename)) { // 如果已经有了这个文件名，就使用别名
-                let i = 1;
-                while (solved.has(`${filename}_${i}${parsed.ext}`)) {
+                let i = 1, fn = `${filename}_${i}${parsed.ext}`;
+                while (solved.has(fn)) {
                     i++;
                     if (i > 1000) { throw new Error("Cannot solve naming conflict for more than 1000 files."); }
                 }
-                filename = `${filename}_${i}${parsed.ext}`;
+                filename = fn;
             }
             solved.set(filename, p);
         }
@@ -141,6 +141,7 @@ class Scripts {
                 entry: path.resolve(config.server, config.serverEntry),
                 output: path.resolve(config.temp, "./server/dist/" + (config.serverEntry)),
                 experimental: config.experimental,
+                tsconfig: config.tsconfig,
             }),
             client: new Scripts({
                 type: "client",
@@ -153,6 +154,7 @@ class Scripts {
                 entry: path.resolve(config.client, config.clientEntry),
                 output: path.resolve(config.temp, "./client/dist/", (config.clientEntry)),
                 experimental: config.experimental,
+                tsconfig: config.tsconfig,
             }),
         };
     }
@@ -197,6 +199,7 @@ class Scripts {
         const solved = resolveConflict(paths, {
             allowJs: this.config.allowJs,
         });
+        console.log(Object.fromEntries(solved.entries()));
 
         // 检查每个文件中的import语句
         const files = await this.replaceImports(solved);
@@ -212,6 +215,7 @@ class Scripts {
     }
     async replaceImports(solved: Map<string, string>): Promise<Map<string, string>> {
         const files = new Map<string, string>();
+        const extMap = new Map<string, string>([[".ts", ""], [".js", ".js"]]);
         for (const [name, filePath] of solved.entries()) {
             const content = await this.config.folderReader.readFile(path.resolve(this.config.baseDir, filePath));
             const relativeImportee = path.resolve(this.config.baseDir, filePath);
@@ -233,7 +237,9 @@ class Scripts {
                 for (const [alias, pa] of solved.entries()) {
                     const relativeAlias = path.resolve(this.config.baseDir, pa);
                     if (relativeImported === relativeAlias) {
-                        return `./${alias}`;
+                        const filename = path.parse(pa).name;
+                        const ext = extMap.get(path.parse(pa).ext);
+                        return `./${filename}${ext}`;
                     }
                 }
                 return p;
@@ -465,7 +471,8 @@ class Scripts {
                 path.resolve(this.config.tempDir, Scripts.Declarations[this.config.type])
             ]
         };
-        return await this.config.folderReader.writeFile(path.resolve(this.config.tempDir, "tsconfig.json"), JSON.stringify(tsconfig, null, 4));
+        const config = mergeObject(tsconfig as any, this.config.tsconfig as any);
+        return await this.config.folderReader.writeFile(path.resolve(this.config.tempDir, "tsconfig.json"), JSON.stringify(config, null, 4));
     }
     async addExtensions(filePaths: string[]) {
         await Promise.all(filePaths.map(async p => {
