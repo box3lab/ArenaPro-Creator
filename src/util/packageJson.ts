@@ -4,8 +4,11 @@ import getFilePath from "../util/vscode/getFilePath";
 import { initializeConfig, PackageConfig } from '../types/config';
 import { read, ReadMode, writeFile } from "./fs";
 import { parseJSON, tryRun } from "./data";
+import { setTempPath } from "./tempPath";
 const BASE_KEY = 'ArenaPro';
-const BASE_CFG_JSON = 'dao3.config.json';
+export const BASE_CFG_JSON = 'dao3.config.json';
+
+
 
 /**
  * 检查给定的键是否合法。
@@ -51,11 +54,11 @@ async function writeTo(filePath: string, content: Record<string, any>): Promise<
  * 
  * 已包装键
  */
-async function loadPackageJson(): Promise<null | PackageConfig> {
-    const filePath = getFilePath(BASE_CFG_JSON);
+async function loadPackageJson(isTempPath?: boolean): Promise<null | PackageConfig> {
+    const filePath = await getFilePath();
     if (!filePath) { return null; }
-
-    let fileContent: Record<string, any> | Error = await readJsonFile(filePath);
+    if (isTempPath) { setTempPath(filePath); }
+    let fileContent: Record<string, any> | Error = await readJsonFile(filePath + BASE_CFG_JSON);
 
     const fileJson = fileContent as Record<string, any>;
     if (!fileJson[BASE_KEY]) {
@@ -75,7 +78,7 @@ async function loadPackageJson(): Promise<null | PackageConfig> {
  * 已包装键
  */
 async function writePackageJson(content: PackageConfig): Promise<Error | void> {
-    const filePath = getFilePath(BASE_CFG_JSON);
+    const filePath = await getFilePath(BASE_CFG_JSON);
     if (!filePath) { return; }
 
     const fileContent = await readJsonFile(filePath);
@@ -101,18 +104,17 @@ async function writePackageJson(content: PackageConfig): Promise<Error | void> {
  * @param value 要更新的属性值。
  * @returns 返回一个 Promise，表示文件更新操作是否成功。
  */
-export async function updatePackageJson(key: string, value: any): Promise<string | void> {
+export async function updatePackageJson(key: string, value: any, isTempPath?: boolean): Promise<string | null> {
     if (!checkKeyValidity(key)) {
         showErrorMessage('键名不合法');
-        return;
+        return null;
     }
-
-    const packageJson = await loadPackageJson();
-    if (!packageJson) { return; }
+    const packageJson = await loadPackageJson(isTempPath);
+    if (!packageJson) { return null; }
 
     packageJson[key] = value;
     await writePackageJson(packageJson);
-    return getFilePath(BASE_CFG_JSON)!;
+    return await getFilePath(BASE_CFG_JSON)!;
 }
 
 
@@ -121,13 +123,12 @@ export async function updatePackageJson(key: string, value: any): Promise<string
  * @param key 要更新的属性键。
  * @returns 返回一个 Promise，表示key的值。
  */
-export async function getPackageJson<T = any>(key: string): Promise<T | void> {
+export async function getPackageJson<T = any>(key: string, isTempPath?: boolean): Promise<T | void> {
     if (!checkKeyValidity(key)) {
         showErrorMessage('键名不合法');
         return;
     }
-
-    const packageJson = await loadPackageJson();
+    const packageJson = await loadPackageJson(isTempPath);
     if (!packageJson) { return; }
 
     return packageJson[key];

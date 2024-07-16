@@ -12,7 +12,7 @@ let prodUrl: string = 'https://code-api-pc.dao3.fun/';
 // 导出一个变量，用于存储VS Code扩展的上下文。这在扩展的生命周期中可能被设置和访问。
 export let vscodeExtensionContext: vscode.ExtensionContext;
 
-// 导出一个用户账户信息对象，方便直接访问用户账户信息。
+// 导出一个用户账号信息对象，方便直接访问用户账号信息。
 export let userData: Record<string, any> = {};
 
 // 导出一个授权令牌变量，这个令牌用于授权访问受保护的资源。
@@ -58,7 +58,7 @@ export function setUserData(context?: Record<string, any>) {
         userData = {};
         auth = '';
         vscodeExtensionContext?.globalState.update('box3auth', '');
-        vscode.window.showInformationMessage(`神岛账户退出成功`);
+        vscode.window.showInformationMessage(`神岛账号退出成功`);
     }
 };
 
@@ -93,9 +93,6 @@ export async function Box3Post(prop: {
     data: any,
     headers?: Record<string, any>
 }): Promise<Record<string, any>> {
-    // const pkg = await getPackageJson<PackageConfig["file"]>("file");
-    // const url = pkg && pkg.dev ? stagingUrl : prodUrl;
-
     prop.headers = await setHeader(prop.headers ?? {});
     return (await axios.post(prodUrl + prop.url, prop.data, { headers: prop.headers })).data;
 };
@@ -110,9 +107,6 @@ export async function Box3Get(prop: {
     url: string,
     headers?: Record<string, any>
 }): Promise<Record<string, any>> {
-    // const pkg = await getPackageJson<PackageConfig["file"]>("file");
-    // const url = pkg && pkg.dev ? stagingUrl : prodUrl;
-
     prop.headers = await setHeader(prop.headers ?? {});
     return (await axios.get(prodUrl + prop.url, { headers: prop.headers })).data;
 };

@@ -1,7 +1,7 @@
 import { Box3Get, setUserAuth, setUserData, auth } from "../util/request";
 import * as vscode from "vscode";
 import { userCenterTool, STATUS_BAR_COLOR, STATUS_SUCCESS_COLOR, userCenterToolItems } from "../user/userCenterTool";
-import { showErrorMessage } from "../util/vscode/message";
+import { showErrorMessage, showInformationMessage } from "../util/vscode/message";
 /**
  * 请求选项配置，定义了获取内容列表的API请求参数。
  */
@@ -28,13 +28,13 @@ export async function login(isShowInput: boolean = true) {
          * 检查响应是否成功，如果不成功则返回错误消息。
          */
         if (!response || response.code !== 200) {
-            const errorMsg = isShowInput ? `神岛账户登录失败：${response?.msg}` : `神岛账户Token已失效，请尝试重新登录`;
+            const errorMsg = isShowInput ? `神岛账号登录失败：${response?.msg}` : `神岛账号Token已失效，请尝试重新登录`;
             showErrorMessage(errorMsg);
             return;
         }
         setUserData(response);
         if (isShowInput) {
-            vscode.window.showInformationMessage(`神岛账户登录成功：${response.data.nickname}(${response.data.userId})`);
+            showInformationMessage(`神岛账号登录成功：${response.data.nickname}(${response.data.userId})`);
         }
         updateUIWithResponse(response);
         return true;
@@ -63,18 +63,18 @@ function updateUIWithResponse(response?: Record<string, any>): void {
     if (response) {
         // 如果response存在，则设置用户中心工具的颜色为成功状态的颜色，并更新标签为用户的昵称和用户ID。
         userCenterTool.color = STATUS_SUCCESS_COLOR;
-        userCenterToolItems[0].label = `$(accounts-view-bar-icon) 账户：${response.data.nickname}(${response.data.userId})`;
+        userCenterToolItems[0].label = `$(accounts-view-bar-icon) 账号：${response.data.nickname}(${response.data.userId})`;
     } else {
         // 如果response不存在，则设置用户中心工具的颜色为默认状态的颜色，并更新标签为授权提示信息。
         userCenterTool.color = STATUS_BAR_COLOR;
-        userCenterToolItems[0].label = `$(accounts-view-bar-icon) 登录神岛账户`;
+        userCenterToolItems[0].label = `$(accounts-view-bar-icon) 登录神岛账号`;
     }
 }
 
 async function inputAuth(): Promise<boolean> {
 
     const userInput = await vscode.window.showInputBox({
-        prompt: "输入账户Token，获取您的账户信息。【登陆显示 FORBIDDEN ，代表请求头不匹配】",
+        prompt: "输入账号Token，获取您的账号信息。【登陆显示 FORBIDDEN ，代表用户代理(UserAgent)不匹配】",
         placeHolder: "eyJ0eXAiO...",
         ignoreFocusOut: true
     });

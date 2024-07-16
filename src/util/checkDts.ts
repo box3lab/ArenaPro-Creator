@@ -1,20 +1,23 @@
 import { get } from './request';
-import getFilePath from './vscode/getFilePath';
 import { showInformationMessage } from './vscode/message';
+import getFilePath from './vscode/getFilePath';
 import { getPackageJson } from './packageJson';
 import { PackageConfig } from '../types/config';
 import { read, ReadMode, writeFile } from "./fs";
+import { tempPath, setTempPath } from "./tempPath";
+import path from 'path';
 /**
  * 检查并更新 TypeScript 定义文件 ClientAPI.d.ts 和 GameAPI.d.ts。
  * 这个函数首先从 package.json 中读取配置，确定客户端和服务器 API 定义文件的路径。
  * 然后，它读取这些文件的内容，并与远程版本进行比较。如果存在差异，它将更新文件。
  */
-export default async function checkDts(): Promise<void> {
+export default async function checkDts(isShowMsg?: boolean): Promise<void> {
     try {
         // 尝试获取 package.json 中的文件配置，用于确定 API 定义文件的位置。
-        const arenaProFileConfig = await getPackageJson<PackageConfig["file"]>("file");
+        const arenaProFileConfig = await getPackageJson<PackageConfig["file"]>("file", true);
         // 如果没有配置，則直接返回。
         if (!arenaProFileConfig) {
+            setTempPath(null);
             return;
         }
 
@@ -24,14 +27,27 @@ export default async function checkDts(): Promise<void> {
         // 如果路径无效，打印错误并返回。
         if (!clientAPIPath || !serverAPIPath) {
             console.error("Invalid file path.");
+            setTempPath(null);
             return;
         }
 
         // 根据路径获取客户端和服务器 API 定义文件的完整路径。
-        const clientAPIFilePath = getFilePath(`${clientAPIPath}/ClientAPI.d.ts`);
-        const gameAPIFilePath = getFilePath(`${serverAPIPath}/GameAPI.d.ts`);
+        const pathG = tempPath;
+        if (!pathG) {
+            if (isShowMsg) {
+                showInformationMessage(`拉取云端服务器神岛d.ts失败，无法检测更新`);
+            }
+            setTempPath(null);
+            return;
+        }
+        const clientAPIFilePath = path.join(pathG, clientAPIPath + '/ClientAPI.d.ts');
+        const gameAPIFilePath = path.join(pathG, serverAPIPath + '/GameAPI.d.ts');
         // 如果文件路径不存在，直接返回。
         if (!gameAPIFilePath || !clientAPIFilePath) {
+            if (isShowMsg) {
+                showInformationMessage(`神岛服务端/客户端d.ts不存在，无法检测更新`);
+            }
+            setTempPath(null);
             return;
         }
 
@@ -45,14 +61,16 @@ export default async function checkDts(): Promise<void> {
         const apiData = await fetchApiData();
         // 如果存在差异，更新客户端和服务器的 API 定义文件。
         if (gameAPIText) {
-            await updateFileIfNeeded(gameAPIFilePath, gameAPIText, apiData.gameAPI, "服务端");
+            await updateFileIfNeeded(gameAPIFilePath, gameAPIText, apiData.gameAPI, "服务端", isShowMsg);
         }
         if (clientAPIText) {
-            await updateFileIfNeeded(clientAPIFilePath, clientAPIText, apiData.clientAPI, "客户端");
+            await updateFileIfNeeded(clientAPIFilePath, clientAPIText, apiData.clientAPI, "客户端", isShowMsg);
         }
+        setTempPath(null);
     } catch (error) {
         // 捕获并打印任何错误。
         console.error("An error occurred:", error);
+        setTempPath(null);
     }
 }
 
@@ -81,12 +99,16 @@ async function fetchApiData(): Promise<{ gameAPI: string; clientAPI: string }> {
  * @param remoteText 远程文件内容。
  * @param id 文件类型标识（客户端或服务器）。
  */
-async function updateFileIfNeeded(filePath: string, fileText: string | Buffer, remoteText: string, id: string): Promise<void> {
+async function updateFileIfNeeded(filePath: string, fileText: string | Buffer, remoteText: string, id: string, isShowMsg?: boolean): Promise<void> {
     // 如果当前内容与远程内容不同，则更新文件。
     if (fileText !== remoteText) {
         await writeFile(filePath, remoteText);
         // 显示更新成功的消息。
         showInformationMessage(`神岛${id}代码支持有新版本，现d.ts已自动同步`);
+    } else {
+        if (isShowMsg) {
+            showInformationMessage(`神岛${id}代码支持暂无更新，本地为最新版本`);
+        }
     }
 }
 

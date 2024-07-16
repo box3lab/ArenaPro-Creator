@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-
+import { showErrorMessage } from "../util/vscode/message";
 // 将状态栏配置和工具条项目定义为常量或配置项，以便于维护
 const STATUS_BAR_TEXT = "ArenaPro";
 const STATUS_BAR_TOOLTIP = "神奇代码岛ArenaPro管理器";
@@ -16,8 +16,8 @@ interface ExtendedQuickPickItem extends vscode.QuickPickItem {
 // 工具条项目定义分离出来，便于管理和可能的扩展
 export const userCenterToolItems: ExtendedQuickPickItem[] = [
     {
-        label: "$(accounts-view-bar-icon) 登录神岛账户",
-        description: "输入账户Token，以便后续自动操作",
+        label: "$(accounts-view-bar-icon) 登录神岛账号",
+        description: "输入账号Token，以便后续自动操作",
         command: "ap.userCenterTool.accountsLogin"
     },
     {
@@ -32,12 +32,12 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
     },
     {
         label: "$(notebook) API文档",
-        description: "",
+        description: "神岛实验室整理版",
         command: "ap.userCenterTool.help"
     },
     {
         label: "$(log-out) 退出登录",
-        description: "销毁本地账户Token",
+        description: "销毁本地账号Token",
         command: "ap.userCenterTool.accountsLogout"
     },
     
@@ -68,6 +68,6 @@ export const userCenterToolShowBar = async () => {
         }
     } catch (error) {
         // 处理可能的用户取消操作或其他异常
-        vscode.window.showErrorMessage(`选择操作遇到错误: ${error}`);
+        showErrorMessage(`选择操作遇到错误: ${error}`);
     }
 }; 

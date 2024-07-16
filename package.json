@@ -45,6 +45,11 @@
         "command": "ap.userCenterTool.mapTool",
         "title": "%ap.language.menus.mapTool%",
         "category": "ArenaPro"
+      },
+      {
+        "command": "ap.userCenterTool.checkDts",
+        "title": "%ap.language.menus.checkDts%",
+        "category": "ArenaPro"
       }
     ],
     "jsonValidation": [

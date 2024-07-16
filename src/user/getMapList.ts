@@ -1,8 +1,9 @@
 import { Box3Post, escapeHtml } from "../util/request";
 import * as vscode from "vscode";
-import { showErrorMessage } from "../util/vscode/message";
+import { showErrorMessage, showInformationMessage } from "../util/vscode/message";
 import { auth } from "../util/request";
 import { updatePackageJson } from '../util/packageJson';
+import { setTempPath } from "../util/tempPath";
 /**
  * 物品接口，扩展了共享的物品属性，添加了描述和ID。
  */
@@ -68,8 +69,9 @@ async function getBox3MapList(): Promise<ExtendedQuickPickItem[]> {
 
 export default async function selectBox3Map() {
     if (!auth) {
-        showErrorMessage(`请先登录神岛账户，再尝试获取扩展地图`);
+        showErrorMessage(`请先登录神岛账号，再尝试获取扩展地图`);
         vscode.commands.executeCommand('ap.userCenterTool.accountsLogin');
+        setTempPath(null);
         return;
     }
     try {
@@ -89,11 +91,13 @@ export default async function selectBox3Map() {
                 editHash: selectedOption.editHash,
                 playHash: selectedOption.playHash
             });
-            vscode.window.showInformationMessage(`已链接到扩展地图: ${selectedOption.label}`);
+            showInformationMessage(`已链接到扩展地图: ${selectedOption.label}`);
         }
+        setTempPath(null);
     } catch (error) {
         // 处理可能的用户取消操作或其他异常
         showErrorMessage(`选择操作遇到错误: ${error}`);
+        setTempPath(null);
     }
 
 

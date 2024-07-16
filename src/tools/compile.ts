@@ -5,17 +5,16 @@ import { FolderReader, Scripts } from "./translate";
 import type { PackageConfig } from "../types/config";
 import { showErrorMessage, showInformationMessage, showProgress } from "../util/vscode/message";
 import AppConfig from "./config";
+import selectWorkspace from "../util/vscode/selectWorkspace";
 import { isFileExists, read, ReadMode } from "../util/fs";
-
+import { tempPath, setTempPath } from "../util/tempPath";
 import path from "path";
-import * as vscode from "vscode";
 
 function solveIfNotAbsolute(temp: string) {
-    const packagePath = getWorkspaceFolder();
-    return path.isAbsolute(temp) ? temp : path.resolve(packagePath, temp);
-}
-function getWorkspaceFolder() {
-    return vscode.workspace.workspaceFolders![0].uri.fsPath;
+    if (tempPath) {
+        return path.isAbsolute(temp) ? temp : path.resolve(tempPath, temp);
+    }
+    return temp;
 }
 /**
  * 构建并上传代码。
@@ -23,6 +22,12 @@ function getWorkspaceFolder() {
  * 它使用了进度条来反馈过程中的状态。
  */
 export async function buildNUpload() {
+    const buildPath = await selectWorkspace();
+    setTempPath(buildPath);
+    if (!tempPath) {
+        setTempPath(null);
+        return;
+    }
     // 显示一个进度条，用于指示构建和上传的总体进度。
     showProgress("正在构建并上传", async (progress) => {
         try {
@@ -36,14 +41,17 @@ export async function buildNUpload() {
             // 校验配置信息是否完整，如果不完整则显示错误消息并终止操作。
             if (!arenaProFileConfig || !arenaProMapConfig) {
                 showErrorMessage("请先配置文件和地图信息");
+                setTempPath(null);
                 return;
             }
             if (!arenaProFileConfig.typescript) {
                 showErrorMessage("请先配置typescript信息");
+                setTempPath(null);
                 return;
             }
             if (!arenaProMapConfig.id || !arenaProMapConfig.editHash) {
                 showErrorMessage("请先配置地图信息: id, editHash");
+                setTempPath(null);
                 return;
             }
 
@@ -57,7 +65,12 @@ export async function buildNUpload() {
             });
 
             // 根据配置信息初始化脚本对象，用于代码的打包。
-            Scripts.setRootDir(getWorkspaceFolder());
+            const data = buildPath;
+            if (!data) {
+                setTempPath(null);
+                return;
+            }
+            Scripts.setRootDir(data);
             const scripts = Scripts.createScripts({
                 temp: solveIfNotAbsolute(arenaProFileConfig.typescript.temp || "temp"),
                 server: solveIfNotAbsolute(arenaProFileConfig.typescript.server || "server"),
@@ -71,7 +84,7 @@ export async function buildNUpload() {
             });
 
             // 报告进度，表示正在准备阶段。
-            progress.report({ message: "正在准备" });
+            progress.report({ message: "打包正在准备" });
 
             // 准备服务器和客户端的脚本。
             await Promise.all([
@@ -105,6 +118,7 @@ export async function buildNUpload() {
                     } catch (error) {
                         showErrorMessage(`${key} pack failed: ${error}`);
                         console.log(error);
+                        setTempPath(null);
                         return;
                     }
                 }
@@ -113,6 +127,7 @@ export async function buildNUpload() {
             // 检查打包结果是否存在，如果不存在则显示错误消息。
             if (!auth) {
                 showErrorMessage("打包结束，上传前请先登录神岛账号。用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
+                setTempPath(null);
                 return;
             }
 
@@ -122,6 +137,7 @@ export async function buildNUpload() {
             // 读取打包后的文件内容，准备上传。
             if (!paths[0] || !paths[1] || !(await isFileExists(paths[0])) || !await (isFileExists(paths[1]))) {
                 showErrorMessage("Webpack打包失败!");
+                setTempPath(null);
                 return;
             }
 
@@ -136,10 +152,13 @@ export async function buildNUpload() {
             await client.updateAllFiles(contents);
             // 完成上传，显示成功消息和耗时。
             showInformationMessage("上传完成! 用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
+            setTempPath(null);
         } catch (err) {
             // 如果过程中出现错误，显示错误消息。
             console.log(err);
+            setTempPath(null);
             showErrorMessage((err instanceof Error) ? (err.message + "\n" + err.stack) : "出现错误: " + err);
         }
+        setTempPath(null);
     });
 }

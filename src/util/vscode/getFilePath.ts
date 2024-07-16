@@ -1,12 +1,40 @@
 
-import * as vscode from "vscode";
-import { showErrorMessage } from "./message";
+import { tempPath } from "../tempPath";
+import selectWorkspace from "./selectWorkspace";
 import path from 'path';
-export default function getFilePath(name:string): string | null {
-    if (!vscode.workspace.workspaceFolders || vscode.workspace.workspaceFolders.length === 0) {
-        showErrorMessage('请在工作区中打开至少一个文件夹。');
-        return null;
+
+/**
+ * 异步获取文件路径。
+ * 
+ * 根据传入的名称，返回一个临时路径或工作区路径。如果没有传入名称，则直接返回路径；
+ * 如果传入了名称，则返回包含名称的路径。
+ * 
+ * @param name 可选参数，用于指定要获取的文件或目录的名称。
+ * @returns 返回一个Promise，解析为字符串类型的文件路径或null。
+ */
+export default async function getFilePath(name?: string): Promise<string | null> {
+    // 检查是否存在临时路径
+    if (tempPath && tempPath.length > 1) {
+        // 如果没有传入名称，直接返回临时路径
+        if (!name) {
+            return tempPath;
+        } else {
+            // 如果传入了名称，返回临时路径与名称拼接的结果
+            return path.join(tempPath, name);
+        }
     }
-    const workspaceFolder = vscode.workspace.workspaceFolders[0].uri.fsPath;
-    return path.join(workspaceFolder, name);
+    // 尝试选择一个工作区文件夹
+    const workspaceFolder = await selectWorkspace();
+    // 如果选择了工作区文件夹，根据name参数的值决定是否拼接名称
+    if (workspaceFolder) {
+        if (!name) {
+            // 如果没有传入名称，直接返回工作区文件夹路径
+            return workspaceFolder;
+        } else {
+            // 如果传入了名称，返回工作区文件夹路径与名称拼接的结果
+            return path.join(workspaceFolder, name);
+        }
+    }
+    // 如果没有选择工作区文件夹，返回null
+    return null;
 }

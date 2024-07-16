@@ -10,13 +10,13 @@ import { setVSCodeExtensionContext } from './util/request';
 export function activate(context: vscode.ExtensionContext) {
 
 
-    vscode.commands.registerCommand('ap.pluginActivated', () => {
-        /**
-         * 执行 'setContext' 命令，更新名为 'ap.activated' 的上下文值为 true。
-         * 这表示插件已经激活，可以进行后续操作或提供服务。
-         */
-        vscode.commands.executeCommand('setContext', 'ap.activated', true);
-    });
+    // vscode.commands.registerCommand('ap.pluginActivated', () => {
+    //     /**
+    //      * 执行 'setContext' 命令，更新名为 'ap.activated' 的上下文值为 true。
+    //      * 这表示插件已经激活，可以进行后续操作或提供服务。
+    //      */
+    //     vscode.commands.executeCommand('setContext', 'ap.activated', true);
+    // });
 
     // 设置 VS Code 扩展上下文，以便后续操作可以使用此上下文。
     setVSCodeExtensionContext(context);
@@ -24,9 +24,15 @@ export function activate(context: vscode.ExtensionContext) {
     // 将用户中心工具的订阅项添加到扩展的订阅列表中。
     context.subscriptions.push(box3Command.userCenterTool);
 
-    // 检查并更新神岛 d.ts 文件。
-    box3Command.checkDts();
+    if (vscode.workspace.workspaceFolders?.length === 1) {
+        // 检查并更新神岛 d.ts 文件。
+        box3Command.checkDts();
+    }
 
+    // 注册手动触发更新神岛d.ts命令。
+    context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.checkDts", () => {
+        box3Command.checkDts(true);
+    }));
 
     // 注册用户中心工具条显示命令。
     context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.showBar", box3Command.userCenterToolShowBar));
