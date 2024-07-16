@@ -31,7 +31,7 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
         command: "ap.userCenterTool.upload"
     },
     {
-        label: "$(notebook) 插件帮助文档",
+        label: "$(notebook) API文档",
         description: "",
         command: "ap.userCenterTool.help"
     },

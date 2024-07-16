@@ -3,7 +3,7 @@
   "icon": "image/arenapro_bg.png",
   "displayName": "ArenaPro",
   "publisher": "box3lab",
-  "description": "神岛·VSCode互联：重塑开发，共创未来",
+  "description": "BOX3 <-> VSCode: Reshape development, Create the future together",
   "keywords": [
     "box3",
     "dao3",
@@ -12,7 +12,7 @@
     "神奇代码岛",
     "Arena"
   ],
-  "version": "0.1.3",
+  "version": "0.1.4",
   "engines": {
     "vscode": "^1.90.0"
   },

@@ -24,10 +24,9 @@ export function activate(context: vscode.ExtensionContext) {
     // 将用户中心工具的订阅项添加到扩展的订阅列表中。
     context.subscriptions.push(box3Command.userCenterTool);
 
-    // //注册激活插件命令。
-    // context.subscriptions.push(vscode.commands.registerCommand("ap.activation", () => {
+    // 检查并更新神岛 d.ts 文件。
+    box3Command.checkDts();
 
-    // }));
 
     // 注册用户中心工具条显示命令。
     context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.showBar", box3Command.userCenterToolShowBar));
@@ -38,7 +37,7 @@ export function activate(context: vscode.ExtensionContext) {
     // 注册用户登出命令。
     context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.accountsLogout", box3Command.logout));
 
-    // 注册插件帮助文档查看命令。
+    // 注册API插件帮助文档查看命令。
     context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.help", () => {
         vscode.env.openExternal(vscode.Uri.parse('https://www.yuque.com/box3lab/api'));
     }));

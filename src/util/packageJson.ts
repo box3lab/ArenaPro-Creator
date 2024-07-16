@@ -1,12 +1,12 @@
-import * as vscode from "vscode";
-import * as fs from 'fs';
-import { promisify } from 'util';
-import path from 'path';
+
 import { showErrorMessage } from "../util/vscode/message";
+import getFilePath from "../util/vscode/getFilePath";
 import { initializeConfig, PackageConfig } from '../types/config';
 import { read, ReadMode, writeFile } from "./fs";
 import { parseJSON, tryRun } from "./data";
 const BASE_KEY = 'ArenaPro';
+const BASE_CFG_JSON = 'dao3.config.json';
+
 /**
  * 检查给定的键是否合法。
  * @param key 要检查的键。
@@ -36,14 +36,6 @@ async function readJsonFile(filePath: string): Promise<Record<string, any> | Err
     }
 }
 
-function getPackageJsonPath(): string | null {
-    if (!vscode.workspace.workspaceFolders || vscode.workspace.workspaceFolders.length === 0) {
-        showErrorMessage('请在工作区中打开至少一个文件夹。');
-        return null;
-    }
-    const workspaceFolder = vscode.workspace.workspaceFolders[0].uri.fsPath;
-    return path.join(workspaceFolder, 'dao3.config.json');
-}
 
 async function writeTo(filePath: string, content: Record<string, any>): Promise<Error | void> {
     try {
@@ -60,7 +52,7 @@ async function writeTo(filePath: string, content: Record<string, any>): Promise<
  * 已包装键
  */
 async function loadPackageJson(): Promise<null | PackageConfig> {
-    const filePath = getPackageJsonPath();
+    const filePath = getFilePath(BASE_CFG_JSON);
     if (!filePath) { return null; }
 
     let fileContent: Record<string, any> | Error = await readJsonFile(filePath);
@@ -83,9 +75,9 @@ async function loadPackageJson(): Promise<null | PackageConfig> {
  * 已包装键
  */
 async function writePackageJson(content: PackageConfig): Promise<Error | void> {
-    const filePath = getPackageJsonPath();
+    const filePath = getFilePath(BASE_CFG_JSON);
     if (!filePath) { return; }
-    
+
     const fileContent = await readJsonFile(filePath);
     if (fileContent instanceof Error) {
         showErrorMessage('读取 dao3.config.json 时发生错误: ' + fileContent.message);
@@ -120,7 +112,7 @@ export async function updatePackageJson(key: string, value: any): Promise<string
 
     packageJson[key] = value;
     await writePackageJson(packageJson);
-    return getPackageJsonPath()!;
+    return getFilePath(BASE_CFG_JSON)!;
 }
 
 

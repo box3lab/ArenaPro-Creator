@@ -118,6 +118,20 @@ export async function Box3Get(prop: {
 };
 
 /**
+ * 使用axios库发送一个普通的GET请求。
+ * @param {Object} prop - 请求配置对象。
+ * @param {string} prop.url - 请求的URL路径。
+ * @param {any} [prop.headers] - 请求的头部信息，默认为空对象。
+ * @returns {Promise<Record<string, any>>} - 返回一个Promise，解析为API响应的数据部分。
+ */
+export async function get(prop: {
+    url: string,
+    headers?: Record<string, any>
+}): Promise<string> {
+    return (await axios.get(prop.url, { headers: prop.headers })).data;
+};
+
+/**
  * 将给定的HTML字符串转义为安全的字符串。
  * 
  * 此函数用于将用户输入的HTML代码转义，以防止跨站脚本（XSS）攻击。

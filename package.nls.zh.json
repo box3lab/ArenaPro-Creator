@@ -6,5 +6,6 @@
     "ap.language.menus.buildNUpload": "构建项目->上传",
     "ap.language.menus.createProject": "新建Arena项目",
     "ap.language.menus.mapTool": "项目链接地图配置",
+    "ap.language.menus.checkDts": "检测并同步神岛d.ts文件",
     "ap.language.menus.accountsLogin": "登陆神岛账号"
 }

@@ -6,6 +6,7 @@ import { login, logout } from './user/accountsLogin';
 import box3MapView from './user/mapWebview';
 import { buildNUpload } from './tools/compile';
 import createProject from './util/createProject';
+import checkDts from './util/checkDts'; 
 export {
     updatePackageJson,
     selectBox3Map,
@@ -15,5 +16,6 @@ export {
     userCenterToolShowBar,
     box3MapView,
     buildNUpload,
-    createProject
+    createProject,
+    checkDts
 };
