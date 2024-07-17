@@ -256,6 +256,7 @@ class Scripts {
         // 由于ts对于rootDir的要求，需要临时写入tsconfig.json
         await this.writeTSConfig();
         await this.config.folderReader.createDir(path.resolve(this.config.tempDir, ".log"));
+        await this.config.folderReader.createDir(path.resolve(this.config.tempDir, AppConfig.extension.compile.tscOutputDir));
 
         const logFile = path.resolve(this.config.tempDir, ".log", Date.now() + "_typescript-log.log");
         const logger = new Logger("TypeScript Compiler", logFile);
@@ -439,7 +440,6 @@ class Scripts {
                     "moduleResolution": "node",
                     "baseUrl": "./",
                     "rootDir": "./",
-                    "outDir": "./",
                     "declaration": true,
                     "strict": false,
                     "noImplicitAny": false,
