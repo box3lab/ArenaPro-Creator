@@ -1,6 +1,7 @@
 import { exec } from "child_process";
 import { DeepPartial } from "../types/util";
 import fs from "fs/promises";
+import { jsonc } from "jsonc";
 
 /**
  * Insert a string into another string at a specific index.
@@ -121,7 +122,7 @@ async function npmInstall(name: string, cwd?: string): Promise<void> {
 }
 async function parseJSON<T, U>(json: string, defaultValue: U): Promise<T | U> {
     try {
-        return JSON.parse(json);
+        return jsonc.parse(json);
     } catch (e) {
         return defaultValue;
     }
