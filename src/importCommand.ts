@@ -6,7 +6,8 @@ import { login, logout } from './user/accountsLogin';
 import box3MapView from './user/mapWebview';
 import { buildNUpload } from './tools/compile';
 import createProject from './util/createProject';
-import checkDts from './util/checkDts'; 
+import checkDts from './util/checkDts';
+import getFilePath from './util/vscode/getFilePath';
 export {
     updatePackageJson,
     selectBox3Map,
@@ -17,5 +18,6 @@ export {
     box3MapView,
     buildNUpload,
     createProject,
-    checkDts
+    checkDts,
+    getFilePath
 };

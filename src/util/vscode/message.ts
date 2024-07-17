@@ -1,5 +1,6 @@
 
 import * as vscode from "vscode";
+import { tempPath } from "../tempPath";
 /**
  * 根据错误类型显示不同的错误信息
  * @param error 错误对象
@@ -40,4 +41,12 @@ export function tscErrorMsg(logFile: string): void {
                 });
             }
         });
+}
+
+export async function createrProjectInfoMsg(): Promise<boolean> {
+    const select = await vscode.window.showInformationMessage('你确定要新建Arena项目？当前根目录：' + tempPath, "新建", "取消");
+    if (select === '新建') {
+        return true;
+    }
+    return false;
 }

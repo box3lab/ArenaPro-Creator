@@ -7,6 +7,6 @@
     "ap.language.menus.createProject": "Create new Arena Project",
     "ap.language.menus.mapTool": "Project link Map Configuration",
     "ap.language.menus.checkDts": "Detect Synchronize BOX3 d.ts Files",
-    "ap.language.menus.accountsLogin": "Login BOX3 Account"
-    
+    "ap.language.menus.accountsLogin": "Login BOX3 Account",
+    "ap.language.menus.setRootDirectoryPath": "Set RootDirectory Path of the Project"
 }

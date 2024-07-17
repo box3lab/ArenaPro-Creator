@@ -2,7 +2,6 @@ import * as vscode from "vscode";
 import { getPackageJson } from '../util/packageJson';
 import { auth } from "../util/request";
 import { showErrorMessage } from "../util/vscode/message";
-import {  setTempPath } from "../util/tempPath";
 export default function box3MapView() {
     getPackageJson('map')
         .then((packageJson) => {
@@ -16,15 +15,15 @@ export default function box3MapView() {
                     { enableScripts: true, retainContextWhenHidden: true }
                 );
                 web.webview.html = getWebviewContent(editHash, authEncoded);
-                setTempPath(null);
+                
             } else {
                 showErrorMessage('请登录并确认已正确配置editHash以继续');
-                setTempPath(null);
+                
             }
         })
         .catch(error => {
             showErrorMessage("初始化地图视图失败，请尝试重新打开插件");
-            setTempPath(null);
+            
         });
 }
 

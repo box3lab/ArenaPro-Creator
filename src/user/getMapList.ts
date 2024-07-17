@@ -3,7 +3,6 @@ import * as vscode from "vscode";
 import { showErrorMessage, showInformationMessage } from "../util/vscode/message";
 import { auth } from "../util/request";
 import { updatePackageJson } from '../util/packageJson';
-import { setTempPath } from "../util/tempPath";
 /**
  * 物品接口，扩展了共享的物品属性，添加了描述和ID。
  */
@@ -71,7 +70,7 @@ export default async function selectBox3Map() {
     if (!auth) {
         showErrorMessage(`请先登录神岛账号，再尝试获取扩展地图`);
         vscode.commands.executeCommand('ap.userCenterTool.accountsLogin');
-        setTempPath(null);
+        
         return;
     }
     try {
@@ -80,7 +79,7 @@ export default async function selectBox3Map() {
             return;
         }
         const selectedOption = await vscode.window.showQuickPick(dataSource, {
-            title: '链接你的扩展地图到本地项目',
+            title: 'ArenaPro：链接你的扩展地图到本地项目',
             matchOnDescription: true,
             canPickMany: false,
         });
@@ -93,12 +92,9 @@ export default async function selectBox3Map() {
             });
             showInformationMessage(`已链接到扩展地图: ${selectedOption.label}`);
         }
-        setTempPath(null);
+        
     } catch (error) {
         // 处理可能的用户取消操作或其他异常
         showErrorMessage(`选择操作遇到错误: ${error}`);
-        setTempPath(null);
     }
-
-
 }

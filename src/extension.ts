@@ -24,14 +24,14 @@ export function activate(context: vscode.ExtensionContext) {
     // 将用户中心工具的订阅项添加到扩展的订阅列表中。
     context.subscriptions.push(box3Command.userCenterTool);
 
-    if (vscode.workspace.workspaceFolders?.length === 1) {
-        // 检查并更新神岛 d.ts 文件。
-        box3Command.checkDts();
-    }
-
     // 注册手动触发更新神岛d.ts命令。
-    context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.checkDts", () => {
+    context.subscriptions.push(vscode.commands.registerCommand("ap.file.checkDts", () => {
         box3Command.checkDts(true);
+    }));
+
+    // 注册多根工作区下处理指定根文件夹命令。
+    context.subscriptions.push(vscode.commands.registerCommand("ap.file.setRootDirectoryPath", () => {
+        box3Command.getFilePath('', true);
     }));
 
     // 注册用户中心工具条显示命令。
@@ -52,13 +52,13 @@ export function activate(context: vscode.ExtensionContext) {
     context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.showMap", box3Command.box3MapView));
 
     // 注册地图链接配置命令。
-    context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.mapTool", box3Command.selectBox3Map));
+    context.subscriptions.push(vscode.commands.registerCommand("ap.file.mapTool", box3Command.selectBox3Map));
 
     // 注册编译并上传命令。
-    context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.upload", box3Command.buildNUpload));
+    context.subscriptions.push(vscode.commands.registerCommand("ap.file.upload", box3Command.buildNUpload));
 
     // 注册创建Arena项目命令。
-    context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.createProject", box3Command.createProject));
+    context.subscriptions.push(vscode.commands.registerCommand("ap.file.createProject", box3Command.createProject));
 
 }
 /**

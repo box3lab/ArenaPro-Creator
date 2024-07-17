@@ -1,10 +1,10 @@
 import { get } from './request';
-import { showInformationMessage } from './vscode/message';
-import getFilePath from './vscode/getFilePath';
+import { showInformationMessage, showErrorMessage } from './vscode/message';
+
 import { getPackageJson } from './packageJson';
 import { PackageConfig } from '../types/config';
 import { read, ReadMode, writeFile } from "./fs";
-import { tempPath, setTempPath } from "./tempPath";
+import { tempPath } from "./tempPath";
 import path from 'path';
 /**
  * 检查并更新 TypeScript 定义文件 ClientAPI.d.ts 和 GameAPI.d.ts。
@@ -17,7 +17,7 @@ export default async function checkDts(isShowMsg?: boolean): Promise<void> {
         const arenaProFileConfig = await getPackageJson<PackageConfig["file"]>("file", true);
         // 如果没有配置，則直接返回。
         if (!arenaProFileConfig) {
-            setTempPath(null);
+
             return;
         }
 
@@ -27,7 +27,7 @@ export default async function checkDts(isShowMsg?: boolean): Promise<void> {
         // 如果路径无效，打印错误并返回。
         if (!clientAPIPath || !serverAPIPath) {
             console.error("Invalid file path.");
-            setTempPath(null);
+
             return;
         }
 
@@ -37,7 +37,7 @@ export default async function checkDts(isShowMsg?: boolean): Promise<void> {
             if (isShowMsg) {
                 showInformationMessage(`拉取云端服务器神岛d.ts失败，无法检测更新`);
             }
-            setTempPath(null);
+
             return;
         }
         const clientAPIFilePath = path.join(pathG, clientAPIPath + '/ClientAPI.d.ts');
@@ -47,7 +47,7 @@ export default async function checkDts(isShowMsg?: boolean): Promise<void> {
             if (isShowMsg) {
                 showInformationMessage(`神岛服务端/客户端d.ts不存在，无法检测更新`);
             }
-            setTempPath(null);
+
             return;
         }
 
@@ -66,11 +66,11 @@ export default async function checkDts(isShowMsg?: boolean): Promise<void> {
         if (clientAPIText) {
             await updateFileIfNeeded(clientAPIFilePath, clientAPIText, apiData.clientAPI, "客户端", isShowMsg);
         }
-        setTempPath(null);
+
     } catch (error) {
         // 捕获并打印任何错误。
         console.error("An error occurred:", error);
-        setTempPath(null);
+        showErrorMessage(`拉取d.ts失败，` + error);
     }
 }
 

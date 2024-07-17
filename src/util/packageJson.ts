@@ -4,7 +4,7 @@ import getFilePath from "../util/vscode/getFilePath";
 import { initializeConfig, PackageConfig } from '../types/config';
 import { read, ReadMode, writeFile } from "./fs";
 import { parseJSON, tryRun } from "./data";
-import { setTempPath } from "./tempPath";
+
 import path from 'path';
 const BASE_KEY = 'ArenaPro';
 export const BASE_CFG_JSON = 'dao3.config.json';
@@ -55,10 +55,9 @@ async function writeTo(filePath: string, content: Record<string, any>): Promise<
  * 
  * 已包装键
  */
-async function loadPackageJson(isTempPath?: boolean): Promise<null | PackageConfig> {
+async function loadPackageJson(): Promise<null | PackageConfig> {
     const filePath = await getFilePath();
     if (!filePath) { return null; }
-    if (isTempPath) { setTempPath(filePath); }
     let fileContent: Record<string, any> | Error = await readJsonFile(path.join(filePath, BASE_CFG_JSON));
     const fileJson = fileContent as Record<string, any>;
     if (!fileJson[BASE_KEY]) {
@@ -109,7 +108,7 @@ export async function updatePackageJson(key: string, value: any, isTempPath?: bo
         showErrorMessage('键名不合法');
         return null;
     }
-    const packageJson = await loadPackageJson(isTempPath);
+    const packageJson = await loadPackageJson();
     if (!packageJson) { return null; }
 
     packageJson[key] = value;
@@ -128,7 +127,7 @@ export async function getPackageJson<T = any>(key: string, isTempPath?: boolean)
         showErrorMessage('键名不合法');
         return;
     }
-    const packageJson = await loadPackageJson(isTempPath);
+    const packageJson = await loadPackageJson();
     if (!packageJson) { return; }
 
     return packageJson[key];
