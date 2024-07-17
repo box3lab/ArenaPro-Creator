@@ -1,4 +1,4 @@
-import { getPackageJson } from "../util/packageJson";
+import { BASE_CFG_JSON, getPackageJson } from "../util/packageJson";
 import { Client } from "./request";
 import { auth } from "../util/request";
 import { FolderReader, Scripts } from "./translate";
@@ -10,9 +10,10 @@ import { isFileExists, read, ReadMode } from "../util/fs";
 import { tempPath } from "../util/tempPath";
 import path from "path";
 
-function solveIfNotAbsolute(temp: string) {
+function solveIfNotAbsolute(temp: string, base?: string) {
     if (tempPath) {
-        return path.isAbsolute(temp) ? temp : path.resolve(tempPath, temp);
+        return path.isAbsolute(temp) ? temp : path.resolve(
+            base ?? tempPath, temp);
     }
     return temp;
 }
@@ -64,21 +65,34 @@ export async function buildNUpload() {
             // 根据配置信息初始化脚本对象，用于代码的打包。
             const data = buildPath;
             if (!data) {
-
                 return;
             }
             Scripts.setRootDir(data);
+
+            const pkgPath = path.parse(await getFilePath(BASE_CFG_JSON) || "").dir;
+            if (!pkgPath) {
+                showErrorMessage("请先配置package.json");
+
+                return;
+            }
             const scripts = Scripts.createScripts({
-                temp: solveIfNotAbsolute(arenaProFileConfig.typescript.temp || "temp"),
-                server: solveIfNotAbsolute(arenaProFileConfig.typescript.server || "server"),
-                client: solveIfNotAbsolute(arenaProFileConfig.typescript.client || "client"),
-                development: !!arenaProFileConfig.development,
+                temp: solveIfNotAbsolute(arenaProFileConfig.typescript.temp, pkgPath ?? ""),
+                server: {
+                    base: solveIfNotAbsolute(arenaProFileConfig.typescript.server.base, pkgPath ?? ""),
+                    entry: arenaProFileConfig.typescript.server.entry || "App.ts",
+                    development: !!arenaProFileConfig.typescript.server.development,
+                },
+                client: {
+                    base: solveIfNotAbsolute(arenaProFileConfig.typescript.client.base, pkgPath ?? ""),
+                    entry: arenaProFileConfig.typescript.client.entry || "clientApp.ts",
+                    development: !!arenaProFileConfig.typescript.client.development,
+                },
                 strict: arenaProFileConfig.typescript.strict,
-                serverEntry: arenaProFileConfig.typescript.serverEntry || "App.ts",
-                clientEntry: arenaProFileConfig.typescript.clientEntry || "clientApp.ts",
                 allowJs: !!arenaProFileConfig.allowJs,
                 experimental: arenaProFileConfig.experimental || {},
                 tsconfig: arenaProFileConfig.typescript.tsconfig || {},
+                types: (arenaProFileConfig.typescript.types || [])
+                    .map((type) => solveIfNotAbsolute(type, pkgPath ?? "")),
             });
 
             // 报告进度，表示正在准备阶段。

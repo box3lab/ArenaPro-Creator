@@ -15,18 +15,40 @@
                                     "type": "string"
                                 },
                                 "server": {
-                                    "type": "string"
-                                },
-                                "serverEntry": {
-                                    "type": "string",
-                                    "default": "App.ts"
+                                    "type": "object",
+                                    "properties": {
+                                        "base": {
+                                            "type": "string"
+                                        },
+                                        "entry": {
+                                            "type": "string"
+                                        },
+                                        "development": {
+                                            "type": "boolean",
+                                            "default": false
+                                        }
+                                    },
+                                    "required": [
+                                        "base"
+                                    ]
                                 },
                                 "client": {
-                                    "type": "string"
-                                },
-                                "clientEntry": {
-                                    "type": "string",
-                                    "default": "clientApp.ts"
+                                    "type": "object",
+                                    "properties": {
+                                        "base": {
+                                            "type": "string"
+                                        },
+                                        "entry": {
+                                            "type": "string"
+                                        },
+                                        "development": {
+                                            "type": "boolean",
+                                            "default": false
+                                        }
+                                    },
+                                    "required": [
+                                        "base"
+                                    ]
                                 },
                                 "strict": {
                                     "type": "boolean",
@@ -40,24 +62,31 @@
                                 "temp",
                                 "server",
                                 "client"
-                            ]
+                            ],
+                            "additionalProperties": false
                         },
                         "userAgent": {
                             "type": "string"
                         },
-                        "development": {
-                            "type": "boolean",
-                            "default": false
-                        },
                         "allowJs": {
                             "type": "boolean",
                             "default": false
+                        },
+                        "experimental": {
+                            "type": "object",
+                            "properties": {
+                                "allowNodeModules": {
+                                    "type": "boolean",
+                                    "default": false
+                                }
+                            }
                         }
                     },
                     "required": [
                         "typescript",
                         "userAgent"
-                    ]
+                    ],
+                    "additionalProperties": true
                 },
                 "map": {
                     "type": "object",

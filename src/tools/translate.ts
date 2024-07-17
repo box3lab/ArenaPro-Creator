@@ -120,11 +120,11 @@ class Scripts {
     };
     static createScripts(config: PackageScriptsConfig) {
         // 检查文件夹是否重叠
-        if (areFoldersOverlapping(config.client, config.server)) {
+        if (areFoldersOverlapping(config.client.base, config.server.base)) {
             throw new Error("Client文件夹和Server文件夹需要是不同的文件夹");
         }
 
-        if (!config.allowJs && (!config.serverEntry.endsWith(".ts") || !config.clientEntry.endsWith(".ts"))) {
+        if (!config.allowJs && (!config.server.entry.endsWith(".ts") || !config.client.entry.endsWith(".ts"))) {
             throw new Error("在非混用js/ts的情况下，入口文件必须是ts文件");
         }
 
@@ -133,28 +133,30 @@ class Scripts {
             server: new Scripts({
                 type: "server",
                 folderReader,
-                development: config.development,
+                development: config.server.development,
                 strict: config.strict,
                 allowJs: config.allowJs,
-                baseDir: config.server,
+                baseDir: config.server.base,
                 tempDir: path.resolve(config.temp, "server"),
-                entry: path.resolve(config.server, config.serverEntry),
-                output: path.resolve(config.temp, "./server/dist/" + (config.serverEntry)),
+                entry: path.resolve(config.server.base, config.server.entry),
+                output: path.resolve(config.temp, "./server/dist/" + fileName(config.server.entry) + ".js"),
                 experimental: config.experimental,
                 tsconfig: config.tsconfig,
+                types: config.types,
             }),
             client: new Scripts({
                 type: "client",
                 folderReader,
-                baseDir: config.client,
-                development: config.development,
+                development: config.client.development,
                 strict: config.strict,
                 allowJs: config.allowJs,
+                baseDir: config.client.base,
                 tempDir: path.resolve(config.temp, "client"),
-                entry: path.resolve(config.client, config.clientEntry),
-                output: path.resolve(config.temp, "./client/dist/", (config.clientEntry)),
+                entry: path.resolve(config.client.base, config.client.entry),
+                output: path.resolve(config.temp, "./client/dist/", fileName(config.client.entry) + ".js"),
                 experimental: config.experimental,
                 tsconfig: config.tsconfig,
+                types: config.types,
             }),
         };
     }
@@ -468,7 +470,8 @@ class Scripts {
                 "node_modules"
             ],
             "types": [
-                path.resolve(this.config.tempDir, Scripts.Declarations[this.config.type])
+                path.resolve(this.config.tempDir, Scripts.Declarations[this.config.type]),
+                ...this.config.types
             ]
         };
         const config = mergeObject(tsconfig as any, this.config.tsconfig as any);

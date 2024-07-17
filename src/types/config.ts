@@ -4,14 +4,26 @@ export type PackageConfig = Record<string, any> & {
     "file": {
         "typescript": {
             "temp": string;
-            "server": string;
+            "server": {
+                base: string;
+                entry?: string;
+                development?: boolean;
+            },
+            /**@deprecated */
             "serverEntry"?: string;
-            "client": string;
+            "client": {
+                base: string;
+                entry?: string;
+                development?: boolean;
+            },
+            /**@deprecated */
             "clientEntry"?: string;
             "strict"?: boolean;
             "tsconfig"?: Record<string, any>;
+            types?: string[];
         };
         "userAgent": string;
+        /**@deprecated */
         "development"?: boolean;
         "allowJs"?: boolean;
         "experimental"?: {
@@ -21,7 +33,7 @@ export type PackageConfig = Record<string, any> & {
     "map": {
         "id": string;
         "editHash": string;
-        "playHash": string;
+        "playHash"?: string;
     };
 };
 
@@ -34,8 +46,12 @@ export const initializeConfig: PackageConfig = {
     "file": {
         "typescript": {
             "temp": "./temp",
-            "server": "./server",
-            "client": "./client"
+            "server": {
+                base: "./server"
+            },
+            "client": {
+                base: "./client"
+            }
         },
         "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0",
     },
