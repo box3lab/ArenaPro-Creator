@@ -1,8 +1,8 @@
 
-import { tempPath } from "../tempPath";
+import { tempPath, setTempPath } from "../tempPath";
 import selectWorkspace from "./selectWorkspace";
 import path from 'path';
-
+import { userCenterToolItems } from "../../user/userCenterTool";
 /**
  * 异步获取文件路径。
  * 
@@ -12,7 +12,11 @@ import path from 'path';
  * @param name 可选参数，用于指定要获取的文件或目录的名称。
  * @returns 返回一个Promise，解析为字符串类型的文件路径或null。
  */
-export default async function getFilePath(name?: string): Promise<string | null> {
+export default async function getFilePath(name?: string, isCleanPath?: boolean): Promise<string | null> {
+    if (isCleanPath) {
+        setTempPath(null);
+        userCenterToolItems[8].description = "暂未配置";
+    }
     // 检查是否存在临时路径
     if (tempPath && tempPath.length > 1) {
         // 如果没有传入名称，直接返回临时路径
@@ -24,9 +28,11 @@ export default async function getFilePath(name?: string): Promise<string | null>
         }
     }
     // 尝试选择一个工作区文件夹
-    const workspaceFolder = await selectWorkspace();
+    const workspaceFolder = await selectWorkspace(isCleanPath);
     // 如果选择了工作区文件夹，根据name参数的值决定是否拼接名称
     if (workspaceFolder) {
+        setTempPath(workspaceFolder);
+        userCenterToolItems[8].description = workspaceFolder;
         if (!name) {
             // 如果没有传入名称，直接返回工作区文件夹路径
             return workspaceFolder;
@@ -38,3 +44,5 @@ export default async function getFilePath(name?: string): Promise<string | null>
     // 如果没有选择工作区文件夹，返回null
     return null;
 }
+
+

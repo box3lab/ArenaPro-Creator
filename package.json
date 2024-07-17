@@ -32,23 +32,28 @@
         "category": "ArenaPro"
       },
       {
-        "command": "ap.userCenterTool.upload",
+        "command": "ap.file.upload",
         "title": "%ap.language.menus.buildNUpload%",
         "category": "ArenaPro"
       },
       {
-        "command": "ap.userCenterTool.createProject",
+        "command": "ap.file.createProject",
         "title": "%ap.language.menus.createProject%",
         "category": "ArenaPro"
       },
       {
-        "command": "ap.userCenterTool.mapTool",
+        "command": "ap.file.mapTool",
         "title": "%ap.language.menus.mapTool%",
         "category": "ArenaPro"
       },
       {
-        "command": "ap.userCenterTool.checkDts",
+        "command": "ap.file.checkDts",
         "title": "%ap.language.menus.checkDts%",
+        "category": "ArenaPro"
+      },
+      {
+        "command": "ap.file.setRootDirectoryPath",
+        "title": "%ap.language.menus.setRootDirectoryPath%",
         "category": "ArenaPro"
       }
     ],

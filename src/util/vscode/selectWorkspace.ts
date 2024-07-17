@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { showErrorMessage } from "./message";
+import { showErrorMessage, showInformationMessage } from "./message";
 import { BASE_CFG_JSON } from '../packageJson';
 import path from 'path';
 import { read, ReadMode } from "../fs";
@@ -13,7 +13,7 @@ let workspaceItems: vscode.QuickPickItem[] = [];
  * 异步选择工作区。
  * @returns {Promise<string | null>} 返回选定的工作区路径或null。
  */
-export default async function selectWorkspace(): Promise<string | null> {
+export default async function selectWorkspace(isHandPath?: boolean): Promise<string | null> {
     // 获取当前打开的工作区文件夹
     const workspaceFolders = vscode.workspace.workspaceFolders;
     // 如果没有打开的工作区文件夹，则显示错误消息并返回null
@@ -32,8 +32,15 @@ export default async function selectWorkspace(): Promise<string | null> {
             });
         }
         // 显示快速选择菜单，让用户选择工作区
-        return await quickWorkspace();
+        const path = await quickWorkspace();
+        if (isHandPath) {
+            showInformationMessage('当前项目更目录已设置为：' + path);
+        }
+        return path;
     } else {
+        if (isHandPath) {
+            showInformationMessage('当前只有一个根目录，已自动设置为：' + workspaceFolders[0].uri.fsPath);
+        }
         // 如果只有一个工作区文件夹，则直接返回其路径
         return workspaceFolders[0].uri.fsPath;
     }
@@ -47,7 +54,7 @@ async function quickWorkspace(): Promise<string | null> {
     try {
         // 显示快速选择菜单，让用户选择工作区项
         const selectedOption = await vscode.window.showQuickPick(workspaceItems, {
-            title: 'ArenaPro：检测到有多个根工作区，选择本次处理的根工作区',
+            title: 'ArenaPro：检测到有多个根目录，选择本次处理的工作区',
             matchOnDescription: true,
             canPickMany: false,
         });

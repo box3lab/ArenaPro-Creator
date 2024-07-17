@@ -64,10 +64,14 @@ function updateUIWithResponse(response?: Record<string, any>): void {
         // 如果response存在，则设置用户中心工具的颜色为成功状态的颜色，并更新标签为用户的昵称和用户ID。
         userCenterTool.color = STATUS_SUCCESS_COLOR;
         userCenterToolItems[0].label = `$(accounts-view-bar-icon) 账号：${response.data.nickname}(${response.data.userId})`;
+        userCenterToolItems[0].description = ``;
+        userCenterToolItems[0].command = ``;
     } else {
         // 如果response不存在，则设置用户中心工具的颜色为默认状态的颜色，并更新标签为授权提示信息。
         userCenterTool.color = STATUS_BAR_COLOR;
         userCenterToolItems[0].label = `$(accounts-view-bar-icon) 登录神岛账号`;
+        userCenterToolItems[0].description = `输入账号Token，以便后续自动操作`;
+        userCenterToolItems[0].command = `ap.userCenterTool.accountsLogin`;
     }
 }
 
