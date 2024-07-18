@@ -1,10 +1,6 @@
-# ArenaPro_VSCode
-
 ## 如何使用？
 
-1. 安装插件后，打开一个空文件夹  
-2. 打开Visual Studio Code终端(ctrl+j)，输入"`npx create-arena-project . `"创建一个新的Arena项目
-3. 配置工作区根目录中的`dao3.config.json`
+请查看文档：[https://www.yuque.com/box3lab/doc/fi2z90g00qp2hwac](https://www.yuque.com/box3lab/doc/fi2z90g00qp2hwac)
 
 ### 配置
 
