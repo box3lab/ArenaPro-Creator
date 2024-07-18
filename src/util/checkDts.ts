@@ -22,8 +22,8 @@ export default async function checkDts(isShowMsg?: boolean): Promise<void> {
         }
 
         // 验证并清理客户端和服务器的 API 路径。
-        const clientAPIPath = validateAndSanitizePath(arenaProFileConfig.typescript.client);
-        const serverAPIPath = validateAndSanitizePath(arenaProFileConfig.typescript.server);
+        const clientAPIPath = validateAndSanitizePath(arenaProFileConfig.typescript.client.base);
+        const serverAPIPath = validateAndSanitizePath(arenaProFileConfig.typescript.server.base);
         // 如果路径无效，打印错误并返回。
         if (!clientAPIPath || !serverAPIPath) {
             console.error("Invalid file path.");

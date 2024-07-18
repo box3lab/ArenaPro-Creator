@@ -2,16 +2,33 @@ import type { FolderReader } from "../tools/translate";
 import { PackageConfig } from "./config";
 
 export type PackageScriptsConfig = {
-    temp: string;
-    server: string;
-    serverEntry: string;
-    client: string;
-    clientEntry: string;
+    server: {
+        /**
+         * 绝对路径
+         */
+        base: string;
+        entry: string;
+        development: boolean;
+    }
+    /**@deprecated */
+    serverEntry?: string;
+    client: {
+        /**
+         * 绝对路径
+         */
+        base: string;
+        entry: string;
+        development: boolean;
+    }
+    /**@deprecated */
+    clientEntry?: string;
+    /**@deprecated */
     development?: boolean;
     strict?: boolean;
     allowJs?: boolean;
     experimental?: Partial<PackageConfig["file"]["experimental"]>;
     tsconfig?: Record<string, any>;
+    types: string[];
 };
 
 export type ScriptsConfig = {
@@ -50,4 +67,5 @@ export type ScriptsConfig = {
     allowJs?: boolean;
     experimental?: Partial<PackageConfig["file"]["experimental"]>;
     tsconfig?: Record<string, any>;
+    types: string[];
 };

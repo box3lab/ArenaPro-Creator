@@ -45,23 +45,7 @@ class Client {
             contentType: 'application/javascript',
         });
 
-        console.log("mapId", this.config.mapId);
-        console.log("name", fileMeta.file);
-        console.log("type", type.toString());
-        console.log("file", fileContent.toString());
-
         return new Promise((resolve, reject) => {
-            
-            console.log({
-                method: "post",
-                url: Client.BASE_URL + Client.Endpoints.update,
-                headers: {
-                    'Authorization': auth,
-                    'X-Dao-Ua': this.config.ua || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0'
-                },
-                data: formData,
-                maxBodyLength: Infinity
-            });
             axios({
                 method: "post",
                 url: Client.BASE_URL + Client.Endpoints.update,
@@ -72,8 +56,6 @@ class Client {
                 data: formData,
                 maxBodyLength: Infinity
             }).then((res) => {
-                console.log(res);
-
                 const data = res.data;
                 if (res.status !== 200 || data.code !== 200) { throw new Error("Failed to update file with " + data.code + "\n" + data.message); }
                 resolve(true);

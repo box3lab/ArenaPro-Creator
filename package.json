@@ -62,7 +62,7 @@
         "fileMatch": [
           "/dao3.config.json"
         ],
-        "url": "https://gist.githubusercontent.com/helloyork/f859765899f5072bcdf8cf3526ed22ed/raw/4f09617e484c66c86c43ef85047063f8ea899303/package-schema.json"
+        "url": "https://gist.githubusercontent.com/helloyork/f859765899f5072bcdf8cf3526ed22ed/raw/453c2262a70fd0253417efc6660323dcc8913b3d/package-schema.json"
       }
     ]
   },
@@ -96,9 +96,10 @@
     "webpack-cli": "^5.1.4"
   },
   "dependencies": {
+    "@types/vscode": "^1.1.37",
     "axios": "^1.7.2",
     "form-data": "^4.0.0",
-    "uglify-js": "^3.18.0",
-    "@types/vscode": "^1.1.37"
+    "jsonc": "^2.0.0",
+    "uglify-js": "^3.18.0"
   }
 }
