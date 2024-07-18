@@ -23,7 +23,7 @@ export default async function createProject() {
         return;
     }
     // 定义使用npx命令创建项目的npx命令和参数。
-    const npmCommand = 'npx';
+    const npmCommand = 'npm';
     const args = ['create-arena-project', '.'];
     // 在工作区根目录中.spawn一个子进程来执行npx命令。
     const process = cp.spawn(npmCommand, args, {
