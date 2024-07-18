@@ -19,11 +19,6 @@ export type PackageScriptsConfig = {
         development: boolean;
     }
     experimental?: Partial<PackageConfig["file"]["experimental"]>;
-<<<<<<< HEAD
-    types: string[];
-=======
-    tsconfig?: Record<string, any>;
->>>>>>> aece99890631b9fc7fc089343b3d76a17a5dedbe
 };
 
 export type ScriptsConfig = {
