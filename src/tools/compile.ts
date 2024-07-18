@@ -9,6 +9,7 @@ import getFilePath from '../util/vscode/getFilePath';
 import { isFileExists, read, ReadMode } from "../util/fs";
 import { tempPath } from "../util/tempPath";
 import path from "path";
+import { parallel } from "../util/data";
 
 function solveIfNotAbsolute(temp: string, base?: string) {
     if (tempPath) {
@@ -76,7 +77,6 @@ export async function buildNUpload() {
                 return;
             }
             const scripts = Scripts.createScripts({
-                temp: solveIfNotAbsolute(arenaProFileConfig.typescript.temp, pkgPath ?? ""),
                 server: {
                     base: solveIfNotAbsolute(arenaProFileConfig.typescript.server.base, pkgPath ?? ""),
                     entry: arenaProFileConfig.typescript.server.entry || "App.ts",
@@ -96,45 +96,43 @@ export async function buildNUpload() {
             });
 
             // 报告进度，表示正在准备阶段。
-            progress.report({ message: "打包正在准备" });
+            progress.report({ message: "正在编译" });
 
-            // 准备服务器和客户端的脚本。
-            await Promise.all([
-                scripts.server.prepare(),
-                scripts.client.prepare(),
+            // 编译TS项目
+            const [serverDist, clientDist] = await Promise.all([
+                scripts.server.compile(),
+                scripts.client.compile(),
             ]);
 
             // 安装依赖
             progress.report({ message: "正在安装依赖" });
-            await scripts.server.installRequirements();
+            await Scripts.installRequirements();
 
             // 报告进度，表示正在打包阶段。
             progress.report({ message: "正在打包" });
 
             // 打包服务器和客户端的代码，根据配置决定是否并行打包。
-            let paths: [string, string] = ['', ''];
-            if (AppConfig.extension.compile.typescript.allowParallel) {
-                paths = await Promise.all<Promise<string>>([
-                    scripts.server.pack(),
-                    scripts.client.pack()
-                ]) as [string, string];
-            } else {
-                const m = {
-                    server: 0,
-                    client: 1,
-                };
-                for (const key of Object.keys(m)) {
-                    try {
-                        const k: "server" | "client" = key as any as "server" | "client";
-                        paths[m[k]] = await scripts[k].pack();
-                    } catch (error) {
-                        showErrorMessage(`${key} pack failed: ${error}`);
-                        console.log(error);
-
-                        return;
-                    }
-                }
-            }
+            let paths: [string, string] = await parallel<[string, string], string>(
+                [
+                    () => scripts.server.pack(
+                        path.format({ // change .ts to .js
+                            ...path.parse(path.resolve(serverDist, arenaProFileConfig.typescript.server.entry || "App.ts")),
+                            base: void 0,
+                            ext: ".js",
+                        }),
+                        path.resolve(serverDist, AppConfig.extension.compile.typescript.outputBundle.server),
+                    ),
+                    () => scripts.client.pack(
+                        path.format({
+                            ...path.parse(path.resolve(clientDist, arenaProFileConfig.typescript.client.entry || "clientApp.ts")),
+                            base: void 0,
+                            ext: ".js",
+                        }),
+                        path.resolve(clientDist, AppConfig.extension.compile.typescript.outputBundle.client),
+                    )
+                ], 
+                AppConfig.extension.compile.typescript.allowParallel
+            );
 
             // 检查打包结果是否存在，如果不存在则显示错误消息。
             if (!auth) {

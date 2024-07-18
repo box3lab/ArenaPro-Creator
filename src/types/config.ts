@@ -3,6 +3,7 @@ import { DeepPartial } from "./util";
 export type PackageConfig = Record<string, any> & {
     "file": {
         "typescript": {
+            /**@deprecated */
             "temp": string;
             "server": {
                 base: string;

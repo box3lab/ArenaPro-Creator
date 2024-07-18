@@ -2,7 +2,6 @@ import type { FolderReader } from "../tools/translate";
 import { PackageConfig } from "./config";
 
 export type PackageScriptsConfig = {
-    temp: string;
     server: {
         /**
          * 绝对路径

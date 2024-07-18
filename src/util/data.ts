@@ -2,6 +2,7 @@ import { exec } from "child_process";
 import { DeepPartial } from "../types/util";
 import fs from "fs/promises";
 import { jsonc } from "jsonc";
+import path from "path";
 
 /**
  * Insert a string into another string at a specific index.
@@ -185,6 +186,27 @@ class Logger {
     }
 }
 
+function resolveIfNotAbsolue(p: string, base: string): string {
+    return path.isAbsolute(p) ? p : path.resolve(base, p);
+}
+
+async function safeReadJSONC(p: string): Promise<Record<string, any>> {
+    const file = await fs.readFile(p, 'utf-8');
+    try {
+        return jsonc.parse(file);
+    } catch {
+        return {};
+    }
+}
+
+async function parallel<T, U>(fns: (() => Promise<U>)[], par: boolean): Promise<T> {
+    if (par) {
+        return await Promise.all(fns.map(fn => fn())) as T;
+    } else {
+        return await tasks(fns, 0) as T;
+    }
+}
+
 export {
     Logger,
     insertString,
@@ -196,4 +218,7 @@ export {
     npmInstall,
     parseJSON,
     tryRun,
+    resolveIfNotAbsolue,
+    safeReadJSONC,
+    parallel
 };
