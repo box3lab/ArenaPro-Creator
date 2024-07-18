@@ -88,6 +88,7 @@ export async function buildNUpload() {
                     development: !!arenaProFileConfig.typescript.client.development,
                 },
                 experimental: arenaProFileConfig.experimental || {},
+                types: []
             });
 
             // 报告进度，表示正在准备阶段。

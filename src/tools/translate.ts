@@ -174,11 +174,6 @@ class Scripts {
                 entry: path.resolve(config.server.base, config.server.entry),
                 output: path.resolve(config.server.base, AppConfig.extension.compile.compileDistDir, "_server_bundle.js"),
                 experimental: config.experimental,
-<<<<<<< HEAD
-                types: config.types,
-=======
-                tsconfig: config.tsconfig,
->>>>>>> aece99890631b9fc7fc089343b3d76a17a5dedbe
             }),
             client: new Scripts({
                 type: "client",
@@ -189,11 +184,7 @@ class Scripts {
                 entry: path.resolve(config.client.base, config.client.entry),
                 output: path.resolve(config.client.base, AppConfig.extension.compile.compileDistDir, "_client_bundle.js"),
                 experimental: config.experimental,
-<<<<<<< HEAD
-                types: config.types,
-=======
-                tsconfig: config.tsconfig,
->>>>>>> aece99890631b9fc7fc089343b3d76a17a5dedbe
+
             }),
         };
     }
