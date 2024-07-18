@@ -43,8 +43,8 @@ function getWebviewContent(editHash: string, auth: string) {
 <body>
 <iframe id="box3iframe" name="box3iframe" height="100%" width="100%" src="https://dao3.fun/edit/${editHash}?token=${auth}" scrolling="auto" frameborder="0"></iframe>
 <script>
+    var box3iframe = document.getElementById("box3iframe"); 
     function changeFrameHeightAndWidth() { 
-        var box3iframe = document.getElementById("box3iframe"); 
         box3iframe.height = document.documentElement.clientHeight;
         box3iframe.width = document.documentElement.clientWidth;
     }
