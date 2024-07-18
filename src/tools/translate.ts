@@ -163,39 +163,28 @@ class Scripts {
         if (areFoldersOverlapping(config.client.base, config.server.base)) {
             throw new Error("Client文件夹和Server文件夹需要是不同的文件夹");
         }
-
-        if (!config.allowJs && (!config.server.entry.endsWith(".ts") || !config.client.entry.endsWith(".ts"))) {
-            throw new Error("在非混用js/ts的情况下，入口文件必须是ts文件");
-        }
-
         const folderReader = FolderReader.getInstance();
         return {
             server: new Scripts({
                 type: "server",
                 folderReader,
                 development: config.server.development,
-                strict: config.strict,
-                allowJs: config.allowJs,
                 baseDir: config.server.base,
                 tempDir: path.resolve(config.server.base, AppConfig.extension.compile.compileDistDir),
                 entry: path.resolve(config.server.base, config.server.entry),
                 output: path.resolve(config.server.base, AppConfig.extension.compile.compileDistDir, "_server_bundle.js"),
                 experimental: config.experimental,
-                tsconfig: config.tsconfig,
                 types: config.types,
             }),
             client: new Scripts({
                 type: "client",
                 folderReader,
                 development: config.client.development,
-                strict: config.strict,
-                allowJs: config.allowJs,
                 baseDir: config.client.base,
                 tempDir: path.resolve(config.client.base, AppConfig.extension.compile.compileDistDir),
                 entry: path.resolve(config.client.base, config.client.entry),
                 output: path.resolve(config.client.base, AppConfig.extension.compile.compileDistDir, "_client_bundle.js"),
                 experimental: config.experimental,
-                tsconfig: config.tsconfig,
                 types: config.types,
             }),
         };

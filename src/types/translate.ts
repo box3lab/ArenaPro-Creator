@@ -18,10 +18,7 @@ export type PackageScriptsConfig = {
         entry: string;
         development: boolean;
     }
-    strict?: boolean;
-    allowJs?: boolean;
     experimental?: Partial<PackageConfig["file"]["experimental"]>;
-    tsconfig?: Record<string, any>;
     types: string[];
 };
 
