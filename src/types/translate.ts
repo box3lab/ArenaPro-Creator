@@ -53,8 +53,5 @@ export type ScriptsConfig = {
      */
     development?: boolean;
     type: "server" | "client";
-    strict?: boolean;
-    allowJs?: boolean;
     experimental?: Partial<PackageConfig["file"]["experimental"]>;
-    tsconfig?: Record<string, any>;
 };
