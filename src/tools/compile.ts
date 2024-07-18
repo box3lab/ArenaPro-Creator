@@ -48,12 +48,6 @@ export async function buildNUpload() {
 
                 return;
             }
-            if (!arenaProMapConfig.id || !arenaProMapConfig.editHash) {
-                showErrorMessage("请先配置地图信息: id, editHash");
-
-                return;
-            }
-
             // 根据配置信息初始化客户端对象，用于后续的上传操作。
             const client = new Client({
                 token: auth,
@@ -131,8 +125,7 @@ export async function buildNUpload() {
 
             // 检查打包结果是否存在，如果不存在则显示错误消息。
             if (!auth) {
-                showErrorMessage("打包结束，上传前请先登录神岛账号。用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
-
+                showInformationMessage("打包结束，上传前请先登录神岛账号。用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
                 return;
             }
 

@@ -7,7 +7,7 @@ import { auth } from "../util/request";
 /**
  * 创建一个新的Arena项目。
  * 
- * 此函数引导用户输入项目名称，并使用npx命令创建一个新的Arena项目。
+ * 此函数引导用户输入项目名称，并使用npm命令创建一个新的Arena项目。
  * 它首先检查工作区是否已打开。
  * 接着，它使用输入的项目名称和npm命令在工作区根目录中创建项目。
  * 如果创建过程成功，它将显示一个成功消息；如果失败，它将显示错误消息。
@@ -22,10 +22,10 @@ export default async function createProject() {
     if (!workspaceFolder) {
         return;
     }
-    // 定义使用npx命令创建项目的npx命令和参数。
+    // 定义使用npm命令创建项目的npm命令和参数。
     const npmCommand = 'npm';
-    const args = ['create-arena-project', '.'];
-    // 在工作区根目录中.spawn一个子进程来执行npx命令。
+    const args = ['init', 'arena-project'];
+    // 在工作区根目录中.spawn一个子进程来执行npm命令。
     const process = cp.spawn(npmCommand, args, {
         cwd: workspaceFolder,
         shell: true,
@@ -46,7 +46,7 @@ export default async function createProject() {
 
             }
         } else {
-            showErrorMessage('npm create-arena-project . 执行失败，退出码: ' + code);
+            showErrorMessage('npm init arena-projec  执行失败，退出码: ' + code);
 
         }
     });
