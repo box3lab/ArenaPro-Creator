@@ -40,8 +40,8 @@ export default async function checkDts(isShowMsg?: boolean): Promise<void> {
 
             return;
         }
-        const clientAPIFilePath = path.join(pathG, clientAPIPath + '/ClientAPI.d.ts');
-        const gameAPIFilePath = path.join(pathG, serverAPIPath + '/GameAPI.d.ts');
+        const clientAPIFilePath = path.join(pathG, clientAPIPath + '/types/ClientAPI.d.ts');
+        const gameAPIFilePath = path.join(pathG, serverAPIPath + '/types/GameAPI.d.ts');
         // 如果文件路径不存在，直接返回。
         if (!gameAPIFilePath || !clientAPIFilePath) {
             if (isShowMsg) {
