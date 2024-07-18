@@ -182,7 +182,6 @@ class Scripts {
                 output: path.resolve(config.server.base, AppConfig.extension.compile.compileDistDir, "_server_bundle.js"),
                 experimental: config.experimental,
                 tsconfig: config.tsconfig,
-                types: config.types,
             }),
             client: new Scripts({
                 type: "client",
@@ -196,7 +195,6 @@ class Scripts {
                 output: path.resolve(config.client.base, AppConfig.extension.compile.compileDistDir, "_client_bundle.js"),
                 experimental: config.experimental,
                 tsconfig: config.tsconfig,
-                types: config.types,
             }),
         };
     }
@@ -336,65 +334,6 @@ class Scripts {
                 });
             });
         });
-    }
-    async writeTSConfig() {
-        if (this.config.strict === false) {
-            showWarningMessage("TS严格模式为假，将不会有类型检查。");
-        }
-        const tsconfig = {
-            "compilerOptions": {
-                "target": "ESNext",
-                "module": "commonjs",
-                "strict": true,
-                "esModuleInterop": true,
-                "skipLibCheck": true,
-                "forceConsistentCasingInFileNames": true,
-                "moduleResolution": "node",
-                "baseUrl": "./",
-                "rootDir": "./",
-                "outDir": path.resolve(this.config.tempDir, AppConfig.extension.compile.tscOutputDir),
-                "declaration": true,
-                ...(this.config.strict === false ? {
-                    "esModuleInterop": true,
-                    "skipLibCheck": true,
-                    "forceConsistentCasingInFileNames": true,
-                    "moduleResolution": "node",
-                    "baseUrl": "./",
-                    "rootDir": "./",
-                    "declaration": true,
-                    "strict": false,
-                    "noImplicitAny": false,
-                    "strictNullChecks": false,
-                    "strictFunctionTypes": false,
-                    "strictPropertyInitialization": false,
-                    "noImplicitThis": false,
-                    "alwaysStrict": false,
-                    "noImplicitReturns": false,
-                    "noFallthroughCasesInSwitch": false,
-                    "noUnusedLocals": false,
-                    "noUnusedParameters": false,
-                    "noImplicitOverride": false,
-                    "noPropertyAccessFromIndexSignature": false,
-                    "strictBindCallApply": false,
-                    "stripInternal": false,
-                } : {}),
-                allowJs: this.config.allowJs,
-            },
-            "include": [
-                "./**/*.ts",
-                "./**/*.d.ts",
-                ...(this.config.allowJs ? ["./**/*.js"] : [])
-            ],
-            "exclude": [
-                "node_modules"
-            ],
-            "types": [
-                path.resolve(this.config.tempDir, Scripts.Declarations[this.config.type]),
-                ...this.config.types
-            ]
-        };
-        const config = mergeObject(tsconfig as any, this.config.tsconfig as any);
-        return await this.config.folderReader.writeFile(path.resolve(this.config.tempDir, "tsconfig.json"), JSON.stringify(config, null, 4));
     }
     async addExtensions(filePaths: string[]) {
         await Promise.all(filePaths.map(async p => {

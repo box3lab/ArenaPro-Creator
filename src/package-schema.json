@@ -11,9 +11,6 @@
                         "typescript": {
                             "type": "object",
                             "properties": {
-                                "temp": {
-                                    "type": "string"
-                                },
                                 "server": {
                                     "type": "object",
                                     "properties": {
@@ -49,17 +46,9 @@
                                     "required": [
                                         "base"
                                     ]
-                                },
-                                "strict": {
-                                    "type": "boolean",
-                                    "default": true
-                                },
-                                "tsconfig": {
-                                    "type": "object"
                                 }
                             },
                             "required": [
-                                "temp",
                                 "server",
                                 "client"
                             ],
@@ -67,10 +56,6 @@
                         },
                         "userAgent": {
                             "type": "string"
-                        },
-                        "allowJs": {
-                            "type": "boolean",
-                            "default": false
                         },
                         "experimental": {
                             "type": "object",
@@ -106,7 +91,10 @@
                         "editHash"
                     ]
                 }
-            }
+            },
+            "required": [
+                "file"
+            ]
         }
     },
     "additionalProperties": true

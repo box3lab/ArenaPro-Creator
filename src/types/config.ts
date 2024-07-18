@@ -13,7 +13,6 @@ export type PackageConfig = Record<string, any> & {
                 entry?: string;
                 development?: boolean;
             },
-            types?: string[];
         };
         "userAgent": string;
         "experimental"?: {
