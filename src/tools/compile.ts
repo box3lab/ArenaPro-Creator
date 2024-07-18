@@ -88,8 +88,6 @@ export async function buildNUpload() {
                     development: !!arenaProFileConfig.typescript.client.development,
                 },
                 experimental: arenaProFileConfig.experimental || {},
-                types: (arenaProFileConfig.typescript.types || [])
-                    .map((type) => solveIfNotAbsolute(type, pkgPath ?? "")),
             });
 
             // 报告进度，表示正在准备阶段。
