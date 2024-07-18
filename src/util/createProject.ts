@@ -9,7 +9,7 @@ import { auth } from "../util/request";
  * 
  * 此函数引导用户输入项目名称，并使用npx命令创建一个新的Arena项目。
  * 它首先检查工作区是否已打开。
- * 接着，它使用输入的项目名称和npx命令在工作区根目录中创建项目。
+ * 接着，它使用输入的项目名称和npm命令在工作区根目录中创建项目。
  * 如果创建过程成功，它将显示一个成功消息；如果失败，它将显示错误消息。
  */
 export default async function createProject() {
@@ -33,7 +33,7 @@ export default async function createProject() {
     });
     // 处理子进程的错误事件，显示错误消息。
     process.on('error', (err) => {
-        showErrorMessage(`执行npx命令时发生错误: ${err}`);
+        showErrorMessage(`执行npm命令时发生错误: ${err}`);
 
     });
     // 处理子进程的退出事件，根据退出码显示成功或错误消息。
@@ -46,7 +46,7 @@ export default async function createProject() {
 
             }
         } else {
-            showErrorMessage('npx create-arena-project . 执行失败，退出码: ' + code);
+            showErrorMessage('npm create-arena-project . 执行失败，退出码: ' + code);
 
         }
     });
