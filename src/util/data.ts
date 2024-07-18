@@ -4,7 +4,7 @@ import fs from "fs/promises";
 import { jsonc } from "jsonc";
 import path from "path";
 
-/**
+/** 
  * Insert a string into another string at a specific index.
  */
 function insertString(originalStr: string, insertStr: string, index: number): string {
@@ -95,7 +95,7 @@ async function isInstalledInNpm(name: string, cwd?: string): Promise<boolean> {
     });
 }
 async function isAllInstalledInNpm(names: string[], cwd?: string): Promise<boolean> {
-    return new Promise<boolean>(async(resolve) => {
+    return new Promise<boolean>(async (resolve) => {
         const list = await new Promise<string>((resolve) => {
             exec(`npm list`, {
                 cwd,

@@ -10,8 +10,6 @@ export type PackageScriptsConfig = {
         entry: string;
         development: boolean;
     }
-    /**@deprecated */
-    serverEntry?: string;
     client: {
         /**
          * 绝对路径
@@ -20,10 +18,6 @@ export type PackageScriptsConfig = {
         entry: string;
         development: boolean;
     }
-    /**@deprecated */
-    clientEntry?: string;
-    /**@deprecated */
-    development?: boolean;
     strict?: boolean;
     allowJs?: boolean;
     experimental?: Partial<PackageConfig["file"]["experimental"]>;

@@ -87,10 +87,7 @@ export async function buildNUpload() {
                     entry: arenaProFileConfig.typescript.client.entry || "clientApp.ts",
                     development: !!arenaProFileConfig.typescript.client.development,
                 },
-                strict: arenaProFileConfig.typescript.strict,
-                allowJs: !!arenaProFileConfig.allowJs,
                 experimental: arenaProFileConfig.experimental || {},
-                tsconfig: arenaProFileConfig.typescript.tsconfig || {},
                 types: (arenaProFileConfig.typescript.types || [])
                     .map((type) => solveIfNotAbsolute(type, pkgPath ?? "")),
             });

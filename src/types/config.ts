@@ -3,30 +3,19 @@ import { DeepPartial } from "./util";
 export type PackageConfig = Record<string, any> & {
     "file": {
         "typescript": {
-            /**@deprecated */
-            "temp": string;
             "server": {
                 base: string;
                 entry?: string;
                 development?: boolean;
             },
-            /**@deprecated */
-            "serverEntry"?: string;
             "client": {
                 base: string;
                 entry?: string;
                 development?: boolean;
             },
-            /**@deprecated */
-            "clientEntry"?: string;
-            "strict"?: boolean;
-            "tsconfig"?: Record<string, any>;
             types?: string[];
         };
         "userAgent": string;
-        /**@deprecated */
-        "development"?: boolean;
-        "allowJs"?: boolean;
         "experimental"?: {
             "allowNodeModules"?: boolean;
         };
@@ -46,7 +35,6 @@ export type PackageConfig = Record<string, any> & {
 export const initializeConfig: PackageConfig = {
     "file": {
         "typescript": {
-            "temp": "./temp",
             "server": {
                 base: "./server"
             },
@@ -54,7 +42,7 @@ export const initializeConfig: PackageConfig = {
                 base: "./client"
             }
         },
-        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0",
+        "userAgent": "",
     },
     "map": {
         "id": "",

@@ -13,16 +13,12 @@
                     "entry": "App.tsx",
                     "development": false
                 },
-                "strict": true,
-                "tsconfig": {},
                 "types": [
                     "./server/GameAPI.d.ts",
                     "./client/ClientAPI.d.ts"
                 ]
             },
             "userAgent": "",
-            "development": false,
-            "allowJs": false,
             "experimental": {
                 "allowNodeModules": false
             }
