@@ -24,15 +24,6 @@ export function activate(context: vscode.ExtensionContext) {
     // 将用户中心工具的订阅项添加到扩展的订阅列表中。
     context.subscriptions.push(box3Command.userCenterTool);
 
-    // 注册手动触发更新神岛d.ts命令。
-    context.subscriptions.push(vscode.commands.registerCommand("ap.file.checkDts", () => {
-        box3Command.checkDts(true);
-    }));
-
-    // 注册多根工作区下处理指定根文件夹命令。
-    context.subscriptions.push(vscode.commands.registerCommand("ap.file.setRootDirectoryPath", () => {
-        box3Command.getFilePath('', true);
-    }));
 
     // 注册用户中心工具条显示命令。
     context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.showBar", box3Command.userCenterToolShowBar));
@@ -43,10 +34,18 @@ export function activate(context: vscode.ExtensionContext) {
     // 注册用户登出命令。
     context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.accountsLogout", box3Command.logout));
 
+    // 注册评论我的命令。
+    context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.comment", box3Command.selectBox3Comment));
+
+    // 注册系统评论命令。
+    context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.sysComment", box3Command.selectBox3SysComment));
+
+    
     // 注册API插件帮助文档查看命令。
     context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.help", () => {
         vscode.env.openExternal(vscode.Uri.parse('https://www.yuque.com/box3lab/api'));
     }));
+
 
     // 注册地图运行命令。
     context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.showMap", box3Command.box3MapView));
@@ -59,6 +58,24 @@ export function activate(context: vscode.ExtensionContext) {
 
     // 注册创建Arena项目命令。
     context.subscriptions.push(vscode.commands.registerCommand("ap.file.createProject", box3Command.createProject));
+
+    // 注册手动触发更新神岛d.ts命令。
+    context.subscriptions.push(vscode.commands.registerCommand("ap.file.checkDts", () => {
+        box3Command.checkDts(true);
+    }));
+
+    // 注册多根工作区下处理指定根文件夹命令。
+    context.subscriptions.push(vscode.commands.registerCommand("ap.file.setRootDirectoryPath", () => {
+        box3Command.getFilePath('', true);
+    }));
+
+
+    // 注册游玩地图数据查看命令。
+    context.subscriptions.push(vscode.commands.registerCommand("ap.map.playData", box3Command.selectBox3PlayMap));
+
+
+
+
 
 }
 /**

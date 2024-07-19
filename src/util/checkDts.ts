@@ -2,7 +2,7 @@ import { get } from './request';
 import { showInformationMessage, showErrorMessage } from './vscode/message';
 
 import { getPackageJson } from './packageJson';
-import { PackageConfig } from '../types/config';
+import type { PackageConfig } from '../types/config';
 import { read, ReadMode, writeFile } from "./fs";
 import { tempPath } from "./tempPath";
 import path from 'path';

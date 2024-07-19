@@ -1,13 +1,17 @@
 
 import { updatePackageJson } from './util/packageJson';
-import selectBox3Map from './user/getMapList';
+import selectBox3Map from './user/map/getMapList';
 import { userCenterTool, userCenterToolShowBar } from './user/userCenterTool';
 import { login, logout } from './user/accountsLogin';
-import box3MapView from './user/mapWebview';
+import box3MapView from './user/map/mapWebview';
+import selectBox3PlayMap from './user/map/getPlayMap';
 import { buildNUpload } from './tools/compile';
 import createProject from './util/createProject';
 import checkDts from './util/checkDts';
 import getFilePath from './util/vscode/getFilePath';
+import selectBox3Comment from './user/message/getCommentList';
+import selectBox3SysComment from './user/message/getSysMsgList';
+
 export {
     updatePackageJson,
     selectBox3Map,
@@ -19,5 +23,8 @@ export {
     buildNUpload,
     createProject,
     checkDts,
-    getFilePath
+    getFilePath,
+    selectBox3PlayMap,
+    selectBox3Comment,
+    selectBox3SysComment
 };

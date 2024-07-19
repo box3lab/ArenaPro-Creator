@@ -1,9 +1,9 @@
-import { Box3Post, escapeHtml } from "../util/request";
+import { Box3Post, escapeHtml } from "../../util/request";
 import * as vscode from "vscode";
-import { showErrorMessage, showInformationMessage } from "../util/vscode/message";
-import { auth } from "../util/request";
-import { updatePackageJson } from '../util/packageJson';
-import { arenaErrorMsg } from "../util/vscode/errorMsg";
+import { showErrorMessage, showInformationMessage } from "../../util/vscode/message";
+import { auth } from "../../util/request";
+import { updatePackageJson } from '../../util/packageJson';
+import { arenaErrorMsg } from "../../util/vscode/errorMsg";
 /**
  * 物品接口，扩展了共享的物品属性，添加了描述和ID。
  */
@@ -50,7 +50,7 @@ async function getBox3MapList(): Promise<ExtendedQuickPickItem[]> {
      * 检查响应是否成功，如果不成功则返回错误消息。
      */
     if (!response || response.code !== 200) {
-        showErrorMessage(`获取扩展地图失败: ${response?.code}`);
+        showErrorMessage(`获取扩展地图失败: ${response?.msg}`);
         return [];
     }
     /**
@@ -69,7 +69,7 @@ async function getBox3MapList(): Promise<ExtendedQuickPickItem[]> {
 
 export default async function selectBox3Map() {
     if (!auth) {
-        showErrorMessage(arenaErrorMsg.LOG_IN_TO_THE_SHINJIMA_ACCOUNT_TO_GET_THE_EXPANDED_MAP);
+        showErrorMessage(arenaErrorMsg.LOG_IN_TO_THE_SHINJIMA_ACCOUNT);
         vscode.commands.executeCommand('ap.userCenterTool.accountsLogin');
 
         return;
@@ -80,7 +80,7 @@ export default async function selectBox3Map() {
             return;
         }
         if (!dataSource.length) {
-            showErrorMessage(arenaErrorMsg.FAILED_TO_OBTAIN_THE_EXPANDED_MAP_LIST);
+            showErrorMessage(arenaErrorMsg.FAILED_TO_OBTAIN_THE_LIST);
             return;
         }
         const selectedOption = await vscode.window.showQuickPick(dataSource, {
