@@ -268,7 +268,7 @@ class Scripts {
                     if (code === 0) {
                         resolve();
                         tasks.push(logger.info('tsc 编译结束'));
-                        output.success(`tsc 编译结束，输出: ${dist}，日志: ${logFile}，退出码: ${code}，类型：${this.config.type}`);
+                        output.success(`tsc 编译结束，输出: ${dist} , 日志: ${logFile} , 退出码: ${code}，类型：${this.config.type}`);
                     } else {
                         reject(new Error('tsc编译失败，退出码: ' + code));
                         tasks.push(logger.error('tsc编译失败，退出码: ' + code));

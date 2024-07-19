@@ -3,7 +3,7 @@ import axios from 'axios';
 import * as vscode from "vscode";
 import { login } from "../user/accountsLogin";
 import { getPackageJson } from '../util/packageJson';
-import { PackageConfig } from 'src/types/config';
+import type { PackageConfig } from 'src/types/config';
 import { showErrorMessage } from "../util/vscode/message";
 // 定义一个URL字符串，用于指定API的地址。这个地址是用于扩展与后端服务通信的。
 let stagingUrl: string = 'https://staging-code-api-pc.dao3.fun/';
