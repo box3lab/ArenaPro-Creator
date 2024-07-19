@@ -10,7 +10,7 @@ import { isFileExists, read, ReadMode } from "../util/fs";
 import { tempPath } from "../util/tempPath";
 import path from "path";
 import { parallel } from "../util/data";
-
+import { arenaErrorMsg } from "../util/vscode/errorMsg";
 function solveIfNotAbsolute(temp: string, base?: string) {
     if (tempPath) {
         return path.isAbsolute(temp) ? temp : path.resolve(
@@ -39,12 +39,12 @@ export async function buildNUpload() {
             const arenaProMapConfig = await getPackageJson<PackageConfig["map"]>("map");
             // 校验配置信息是否完整，如果不完整则显示错误消息并终止操作。
             if (!arenaProFileConfig || !arenaProMapConfig) {
-                showErrorMessage("请先配置文件和地图信息");
+                showErrorMessage(arenaErrorMsg.PROFILE_AND_MAP_INFORMATION);
 
                 return;
             }
             if (!arenaProFileConfig.typescript) {
-                showErrorMessage("请先配置typescript信息");
+                showErrorMessage(arenaErrorMsg.CONFIGURE_TYPESCRIPT_INFORMATION);
 
                 return;
             }
@@ -66,7 +66,7 @@ export async function buildNUpload() {
 
             const pkgPath = path.parse(await getFilePath(BASE_CFG_JSON) || "").dir;
             if (!pkgPath) {
-                showErrorMessage("请先配置package.json");
+                showErrorMessage(arenaErrorMsg.CONFIGURE_PACKAGE_JSON);
 
                 return;
             }
@@ -94,7 +94,7 @@ export async function buildNUpload() {
             ]);
 
             // 安装依赖
-            progress.report({ message: "正在安装依赖" });
+            progress.report({ message: "正在检测/安装依赖" });
             await Scripts.installRequirements();
 
             // 报告进度，表示正在打包阶段。
@@ -119,9 +119,16 @@ export async function buildNUpload() {
                         }),
                         path.resolve(clientDist, AppConfig.extension.compile.typescript.outputBundle.client),
                     )
-                ], 
+                ],
                 AppConfig.extension.compile.typescript.allowParallel
             );
+
+
+            // 读取打包后的文件内容，准备上传。
+            if (!paths[0] || !paths[1] || !(await isFileExists(paths[0])) || !await (isFileExists(paths[1]))) {
+                showErrorMessage(arenaErrorMsg.DESCRIPTION_FAILED_TO_PACKAGE_WEBPACK);
+                return;
+            }
 
             // 检查打包结果是否存在，如果不存在则显示错误消息。
             if (!auth) {
@@ -129,16 +136,16 @@ export async function buildNUpload() {
                 return;
             }
 
-            // 报告进度，表示正在上传阶段。
-            progress.report({ message: "正在上传" });
-
-            // 读取打包后的文件内容，准备上传。
-            if (!paths[0] || !paths[1] || !(await isFileExists(paths[0])) || !await (isFileExists(paths[1]))) {
-                showErrorMessage("Webpack打包失败!");
-
+            if (!arenaProMapConfig.id || !arenaProMapConfig.editHash) {
+                showInformationMessage("打包结束，地图信息暂未配置，无法上传至地图。用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
                 return;
             }
 
+
+
+
+            // 报告进度，表示正在上传阶段。
+            progress.report({ message: "正在上传" });
             const { READ } = ReadMode;
             const contents: [Buffer, Buffer] = await Promise.all<[Promise<Buffer>, Promise<Buffer>]>(
                 paths.map((path) =>

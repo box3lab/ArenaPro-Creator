@@ -1,0 +1,25 @@
+export enum arenaErrorMsg {
+
+    OPEN_WORKSPACE = '[10001]请先打开一个工作区',
+
+    PROFILE_AND_MAP_INFORMATION = '[10002]请先配置dao3.config.json',
+
+    CONFIGURE_TYPESCRIPT_INFORMATION = '[10003]请先配置typescript信息',
+
+    CONFIGURE_PACKAGE_JSON = '[10004]请先配置package.json',
+
+    DESCRIPTION_FAILED_TO_PACKAGE_WEBPACK = '[10005]Webpack打包失败',
+
+    LOG_IN_TO_THE_SHINJIMA_ACCOUNT_TO_GET_THE_EXPANDED_MAP = '[10006]请先登录神岛账号，再尝试获取扩展地图',
+
+    FAILED_TO_OBTAIN_THE_EXPANDED_MAP_LIST = '[10007]获取失败，扩展地图列表为空',
+
+    LOG_IN_AND_CONFIGURE_MAP_EDITHASH_CORRECTLY = '[10008]请登录并正确配置地图editHash',
+
+    INITIALIZATION_FAILED_TRY_TO_REOPEN_THE_PLUG_IN = '[10009]初始化失败，请尝试重新打开插件',
+   
+    FAILED_TO_PULL_THE_CLOUD_SERVER_GOD_ISLAND_DTS_UNABLE_TO_DETECT_UPDATES = '[10010]拉取云端服务器神岛d.ts失败，无法检测更新',
+
+    SHENJIMA_SERVERCLIENT_DTS_DOES_NOT_EXIST_AND_CANNOT_DETECT_UPDATES = '[10011]神岛服务端/客户端d.ts不存在，无法检测更新',
+
+}

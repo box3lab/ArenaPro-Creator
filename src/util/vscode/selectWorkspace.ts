@@ -1,8 +1,6 @@
 import * as vscode from "vscode";
 import { showErrorMessage, showInformationMessage } from "./message";
-import { BASE_CFG_JSON } from '../packageJson';
-import path from 'path';
-import { read, ReadMode } from "../fs";
+import { arenaErrorMsg } from "./errorMsg";
 /**
  * 初始化工作区项的数组。
  * @type {vscode.QuickPickItem[]}
@@ -18,7 +16,7 @@ export default async function selectWorkspace(isHandPath?: boolean): Promise<str
     const workspaceFolders = vscode.workspace.workspaceFolders;
     // 如果没有打开的工作区文件夹，则显示错误消息并返回null
     if (!workspaceFolders || workspaceFolders.length === 0) {
-        showErrorMessage('请在工作区中打开至少一个文件夹');
+        showErrorMessage(arenaErrorMsg.OPEN_WORKSPACE);
         return null;
     }
     // 重置工作区项数组

@@ -15,7 +15,7 @@ import { userCenterToolItems } from "../../user/userCenterTool";
 export default async function getFilePath(name?: string, isCleanPath?: boolean): Promise<string | null> {
     if (isCleanPath) {
         setTempPath(null);
-        userCenterToolItems[8].description = "暂未配置";
+        userCenterToolItems[7].description = "暂未配置";
     }
     // 检查是否存在临时路径
     if (tempPath && tempPath.length > 1) {
@@ -32,7 +32,7 @@ export default async function getFilePath(name?: string, isCleanPath?: boolean):
     // 如果选择了工作区文件夹，根据name参数的值决定是否拼接名称
     if (workspaceFolder) {
         setTempPath(workspaceFolder);
-        userCenterToolItems[8].description = workspaceFolder;
+        userCenterToolItems[7].description = workspaceFolder;
         if (!name) {
             // 如果没有传入名称，直接返回工作区文件夹路径
             return workspaceFolder;

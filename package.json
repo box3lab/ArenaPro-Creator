@@ -57,6 +57,15 @@
         "category": "ArenaPro"
       }
     ],
+    "icons": {
+      "arena-icon": {
+        "description": "arena-icon",
+        "default": {
+          "fontPath": "image/arena.woff",
+          "fontCharacter": "\\E900"
+        }
+      }
+    },
     "jsonValidation": [
       {
         "fileMatch": [

@@ -1,7 +1,7 @@
 import * as vscode from "vscode";
 import { showErrorMessage } from "../util/vscode/message";
 // 将状态栏配置和工具条项目定义为常量或配置项，以便于维护
-const STATUS_BAR_TEXT = "ArenaPro";
+const STATUS_BAR_TEXT = "$(arena-icon)";
 const STATUS_BAR_TOOLTIP = "神奇代码岛ArenaPro管理器";
 export const STATUS_BAR_COLOR = "#ff8100";
 export const STATUS_SUCCESS_COLOR = '#00ff00';
@@ -37,7 +37,7 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
     {
         label: "------项目设置------",
         command: ""
-    },  {
+    }, {
         label: "$(diff-review-insert) 新建Arena项目",
         description: "在根目录区新建脚手架",
         command: "ap.file.createProject"
@@ -48,11 +48,6 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
         command: "ap.file.mapTool"
     },
     {
-        label: "$(extensions-install-count) 检测并同步神岛d.ts文件",
-        description: "检测本地代码提示文件是否最新",
-        command: "ap.file.checkDts"
-    },
-    {
         label: "$(ports-view-icon) 选择项目根目录路径",
         description: "后续执行获取指定根路径内容",
         command: "ap.file.setRootDirectoryPath"
@@ -60,6 +55,11 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
     {
         label: "------其他功能------",
         command: ""
+    },
+    {
+        label: "$(extensions-install-count) 检测并同步神岛d.ts文件",
+        description: "检测本地代码提示文件是否最新",
+        command: "ap.file.checkDts"
     },
     {
         label: "$(notebook) API文档",

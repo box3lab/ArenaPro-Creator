@@ -6,6 +6,7 @@ import { PackageConfig } from '../types/config';
 import { read, ReadMode, writeFile } from "./fs";
 import { tempPath } from "./tempPath";
 import path from 'path';
+import { arenaErrorMsg } from "../util/vscode/errorMsg";
 /**
  * 检查并更新 TypeScript 定义文件 ClientAPI.d.ts 和 GameAPI.d.ts。
  * 这个函数首先从 package.json 中读取配置，确定客户端和服务器 API 定义文件的路径。
@@ -35,7 +36,7 @@ export default async function checkDts(isShowMsg?: boolean): Promise<void> {
         const pathG = tempPath;
         if (!pathG) {
             if (isShowMsg) {
-                showInformationMessage(`拉取云端服务器神岛d.ts失败，无法检测更新`);
+                showErrorMessage(arenaErrorMsg.FAILED_TO_PULL_THE_CLOUD_SERVER_GOD_ISLAND_DTS_UNABLE_TO_DETECT_UPDATES);
             }
 
             return;
@@ -45,7 +46,7 @@ export default async function checkDts(isShowMsg?: boolean): Promise<void> {
         // 如果文件路径不存在，直接返回。
         if (!gameAPIFilePath || !clientAPIFilePath) {
             if (isShowMsg) {
-                showInformationMessage(`神岛服务端/客户端d.ts不存在，无法检测更新`);
+                showErrorMessage(arenaErrorMsg.SHENJIMA_SERVERCLIENT_DTS_DOES_NOT_EXIST_AND_CANNOT_DETECT_UPDATES);
             }
 
             return;

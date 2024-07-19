@@ -105,7 +105,7 @@ async function writePackageJson(content: PackageConfig): Promise<Error | void> {
  */
 export async function updatePackageJson(key: string, value: any, isTempPath?: boolean): Promise<string | null> {
     if (!checkKeyValidity(key)) {
-        showErrorMessage('键名不合法');
+        showErrorMessage('键名需是字符串类型');
         return null;
     }
     const packageJson = await loadPackageJson();
@@ -124,7 +124,7 @@ export async function updatePackageJson(key: string, value: any, isTempPath?: bo
  */
 export async function getPackageJson<T = any>(key: string, isTempPath?: boolean): Promise<T | void> {
     if (!checkKeyValidity(key)) {
-        showErrorMessage('键名不合法');
+        showErrorMessage('键名需是字符串类型');
         return;
     }
     const packageJson = await loadPackageJson();

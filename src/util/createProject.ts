@@ -1,54 +1,39 @@
-import * as vscode from "vscode";
-import * as cp from "child_process";
-import { showErrorMessage, showInformationMessage, createrProjectInfoMsg } from "../util/vscode/message";
+
+import { showInformationMessage, createrProjectInfoMsg } from "../util/vscode/message";
 import getFilePath from "../util/vscode/getFilePath";
-import { auth } from "../util/request";
+import * as vscode from "vscode";
+
 
 /**
- * 创建一个新的Arena项目。
+ * 异步创建一个新的项目。
  * 
- * 此函数引导用户输入项目名称，并使用npm命令创建一个新的Arena项目。
- * 它首先检查工作区是否已打开。
- * 接着，它使用输入的项目名称和npm命令在工作区根目录中创建项目。
- * 如果创建过程成功，它将显示一个成功消息；如果失败，它将显示错误消息。
+ * 此函数首先检查是否可以创建项目信息消息，如果可以，则继续执行。
+ * 接着，它尝试获取工作区的文件夹路径。如果无法获取到有效的路径，则函数终止执行。
+ * 如果获取到有效的工作区路径，函数将创建一个终端，并将其工作目录设置为工作区路径。
+ * 最后，函数将在延迟100毫秒后，在终端中发送命令来初始化一个新的Arena项目。
  */
 export default async function createProject() {
+    // 检查是否可以创建项目信息消息
     if (!await createrProjectInfoMsg()) {
+        // 如果无法创建项目信息消息，则终止执行
         return;
     }
     // 获取工作区的文件夹的路径。
     const workspaceFolder = await getFilePath();
-    // 如果没有找到工作区根目录，显示错误消息并返回。
+    // 如果没有找到工作区文件夹，则终止执行
     if (!workspaceFolder) {
+        showInformationMessage("请先打开一个工作区");
         return;
     }
-    // 定义使用npm命令创建项目的npm命令和参数。
-    const npmCommand = 'npm';
-    const args = ['init', 'arena-project'];
-    // 在工作区根目录中.spawn一个子进程来执行npm命令。
-    const process = cp.spawn(npmCommand, args, {
-        cwd: workspaceFolder,
-        shell: true,
-        stdio: 'inherit',
-    });
-    // 处理子进程的错误事件，显示错误消息。
-    process.on('error', (err) => {
-        showErrorMessage(`执行npm命令时发生错误: ${err}`);
 
-    });
-    // 处理子进程的退出事件，根据退出码显示成功或错误消息。
-    process.on('exit', (code) => {
-        if (code === 0) {
-            showInformationMessage('新建Arena项目成功，请链接你的扩展地图');
-            if (auth) {
-                vscode.commands.executeCommand('ap.file.mapTool');
-            } else {
-
-            }
-        } else {
-            showErrorMessage('npm init arena-projec  执行失败，退出码: ' + code);
-
-        }
-    });
+    // 创建一个ArenaPro专用终端
+    const arenaTerminal = vscode.window.createTerminal({ name: 'ArenaPro', iconPath: vscode.Uri.parse('https://static.codemao.cn/pickduck/HkblwwDdC.png?hash=FjCNOjP--1CsvhtLZVOTP2kWcRX2') });
+    // 显示终端
+    arenaTerminal.show();
+    // 延迟100毫秒后，在终端中发送初始化项目的命令
+    setTimeout(() => {
+        arenaTerminal.sendText(`cd ${workspaceFolder}`, true);
+        arenaTerminal.sendText('npm init arena-project .', true);
+    }, 100);
 }
 

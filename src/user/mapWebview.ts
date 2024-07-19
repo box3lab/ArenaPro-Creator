@@ -2,6 +2,7 @@ import * as vscode from "vscode";
 import { getPackageJson } from '../util/packageJson';
 import { auth } from "../util/request";
 import { showErrorMessage } from "../util/vscode/message";
+import { arenaErrorMsg } from "../util/vscode/errorMsg";
 export default function box3MapView() {
     getPackageJson('map')
         .then((packageJson) => {
@@ -17,13 +18,12 @@ export default function box3MapView() {
                 web.webview.html = getWebviewContent(editHash, authEncoded);
                 
             } else {
-                showErrorMessage('请登录并确认已正确配置editHash以继续');
+                showErrorMessage(arenaErrorMsg.LOG_IN_AND_CONFIGURE_MAP_EDITHASH_CORRECTLY);
                 
             }
         })
         .catch(error => {
-            showErrorMessage("初始化地图视图失败，请尝试重新打开插件");
-            
+            showErrorMessage(arenaErrorMsg.INITIALIZATION_FAILED_TRY_TO_REOPEN_THE_PLUG_IN);
         });
 }
 
