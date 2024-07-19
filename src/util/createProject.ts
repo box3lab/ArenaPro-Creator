@@ -2,7 +2,7 @@
 import { showInformationMessage, createrProjectInfoMsg } from "../util/vscode/message";
 import getFilePath from "../util/vscode/getFilePath";
 import * as vscode from "vscode";
-
+import { arenaErrorMsg } from "./vscode/errorMsg";
 
 /**
  * 异步创建一个新的项目。
@@ -22,17 +22,16 @@ export default async function createProject() {
     const workspaceFolder = await getFilePath();
     // 如果没有找到工作区文件夹，则终止执行
     if (!workspaceFolder) {
-        showInformationMessage("请先打开一个工作区");
+        showInformationMessage(arenaErrorMsg.OPEN_WORKSPACE);
         return;
     }
 
     // 创建一个ArenaPro专用终端
-    const arenaTerminal = vscode.window.createTerminal({ name: 'ArenaPro', iconPath: vscode.Uri.parse('https://static.codemao.cn/pickduck/HkblwwDdC.png?hash=FjCNOjP--1CsvhtLZVOTP2kWcRX2') });
+    const arenaTerminal = vscode.window.createTerminal({ cwd: workspaceFolder, name: 'ArenaPro', iconPath: vscode.Uri.parse('https://static.codemao.cn/pickduck/HkblwwDdC.png?hash=FjCNOjP--1CsvhtLZVOTP2kWcRX2') });
     // 显示终端
     arenaTerminal.show();
     // 延迟100毫秒后，在终端中发送初始化项目的命令
     setTimeout(() => {
-        arenaTerminal.sendText(`cd ${workspaceFolder}`, true);
         arenaTerminal.sendText('npm init arena-project .', true);
     }, 100);
 }
