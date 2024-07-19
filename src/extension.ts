@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import * as box3Command from './importCommand';
 import { setVSCodeExtensionContext } from './util/request';
+import { OutputChannel } from "./util/vscode/output";
 
 /**
  * 扩展激活函数。
@@ -59,6 +60,10 @@ export function activate(context: vscode.ExtensionContext) {
     // 注册创建Arena项目命令。
     context.subscriptions.push(vscode.commands.registerCommand("ap.file.createProject", box3Command.createProject));
 
+    // 创建输出频道
+    context.subscriptions.push(OutputChannel.setOutputChannel("ArenaPro").getInstance().getOutputChannel());
+
+
     // 注册手动触发更新神岛d.ts命令。
     context.subscriptions.push(vscode.commands.registerCommand("ap.file.checkDts", () => {
         box3Command.checkDts(true);
@@ -74,8 +79,20 @@ export function activate(context: vscode.ExtensionContext) {
     context.subscriptions.push(vscode.commands.registerCommand("ap.map.playData", box3Command.selectBox3PlayMap));
 
 
+    // 创建输出频道
+    context.subscriptions.push(OutputChannel.setOutputChannel("ArenaPro").getInstance().getOutputChannel());
+    // 注册手动触发更新神岛d.ts命令。
+    context.subscriptions.push(vscode.commands.registerCommand("ap.file.checkDts", () => {
+        box3Command.checkDts(true);
+    }));
 
+    // 注册多根工作区下处理指定根文件夹命令。
+    context.subscriptions.push(vscode.commands.registerCommand("ap.file.setRootDirectoryPath", () => {
+        box3Command.getFilePath('', true);
+    }));
 
+    // 注册游玩地图数据查看命令。
+    context.subscriptions.push(vscode.commands.registerCommand("ap.map.playData", box3Command.selectBox3PlayMap));
 
 }
 /**

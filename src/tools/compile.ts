@@ -2,15 +2,19 @@ import { BASE_CFG_JSON, getPackageJson } from "../util/packageJson";
 import { Client } from "./request";
 import { auth } from "../util/request";
 import { FolderReader, Scripts } from "./translate";
-import type { PackageConfig } from "../types/config";
 import { showErrorMessage, showInformationMessage, showProgress } from "../util/vscode/message";
-import AppConfig from "./config";
-import getFilePath from '../util/vscode/getFilePath';
 import { isFileExists, read, ReadMode } from "../util/fs";
 import { tempPath } from "../util/tempPath";
-import path from "path";
 import { parallel } from "../util/data";
 import { arenaErrorMsg } from "../util/vscode/errorMsg";
+import { OutputChannel, OutputWrapper } from "../util/vscode/output";
+import AppConfig from "./config";
+import getFilePath from '../util/vscode/getFilePath';
+
+import type { PackageConfig } from "../types/config";
+
+import path from "path";
+
 function solveIfNotAbsolute(temp: string, base?: string) {
     if (tempPath) {
         return path.isAbsolute(temp) ? temp : path.resolve(
@@ -28,6 +32,11 @@ export async function buildNUpload() {
     if (!tempPath) {
         return;
     }
+
+    const outputWrapper = new OutputWrapper(
+        OutputChannel.getInstance().show().appendLine("\n")
+    );
+    outputWrapper.info("Start building and uploading task.");
     // 显示一个进度条，用于指示构建和上传的总体进度。
     showProgress("正在构建并上传", async (progress) => {
         try {
@@ -84,18 +93,18 @@ export async function buildNUpload() {
                 experimental: arenaProFileConfig.experimental || {}
             });
 
+            // 安装依赖
+            progress.report({ message: "正在检测/安装依赖" });
+            await Scripts.installRequirements();
+
+
             // 报告进度，表示正在准备阶段。
             progress.report({ message: "正在编译" });
-
             // 编译TS项目
             const [serverDist, clientDist] = await Promise.all([
                 scripts.server.compile(),
                 scripts.client.compile(),
             ]);
-
-            // 安装依赖
-            progress.report({ message: "正在检测/安装依赖" });
-            await Scripts.installRequirements();
 
             // 报告进度，表示正在打包阶段。
             progress.report({ message: "正在打包" });
@@ -141,9 +150,6 @@ export async function buildNUpload() {
                 return;
             }
 
-
-
-
             // 报告进度，表示正在上传阶段。
             progress.report({ message: "正在上传" });
             const { READ } = ReadMode;
@@ -157,12 +163,14 @@ export async function buildNUpload() {
             await client.updateAllFiles(contents);
             // 完成上传，显示成功消息和耗时。
             showInformationMessage("上传完成! 用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
+            outputWrapper.info("Finish building and uploading task.");
 
         } catch (err) {
             // 如果过程中出现错误，显示错误消息。
             console.log(err);
 
             showErrorMessage((err instanceof Error) ? (err.message + "\n" + err.stack) : "出现错误: " + err);
+            outputWrapper.error("An error occurred during building and uploading task: " + err);
         }
 
     });

@@ -207,6 +207,12 @@ async function parallel<T, U>(fns: (() => Promise<U>)[], par: boolean): Promise<
     }
 }
 
+function nowLog(date: Date): string {
+    // 用于输出日志的时间格式
+    // 例如2024-07-18 23:19:08.269
+    return date.toISOString().replace('T', ' ').replace('Z', '');
+}
+
 export {
     Logger,
     insertString,
@@ -220,5 +226,6 @@ export {
     tryRun,
     resolveIfNotAbsolue,
     safeReadJSONC,
-    parallel
+    parallel,
+    nowLog,
 };
