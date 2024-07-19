@@ -125,6 +125,34 @@ class Scripts {
     static async installPackage(name: string | string[]) {
         const rootDir = path.resolve(Scripts.rootDir);
         const output = new OutputWrapper(OutputChannel.getInstance(), "Requirements Installer");
+
+        if (!isFileExists(path.resolve(rootDir, "package.json"))) {
+            output.warn("package.json 不存在，正在初始化");
+            const initProcess = spawn('npm', ['init', '-y'], { cwd: rootDir, shell: true });
+            initProcess.stdout.on('data', (data) => {
+                output.info(data.toString());
+                console.log(`stdout: ${data}`);
+            });
+            initProcess.stderr.on('data', (data) => {
+                output.error(data.toString());
+                console.error(`stderr: ${data}`);
+            });
+            initProcess.on('error', (err) => {
+                output.error(err.toString());
+                console.error(`Failed to start subprocess: ${err}`);
+            });
+            await new Promise<void>((resolve, reject) => {
+                initProcess.on('close', (code) => {
+                    if (code === 0) {
+                        output.success(`初始化成功：${rootDir}/package.json`);
+                        resolve();
+                    } else {
+                        reject(new Error("初始化失败"));
+                    }
+                });
+            });
+        }
+
         if (await isAllInstalledInNpm(Array.isArray(name) ? name : [name], rootDir)) {
             output.info("Requirements already installed.");
             return Promise.resolve();
