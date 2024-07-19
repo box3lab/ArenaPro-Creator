@@ -10,6 +10,7 @@ import { userCenterToolItems } from "../../user/userCenterTool";
  * 如果传入了名称，则返回包含名称的路径。
  * 
  * @param name 可选参数，用于指定要获取的文件或目录的名称。
+ * @param isCleanPath 可选参数，用于清空临时路径。
  * @returns 返回一个Promise，解析为字符串类型的文件路径或null。
  */
 export default async function getFilePath(name?: string, isCleanPath?: boolean): Promise<string | null> {
