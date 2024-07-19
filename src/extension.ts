@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import * as box3Command from './importCommand';
 import { setVSCodeExtensionContext } from './util/request';
+import { OutputChannel } from "./util/vscode/output";
 
 /**
  * 扩展激活函数。
@@ -60,6 +61,8 @@ export function activate(context: vscode.ExtensionContext) {
     // 注册创建Arena项目命令。
     context.subscriptions.push(vscode.commands.registerCommand("ap.file.createProject", box3Command.createProject));
 
+    // 创建输出频道
+    context.subscriptions.push(OutputChannel.setOutputChannel("ArenaPro").getInstance().getOutputChannel());
 }
 /**
  * 扩展停用函数。
