@@ -1,9 +1,10 @@
 import { PackageScriptsConfig, ScriptsConfig } from "../types/translate";
 import { areFoldersOverlapping, fileName, forEachFile, isFileExists } from "../util/fs";
 import { getWebpackConfig } from "./webpack.config";
-import { isAllInstalledInNpm, Logger, mergeObject, resolveIfNotAbsolue, safeReadJSONC } from "../util/data";
-import { showErrorMessage, showProgress, showWarningMessage, tscErrorMsg } from "../util/vscode/message";
+import { isAllInstalledInNpm, Logger, resolveIfNotAbsolue, safeReadJSONC } from "../util/data";
+import { showErrorMessage, showProgress, tscErrorMsg } from "../util/vscode/message";
 import AppConfig from "./config";
+import { OutputChannel, OutputWrapper } from "../util/vscode/output";
 
 import { spawn } from 'child_process';
 import path from "path";
@@ -123,28 +124,35 @@ class Scripts {
     }
     static async installPackage(name: string | string[]) {
         const rootDir = path.resolve(Scripts.rootDir);
+        const output = new OutputWrapper(OutputChannel.getInstance(), "Requirements Installer");
         if (await isAllInstalledInNpm(Array.isArray(name) ? name : [name], rootDir)) {
+            output.info("Requirements already installed.");
             return Promise.resolve();
         }
         return await new Promise<void>(async (resolve, reject) => {
             const required = Array.isArray(name) ? name : [name];
             console.log("Installing", required.join(", "), "in", rootDir);
+            output.info(`Installing ${required.join(", ")} in ${rootDir}`);
             const npmProcess = spawn('npm', ['install', '-D', ...required], { cwd: rootDir, shell: true });
 
             npmProcess.stdout.on('data', (data) => {
+                output.info(data.toString());
                 console.log(`stdout: ${data}`);
             });
 
             npmProcess.stderr.on('data', (data) => {
+                output.error(data.toString());
                 console.error(`stderr: ${data}`);
             });
 
             npmProcess.on('error', (err) => {
+                output.error(err.toString());
                 console.error(`Failed to start subprocess: ${err}`);
                 reject(err);
             });
 
             npmProcess.on('close', (code) => {
+                output.info(`child process exited with code ${code}`);
                 console.log(`child process exited with code ${code}`);
                 if (code === 0) {
                     resolve();
@@ -154,6 +162,7 @@ class Scripts {
             });
 
             npmProcess.on('exit', (code) => {
+                output.info(`child process exited with code ${code}`);
                 console.log(`child process exited with code ${code}`);
             });
         });
@@ -206,6 +215,7 @@ class Scripts {
 
         const logFile = path.resolve(logDir, Date.now() + "_typescript-log.log");
         const logger = new Logger("TypeScript Compiler", logFile);
+        const output = new OutputWrapper(OutputChannel.getInstance(), `${this.config.type} TSC`);
 
         try {
             const tasks: Promise<void>[] = [];
@@ -217,17 +227,20 @@ class Scripts {
 
             await new Promise<void>((resolve, reject) => {
                 tscProcess.stdout.on('data', (data) => {
-                    console.log('stdout:', data.toString());
+                    OutputChannel.getInstance().appendLine(data.toString());
                     if (data.toString().includes(":error TS")) {
                         tasks.push(logger.error(data.toString()));
+                        output.error(data.toString());
                     } else {
                         tasks.push(logger.info(data.toString()));
+                        output.info(data.toString());
                     }
                 });
                 tscProcess.on('close', (code) => {
                     if (code === 0) {
                         resolve();
-                        tasks.push(logger.info('tsc编译结束'));
+                        tasks.push(logger.info('tsc 编译结束'));
+                        output.success(`tsc 编译结束，输出: ${dist}，日志: ${logFile}，退出码: ${code}，类型：${this.config.type}`);
                     } else {
                         reject(new Error('tsc编译失败，退出码: ' + code));
                         tasks.push(logger.error('tsc编译失败，退出码: ' + code));
@@ -235,7 +248,7 @@ class Scripts {
                     }
                 });
                 tscProcess.stderr.on('data', (data) => {
-                    console.error('stderr:', data.toString());
+                    output.error(data.toString());
                     showErrorMessage(data.toString());
                     tasks.push(logger.error(data.toString()));
                     reject(new Error('tsc编译失败: ' + data.toString()));
@@ -254,8 +267,6 @@ class Scripts {
      * @returns 打包后的文件路径
      */
     public async pack(input: string, output: string): Promise<string> {
-        await this.compile();
-
         // webpack打包
         const isClient = this.config.type === "client";
         const webpackConfig = getWebpackConfig({
@@ -310,15 +321,20 @@ class Scripts {
     async webpackProcess() {
         return new Promise<string>(async (resolve) => {
             showProgress("正在运行Webpack", async (progress) => {
+                const outputWrapper = new OutputWrapper(OutputChannel.getInstance(), `${this.config.type} Webpack`);
+
                 progress.report({ message: "正在运行Webpack" });
                 const webpackProcess = spawn('npx', ['webpack', '--config', path.resolve(this.config.tempDir, "webpack.config.js")], { shell: true, cwd: this.config.tempDir });
                 webpackProcess.stdout.on('data', (data) => {
+                    outputWrapper.info(data.toString());
                     console.log(`stdout: ${data}`);
                 });
                 webpackProcess.stderr.on('data', (data) => {
+                    outputWrapper.error(data.toString());
                     console.error(`stderr: ${data}`);
                 });
                 webpackProcess.on('close', (code) => {
+                    outputWrapper.info(`child process exited with code ${code}`);
                     console.log(`child process exited with code ${code}`);
                     resolve(path.resolve(this.config.output));
                 });
