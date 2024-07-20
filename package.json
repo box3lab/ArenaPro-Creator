@@ -57,24 +57,50 @@
         "command": "ap.file.setRootDirectoryPath",
         "title": "%ap.language.menus.setRootDirectoryPath%",
         "category": "ArenaPro"
+      },
+      {
+        "command": "ap.chatjpt.addChat",
+        "title": "%ap.language.menus.addChat%",
+        "category": "ArenaPro",
+        "icon": "$(add)"
+      },
+      {
+        "command": "ap.chatjpt.history",
+        "title": "%ap.language.menus.history%",
+        "category": "ArenaPro",
+        "icon": "$(history)"
       }
     ],
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "Chatjpt",
+          "id": "chatjpt",
           "title": "Chat吉PT",
           "icon": "image/jpt.svg"
         }
       ]
     },
     "views": {
-      "Chatjpt": [
+      "chatjpt": [
         {
           "type": "webview",
-          "id": "Chatjpt",
+          "id": "chatjpt",
           "name": "",
           "icon": "image/jpt.svg"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "ap.chatjpt.addChat",
+          "when": "view == chatjpt",
+          "group": "navigation@1"
+        },
+        {
+          "command": "ap.chatjpt.history",
+          "when": "view == chatjpt",
+          "group": "navigation@2"
         }
       ]
     },
