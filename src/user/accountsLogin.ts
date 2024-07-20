@@ -15,10 +15,10 @@ const requestOptions = {
  */
 export async function login(isShowInput: boolean = true) {
     try {
-        if (isShowInput) {
-            if (!await inputAuth()) {
-                return;
-            }
+        const accountToken = vscode.workspace.getConfiguration('userCenterTool').get('AccountToken');
+        setUserAuth(accountToken as string);
+        if(!accountToken){
+            return;
         }
         /**
          * 发送请求并等待响应。
@@ -74,20 +74,3 @@ function updateUIWithResponse(response?: Record<string, any>): void {
         userCenterToolItems[0].command = `ap.userCenterTool.accountsLogin`;
     }
 }
-
-async function inputAuth(): Promise<boolean> {
-
-    const userInput = await vscode.window.showInputBox({
-        prompt: "输入账号Token，获取您的账号信息。【登陆显示 FORBIDDEN ，代表用户代理(UserAgent)不匹配】",
-        placeHolder: "eyJ0eXAiO...",
-        ignoreFocusOut: true
-    });
-
-    // 对用户输入进行验证，确保输入内容的安全性
-    if (userInput) {
-        setUserAuth(userInput);
-        return true;
-    }
-    return false;
-}
-

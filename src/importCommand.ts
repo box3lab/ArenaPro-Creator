@@ -6,6 +6,7 @@ import { login, logout } from './user/accountsLogin';
 import box3MapView from './user/map/mapWebview';
 import selectBox3PlayMap from './user/map/getPlayMap';
 import { buildNUpload } from './tools/compile';
+import { ChatjptViewModel } from './webView/chatjpt';
 import createProject from './util/createProject';
 import checkDts from './util/checkDts';
 import getFilePath from './util/vscode/getFilePath';
@@ -26,5 +27,6 @@ export {
     getFilePath,
     selectBox3PlayMap,
     selectBox3Comment,
-    selectBox3SysComment
+    selectBox3SysComment,
+    ChatjptViewModel
 };

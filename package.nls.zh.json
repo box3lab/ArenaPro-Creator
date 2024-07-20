@@ -8,5 +8,9 @@
     "ap.language.menus.mapTool": "项目链接地图配置",
     "ap.language.menus.checkDts": "检测并同步神岛d.ts文件",
     "ap.language.menus.accountsLogin": "登陆神岛账号",
-    "ap.language.menus.setRootDirectoryPath": "设置项目根目录路径"
+    "ap.language.menus.setRootDirectoryPath": "设置项目根目录路径",
+    "ap.language.menus.addChat": "新对话",
+    "ap.language.menus.history": "历史对话",
+    "ap.language.properties.accountToken.description": "设置神岛账号Token\n注：需和浏览器用户代理来源一致\n获取方式：https://code-api-pc.dao3.fun/auth/user",
+    "ap.language.properties.userAgnet.description": "设置浏览器用户代理\n注：需和神岛账号Token来源一致\n获取方式：https://passer-by.com/browser/"
 }

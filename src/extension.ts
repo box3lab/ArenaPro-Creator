@@ -2,6 +2,7 @@ import * as vscode from "vscode";
 import * as box3Command from './importCommand';
 import { setVSCodeExtensionContext } from './util/request';
 import { OutputChannel } from "./util/vscode/output";
+import { showInformationMessage } from "./util/vscode/message";
 
 /**
  * 扩展激活函数。
@@ -25,6 +26,8 @@ export function activate(context: vscode.ExtensionContext) {
     // 将用户中心工具的订阅项添加到扩展的订阅列表中。
     context.subscriptions.push(box3Command.userCenterTool);
 
+    //注册Chat吉PT Web视图。
+    context.subscriptions.push(vscode.window.registerWebviewViewProvider(box3Command.ChatjptViewModel.viewType, new box3Command.ChatjptViewModel(), { "webviewOptions": { "retainContextWhenHidden": true } }));
 
     // 注册用户中心工具条显示命令。
     context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.showBar", box3Command.userCenterToolShowBar));
@@ -41,7 +44,7 @@ export function activate(context: vscode.ExtensionContext) {
     // 注册系统评论命令。
     context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.sysComment", box3Command.selectBox3SysComment));
 
-    
+
     // 注册API插件帮助文档查看命令。
     context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.help", () => {
         vscode.env.openExternal(vscode.Uri.parse('https://www.yuque.com/box3lab/api'));
@@ -84,3 +87,18 @@ export function activate(context: vscode.ExtensionContext) {
  * 当扩展被停用时，VS Code 会调用此函数。此函数通常用于清理资源。
  */
 export function deactivate() { }
+
+
+/**
+ * 监听VSCode工作区配置的变化。
+ * 当用户中心工具的账户令牌配置发生变化时，触发重新登录操作。
+ * 
+ * @param event 配置更改事件对象，包含更改的详细信息。
+ */
+vscode.workspace.onDidChangeConfiguration(event => {
+    // 检查是否影响了用户中心工具的账户令牌配置
+    if (event.affectsConfiguration('userCenterTool.AccountToken')) {
+        // 如果配置更改影响了账户令牌，则调用登录命令
+        box3Command.login();
+    }
+});

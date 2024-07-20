@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat吉PT</title>
+    <script src="./tw3.4.5.js"></script>
+    <style>
+        /* 输入框描边渐变 */
+        .border-box {
+            border: 3px solid transparent;
+            border-radius: 12px;
+            background-clip: padding-box, border-box;
+            background-origin: padding-box, border-box;
+            background-image: linear-gradient(to right, #000000, #000000), linear-gradient(90deg, #ffd39d, #c2e526);
+        }
+
+        /* 隐藏滚动条但保持滚动功能 */
+        #messageContainer::-webkit-scrollbar {
+            display: none;
+            /* 隐藏Webkit内核浏览器的滚动条 */
+        }
+
+        #messageContainer {
+            -ms-overflow-style: none;
+            /* IE 和 Edge */
+            scrollbar-width: none;
+            /* Firefox */
+            overflow-y: auto;
+            /* 保持滚动功能 */
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 这里的bg-black是背景颜色，透明的话换成bg-transparent或者去掉bg-black -->
+    <div class="h-dvh flex flex-col bg-black">
+        <div class="p-4">
+            <div class="flex h-full flex-col justify-between">
+                <div class="flex items-center justify-between gap-4">
+                    <!-- <p class="truncate text-2xl font-bold text-white">Chat吉PT</p> -->
+                    <img class="h-7" src="./assets/img/logo.svg">
+                    <div class="flex items-center gap-2">
+                        <button class="rounded-lg px-4 py-2 border border-white/50 text-center text-white">
+                            开启新会话
+                        </button>
+                        <!-- <button class="rounded-lg px-4 py-2 border border-white/50 text-center text-white">
+                            模型1
+                        </button> -->
+                        <!-- <button class="rounded-lg px-4 py-2 border border-white/50 text-center text-white">
+                        x
+                      </button> -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="relative flex h-full flex-col overflow-y-hidden px-4">
+            <div class="flex h-full w-full flex-col overflow-y-auto pb-24 first:pt-8" id="messageContainer">
+
+                <!-- 用户消息 -->
+                <div class="mb-8 flex w-full gap-2 justify-end">
+                    <div class="overflow-hidden break-words p-4 rounded-lg bg-[#FFDB00]">
+                        awa
+                    </div>
+                </div>
+
+                <!-- AI消息 -->
+                <div class="mb-8 flex w-full gap-2">
+                    <div class="overflow-hidden break-words p-4 rounded-lg bg-[#f5f5ff]">
+                        qwq
+                    </div>
+                    <div class="size-12 order-first aspect-square shrink-0 p-1 bg-white/50 rounded-full">
+                        <img src="./assets/img/jpt.svg">
+                    </div>
+                </div>
+
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 p-4">
+                <div class="border-box">
+                    <div class="flex w-full pl-4 pr-2 py-1 items-center gap-2">
+                        <textarea rows="1" type="text" placeholder="向Chat吉PT提问..."
+                            class="resize-none grow appearance-none rounded-lg bg-transparent py-2 text-white outline-none placeholder:text-gray-400 focus:rounded-lg"></textarea>
+                        <!-- 要加回车发送&点击发送 -->
+                        <button class="cursor-pointer rounded-full p-2 h-full size-10">
+                            <img src="./assets/icon/send.svg" alt="发送" />
+                            <!-- 回答加载中时禁止发送并且切换为加载中的svg -->
+                            <!-- <img src="/assets/icon/loading.svg" class="" alt="加载中" /> -->
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+<script>
+    // 获取textarea元素
+    const textarea = document.querySelector('textarea');
+
+    // 监听input事件以动态调整高度
+    textarea.addEventListener('input', autoResize);
+
+    // 监听resize事件以动态调整高度
+    window.addEventListener('resize', autoResize);
+
+    function autoResize() {
+        // 设置textarea的高度为其scrollHeight，即其内容的高度
+        textarea.style.height = 'auto';
+        textarea.style.height = `${textarea.scrollHeight}px`;
+    }
+
+    // 立即执行一次autoResize函数，确保初始状态正确
+    autoResize();
+</script>
+
+</html>
