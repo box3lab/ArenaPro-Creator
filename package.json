@@ -3,7 +3,7 @@
   "icon": "image/arenapro_bg.png",
   "displayName": "ArenaPro",
   "publisher": "box3lab",
-  "description": "BOX3 <-> VSCode: Reshape development, Create the future together",
+  "description": "BOX3 <-> VSCode: Reshape development, Create future together",
   "keywords": [
     "box3",
     "dao3",
@@ -14,10 +14,12 @@
   ],
   "version": "0.2.0",
   "engines": {
-    "vscode": "^1.90.0"
+    "vscode": "^1.68.0"
   },
   "categories": [
-    "Extension Packs"
+    "Extension Packs",
+    "Programming Languages",
+    "Education"
   ],
   "activationEvents": [
     "workspaceContains:dao3.config.json"
@@ -57,6 +59,37 @@
         "category": "ArenaPro"
       }
     ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "Chatjpt",
+          "title": "Chat吉PT",
+          "icon": "image/jpt.svg"
+        }
+      ]
+    },
+    "views": {
+      "Chatjpt": [
+        {
+          "type": "webview",
+          "id": "Chatjpt",
+          "name": "",
+          "icon": "image/jpt.svg"
+        }
+      ]
+    },
+    "configuration": {
+      "properties": {
+        "userCenterTool.UserAgnet": {
+          "type": "string",
+          "description": "%ap.language.properties.userAgnet.description%"
+        },
+        "userCenterTool.AccountToken": {
+          "type": "string",
+          "description": "%ap.language.properties.accountToken.description%"
+        }
+      }
+    },
     "icons": {
       "arena-icon": {
         "description": "arena-icon",

@@ -18,7 +18,6 @@
                     "./client/ClientAPI.d.ts"
                 ]
             },
-            "userAgent": "",
             "experimental": {
                 "allowNodeModules": false
             }

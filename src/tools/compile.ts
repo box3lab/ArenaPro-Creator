@@ -10,7 +10,7 @@ import { arenaErrorMsg } from "../util/vscode/errorMsg";
 import { OutputChannel, OutputWrapper } from "../util/vscode/output";
 import AppConfig from "./config";
 import getFilePath from '../util/vscode/getFilePath';
-
+import * as vscode from "vscode";
 import type { PackageConfig } from "../types/config";
 
 import path from "path";
@@ -63,7 +63,7 @@ export async function buildNUpload() {
                 mapId: arenaProMapConfig.id,
                 dev: false,
                 folderReader: FolderReader.getInstance(),
-                ua: arenaProFileConfig.userAgent,
+                ua: vscode.workspace.getConfiguration('userCenterTool').get('UserAgnet'),
             });
 
             // 根据配置信息初始化脚本对象，用于代码的打包。

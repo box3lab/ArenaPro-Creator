@@ -26,7 +26,7 @@ export let auth: string = "";
  */
 export async function setVSCodeExtensionContext(context: vscode.ExtensionContext) {
     vscodeExtensionContext = context;
-    auth = vscodeExtensionContext?.globalState.get<string>('box3auth') ?? '';
+    auth = vscode.workspace.getConfiguration('userCenterTool').get('AccountToken') ?? '';
     if (!await login(false)) {
         auth = '';
     }
@@ -40,7 +40,7 @@ export async function setVSCodeExtensionContext(context: vscode.ExtensionContext
  */
 export function setUserAuth(context: string) {
     auth = context;
-    vscodeExtensionContext?.globalState.update('box3auth', auth);
+
 };
 
 /**
@@ -57,7 +57,7 @@ export function setUserData(context?: Record<string, any>) {
     } else {
         userData = {};
         auth = '';
-        vscodeExtensionContext?.globalState.update('box3auth', '');
+        vscode.workspace.getConfiguration('userCenterTool').update('AccountToken', '', vscode.ConfigurationTarget.Global);
         vscode.window.showInformationMessage(`神岛账号退出成功`);
     }
 };
@@ -67,15 +67,15 @@ export function setUserData(context?: Record<string, any>) {
  * @param headers 一个键值对对象，用于存储请求头的信息。键是头部字段的名称，值是头部字段的值。
  * @returns 返回更新后的请求头对象。
  */
-async function setHeader(headers: Record<string, any>) {
+function setHeader(headers: Record<string, any>) {
     // 设置Content-Type头部，指定数据格式为JSON
     headers["Content-Type"] = "application/json";
     // 设置Authorization头部，用于身份验证。这里的auth变量应事先定义并包含有效的认证信息。
     headers["Authorization"] = auth;
     // 设置User-Agent头部，模拟浏览器发送请求，以避免一些服务器对非浏览器请求的限制。
-    const ua = await getPackageJson<PackageConfig["file"]>("file");
-    headers["User-Agent"] = ua?.userAgent || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0';
-    headers["X-Dao-Ua"] = ua?.userAgent || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0';
+    const ua = vscode.workspace.getConfiguration('userCenterTool').get('UserAgnet');
+    headers["User-Agent"] = ua || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0';
+    headers["X-Dao-Ua"] = ua || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0';
     return headers;
 
 }
@@ -93,7 +93,7 @@ export async function Box3Post(prop: {
     data: any,
     headers?: Record<string, any>
 }): Promise<Record<string, any>> {
-    prop.headers = await setHeader(prop.headers ?? {});
+    prop.headers = setHeader(prop.headers ?? {});
     return (await axios.post(prodUrl + prop.url, prop.data, { headers: prop.headers })).data;
 };
 /**
@@ -107,7 +107,7 @@ export async function Box3Get(prop: {
     url: string,
     headers?: Record<string, any>
 }): Promise<Record<string, any>> {
-    prop.headers = await setHeader(prop.headers ?? {});
+    prop.headers = setHeader(prop.headers ?? {});
     return (await axios.get(prodUrl + prop.url, { headers: prop.headers })).data;
 };
 

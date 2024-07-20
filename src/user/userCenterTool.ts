@@ -100,9 +100,9 @@ export const userCenterTool = vscode.window.createStatusBarItem(
 );
 userCenterTool.text = STATUS_BAR_TEXT;
 // userCenterTool.tooltip = STATUS_BAR_TOOLTIP;
-userCenterTool.color = STATUS_BAR_COLOR;
 userCenterTool.command = COMMAND_ID;
 userCenterTool.show();
+
 
 // 对用户操作进行处理的函数
 export const userCenterToolShowBar = async () => {
@@ -114,7 +114,12 @@ export const userCenterToolShowBar = async () => {
         });
 
         if (selectedOption && selectedOption.command) {
-            vscode.commands.executeCommand(selectedOption.command);
+            if (selectedOption.command === "ap.userCenterTool.accountsLogin") {
+                vscode.commands.executeCommand('workbench.action.openSettings', 'box3arenapro.userCenterTool');
+            } else {
+                vscode.commands.executeCommand(selectedOption.command);
+            }
+
         }
     } catch (error) {
         // 处理可能的用户取消操作或其他异常

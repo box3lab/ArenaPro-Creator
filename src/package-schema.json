@@ -54,9 +54,6 @@
                             ],
                             "additionalProperties": false
                         },
-                        "userAgent": {
-                            "type": "string"
-                        },
                         "experimental": {
                             "type": "object",
                             "properties": {
@@ -68,8 +65,7 @@
                         }
                     },
                     "required": [
-                        "typescript",
-                        "userAgent"
+                        "typescript"
                     ],
                     "additionalProperties": true
                 },

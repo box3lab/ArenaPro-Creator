@@ -14,7 +14,6 @@ export type PackageConfig = Record<string, any> & {
                 development?: boolean;
             },
         };
-        "userAgent": string;
         "experimental"?: {
             "allowNodeModules"?: boolean;
         };
@@ -41,7 +40,6 @@ export const initializeConfig: PackageConfig = {
                 base: "./client"
             }
         },
-        "userAgent": "",
     },
     "map": {
         "id": "",
