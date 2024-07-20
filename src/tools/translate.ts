@@ -229,11 +229,12 @@ class Scripts {
     constructor(protected config: ScriptsConfig) { }
 
     public async compile(): Promise<string> {
-        const tsconfigPath = resolveIfNotAbsolue("tsconfig.json", this.config.baseDir);
-        const dist = path.resolve(
-            path.parse(tsconfigPath).dir,
-            (await safeReadJSONC(tsconfigPath))?.compilerOptions?.outDir || ""
+        const tsconfigPath = path.resolve(this.config.baseDir, "tsconfig.json");
+        const dist = resolveIfNotAbsolue(
+            (await safeReadJSONC(tsconfigPath))?.compilerOptions?.outDir || ".",
+            path.parse(tsconfigPath).dir
         );
+        console.log("dist:", dist, path.parse(tsconfigPath).dir, (await safeReadJSONC(tsconfigPath))?.compilerOptions, await safeReadJSONC(tsconfigPath));
         const logDir = path.resolve(this.config.baseDir, ".log");
         if (!await isFileExists(tsconfigPath)) {
             throw new Error(`tsconfig.json 不存在: ${tsconfigPath}`);

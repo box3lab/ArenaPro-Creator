@@ -27,11 +27,17 @@ export default async function createProject() {
     }
 
     // 创建一个ArenaPro专用终端
-    const arenaTerminal = vscode.window.createTerminal({ cwd: workspaceFolder, name: 'ArenaPro', iconPath: vscode.Uri.parse('https://static.codemao.cn/pickduck/HkblwwDdC.png?hash=FjCNOjP--1CsvhtLZVOTP2kWcRX2') });
+    const arenaTerminal = vscode.window.createTerminal({
+        cwd: workspaceFolder,
+        name: 'ArenaPro',
+        iconPath: vscode.Uri.parse('https://static.codemao.cn/pickduck/HkblwwDdC.png?hash=FjCNOjP--1CsvhtLZVOTP2kWcRX2')
+    });
     // 显示终端
     arenaTerminal.show();
     // 延迟100毫秒后，在终端中发送初始化项目的命令
     setTimeout(() => {
+        arenaTerminal.sendText('npx clear-npx-cache', true);
+        arenaTerminal.sendText('npm i create-arena-project@latest -g', true);
         arenaTerminal.sendText('npm init arena-project .', true);
     }, 100);
 }

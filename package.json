@@ -130,7 +130,7 @@
         "fileMatch": [
           "/dao3.config.json"
         ],
-        "url": "https://gist.githubusercontent.com/helloyork/f859765899f5072bcdf8cf3526ed22ed/raw/b7cd4ca71bb64330158ada4324269816caa4bbbc/package-schema.json"
+        "url": "https://gist.githubusercontent.com/helloyork/f859765899f5072bcdf8cf3526ed22ed/raw/7f8cec46749a30323a89347843548b21f5bad056/package-schema.json"
       }
     ]
   },
@@ -167,7 +167,7 @@
     "@types/vscode": "^1.1.37",
     "axios": "^1.7.2",
     "form-data": "^4.0.0",
-    "jsonc": "^2.0.0",
+    "jsonc-parser": "^3.3.1",
     "uglify-js": "^3.18.0"
   }
 }
