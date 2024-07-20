@@ -114,7 +114,7 @@ export async function buildNUpload() {
                 [
                     () => scripts.server.pack(
                         path.format({ // change .ts to .js
-                            ...path.parse(path.resolve(serverDist, arenaProFileConfig.typescript.server.entry || "App.ts")),
+                            ...path.parse(path.resolve(serverDist, arenaProFileConfig.typescript.server.entry || "App.js")),
                             base: void 0,
                             ext: ".js",
                         }),
@@ -122,7 +122,7 @@ export async function buildNUpload() {
                     ),
                     () => scripts.client.pack(
                         path.format({
-                            ...path.parse(path.resolve(clientDist, arenaProFileConfig.typescript.client.entry || "clientApp.ts")),
+                            ...path.parse(path.resolve(clientDist, arenaProFileConfig.typescript.client.entry || "clientApp.js")),
                             base: void 0,
                             ext: ".js",
                         }),

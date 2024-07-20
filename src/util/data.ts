@@ -1,7 +1,7 @@
 import { exec } from "child_process";
 import { DeepPartial } from "../types/util";
 import fs from "fs/promises";
-import { jsonc } from "jsonc";
+import * as jsonc from "jsonc-parser";
 import path from "path";
 
 /** 
@@ -192,11 +192,7 @@ function resolveIfNotAbsolue(p: string, base: string): string {
 
 async function safeReadJSONC(p: string): Promise<Record<string, any>> {
     const file = await fs.readFile(p, 'utf-8');
-    try {
-        return jsonc.parse(file);
-    } catch {
-        return {};
-    }
+    return jsonc.parse(file);
 }
 
 async function parallel<T, U>(fns: (() => Promise<U>)[], par: boolean): Promise<T> {
