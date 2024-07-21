@@ -24,4 +24,6 @@ export enum arenaErrorMsg {
 
     SHENJIMA_SERVERCLIENT_DTS_DOES_NOT_EXIST_AND_CANNOT_DETECT_UPDATES = '[10012]神岛服务端/客户端d.ts不存在，无法检测更新',
 
+    THERE_IS_CURRENTLY_NO_ACTIVE_EDITOR = '[10013]当前没有活跃的编辑器',
+
 }  

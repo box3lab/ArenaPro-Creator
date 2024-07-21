@@ -50,3 +50,33 @@ export const initializeConfig: PackageConfig = {
 export type UserPackageConfig = DeepPartial<PackageConfig>;
 
 
+
+interface UserData {
+    userId: number;
+    nickname: string;
+    email: string;
+    avatar: string;
+    avatarFrame: string;
+    previewUrl: string;
+    birthday: string;
+    gender: number;
+    language: string;
+    phone?: any;
+    token: string;
+    hasSetPwd: boolean;
+    hasAuthenticated: boolean;
+    wallet?: any;
+    authType: number;
+    walletType?: any;
+    certType: number;
+    userBankCardNum?: any;
+    permission: number;
+    appId: string;
+}
+
+export interface UserDataRootObject {
+    code: number;
+    msg: string;
+    data: UserData | null;
+    traceId: string;
+}

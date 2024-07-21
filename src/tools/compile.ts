@@ -12,7 +12,7 @@ import AppConfig from "./config";
 import getFilePath from '../util/vscode/getFilePath';
 import * as vscode from "vscode";
 import type { PackageConfig } from "../types/config";
-
+import { ConfigurationItem, ConfigurationKey } from "../util/vscode/setInsConfig";
 import path from "path";
 
 function solveIfNotAbsolute(temp: string, base?: string) {
@@ -63,7 +63,7 @@ export async function buildNUpload() {
                 mapId: arenaProMapConfig.id,
                 dev: false,
                 folderReader: FolderReader.getInstance(),
-                ua: vscode.workspace.getConfiguration('userCenterTool').get('UserAgnet'),
+                ua: vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.USER_AGNET),
             });
 
             // 根据配置信息初始化脚本对象，用于代码的打包。

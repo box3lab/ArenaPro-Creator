@@ -2,9 +2,8 @@
 import axios from 'axios';
 import * as vscode from "vscode";
 import { login } from "../user/accountsLogin";
-import { getPackageJson } from '../util/packageJson';
-import type { PackageConfig } from 'src/types/config';
-import { showErrorMessage } from "../util/vscode/message";
+import { setInsConfig, ConfigurationItem, ConfigurationKey } from "../util/vscode/setInsConfig";
+import { UserDataRootObject } from "../types/config";
 // 定义一个URL字符串，用于指定API的地址。这个地址是用于扩展与后端服务通信的。
 let stagingUrl: string = 'https://staging-code-api-pc.dao3.fun/';
 let prodUrl: string = 'https://code-api-pc.dao3.fun/';
@@ -13,7 +12,7 @@ let prodUrl: string = 'https://code-api-pc.dao3.fun/';
 export let vscodeExtensionContext: vscode.ExtensionContext;
 
 // 导出一个用户账号信息对象，方便直接访问用户账号信息。
-export let userData: Record<string, any> = {};
+export let userData: UserDataRootObject | null;
 
 // 导出一个授权令牌变量，这个令牌用于授权访问受保护的资源。
 export let auth: string = "";
@@ -26,7 +25,7 @@ export let auth: string = "";
  */
 export async function setVSCodeExtensionContext(context: vscode.ExtensionContext) {
     vscodeExtensionContext = context;
-    auth = vscode.workspace.getConfiguration('userCenterTool').get('AccountToken') ?? '';
+    auth = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.ACCOUNT_TOKEN) ?? '';
     if (!await login(false)) {
         auth = '';
     }
@@ -51,13 +50,14 @@ export function setUserAuth(context: string) {
  * 
  * @param context 包含用户数据的对象。
  */
-export function setUserData(context?: Record<string, any>) {
+export function setUserData(context?: UserDataRootObject) {
     if (context) {
         userData = context;
     } else {
-        userData = {};
+        userData = null;
         auth = '';
-        vscode.workspace.getConfiguration('userCenterTool').update('AccountToken', '', vscode.ConfigurationTarget.Global);
+        setInsConfig(ConfigurationItem.USER_CENTER_TOOL, ConfigurationKey.ACCOUNT_TOKEN, '');
+        setInsConfig(ConfigurationItem.USER_CENTER_TOOL, ConfigurationKey.USER_AGNET, '');
         vscode.window.showInformationMessage(`神岛账号退出成功`);
     }
 };
@@ -73,7 +73,7 @@ function setHeader(headers: Record<string, any>) {
     // 设置Authorization头部，用于身份验证。这里的auth变量应事先定义并包含有效的认证信息。
     headers["Authorization"] = auth;
     // 设置User-Agent头部，模拟浏览器发送请求，以避免一些服务器对非浏览器请求的限制。
-    const ua = vscode.workspace.getConfiguration('userCenterTool').get('UserAgnet');
+    const ua = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.USER_AGNET);
     headers["User-Agent"] = ua || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0';
     headers["X-Dao-Ua"] = ua || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0';
     return headers;

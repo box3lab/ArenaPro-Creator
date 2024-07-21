@@ -2,6 +2,8 @@ import { Box3Get, setUserAuth, setUserData, auth } from "../util/request";
 import * as vscode from "vscode";
 import { userCenterTool, STATUS_BAR_COLOR, STATUS_SUCCESS_COLOR, userCenterToolItems } from "../user/userCenterTool";
 import { showErrorMessage, showInformationMessage } from "../util/vscode/message";
+import { ConfigurationItem,ConfigurationKey } from "../util/vscode/setInsConfig";
+import { UserDataRootObject } from "../types/config";
 /**
  * 请求选项配置，定义了获取内容列表的API请求参数。
  */
@@ -15,7 +17,7 @@ const requestOptions = {
  */
 export async function login(isShowInput: boolean = true) {
     try {
-        const accountToken = vscode.workspace.getConfiguration('userCenterTool').get('AccountToken');
+        const accountToken = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.ACCOUNT_TOKEN);
         setUserAuth(accountToken as string);
         if(!accountToken){
             return;
@@ -32,7 +34,7 @@ export async function login(isShowInput: boolean = true) {
             showErrorMessage(errorMsg);
             return;
         }
-        setUserData(response);
+        setUserData(response as UserDataRootObject);
         if (isShowInput) {
             showInformationMessage(`神岛账号登录成功：${response.data.nickname}(${response.data.userId})`);
         }

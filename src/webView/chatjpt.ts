@@ -1,6 +1,10 @@
 
 import * as vscode from 'vscode';
 import { vscodeExtensionContext } from '../util/request';
+import { userData } from '../util/request';
+import { showErrorMessage, showInformationMessage } from "../util/vscode/message";
+import { arenaErrorMsg } from "../util/vscode/errorMsg";
+import { ConfigurationItem, ConfigurationKey } from "../util/vscode/setInsConfig";
 import path from 'path';
 
 export class ChatjptViewModel implements vscode.WebviewViewProvider {
@@ -14,29 +18,71 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
             enableScripts: true
         };
         webviewView.webview.html = this._getHtmlForWebview(webviewView.webview);
+        webviewView.webview.onDidReceiveMessage(
+            message => {
+                console.log(message);
+                if (message.type === 'copy') {
+                    vscode.env.clipboard.writeText(message.text);
+                    showInformationMessage('代码复制成功');
+                }
+                if (message.type === 'insert') {
+                    this.insertCode(message.text);
+                }
+
+                if (message.type === 'sendChat') {
+                    const auth = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.ACCOUNT_TOKEN);
+                    const ua = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.USER_AGNET);
+                    if (auth && ua && userData && userData.data) {
+                        webviewView.webview.postMessage(
+                            {
+                                type: 'userDataToChat',
+                                nickname: userData.data.nickname,
+                                avatar: userData.data.avatar,
+                                userId: userData.data.userId,
+                                accountToken: auth,
+                                userAgnet: ua,
+                            }
+                        );
+                    } else {
+                        showErrorMessage(arenaErrorMsg.LOG_IN_TO_THE_SHINJIMA_ACCOUNT);
+                    }
+                }
+            }
+        );
     }
 
     revive(panel: vscode.WebviewView) {
         this._view = panel;
     }
 
+
+    insertCode(text: string) {
+        const editor = vscode.window.activeTextEditor;
+        if (!editor) {
+            showErrorMessage(arenaErrorMsg.THERE_IS_CURRENTLY_NO_ACTIVE_EDITOR);
+            return;
+        }
+        const edit = new vscode.WorkspaceEdit();
+        edit.insert(editor.document.uri, editor.selection.active, text);
+        vscode.workspace.applyEdit(edit);
+    }
+
     private _getHtmlForWebview(webview: vscode.Webview) {
         const pluginDirectory = vscodeExtensionContext.extensionPath;
-        const stylePathOnDisk = path.join(pluginDirectory, 'chatjpt_webui');
+        const stylePathOnDisk = path.join(pluginDirectory, 'chatjpt_webui', 'assets');
 
         return `
 <!DOCTYPE html>
 <html lang="zh-CH">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="${webview.asWebviewUri(vscode.Uri.file(path.join(stylePathOnDisk, 'default.min.css')))}">
-    <script src="${webview.asWebviewUri(vscode.Uri.file(path.join(stylePathOnDisk, 'tw3.4.5.js')))}"></script>
-    <script src="${webview.asWebviewUri(vscode.Uri.file(path.join(stylePathOnDisk, 'jquery-3.7.1.min.js')))}"></script>
-    <script src="${webview.asWebviewUri(vscode.Uri.file(path.join(stylePathOnDisk, 'highlight.min.js')))}"></script>
-    <script src="${webview.asWebviewUri(vscode.Uri.file(path.join(stylePathOnDisk, 'marked.min.js')))}"></script>
-    <script src="${webview.asWebviewUri(vscode.Uri.file(path.join(stylePathOnDisk, 'chat.js')))}"></script>
+    <link rel="stylesheet" href="${webview.asWebviewUri(vscode.Uri.file(path.join(stylePathOnDisk, 'css', 'default.min.css')))}">
+    <script src="${webview.asWebviewUri(vscode.Uri.file(path.join(stylePathOnDisk, 'js', 'tw3.4.5.js')))}"></script>
+    <script src="${webview.asWebviewUri(vscode.Uri.file(path.join(stylePathOnDisk, 'js', 'jquery-3.7.1.min.js')))}"></script>
+    <script src="${webview.asWebviewUri(vscode.Uri.file(path.join(stylePathOnDisk, 'js', 'highlight.min.js')))}"></script>
+    <script src="${webview.asWebviewUri(vscode.Uri.file(path.join(stylePathOnDisk, 'js', 'marked.min.js')))}"></script>
+    <script src="${webview.asWebviewUri(vscode.Uri.file(path.join(stylePathOnDisk, 'js', 'chat.js')))}"></script>
     <style>
         body,
         html {
@@ -79,29 +125,59 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
             background-color: var(--vscode-editor-findMatchBackground);
         }
 
-        /* 输入框描边渐变 */
         .border-box {
             border-top: 1px solid var(--vscode-panel-border);
             background-clip: padding-box, border-box;
             background-origin: padding-box, border-box;
             background-color: var(--vscode-sideBar-background);
         }
-
         .msg {
             color: white;
             font-size: 13px;
             font-weight: 300;
         }
-
-        textarea::-webkit-input-placeholder {
+        .chat-input-row ::placeholder {
             color: var(--vscode-input-foreground);
         }
-
+        .chat-input-row:focus{
+            outline-width: 1px;
+            outline-style: solid;
+            outline-offset: -1px;
+            outline-color: var(--vscode-focusBorder);
+            transition: none;
+        }
         p {
             white-space: pre-line;
             overflow-wrap: break-word;
             word-break: break-word;
             line-break: anywhere;
+        }
+        .emoji {  
+            font-size: 16px;  
+            vertical-align: middle;  
+            margin: 0 5px;  
+        }  
+        .instructions {  
+            margin-top: 10px;  
+            list-style-type: decimal;  
+            padding-left: 20px;  
+        }  
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .rotate-icon {
+            animation: spin 2s linear infinite;
+        }
+        .codeCard {
+            transition: all 0.3s ease;
+            border-radius: 5px;
+            padding: 4px;
+        }   
+
+        .codeCard:hover {
+            background-color: rgba(255,255,255,.12);
         }
     </style>
 </head>
@@ -117,12 +193,21 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
                         <div class="size-7 order-first aspect-square shrink-0 p-1 rounded-full flex items-center gap-2 "
                             style="width: 100%!important;margin-bottom: 8px;">
                             <img
-                                src="${webview.asWebviewUri(vscode.Uri.file(path.join(stylePathOnDisk, 'assets', 'img', 'jpt.svg')))}">
+                                src="${webview.asWebviewUri(vscode.Uri.file(path.join(stylePathOnDisk, 'img', 'jpt.svg')))}">
                             <p>Chat吉PT</p>
                         </div>
-                        <p>🎉 Hi，欢迎踏入神奇代码岛ArenaPro的奇妙世界！💕
-                            🤖我是你的专属TypeScript导师，对神岛API了如指掌。🚀
-                            让我们一起探索、一起成长，让编程之旅更加顺畅愉快！💪</p>
+                        <p><span class="emoji">👋</span> 嗨！<span class="emoji">🤖</span>我是Chat吉PT，专注于TypeScript与神岛API的教学。  
+                            <span class="emoji">🔍</span> 学习路上，我们同行不孤单，  
+                            <span class="emoji">🌈</span> 互动实践，共探编程深邃奥秘。  
+                            <span class="emoji">🤝</span> 携手挑战，乐享学习无限乐趣。  </p>
+                        <p>🌟 快速开启学习之旅：  </p>
+                        <ul class="instructions">  
+                            <li><span class="emoji">💬</span> 直接提问：在下方输入你的问题，按下回车即可发送给我。</li>  
+                            <li><span class="emoji">🖱️</span> 右键调用：在编辑器中点击鼠标右键，选择“Chat吉PT”选项，进一步选择二级菜单内容。</li>  
+                        </ul>  
+                        <p><span class="emoji">💡</span> 愿你在TypeScript的学习征途中，步步高升，收获满满的知识与成就！  
+                            <span class="emoji">🎓</span> 祝你学习旅程充满欢乐与成功！<span class="emoji">🎈</span></p>  
+
                     </div>
                 </div>
 
@@ -131,13 +216,9 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
                 <div class="border-box">
                     <div class="flex w-full pl-4 pr-4  gap-2 " style="align-items: flex-end;">
                         <textarea  maxlength="5000" rows="1" id="chatjptChat" type="text" placeholder="输入你的问题..."
-                            style=" max-height:300px; margin-top: 8px;margin-bottom: 8px;padding-left: 8px; padding-right: 8px;border-radius: 0.3rem;padding-top: 0.1rem;padding-bottom: 0.1rem;background-color:var(--vscode-input-background); color: var(--vscode-input-foreground);  outline: 0px solid -webkit-focus-ring-color!important;"
-                            class="resize-none grow appearance-none text-white outline-none "></textarea>
-                        <button onclick="chat(
-                        '${vscode.workspace.getConfiguration("userCenterTool").get("AccountToken")}',
-                        '${vscode.workspace.getConfiguration("userCenterTool").get("UserAgnet")}',
-                        '${webview.asWebviewUri(vscode.Uri.file(path.join(stylePathOnDisk, 'assets', 'img', 'jpt.svg')))}'
-                        )" class="cursor-pointer rounded-full h-full " style="margin-bottom: 8px;">
+                            style=" max-height:300px; margin-top: 8px;margin-bottom: 8px;padding-left: 8px; padding-right: 8px;border-radius: 0.3rem;padding-top: 0.1rem;padding-bottom: 0.1rem;background-color:var(--vscode-input-background); color: var(--vscode-input-foreground); "
+                            class="chat-input-row resize-none grow appearance-none text-white outline-none "></textarea>
+                        <button onclick="sendChat()" class="cursor-not-allowed rounded-full h-full " style="margin-bottom: 8px;" id="sendButton">
                             <svg t="1721465995786" class="icon" viewBox="0 0 1879 1024" version="1.1"
                                 xmlns="http://www.w3.org/2000/svg" p-id="5233" width="24" height="24">
                                 <path
@@ -151,30 +232,47 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
         </div>
     </div>
     <script>
+        var inputBox = document.getElementById('chatjptChat');
+        var sendButton = document.getElementById('sendButton');
+        const vscode = acquireVsCodeApi();
+        function sendChat() {
+            vscode.postMessage({
+                type: 'sendChat'
+            })
+        }
         document.addEventListener('keydown', function (event) {
             if (event.key === 'Enter') {
                     if (!event.shiftKey) {
                     event.preventDefault();
-                        chat(
-                        '${vscode.workspace.getConfiguration("userCenterTool").get("AccountToken")}',
-                        '${vscode.workspace.getConfiguration("userCenterTool").get("UserAgnet")}',
-                        '${webview.asWebviewUri(vscode.Uri.file(path.join(stylePathOnDisk, 'assets', 'img', 'jpt.svg')))}'
-                        );
+                       sendChat()
                     }
             }
         });
-        // 获取textarea元素
-        const textarea = document.querySelector('textarea');
-        // 监听input事件以动态调整高度
-        textarea.addEventListener('input', autoResize);
-        // 监听resize事件以动态调整高度
+        window.addEventListener('message', (event) => {
+            if(event.data.type =='userDataToChat'){
+                chat(
+                    event.data.accountToken,
+                    event.data.userAgnet,
+                    event.data.nickname,
+                    event.data.avatar,
+                    '${webview.asWebviewUri(vscode.Uri.file(path.join(stylePathOnDisk, 'img', 'jpt.svg')))}'
+                );
+                sendButton.style.cursor='not-allowed';
+            }
+        });
+        inputBox.addEventListener('input', function(event) {
+            if(!event.target.value){
+                sendButton.style.cursor='not-allowed';
+            }else{
+                sendButton.style.cursor='pointer';
+            }
+        });
+        inputBox.addEventListener('input', autoResize);
         window.addEventListener('resize', autoResize);
         function autoResize() {
-            // 设置textarea的高度为其scrollHeight，即其内容的高度
-            textarea.style.height = 'auto';
-            textarea.style.height = textarea.scrollHeight + 'px';
+            inputBox.style.height = 'auto';
+            inputBox.style.height = inputBox.scrollHeight + 'px';
         }
-        // 立即执行一次autoResize函数，确保初始状态正确
         autoResize();
     </script>
 </body>
@@ -182,4 +280,5 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
 </html>`;
     }
 }
+
 
