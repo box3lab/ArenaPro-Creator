@@ -9,6 +9,7 @@
     "dao3",
     "神岛实验室",
     "Chat吉PT",
+    "typescript",
     "神奇代码岛",
     "Arena"
   ],
@@ -41,7 +42,7 @@
       },
       {
         "command": "ap.file.createProject",
-        "title": "新建Arena项目",
+        "title": "新建Arena-Ts项目",
         "category": "ArenaPro"
       },
       {

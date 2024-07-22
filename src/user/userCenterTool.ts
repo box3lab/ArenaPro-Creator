@@ -32,11 +32,7 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
     {
         label: "------项目设置------",
         command: ""
-    }, {
-        label: "$(diff-review-insert) 新建Arena-Ts项目",
-        description: "",
-        command: "ap.file.createProject"
-    },
+    }, 
     {
         label: "$(extensions-editor-label-icon) 项目链接地图配置",
         description: "",
