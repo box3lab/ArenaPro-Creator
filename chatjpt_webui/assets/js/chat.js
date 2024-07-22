@@ -2,16 +2,16 @@
 function chat(AccountToken, UserAgnet, nickname, avatar, jptlogo, labelChat = '', typeChat = 0, text = '') {
     let gptChatNewID;
     let gptChatNew;
-    let chatre;
     let chatreCode;
-    if (text && text.length > 0) {
-        chatre = text;
-        chatreCode = `<pre><code class="hljs language-TypeScript">${hljs.highlight(text, { language: 'TypeScript' }).value}</code></pre>`;
-    } else {
-        let chatjptChat = document.getElementById('chatjptChat');
-        chatre = chatjptChat.value;
+    let chatjptChat = document.getElementById('chatjptChat');
+    let chatre = chatjptChat.value;
+    if (chatre) {
         chatjptChat.value = '';
         chatjptChat.style.height = '23px';
+    }
+    if (text && text.length > 0) {
+        chatreCode = "<p style='margin-bottom: 7px;'>"+chatre + `</p><pre><code class="hljs language-TypeScript">${hljs.highlight(text, { language: 'TypeScript' }).value}</code></pre>`;
+        chatre = chatre + text;
     }
     if (!chatre) {
         return;

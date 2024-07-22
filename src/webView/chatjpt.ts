@@ -6,6 +6,8 @@ import { showErrorMessage, showInformationMessage } from "../util/vscode/message
 import { arenaErrorMsg } from "../util/vscode/errorMsg";
 import { ConfigurationItem, ConfigurationKey } from "../util/vscode/setInsConfig";
 import path from 'path';
+import { insertTextAtSelection } from "../util/aiCodeInteraction/menus";
+import { text } from 'stream/consumers';
 export let chatjptWebviewView: vscode.WebviewView | null;
 
 const FORMAT_DOCUMENT_COMMAND = "editor.action.formatDocument";
@@ -50,6 +52,11 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
                 if (message.type === 'sendChat') {
                     const data = userDataToChat();
                     if (data) {
+                        let text = '';
+                        const editor = vscode.window.activeTextEditor;
+                        if (editor) {
+                            text = insertTextAtSelection(editor);
+                        }
                         webviewView.webview.postMessage(
                             {
                                 type: 'userDataToChat',
@@ -58,6 +65,7 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
                                 userId: data.userData.userId,
                                 accountToken: data.auth,
                                 userAgnet: data.ua,
+                                text: text,
                             }
                         );
                     } else {
@@ -263,7 +271,7 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
                         <textarea  maxlength="5000" rows="1" id="chatjptChat" type="text" placeholder="输入你的问题..."
                             style=" max-height:300px; margin-top: 8px;margin-bottom: 8px;padding-left: 8px; padding-right: 8px;border-radius: 0.3rem;padding-top: 0.1rem;padding-bottom: 0.1rem;background-color:var(--vscode-input-background); color: var(--vscode-input-foreground); "
                             class="chat-input-row resize-none grow appearance-none text-white outline-none "></textarea>
-                        <button onclick="sendChat()" class="cursor-not-allowed rounded-full h-full " style="margin-bottom: 8px;" id="sendButton">
+                        <button onclick="sendChat()" class="cursor-pointer rounded-full h-full " style="margin-bottom: 8px;" id="sendButton">
                             <svg t="1721465995786" class="icon" viewBox="0 0 1879 1024" version="1.1"
                                 xmlns="http://www.w3.org/2000/svg" p-id="5233" width="24" height="24">
                                 <path
@@ -300,9 +308,11 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
                     event.data.userAgnet,
                     event.data.nickname,
                     event.data.avatar,
-                    '${webview.asWebviewUri(vscode.Uri.file(path.join(stylePathOnDisk, 'img', 'jpt.svg')))}'
+                    '${webview.asWebviewUri(vscode.Uri.file(path.join(stylePathOnDisk, 'img', 'jpt.svg')))}',
+                    '',
+                    0,
+                    event.data.text
                 );
-                sendButton.style.cursor='not-allowed';
             }
             if(event.data.type =='postFastChat'){
                 chat(
@@ -315,13 +325,6 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
                     event.data.typeChat,
                     event.data.text
                 );
-            }
-        });
-        inputBox.addEventListener('input', function(event) {
-            if(!event.target.value){
-                sendButton.style.cursor='not-allowed';
-            }else{
-                sendButton.style.cursor='pointer';
             }
         });
         inputBox.addEventListener('input', autoResize);

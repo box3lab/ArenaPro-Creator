@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { showErrorMessage, showInformationMessage } from "../vscode/message";
 import { chatjptWebviewView, userDataToChat } from "../../webView/chatjpt";
 import { arenaErrorMsg } from "../vscode/errorMsg";
-function insertTextAtSelection(editor: vscode.TextEditor): string {
+export function insertTextAtSelection(editor: vscode.TextEditor): string {
     const selections = editor.selections;
     let text = '';
     for (const selection of selections) {
