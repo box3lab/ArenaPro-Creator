@@ -137,18 +137,6 @@
       ]
     },
     "menus": {
-      "editor/title/run": [
-        {
-          "command": "ap.file.upload",
-          "when": "ap.activated",
-          "group": "navigation@0"
-        },
-        {
-          "command": "ap.userCenterTool.showMap",
-          "when": "ap.activated",
-          "group": "navigation@1"
-        }
-      ],
       "editor/context": [
         {
           "command": "ap.chatjpt.code.debug",
