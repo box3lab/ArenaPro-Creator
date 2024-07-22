@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import { showErrorMessage, showInformationMessage } from "./message";
 import { arenaErrorMsg } from "./errorMsg";
+import { buildTool } from "../../user/userCenterTool";
 /**
  * 初始化工作区项的数组。
  * @type {vscode.QuickPickItem[]}
@@ -39,6 +40,7 @@ export default async function selectWorkspace(isHandPath?: boolean): Promise<str
         if (isHandPath) {
             showInformationMessage('当前只有一个根目录，已自动设置为：' + workspaceFolders[0].uri.fsPath);
         }
+        setBuileTool(workspaceFolders[0].name);
         // 如果只有一个工作区文件夹，则直接返回其路径
         return workspaceFolders[0].uri.fsPath;
     }
@@ -58,6 +60,7 @@ async function quickWorkspace(): Promise<string | null> {
         });
         // 如果用户选择了工作区项，并且该项有详细信息（即文件夹路径）
         if (selectedOption && selectedOption.detail) {
+            setBuileTool(selectedOption.label);
             return selectedOption.detail;
         }
     } catch (error) {
@@ -67,3 +70,7 @@ async function quickWorkspace(): Promise<string | null> {
     }
     return null;
 };
+
+function setBuileTool(text: string) {
+    buildTool.text = '$(arena-build-icon) 构建Arena-Ts（' + text + '）';
+}

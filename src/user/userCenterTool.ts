@@ -30,11 +30,6 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
         command: "ap.userCenterTool.showMap"
     },
     {
-        label: "$(debug-console-view-icon) 构建项目并上传",
-        description: "",
-        command: "ap.file.upload"
-    },
-    {
         label: "------项目设置------",
         command: ""
     }, {
@@ -102,6 +97,17 @@ userCenterTool.text = STATUS_BAR_TEXT;
 // userCenterTool.tooltip = STATUS_BAR_TOOLTIP;
 userCenterTool.command = COMMAND_ID;
 userCenterTool.show();
+
+// 初始化状态栏项
+export const buildTool = vscode.window.createStatusBarItem(
+    vscode.StatusBarAlignment.Left,
+    0
+);
+if (vscode.workspace.workspaceFolders) {
+    buildTool.text = '$(arena-build-icon) 构建Arena-Ts（' + vscode.workspace.workspaceFolders[0].name + '）';
+}
+buildTool.command = 'ap.file.upload';
+buildTool.show();
 
 
 // 对用户操作进行处理的函数

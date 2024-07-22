@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import * as box3Command from './importCommand';
 import { setVSCodeExtensionContext } from './util/request';
+import { setChatjptConfig } from './webView/chatjpt';
 import { OutputChannel } from "./util/vscode/output";
 import "./util/aiCodeInteraction/functionDecorator";
 import { showInformationMessage } from "./util/vscode/message";
@@ -18,13 +19,19 @@ export async function activate(context: vscode.ExtensionContext) {
 
     // 将用户中心工具的订阅项添加到扩展的订阅列表中。
     context.subscriptions.push(box3Command.userCenterTool);
+    // 将构建工具的订阅项添加到扩展的订阅列表中。
+    context.subscriptions.push(box3Command.buildTool);
+
 
     // 创建输出频道
     context.subscriptions.push(OutputChannel.setOutputChannel("ArenaPro").getInstance().getOutputChannel());
 
-
+    const chatjptConfig = new box3Command.ChatjptViewModel();
+    // 设置 chatjpt 视图对象，以便后续操作可以使用此上下文。
+    setChatjptConfig(chatjptConfig);
     //注册Chat吉PT Web视图。
-    context.subscriptions.push(vscode.window.registerWebviewViewProvider(box3Command.ChatjptViewModel.viewType, new box3Command.ChatjptViewModel(), { "webviewOptions": { "retainContextWhenHidden": true } }));
+    context.subscriptions.push(vscode.window.registerWebviewViewProvider(box3Command.ChatjptViewModel.viewType, chatjptConfig, { "webviewOptions": { "retainContextWhenHidden": true } }));
+
 
     // 注册用户中心工具条显示命令。
     context.subscriptions.push(vscode.commands.registerCommand("ap.userCenterTool.showBar", box3Command.userCenterToolShowBar));

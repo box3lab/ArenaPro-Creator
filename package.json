@@ -50,6 +50,11 @@
         "category": "ArenaPro"
       },
       {
+        "command": "ap.userCenterTool.showMap",
+        "title": "打开项目地图",
+        "category": "ArenaPro"
+      },
+      {
         "command": "ap.file.checkDts",
         "title": "同步神岛d.ts文件",
         "category": "ArenaPro"
@@ -125,23 +130,36 @@
         {
           "type": "webview",
           "id": "chatjpt",
+          "when": "ap.activated",
           "name": "",
           "icon": "image/jpt.svg"
         }
       ]
     },
     "menus": {
+      "editor/title/run": [
+        {
+          "command": "ap.file.upload",
+          "when": "ap.activated",
+          "group": "navigation@0"
+        },
+        {
+          "command": "ap.userCenterTool.showMap",
+          "when": "ap.activated",
+          "group": "navigation@1"
+        }
+      ],
       "editor/context": [
         {
           "command": "ap.chatjpt.code.debug",
           "title": "纠错Debug",
-          "when": "editorLangId == 'typescript' && ap.activated",
+          "when": "editorLangId == typescript && ap.activated",
           "group": "cosy2@1"
         },
         {
           "command": "ap.chatjpt.code.optimization",
           "title": "优化重构",
-          "when": "editorLangId == 'typescript' && ap.activated",
+          "when": "editorLangId == typescript && ap.activated",
           "group": "cosy2@2"
         },
         {
@@ -173,7 +191,8 @@
           "title": "衍生更多灵感和创意",
           "when": "editorLangId == 'typescript' && ap.activated",
           "group": "cosy2@7"
-        },{
+        },
+        {
           "command": "ap.chatjpt.code.splitKnowledge",
           "title": "拆分知识点并命题",
           "when": "editorLangId == 'typescript' && ap.activated",
@@ -212,6 +231,13 @@
         "default": {
           "fontPath": "image/arena.woff",
           "fontCharacter": "\\E900"
+        }
+      },
+      "arena-build-icon": {
+        "description": "arena-build-icon",
+        "default": {
+          "fontPath": "image/arena.woff",
+          "fontCharacter": "\\E903"
         }
       }
     },

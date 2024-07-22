@@ -7,8 +7,12 @@ import { arenaErrorMsg } from "../util/vscode/errorMsg";
 import { ConfigurationItem, ConfigurationKey } from "../util/vscode/setInsConfig";
 import path from 'path';
 import { insertTextAtSelection } from "../util/aiCodeInteraction/menus";
-import { text } from 'stream/consumers';
-export let chatjptWebviewView: vscode.WebviewView | null;
+
+export let chatjptConfig: ChatjptViewModel | null;
+export function setChatjptConfig(context: ChatjptViewModel) {
+    chatjptConfig = context;
+};
+
 
 const FORMAT_DOCUMENT_COMMAND = "editor.action.formatDocument";
 const DELAY_BEFORE_FORMAT_MS = 10;
@@ -27,11 +31,10 @@ export function userDataToChat() {
 export class ChatjptViewModel implements vscode.WebviewViewProvider {
     public static readonly viewType = 'chatjpt';
 
-    private _view?: vscode.WebviewView;
+    public view?: vscode.WebviewView;
 
     resolveWebviewView(webviewView: vscode.WebviewView) {
-        this._view = webviewView;
-        chatjptWebviewView = webviewView;
+        this.view = webviewView;
         webviewView.webview.options = {
             enableScripts: true
         };
@@ -77,7 +80,7 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
     }
 
     revive(panel: vscode.WebviewView) {
-        this._view = panel;
+        this.view = panel;
     }
 
 

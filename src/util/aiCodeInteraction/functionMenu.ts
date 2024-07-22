@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { showErrorMessage, showInformationMessage } from "../vscode/message";
-import { chatjptWebviewView, userDataToChat } from "../../webView/chatjpt";
+import { chatjptConfig, userDataToChat } from "../../webView/chatjpt";
 import { arenaErrorMsg } from "../vscode/errorMsg";
 const STATUS_BAR_TOOLTIP = "Chat吉PT";
 
@@ -54,11 +54,11 @@ export const showBar = async (text: string) => {
         // 如果用户做出了选择。
         if (selectedOption) {
             // 如果webview视图存在，则显示视图并发送用户选择的消息。
-            if (chatjptWebviewView) {
+            if (chatjptConfig && chatjptConfig.view) {
                 const data = userDataToChat();
                 if (data) {
-                    chatjptWebviewView.show(true);
-                    chatjptWebviewView.webview.postMessage(
+                    chatjptConfig.view.show(true);
+                    chatjptConfig.view.webview.postMessage(
                         {
                             type: 'postFastChat',
                             labelChat: selectedOption.label,

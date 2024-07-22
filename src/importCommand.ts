@@ -1,7 +1,7 @@
 
 import { updatePackageJson } from './util/packageJson';
 import selectBox3Map from './user/map/getMapList';
-import { userCenterTool, userCenterToolShowBar } from './user/userCenterTool';
+import { userCenterTool, userCenterToolShowBar,buildTool } from './user/userCenterTool';
 import { login, logout } from './user/accountsLogin';
 import box3MapView from './webView/dao3map';
 import selectBox3PlayMap from './user/map/getPlayMap';
@@ -20,6 +20,7 @@ export {
     login,
     logout,
     userCenterTool,
+    buildTool,
     userCenterToolShowBar,
     box3MapView,
     buildNUpload,

@@ -1,7 +1,9 @@
 import * as vscode from 'vscode';
 import { showErrorMessage, showInformationMessage } from "../vscode/message";
-import { chatjptWebviewView, userDataToChat } from "../../webView/chatjpt";
+import { userDataToChat, chatjptConfig } from "../../webView/chatjpt";
 import { arenaErrorMsg } from "../vscode/errorMsg";
+
+
 export function insertTextAtSelection(editor: vscode.TextEditor): string {
     const selections = editor.selections;
     let text = '';
@@ -14,8 +16,11 @@ export function insertTextAtSelection(editor: vscode.TextEditor): string {
 }
 
 export default function sendCodeToAi(label: string, type: number): void {
-    if (!chatjptWebviewView) {
+    if (chatjptConfig && chatjptConfig.view) {
+
+    } else {
         showInformationMessage('请先手动激活Chat吉PT对话界面，再使用本功能。');
+        return;
     }
     const editor = vscode.window.activeTextEditor;
     if (!editor) {
@@ -24,9 +29,9 @@ export default function sendCodeToAi(label: string, type: number): void {
     const text = insertTextAtSelection(editor);
     if (text && text.length > 0) {
         const data = userDataToChat();
-        if (data && chatjptWebviewView) {
-            chatjptWebviewView.show(true);
-            chatjptWebviewView.webview.postMessage(
+        if (data && chatjptConfig) {
+            chatjptConfig.view.show(true);
+            chatjptConfig.view.webview.postMessage(
                 {
                     type: 'postFastChat',
                     labelChat: label,
