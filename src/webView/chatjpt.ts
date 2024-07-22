@@ -6,7 +6,22 @@ import { showErrorMessage, showInformationMessage } from "../util/vscode/message
 import { arenaErrorMsg } from "../util/vscode/errorMsg";
 import { ConfigurationItem, ConfigurationKey } from "../util/vscode/setInsConfig";
 import path from 'path';
+export let chatjptWebviewView: vscode.WebviewView | null;
 
+const FORMAT_DOCUMENT_COMMAND = "editor.action.formatDocument";
+const DELAY_BEFORE_FORMAT_MS = 10;
+
+export function userDataToChat() {
+    const auth = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.ACCOUNT_TOKEN);
+    const ua = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.USER_AGNET);
+    if (auth && ua && userData && userData.data) {
+        return {
+            auth,
+            ua,
+            userData: userData.data
+        };
+    }
+}
 export class ChatjptViewModel implements vscode.WebviewViewProvider {
     public static readonly viewType = 'chatjpt';
 
@@ -14,13 +29,16 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
 
     resolveWebviewView(webviewView: vscode.WebviewView) {
         this._view = webviewView;
+        chatjptWebviewView = webviewView;
         webviewView.webview.options = {
             enableScripts: true
         };
         webviewView.webview.html = this._getHtmlForWebview(webviewView.webview);
         webviewView.webview.onDidReceiveMessage(
             message => {
-                console.log(message);
+                if (message.type === 'errorChat') {
+                    showErrorMessage(message.msg);
+                }
                 if (message.type === 'copy') {
                     vscode.env.clipboard.writeText(message.text);
                     showInformationMessage('代码复制成功');
@@ -30,17 +48,16 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
                 }
 
                 if (message.type === 'sendChat') {
-                    const auth = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.ACCOUNT_TOKEN);
-                    const ua = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.USER_AGNET);
-                    if (auth && ua && userData && userData.data) {
+                    const data = userDataToChat();
+                    if (data) {
                         webviewView.webview.postMessage(
                             {
                                 type: 'userDataToChat',
-                                nickname: userData.data.nickname,
-                                avatar: userData.data.avatar,
-                                userId: userData.data.userId,
-                                accountToken: auth,
-                                userAgnet: ua,
+                                nickname: data.userData.nickname,
+                                avatar: data.userData.avatar,
+                                userId: data.userData.userId,
+                                accountToken: data.auth,
+                                userAgnet: data.ua,
                             }
                         );
                     } else {
@@ -56,15 +73,35 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
     }
 
 
-    insertCode(text: string) {
+
+    insertTextAtSelection(text: string, editor: vscode.TextEditor): void {
+        const edit = new vscode.WorkspaceEdit();
+        const selections = editor.selections;
+        if (selections.length > 0) {
+            for (const selection of selections) {
+                const start = selection.start;
+                const end = selection.end;
+                edit.replace(editor.document.uri, new vscode.Range(start, end), text);
+            }
+        } else {
+            edit.insert(editor.document.uri, editor.selection.active, text);
+        }
+        vscode.workspace.applyEdit(edit);
+    }
+
+    async formatDocumentAfterDelay(): Promise<void> {
+        await new Promise((resolve) => setTimeout(resolve, DELAY_BEFORE_FORMAT_MS));
+        await vscode.commands.executeCommand(FORMAT_DOCUMENT_COMMAND);
+    }
+
+    insertCode(text: string): void {
         const editor = vscode.window.activeTextEditor;
         if (!editor) {
             showErrorMessage(arenaErrorMsg.THERE_IS_CURRENTLY_NO_ACTIVE_EDITOR);
             return;
         }
-        const edit = new vscode.WorkspaceEdit();
-        edit.insert(editor.document.uri, editor.selection.active, text);
-        vscode.workspace.applyEdit(edit);
+        this.insertTextAtSelection(text, editor);
+        this.formatDocumentAfterDelay();
     }
 
     private _getHtmlForWebview(webview: vscode.Webview) {
@@ -179,6 +216,14 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
         .codeCard:hover {
             background-color: rgba(255,255,255,.12);
         }
+        .hljs {
+            background: #1a1a1a;
+        }
+        .labelChat{
+            color: #0079e3;
+            font-weight: 500;
+            margin-bottom: 7px;
+        }
     </style>
 </head>
 
@@ -258,6 +303,18 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
                     '${webview.asWebviewUri(vscode.Uri.file(path.join(stylePathOnDisk, 'img', 'jpt.svg')))}'
                 );
                 sendButton.style.cursor='not-allowed';
+            }
+            if(event.data.type =='postFastChat'){
+                chat(
+                    event.data.accountToken,
+                    event.data.userAgnet,
+                    event.data.nickname,
+                    event.data.avatar,
+                    '${webview.asWebviewUri(vscode.Uri.file(path.join(stylePathOnDisk, 'img', 'jpt.svg')))}',
+                    event.data.labelChat,
+                    event.data.typeChat,
+                    event.data.text
+                );
             }
         });
         inputBox.addEventListener('input', function(event) {

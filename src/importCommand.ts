@@ -3,7 +3,7 @@ import { updatePackageJson } from './util/packageJson';
 import selectBox3Map from './user/map/getMapList';
 import { userCenterTool, userCenterToolShowBar } from './user/userCenterTool';
 import { login, logout } from './user/accountsLogin';
-import box3MapView from './user/map/mapWebview';
+import box3MapView from './webView/dao3map';
 import selectBox3PlayMap from './user/map/getPlayMap';
 import { buildNUpload } from './tools/compile';
 import { ChatjptViewModel } from './webView/chatjpt';
@@ -12,7 +12,8 @@ import checkDts from './util/checkDts';
 import getFilePath from './util/vscode/getFilePath';
 import selectBox3Comment from './user/message/getCommentList';
 import selectBox3SysComment from './user/message/getSysMsgList';
-
+import chatjptLogView from './webView/chatjptLog';
+import sendCodeToAi from './util/aiCodeInteraction/menus';
 export {
     updatePackageJson,
     selectBox3Map,
@@ -28,5 +29,7 @@ export {
     selectBox3PlayMap,
     selectBox3Comment,
     selectBox3SysComment,
-    ChatjptViewModel
+    ChatjptViewModel,
+    chatjptLogView,
+    sendCodeToAi
 };

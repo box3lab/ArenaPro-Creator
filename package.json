@@ -25,49 +25,89 @@
     "workspaceContains:dao3.config.json"
   ],
   "main": "./dist/extension.js",
+  "l10n": "./l10n",
   "contributes": {
     "title": "神岛ArenaPro编辑器",
     "commands": [
       {
         "command": "ap.userCenterTool.accountsLogin",
-        "title": "%ap.language.menus.accountsLogin%",
+        "title": "登陆神岛账号",
         "category": "ArenaPro"
       },
       {
         "command": "ap.file.upload",
-        "title": "%ap.language.menus.buildNUpload%",
+        "title": "构建项目->上传",
         "category": "ArenaPro"
       },
       {
         "command": "ap.file.createProject",
-        "title": "%ap.language.menus.createProject%",
+        "title": "新建Arena项目",
         "category": "ArenaPro"
       },
       {
         "command": "ap.file.mapTool",
-        "title": "%ap.language.menus.mapTool%",
+        "title": "项目链接地图配置",
         "category": "ArenaPro"
       },
       {
         "command": "ap.file.checkDts",
-        "title": "%ap.language.menus.checkDts%",
+        "title": "同步神岛d.ts文件",
         "category": "ArenaPro"
       },
       {
         "command": "ap.file.setRootDirectoryPath",
-        "title": "%ap.language.menus.setRootDirectoryPath%",
+        "title": "设置项目根目录路径",
         "category": "ArenaPro"
       },
       {
-        "command": "ap.chatjpt.addChat",
-        "title": "%ap.language.menus.addChat%",
-        "category": "ArenaPro",
-        "icon": "$(add)"
+        "command": "ap.chatjpt.code.debug",
+        "title": "纠错Debug",
+        "category": "ChatJpt"
+      },
+      {
+        "command": "ap.chatjpt.code.optimization",
+        "title": "优化重构",
+        "category": "ChatJpt"
+      },
+      {
+        "command": "ap.chatjpt.code.explainDetail",
+        "title": "详细解释",
+        "category": "ChatJpt"
+      },
+      {
+        "command": "ap.chatjpt.code.commentGeneration",
+        "title": "注释生成",
+        "category": "ChatJpt"
+      },
+      {
+        "command": "ap.chatjpt.code.naturalLanguageGenerates",
+        "title": "自然语言生成",
+        "category": "ChatJpt"
+      },
+      {
+        "command": "ap.chatjpt.code.APIdetailedExplanationsAndExamples",
+        "title": "API详细解释和示例",
+        "category": "ChatJpt"
+      },
+      {
+        "command": "ap.chatjpt.code.generateInspirationAndCreativity",
+        "title": "衍生更多灵感和创意",
+        "category": "ChatJpt"
+      },
+      {
+        "command": "ap.chatjpt.code.splitKnowledge",
+        "title": "拆分知识点并命题",
+        "category": "ChatJpt"
+      },
+      {
+        "command": "ap.chatjpt.code.longFunctionSplit",
+        "title": "长函数拆分",
+        "category": "ChatJpt"
       },
       {
         "command": "ap.chatjpt.history",
-        "title": "%ap.language.menus.history%",
-        "category": "ArenaPro",
+        "title": "历史对话",
+        "category": "ChatJpt",
         "icon": "$(history)"
       }
     ],
@@ -91,16 +131,66 @@
       ]
     },
     "menus": {
-      "view/title": [
+      "editor/context": [
         {
-          "command": "ap.chatjpt.addChat",
-          "when": "view == chatjpt",
-          "group": "navigation@1"
+          "command": "ap.chatjpt.code.debug",
+          "title": "纠错Debug",
+          "when": "editorLangId == 'typescript' && ap.activated",
+          "group": "cosy2@1"
         },
+        {
+          "command": "ap.chatjpt.code.optimization",
+          "title": "优化重构",
+          "when": "editorLangId == 'typescript' && ap.activated",
+          "group": "cosy2@2"
+        },
+        {
+          "command": "ap.chatjpt.code.explainDetail",
+          "title": "详细解释",
+          "when": "editorLangId == 'typescript' && ap.activated",
+          "group": "cosy2@3"
+        },
+        {
+          "command": "ap.chatjpt.code.commentGeneration",
+          "title": "注释生成",
+          "when": "editorLangId == 'typescript' && ap.activated",
+          "group": "cosy2@4"
+        },
+        {
+          "command": "ap.chatjpt.code.naturalLanguageGenerates",
+          "title": "自然语言生成",
+          "when": "editorLangId == 'typescript' && ap.activated",
+          "group": "cosy2@5"
+        },
+        {
+          "command": "ap.chatjpt.code.APIdetailedExplanationsAndExamples",
+          "title": "API详细解释和示例",
+          "when": "editorLangId == 'typescript' && ap.activated",
+          "group": "cosy2@6"
+        },
+        {
+          "command": "ap.chatjpt.code.generateInspirationAndCreativity",
+          "title": "衍生更多灵感和创意",
+          "when": "editorLangId == 'typescript' && ap.activated",
+          "group": "cosy2@7"
+        },{
+          "command": "ap.chatjpt.code.splitKnowledge",
+          "title": "拆分知识点并命题",
+          "when": "editorLangId == 'typescript' && ap.activated",
+          "group": "cosy2@8"
+        },
+        {
+          "command": "ap.chatjpt.code.longFunctionSplit",
+          "title": "长函数拆分",
+          "when": "editorLangId == 'typescript' && ap.activated",
+          "group": "cosy2@100"
+        }
+      ],
+      "view/title": [
         {
           "command": "ap.chatjpt.history",
           "when": "view == chatjpt",
-          "group": "navigation@2"
+          "group": "navigation@1"
         }
       ]
     },
@@ -108,11 +198,11 @@
       "properties": {
         "userCenterTool.UserAgnet": {
           "type": "string",
-          "description": "%ap.language.properties.userAgnet.description%"
+          "description": "设置浏览器用户代理\n注：需和神岛账号Token来源一致\n获取方式：https://passer-by.com/browser/"
         },
         "userCenterTool.AccountToken": {
           "type": "string",
-          "description": "%ap.language.properties.accountToken.description%"
+          "description": "设置神岛账号Token\n注：需和浏览器用户代理来源一致\n获取方式：https://code-api-pc.dao3.fun/auth/user"
         }
       }
     },
@@ -152,6 +242,7 @@
     "@types/vscode": "^1.90.0",
     "@typescript-eslint/eslint-plugin": "^7.14.1",
     "@typescript-eslint/parser": "^7.11.0",
+    "@vscode/l10n-dev": "^0.0.35",
     "@vscode/test-cli": "^0.0.9",
     "@vscode/test-electron": "^2.4.0",
     "eslint": "^8.57.0",

@@ -2,6 +2,7 @@ import * as vscode from "vscode";
 import * as box3Command from './importCommand';
 import { setVSCodeExtensionContext } from './util/request';
 import { OutputChannel } from "./util/vscode/output";
+import "./util/aiCodeInteraction/functionDecorator";
 import { showInformationMessage } from "./util/vscode/message";
 
 /**
@@ -9,22 +10,18 @@ import { showInformationMessage } from "./util/vscode/message";
  * 当扩展被激活时，VS Code 会调用此函数。激活上下文包含了扩展运行时的环境信息。
  * @param context 扩展的激活上下文，提供了访问扩展生命周期钩子和存储数据的方法。
  */
-export function activate(context: vscode.ExtensionContext) {
-
-
-    // vscode.commands.registerCommand('ap.pluginActivated', () => {
-    //     /**
-    //      * 执行 'setContext' 命令，更新名为 'ap.activated' 的上下文值为 true。
-    //      * 这表示插件已经激活，可以进行后续操作或提供服务。
-    //      */
-    //     vscode.commands.executeCommand('setContext', 'ap.activated', true);
-    // });
+export async function activate(context: vscode.ExtensionContext) {
+    vscode.commands.executeCommand('setContext', 'ap.activated', true);
 
     // 设置 VS Code 扩展上下文，以便后续操作可以使用此上下文。
     setVSCodeExtensionContext(context);
 
     // 将用户中心工具的订阅项添加到扩展的订阅列表中。
     context.subscriptions.push(box3Command.userCenterTool);
+
+    // 创建输出频道
+    context.subscriptions.push(OutputChannel.setOutputChannel("ArenaPro").getInstance().getOutputChannel());
+
 
     //注册Chat吉PT Web视图。
     context.subscriptions.push(vscode.window.registerWebviewViewProvider(box3Command.ChatjptViewModel.viewType, new box3Command.ChatjptViewModel(), { "webviewOptions": { "retainContextWhenHidden": true } }));
@@ -63,9 +60,6 @@ export function activate(context: vscode.ExtensionContext) {
     // 注册创建Arena项目命令。
     context.subscriptions.push(vscode.commands.registerCommand("ap.file.createProject", box3Command.createProject));
 
-    // 创建输出频道
-    context.subscriptions.push(OutputChannel.setOutputChannel("ArenaPro").getInstance().getOutputChannel());
-
 
     // 注册手动触发更新神岛d.ts命令。
     context.subscriptions.push(vscode.commands.registerCommand("ap.file.checkDts", () => {
@@ -80,6 +74,19 @@ export function activate(context: vscode.ExtensionContext) {
     // 注册游玩地图数据查看命令。
     context.subscriptions.push(vscode.commands.registerCommand("ap.map.playData", box3Command.selectBox3PlayMap));
 
+    // 注册打开Chat吉PT对话日志命令。
+    context.subscriptions.push(vscode.commands.registerCommand("ap.chatjpt.history", box3Command.chatjptLogView));
+
+    // 注册命令以触发与AI的交互，用于代码相关操作。
+    // 这些命令提供了与AI进行代码理解、生成、优化等交互的功能。
+    context.subscriptions.push(vscode.commands.registerCommand("ap.chatjpt.code.debug", () => box3Command.sendCodeToAi('代码Debug', 1)));
+    context.subscriptions.push(vscode.commands.registerCommand("ap.chatjpt.code.optimization", () => box3Command.sendCodeToAi('优化重构', 2)));
+    context.subscriptions.push(vscode.commands.registerCommand("ap.chatjpt.code.explainDetail", () => box3Command.sendCodeToAi('详细解释', 3)));
+    context.subscriptions.push(vscode.commands.registerCommand("ap.chatjpt.code.commentGeneration", () => box3Command.sendCodeToAi('注释生成', 6)));
+    context.subscriptions.push(vscode.commands.registerCommand("ap.chatjpt.code.naturalLanguageGenerates", () => box3Command.sendCodeToAi('自然语言生成', 5)));
+    context.subscriptions.push(vscode.commands.registerCommand("ap.chatjpt.code.APIdetailedExplanationsAndExamples", () => box3Command.sendCodeToAi('API详细解释和示例', 8)));
+    context.subscriptions.push(vscode.commands.registerCommand("ap.chatjpt.code.generateInspirationAndCreativity", () => box3Command.sendCodeToAi('衍生更多灵感和创意', 9)));
+    context.subscriptions.push(vscode.commands.registerCommand("ap.chatjpt.code.splitKnowledge", () => box3Command.sendCodeToAi('拆分知识点并命题', 10)));
 
 }
 /**
@@ -102,3 +109,7 @@ vscode.workspace.onDidChangeConfiguration(event => {
         box3Command.login();
     }
 });
+
+
+
+

@@ -1,8 +1,8 @@
 import * as vscode from "vscode";
-import { getPackageJson } from '../../util/packageJson';
-import { auth } from "../../util/request";
-import { showErrorMessage } from "../../util/vscode/message";
-import { arenaErrorMsg } from "../../util/vscode/errorMsg";
+import { getPackageJson } from '../util/packageJson';
+import { auth } from "../util/request";
+import { showErrorMessage } from "../util/vscode/message";
+import { arenaErrorMsg } from "../util/vscode/errorMsg";
 export default function box3MapView() {
     getPackageJson('map')
         .then((packageJson) => {

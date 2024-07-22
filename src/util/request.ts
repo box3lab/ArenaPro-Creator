@@ -94,7 +94,7 @@ export async function Box3Post(prop: {
     headers?: Record<string, any>
 }): Promise<Record<string, any>> {
     prop.headers = setHeader(prop.headers ?? {});
-    return (await axios.post(prodUrl + prop.url, prop.data, { headers: prop.headers })).data;
+    return (await axios.post(prodUrl + prop.url, prop.data, { headers: prop.headers,maxContentLength: Infinity })).data;
 };
 /**
  * 使用axios库发送一个GET请求。
@@ -108,7 +108,7 @@ export async function Box3Get(prop: {
     headers?: Record<string, any>
 }): Promise<Record<string, any>> {
     prop.headers = setHeader(prop.headers ?? {});
-    return (await axios.get(prodUrl + prop.url, { headers: prop.headers })).data;
+    return (await axios.get(prodUrl + prop.url, { headers: prop.headers,maxContentLength: Infinity })).data;
 };
 
 /**
