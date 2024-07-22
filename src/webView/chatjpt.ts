@@ -217,7 +217,7 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
             background-color: rgba(255,255,255,.12);
         }
         .hljs {
-            background: #1a1a1a;
+            background: #0000003d;
         }
         .labelChat{
             color: #0079e3;
