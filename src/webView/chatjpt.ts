@@ -242,7 +242,7 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
     <div class="h-dvh flex flex-col bg-black" >
 
         <div class="relative flex h-full flex-col overflow-y-hidden" >
-            <div class="flex h-full w-full flex-col overflow-y-auto pb-12 pr-2 pl-2 first:pt-2" id="messageContainer">
+            <div class="flex h-full w-full  flex-col overflow-y-auto pr-2 pl-2 first:pt-2" id="messageContainer" style="margin-bottom: 40px;">
 
                 <div class="mb-2  w-full ">
                     <div class="overflow-hidden break-words p-2 rounded-lg msg" style="background-color: #ffffff0a;">
