@@ -27,7 +27,7 @@ function checkKeyValidity(key: string): boolean {
 async function readJsonFile(filePath: string): Promise<Record<string, any> | Error> {
     try {
         const { READ, CREATE } = ReadMode;
-        const fileContent = (await read(filePath, { mode: READ | CREATE }))?.toString();
+        const fileContent = (await read(filePath, { mode: READ }))?.toString();
 
         if ((typeof fileContent !== "string" && !fileContent)) { return new Error(); }
 
@@ -59,7 +59,7 @@ async function loadPackageJson(): Promise<null | PackageConfig> {
     let filePath: string | null;
     let fileContent: Record<string, any> | Error;
 
-    filePath = await getFilePath();
+    filePath = getFilePath();
     if (!filePath) { return null; }
     fileContent = await readJsonFile(path.join(filePath, BASE_CFG_JSON));
 
@@ -81,7 +81,7 @@ async function loadPackageJson(): Promise<null | PackageConfig> {
  * 已包装键
  */
 async function writePackageJson(content: PackageConfig): Promise<Error | void> {
-    const filePath = await getFilePath(BASE_CFG_JSON);
+    const filePath = getFilePath(BASE_CFG_JSON);
     if (!filePath) { return; }
 
     const fileContent = await readJsonFile(filePath);
@@ -117,7 +117,7 @@ export async function updatePackageJson(key: string, value: any): Promise<string
 
     packageJson[key] = value;
     await writePackageJson(packageJson);
-    return await getFilePath(BASE_CFG_JSON)!;
+    return getFilePath(BASE_CFG_JSON)!;
 }
 
 

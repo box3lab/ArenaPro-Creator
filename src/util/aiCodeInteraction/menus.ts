@@ -33,7 +33,13 @@ export default function sendCodeToAi(label: string, type: number, auxiliaryText?
         }
         const data = userDataToChat();
         if (data && chatjptConfig) {
-            chatjptConfig.view.show(true);
+            try {
+                chatjptConfig.view.show(true);
+            } catch (error) {
+                showInformationMessage('请先手动激活Chat吉PT对话界面，再使用本功能。');
+                return;
+            }
+
             chatjptConfig.view.webview.postMessage(
                 {
                     type: 'postFastChat',

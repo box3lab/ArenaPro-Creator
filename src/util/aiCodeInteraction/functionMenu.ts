@@ -12,7 +12,7 @@ interface ExtendedQuickPickItem extends vscode.QuickPickItem {
 // 工具条项目定义分离出来，便于管理和可能的扩展
 export const Items: ExtendedQuickPickItem[] = [
     {
-        label: "Debug",
+        label: "纠错Debug",
         type: 1
     },
     {

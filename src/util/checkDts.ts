@@ -14,11 +14,11 @@ import { arenaErrorMsg } from "../util/vscode/errorMsg";
  */
 export default async function checkDts(isShowMsg?: boolean): Promise<void> {
     try {
+        showInformationMessage('正在同步神岛双d.ts中，请稍等...');
         // 尝试获取 package.json 中的文件配置，用于确定 API 定义文件的位置。
         const arenaProFileConfig = await getPackageJson<PackageConfig["file"]>("file");
         // 如果没有配置，則直接返回。
         if (!arenaProFileConfig) {
-
             return;
         }
 
@@ -28,7 +28,6 @@ export default async function checkDts(isShowMsg?: boolean): Promise<void> {
         // 如果路径无效，打印错误并返回。
         if (!clientAPIPath || !serverAPIPath) {
             console.error("Invalid file path.");
-
             return;
         }
 
@@ -102,13 +101,13 @@ async function fetchApiData(): Promise<{ gameAPI: string; clientAPI: string }> {
  */
 async function updateFileIfNeeded(filePath: string, fileText: string | Buffer, remoteText: string, id: string, isShowMsg?: boolean): Promise<void> {
     // 如果当前内容与远程内容不同，则更新文件。
-    if (fileText !== remoteText) {
+    if (remoteText && fileText !== remoteText) {
         await writeFile(filePath, remoteText);
         // 显示更新成功的消息。
-        showInformationMessage(`神岛${id}代码支持有新版本，现d.ts已自动同步`);
+        showInformationMessage(`神岛${id} d.ts有新版本，同步成功`);
     } else {
         if (isShowMsg) {
-            showInformationMessage(`神岛${id}代码支持暂无更新，本地为最新版本`);
+            showInformationMessage(`神岛${id} d.ts暂无更新`);
         }
     }
 }

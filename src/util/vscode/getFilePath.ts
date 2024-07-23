@@ -1,8 +1,10 @@
 
-import { tempPath, setTempPath } from "../tempPath";
+import { tempPath, setTempPath, isActivated, setActivated } from "../tempPath";
 import path from 'path';
 import * as vscode from "vscode";
-import { buildTool } from "../../user/userCenterTool";
+import { buildTool, userCenterTool } from "../../user/userCenterTool";
+import { read, ReadMode } from "../fs";
+import { BASE_CFG_JSON } from "../packageJson";
 /**
  * 异步获取文件路径。
  * 
@@ -12,7 +14,7 @@ import { buildTool } from "../../user/userCenterTool";
  * @param name 可选参数，用于指定要获取的文件或目录的名称。
  * @returns 返回一个Promise，解析为字符串类型的文件路径或null。
  */
-export default async function getFilePath(name?: string): Promise<string | null> {
+export default function getFilePath(name?: string): string | null {
     // 检查是否存在临时路径
     if (tempPath && tempPath.length > 1) {
         // 如果没有传入名称，直接返回临时路径
@@ -22,13 +24,16 @@ export default async function getFilePath(name?: string): Promise<string | null>
             // 如果传入了名称，返回临时路径与名称拼接的结果
             return path.join(tempPath, name);
         }
-    }
-    const workspaceFolders = vscode.workspace.workspaceFolders;
-    if (workspaceFolders) {
-        setTempPath(workspaceFolders[0].uri.fsPath);
-        return workspaceFolders[0].uri.fsPath;
     } else {
-        return null;
+        const workspaceFolders = vscode.workspace.workspaceFolders;
+        if (workspaceFolders?.length === 1) {
+            setTempPath(workspaceFolders[0].uri.fsPath);
+            setActivated(true);
+            return workspaceFolders[0].uri.fsPath;
+        } else {
+            setTempPath(null);
+            return null;
+        }
     }
 }
 
@@ -40,12 +45,11 @@ export default async function getFilePath(name?: string): Promise<string | null>
  * 
  * @param editor Visual Studio Code的文本编辑器实例。
  */
-export function setFilePath(editor: vscode.TextEditor) {
+export async function setFilePath(editor: vscode.TextEditor) {
     // 获取当前编辑器中文件的URI。
     const fileUri = editor.document.uri;
     // 获取当前工作区的所有文件夹。
     const workspaceFolders = vscode.workspace.workspaceFolders;
-    
     // 检查是否存在工作区文件夹。
     if (workspaceFolders) {
         // 遍历每个工作区文件夹。
@@ -54,8 +58,21 @@ export function setFilePath(editor: vscode.TextEditor) {
             if (fileUri.path.includes(folder.uri.path)) {
                 // 设置临时路径为当前工作区文件夹的文件系统路径。
                 setTempPath(folder.uri.fsPath);
+                try {
+                    await read(path.join(folder.uri.fsPath, BASE_CFG_JSON), { mode: ReadMode.READ });
+                } catch (error) {
+                    buildTool.hide();
+                    userCenterTool.hide();
+                    setActivated(false);
+                    vscode.commands.executeCommand('setContext', 'ap.activated', false);
+                    return;
+                }
+                vscode.commands.executeCommand('setContext', 'ap.activated', true);
                 // 更新构建工具提示文本，包括Arena-Ts构建图标和当前工作区文件夹的名称。
                 buildTool.text = '$(arena-build-icon) 构建Arena-Ts（' + folder.name + '）';
+                buildTool.show();
+                userCenterTool.show();
+                setActivated(true);
                 // 找到对应的工作区文件夹后，中断循环。
                 break;
             }

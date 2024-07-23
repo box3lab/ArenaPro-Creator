@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { showBar } from './functionMenu';
-
+import { isActivated } from "../tempPath";
 
 /**
  * 高亮给定编辑器中的函数范围
@@ -69,6 +69,9 @@ let lastSelectionChangeTime: number | null = null;
 
 // 监听文本编辑器的选择变更事件
 vscode.window.onDidChangeTextEditorSelection(async (event) => {
+    if (!isActivated) {
+        return;
+    }
     // 忽略鼠标引起的选区变更
     if (event.kind !== vscode.TextEditorSelectionChangeKind.Mouse) { return; }
     // 忽略不是ts语言

@@ -44,7 +44,7 @@ export function tscErrorMsg(logFile: string): void {
 }
 
 export async function createrProjectInfoMsg(): Promise<boolean> {
-    const select = await vscode.window.showInformationMessage('你确定要新建Arena-Ts项目？当前根目录：' + await getFilePath(), "新建", "取消");
+    const select = await vscode.window.showInformationMessage('你确定要新建Arena-Ts项目？当前根目录：' + getFilePath(), "新建", "取消");
     if (select === '新建') {
         return true;
     }

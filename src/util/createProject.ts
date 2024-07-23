@@ -19,7 +19,7 @@ export default async function createProject() {
         return;
     }
     // 获取工作区的文件夹的路径。
-    const workspaceFolder = await getFilePath();
+    const workspaceFolder =  getFilePath();
     // 如果没有找到工作区文件夹，则终止执行
     if (!workspaceFolder) {
         showInformationMessage(arenaErrorMsg.OPEN_WORKSPACE);

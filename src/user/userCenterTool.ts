@@ -1,6 +1,5 @@
 import * as vscode from "vscode";
 import { showErrorMessage } from "../util/vscode/message";
-import getFilePath from "../util/vscode/getFilePath";
 // 将状态栏配置和工具条项目定义为常量或配置项，以便于维护
 const STATUS_BAR_TEXT = "$(arena-icon)";
 const STATUS_BAR_TOOLTIP = "神奇代码岛ArenaPro管理器";
@@ -43,11 +42,6 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
     {
         label: "------其他功能------",
         command: ""
-    },
-    {
-        label: "$(extensions-install-count) 同步神岛d.ts文件",
-        description: "",
-        command: "ap.file.checkDts"
     },
     {
         label: "$(notebook) 神岛API文档",

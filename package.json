@@ -9,11 +9,11 @@
     "dao3",
     "神岛实验室",
     "Chat吉PT",
-    "typescript",
+    "TypeScript",
     "神奇代码岛",
     "Arena"
   ],
-  "version": "0.2.3",
+  "version": "0.2.6",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -60,7 +60,8 @@
       {
         "command": "ap.file.checkDts",
         "title": "同步神岛d.ts文件",
-        "category": "ArenaPro"
+        "category": "ArenaPro",
+        "icon": "$(extensions-install-count)"
       },
       {
         "command": "ap.chatjpt.code.debug",
@@ -145,6 +146,11 @@
           "command": "ap.file.mapTool",
           "when": "resourceFilename == dao3.config.json && ap.activated",
           "group": "cosy2@2"
+        },
+        {
+          "command": "ap.file.checkDts",
+          "when": "resourceFilename == GameAPI.d.ts || resourceFilename == ClientAPI.d.ts && ap.activated",
+          "group": "cosy2@1"
         }
       ],
       "editor/context": [

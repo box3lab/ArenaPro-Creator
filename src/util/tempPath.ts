@@ -5,6 +5,12 @@
  */
 export let tempPath: string | null;
 
+export let isActivated: boolean = true;
+
 export function setTempPath(path: string | null) {
     tempPath = path;
+}
+
+export function setActivated(is: boolean) {
+    isActivated = is;
 }

@@ -28,7 +28,7 @@ function solveIfNotAbsolute(temp: string, base?: string) {
  * 它使用了进度条来反馈过程中的状态。
  */
 export async function buildNUpload() {
-    const buildPath = await getFilePath();
+    const buildPath =  getFilePath();
     if (!tempPath) {
         return;
     }
@@ -49,7 +49,6 @@ export async function buildNUpload() {
             // 校验配置信息是否完整，如果不完整则显示错误消息并终止操作。
             if (!arenaProFileConfig || !arenaProMapConfig) {
                 showErrorMessage(arenaErrorMsg.PROFILE_AND_MAP_INFORMATION);
-
                 return;
             }
             if (!arenaProFileConfig.typescript) {
@@ -57,6 +56,7 @@ export async function buildNUpload() {
 
                 return;
             }
+            
             // 根据配置信息初始化客户端对象，用于后续的上传操作。
             const client = new Client({
                 token: auth,
@@ -73,7 +73,7 @@ export async function buildNUpload() {
             }
             Scripts.setRootDir(data);
 
-            const pkgPath = path.parse(await getFilePath(BASE_CFG_JSON) || "").dir;
+            const pkgPath = path.parse( getFilePath(BASE_CFG_JSON) || "").dir;
             if (!pkgPath) {
                 showErrorMessage(arenaErrorMsg.CONFIGURE_PACKAGE_JSON);
 
@@ -141,12 +141,12 @@ export async function buildNUpload() {
 
             // 检查打包结果是否存在，如果不存在则显示错误消息。
             if (!auth) {
-                showInformationMessage("打包结束，上传前请先登录神岛账号。用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
+                showInformationMessage("打包成功，上传前请先登录神岛账号。用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
                 return;
             }
 
             if (!arenaProMapConfig.id || !arenaProMapConfig.editHash) {
-                showInformationMessage("打包结束，地图信息暂未配置，无法上传至地图。用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
+                showInformationMessage("打包成功，地图信息暂未配置，无法上传至地图。用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
                 return;
             }
 
@@ -162,7 +162,7 @@ export async function buildNUpload() {
             // 上传文件内容。
             await client.updateAllFiles(contents);
             // 完成上传，显示成功消息和耗时。
-            showInformationMessage("上传完成! 用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
+            showInformationMessage("构建并上传完成! 用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
             outputWrapper.info("Finish building and uploading task.");
 
         } catch (err) {
