@@ -25,6 +25,7 @@ export default async function getFilePath(name?: string): Promise<string | null>
     }
     const workspaceFolders = vscode.workspace.workspaceFolders;
     if (workspaceFolders) {
+        setTempPath(workspaceFolders[0].uri.fsPath);
         return workspaceFolders[0].uri.fsPath;
     } else {
         return null;
