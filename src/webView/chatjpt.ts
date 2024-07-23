@@ -194,7 +194,11 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
             outline-color: var(--vscode-focusBorder);
             transition: none;
         }
+        li,h1,h2,h3,h4,h5,h6,ol{
+            color:var(--vscode-foreground);
+        }
         p {
+            color:var(--vscode-foreground);
             white-space: pre-line;
             overflow-wrap: break-word;
             word-break: break-word;
@@ -228,7 +232,7 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
             background-color: rgba(255,255,255,.12);
         }
         .hljs {
-            background: #0000003d;
+            background: #0404043d;
         }
         .labelChat{
             color: #0079e3;
@@ -245,7 +249,7 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
             <div class="flex h-full w-full  flex-col overflow-y-auto pr-2 pl-2 first:pt-2" id="messageContainer" style="margin-bottom: 40px;">
 
                 <div class="mb-2  w-full ">
-                    <div class="overflow-hidden break-words p-2 rounded-lg msg" style="background-color: #ffffff0a;">
+                    <div class="overflow-hidden break-words p-2 rounded-lg msg" style="background-color: #6b6b6b0a;">
                         <div class="size-7 order-first aspect-square shrink-0 p-1 rounded-full flex items-center gap-2 "
                             style="width: 100%!important;margin-bottom: 8px;">
                             <img
