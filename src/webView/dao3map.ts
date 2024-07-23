@@ -16,10 +16,10 @@ export default function box3MapView() {
                     { enableScripts: true, retainContextWhenHidden: true }
                 );
                 web.webview.html = getWebviewContent(editHash, authEncoded);
-                
+
             } else {
                 showErrorMessage(arenaErrorMsg.LOG_IN_AND_CONFIGURE_MAP_EDITHASH_CORRECTLY);
-                
+
             }
         })
         .catch(error => {

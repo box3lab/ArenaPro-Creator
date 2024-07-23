@@ -48,21 +48,18 @@
       {
         "command": "ap.file.mapTool",
         "title": "项目链接地图配置",
-        "category": "ArenaPro"
+        "category": "ArenaPro",
+        "icon": "$(extensions-editor-label-icon)"
       },
       {
         "command": "ap.userCenterTool.showMap",
-        "title": "打开项目地图",
-        "category": "ArenaPro"
+        "title": "打开创作端地图",
+        "category": "ArenaPro",
+        "icon": "$(breakpoints-view-icon)"
       },
       {
         "command": "ap.file.checkDts",
         "title": "同步神岛d.ts文件",
-        "category": "ArenaPro"
-      },
-      {
-        "command": "ap.file.setRootDirectoryPath",
-        "title": "设置项目根目录路径",
         "category": "ArenaPro"
       },
       {
@@ -138,6 +135,18 @@
       ]
     },
     "menus": {
+      "editor/title/run": [
+        {
+          "command": "ap.userCenterTool.showMap",
+          "when": "resourceFilename == dao3.config.json && ap.activated",
+          "group": "cosy2@1"
+        },
+        {
+          "command": "ap.file.mapTool",
+          "when": "resourceFilename == dao3.config.json && ap.activated",
+          "group": "cosy2@2"
+        }
+      ],
       "editor/context": [
         {
           "command": "ap.chatjpt.code.debug",

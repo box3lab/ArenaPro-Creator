@@ -22,6 +22,13 @@ export async function activate(context: vscode.ExtensionContext) {
     // 将构建工具的订阅项添加到扩展的订阅列表中。
     context.subscriptions.push(box3Command.buildTool);
 
+    // 监听当前活动的文本编辑器的变化
+    context.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(editor => {
+        // 当有编辑器被更变时，更新文件路径
+        if (editor) {
+            box3Command.setFilePath(editor);
+        }
+    }));
 
     // 创建输出频道
     context.subscriptions.push(OutputChannel.setOutputChannel("ArenaPro").getInstance().getOutputChannel());
@@ -73,16 +80,20 @@ export async function activate(context: vscode.ExtensionContext) {
         box3Command.checkDts(true);
     }));
 
-    // 注册多根工作区下处理指定根文件夹命令。
-    context.subscriptions.push(vscode.commands.registerCommand("ap.file.setRootDirectoryPath", () => {
-        box3Command.getFilePath('', true);
-    }));
 
     // 注册游玩地图数据查看命令。
     context.subscriptions.push(vscode.commands.registerCommand("ap.map.playData", box3Command.selectBox3PlayMap));
 
     // 注册打开Chat吉PT对话日志命令。
     context.subscriptions.push(vscode.commands.registerCommand("ap.chatjpt.history", box3Command.chatjptLogView));
+
+    // 注册Chat吉PT修复命令。
+    context.subscriptions.push(vscode.commands.registerCommand("ap.chatjpt.quickFix", (text, fix) => {
+        box3Command.sendCodeToAi(fix, 90, text);
+    }));
+
+    // 添加一个代码动作提供者到上下文订阅中，用于在 TypeScript 文件中提供自定义的代码修复和优化建议。
+    context.subscriptions.push(vscode.languages.registerCodeActionsProvider({ scheme: 'file', language: 'typescript' }, new box3Command.MyCodeActionProvider));
 
     // 注册命令以触发与AI的交互，用于代码相关操作。
     // 这些命令提供了与AI进行代码理解、生成、优化等交互的功能。
@@ -94,6 +105,8 @@ export async function activate(context: vscode.ExtensionContext) {
     context.subscriptions.push(vscode.commands.registerCommand("ap.chatjpt.code.APIdetailedExplanationsAndExamples", () => box3Command.sendCodeToAi('API详细解释和示例', 8)));
     context.subscriptions.push(vscode.commands.registerCommand("ap.chatjpt.code.generateInspirationAndCreativity", () => box3Command.sendCodeToAi('衍生更多灵感和创意', 9)));
     context.subscriptions.push(vscode.commands.registerCommand("ap.chatjpt.code.splitKnowledge", () => box3Command.sendCodeToAi('拆分知识点并命题', 10)));
+
+
 
 }
 /**
@@ -116,6 +129,10 @@ vscode.workspace.onDidChangeConfiguration(event => {
         box3Command.login();
     }
 });
+
+
+
+
 
 
 

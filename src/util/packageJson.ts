@@ -56,9 +56,13 @@ async function writeTo(filePath: string, content: Record<string, any>): Promise<
  * 已包装键
  */
 async function loadPackageJson(): Promise<null | PackageConfig> {
-    const filePath = await getFilePath();
+    let filePath: string | null;
+    let fileContent: Record<string, any> | Error;
+
+    filePath = await getFilePath();
     if (!filePath) { return null; }
-    let fileContent: Record<string, any> | Error = await readJsonFile(path.join(filePath, BASE_CFG_JSON));
+    fileContent = await readJsonFile(path.join(filePath, BASE_CFG_JSON));
+
     const fileJson = fileContent as Record<string, any>;
     if (!fileJson[BASE_KEY]) {
         fileJson[BASE_KEY] = initializeConfig;
@@ -103,7 +107,7 @@ async function writePackageJson(content: PackageConfig): Promise<Error | void> {
  * @param value 要更新的属性值。
  * @returns 返回一个 Promise，表示文件更新操作是否成功。
  */
-export async function updatePackageJson(key: string, value: any, isTempPath?: boolean): Promise<string | null> {
+export async function updatePackageJson(key: string, value: any): Promise<string | null> {
     if (!checkKeyValidity(key)) {
         showErrorMessage('键名需是字符串类型');
         return null;
@@ -122,7 +126,7 @@ export async function updatePackageJson(key: string, value: any, isTempPath?: bo
  * @param key 要更新的属性键。
  * @returns 返回一个 Promise，表示key的值。
  */
-export async function getPackageJson<T = any>(key: string, isTempPath?: boolean): Promise<T | void> {
+export async function getPackageJson<T = any>(key: string): Promise<T | void> {
     if (!checkKeyValidity(key)) {
         showErrorMessage('键名需是字符串类型');
         return;

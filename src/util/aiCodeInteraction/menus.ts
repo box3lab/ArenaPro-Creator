@@ -15,7 +15,7 @@ export function insertTextAtSelection(editor: vscode.TextEditor): string {
     return text;
 }
 
-export default function sendCodeToAi(label: string, type: number): void {
+export default function sendCodeToAi(label: string, type: number, auxiliaryText?: string): void {
     if (chatjptConfig && chatjptConfig.view) {
 
     } else {
@@ -26,8 +26,11 @@ export default function sendCodeToAi(label: string, type: number): void {
     if (!editor) {
         return;
     }
-    const text = insertTextAtSelection(editor);
-    if (text && text.length > 0) {
+    let text = insertTextAtSelection(editor);
+    if (auxiliaryText || text && text.length > 0) {
+        if (auxiliaryText) {
+            text = auxiliaryText;
+        }
         const data = userDataToChat();
         if (data && chatjptConfig) {
             chatjptConfig.view.show(true);

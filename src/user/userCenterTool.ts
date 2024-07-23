@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import { showErrorMessage } from "../util/vscode/message";
+import getFilePath from "../util/vscode/getFilePath";
 // 将状态栏配置和工具条项目定义为常量或配置项，以便于维护
 const STATUS_BAR_TEXT = "$(arena-icon)";
 const STATUS_BAR_TOOLTIP = "神奇代码岛ArenaPro管理器";
@@ -19,29 +20,6 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
         label: "$(accounts-view-bar-icon) 登录神岛账号",
         description: "",
         command: "ap.userCenterTool.accountsLogin"
-    },
-    {
-        label: "------地图操作------",
-        command: ""
-    },
-    {
-        label: "$(breakpoints-view-icon) 打开创作地图",
-        description: "",
-        command: "ap.userCenterTool.showMap"
-    },
-    {
-        label: "------项目设置------",
-        command: ""
-    }, 
-    {
-        label: "$(extensions-editor-label-icon) 项目链接地图配置",
-        description: "",
-        command: "ap.file.mapTool"
-    },
-    {
-        label: "$(ports-view-icon) 选择项目根路径",
-        description: "",
-        command: "ap.file.setRootDirectoryPath"
     },
     {
         label: "------快捷功能------",
@@ -84,7 +62,7 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
 
 ];
 
-// 初始化状态栏项
+// 初始化用户中心状态栏项
 export const userCenterTool = vscode.window.createStatusBarItem(
     vscode.StatusBarAlignment.Right,
     100
@@ -94,7 +72,7 @@ userCenterTool.text = STATUS_BAR_TEXT;
 userCenterTool.command = COMMAND_ID;
 userCenterTool.show();
 
-// 初始化状态栏项
+// 初始化构建状态栏项
 export const buildTool = vscode.window.createStatusBarItem(
     vscode.StatusBarAlignment.Left,
     0
