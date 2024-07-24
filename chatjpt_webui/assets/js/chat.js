@@ -10,7 +10,11 @@ function chat(AccountToken, UserAgnet, nickname, avatar, jptlogo, labelChat = ''
         chatjptChat.style.height = '23px';
     }
     if (text && text.length > 0) {
-        chatreCode = "<p style='margin-bottom: 7px;'>" + chatre + `</p><pre><code class="hljs language-TypeScript">${hljs.highlight(text, { language: 'TypeScript' }).value}</code></pre>`;
+        if (typeChat >= 300 && typeChat <= 400) {
+            chatreCode = "<p>" + chatre + `</p>`;
+        } else {
+            chatreCode = "<p style='margin-bottom: 7px;'>" + chatre + `</p><pre><code class="hljs language-TypeScript">${hljs.highlight(text, { language: 'TypeScript' }).value}</code></pre>`;
+        }
         chatre = chatre + '\n' + text;
     }
     if (typeChat === 90) {
