@@ -65,9 +65,11 @@ export async function setFilePath(editor: vscode.TextEditor) {
                     userCenterTool.hide();
                     setActivated(false);
                     vscode.commands.executeCommand('setContext', 'ap.activated', false);
+                    vscode.commands.executeCommand('setContext', 'ap.chatjpt.view.activated', false);
                     return;
                 }
                 vscode.commands.executeCommand('setContext', 'ap.activated', true);
+                vscode.commands.executeCommand('setContext', 'ap.chatjpt.view.activated', true);
                 // 更新构建工具提示文本，包括Arena-Ts构建图标和当前工作区文件夹的名称。
                 buildTool.text = '$(arena-build-icon) 构建Arena-Ts（' + folder.name + '）';
                 buildTool.show();

@@ -35,6 +35,7 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
 
     resolveWebviewView(webviewView: vscode.WebviewView) {
         this.view = webviewView;
+        vscode.commands.executeCommand('setContext', 'ap.chatjpt.view.activated', true);
         webviewView.webview.options = {
             enableScripts: true
         };

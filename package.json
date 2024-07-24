@@ -68,72 +68,78 @@
         "when": "ap.activated"
       },
       {
+        "command": "ap.chatjpt.activated",
+        "title": "请先手动激活Chat吉PT聊天区",
+        "category": "ChatJpt",
+        "when": "ap.activated && !ap.chatjpt.view.activated"
+      },
+      {
         "command": "ap.chatjpt.code.debug",
         "title": "纠错Debug",
         "category": "ChatJpt",
-        "when": "ap.activated"
+        "when": "ap.activated && ap.chatjpt.view.activated"
       },
       {
         "command": "ap.chatjpt.code.optimization",
         "title": "优化重构",
         "category": "ChatJpt",
-        "when": "ap.activated"
+        "when": "ap.activated && ap.chatjpt.view.activated"
       },
       {
         "command": "ap.chatjpt.code.explainDetail",
         "title": "详细解释",
         "category": "ChatJpt",
-        "when": "ap.activated"
+        "when": "ap.activated && ap.chatjpt.view.activated"
       },
       {
         "command": "ap.chatjpt.code.commentGeneration",
         "title": "注释生成",
         "category": "ChatJpt",
-        "when": "ap.activated"
+        "when": "ap.activated && ap.chatjpt.view.activated"
       },
       {
         "command": "ap.chatjpt.code.naturalLanguageGenerates",
         "title": "自然语言生成",
         "category": "ChatJpt",
-        "when": "ap.activated"
+        "when": "ap.activated && ap.chatjpt.view.activated"
       },
       {
         "command": "ap.chatjpt.code.APIdetailedExplanationsAndExamples",
         "title": "API详细解释和示例",
         "category": "ChatJpt",
-        "when": "ap.activated"
+        "when": "ap.activated && ap.chatjpt.view.activated"
       },
       {
         "command": "ap.chatjpt.code.generateInspirationAndCreativity",
         "title": "衍生更多灵感和创意",
         "category": "ChatJpt",
-        "when": "ap.activated"
+        "when": "ap.activated && ap.chatjpt.view.activated"
       },
       {
         "command": "ap.chatjpt.code.splitKnowledge",
         "title": "拆分知识点并命题",
         "category": "ChatJpt",
-        "when": "ap.activated"
+        "when": "ap.activated && ap.chatjpt.view.activated"
       },
       {
         "command": "ap.chatjpt.code.longFunctionSplit",
         "title": "长函数拆分",
         "category": "ChatJpt",
-        "when": "ap.activated"
+        "when": "ap.activated && ap.chatjpt.view.activated"
       },
       {
         "command": "ap.chatjpt.history",
         "title": "历史对话",
         "category": "ChatJpt",
         "icon": "$(history)",
-        "when": "ap.activated"
+        "when": "ap.activated && ap.chatjpt.view.activated"
       },
       {
         "command": "ap.chatjpt.git",
         "group": "Commit",
         "title": "Git管理",
         "icon": "$(arena-icon)",
-        "when": "scmProvider == git"
+        "when": "scmProvider == git && ap.chatjpt.view.activated"
       }
     ],
     "viewsContainers": {
@@ -184,7 +190,7 @@
         {
           "command": "ap.chatjpt.git",
           "title": "Git管理",
-          "when": "scmProvider == git",
+          "when": "scmProvider == git  && ap.chatjpt.view.activated",
           "group": "navigation@-1004"
         }
       ],
@@ -198,57 +204,63 @@
       ],
       "chatjpt-menus": [
         {
+          "command": "ap.chatjpt.activated",
+          "title": "请先手动激活Chat吉PT聊天区",
+          "when": "editorLangId == typescript && ap.activated && !ap.chatjpt.view.activated",
+          "group": "cosy2@1"
+        },
+        {
           "command": "ap.chatjpt.code.debug",
           "title": "纠错Debug",
-          "when": "editorLangId == typescript && ap.activated",
+          "when": "editorLangId == typescript && ap.activated && ap.chatjpt.view.activated",
           "group": "cosy2@1"
         },
         {
           "command": "ap.chatjpt.code.optimization",
           "title": "优化重构",
-          "when": "editorLangId == typescript && ap.activated",
+          "when": "editorLangId == typescript && ap.activated && ap.chatjpt.view.activated",
           "group": "cosy2@2"
         },
         {
           "command": "ap.chatjpt.code.explainDetail",
           "title": "详细解释",
-          "when": "editorLangId == 'typescript' && ap.activated",
+          "when": "editorLangId == 'typescript' && ap.activated && ap.chatjpt.view.activated",
           "group": "cosy2@3"
         },
         {
           "command": "ap.chatjpt.code.commentGeneration",
           "title": "注释生成",
-          "when": "editorLangId == 'typescript' && ap.activated",
+          "when": "editorLangId == 'typescript' && ap.activated && ap.chatjpt.view.activated",
           "group": "cosy2@4"
         },
         {
           "command": "ap.chatjpt.code.naturalLanguageGenerates",
           "title": "自然语言生成",
-          "when": "editorLangId == 'typescript' && ap.activated",
+          "when": "editorLangId == 'typescript' && ap.activated && ap.chatjpt.view.activated",
           "group": "cosy2@5"
         },
         {
           "command": "ap.chatjpt.code.APIdetailedExplanationsAndExamples",
           "title": "API详细解释和示例",
-          "when": "editorLangId == 'typescript' && ap.activated",
+          "when": "editorLangId == 'typescript' && ap.activated && ap.chatjpt.view.activated",
           "group": "cosy2@6"
         },
         {
           "command": "ap.chatjpt.code.generateInspirationAndCreativity",
           "title": "衍生更多灵感和创意",
-          "when": "editorLangId == 'typescript' && ap.activated",
+          "when": "editorLangId == 'typescript' && ap.activated && ap.chatjpt.view.activated",
           "group": "cosy2@7"
         },
         {
           "command": "ap.chatjpt.code.splitKnowledge",
           "title": "拆分知识点并命题",
-          "when": "editorLangId == 'typescript' && ap.activated",
+          "when": "editorLangId == 'typescript' && ap.activated && ap.chatjpt.view.activated",
           "group": "cosy2@8"
         },
         {
           "command": "ap.chatjpt.code.longFunctionSplit",
           "title": "长函数拆分",
-          "when": "editorLangId == 'typescript' && ap.activated",
+          "when": "editorLangId == 'typescript' && ap.activated && ap.chatjpt.view.activated",
           "group": "cosy2@100"
         }
       ],
