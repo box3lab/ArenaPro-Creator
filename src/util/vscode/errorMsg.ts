@@ -26,4 +26,6 @@ export enum arenaErrorMsg {
 
     THERE_IS_CURRENTLY_NO_ACTIVE_EDITOR = '[10013]当前没有活跃的编辑器',
 
+    THE_CURRENT_PROJECT_DOES_NOT_HAVE_GIT_AND_THE_DIFF_LOG_CANNOT_BE_OBTAINED = '[10014]当前项目暂无Git，无法获取相关信息',
+
 }  

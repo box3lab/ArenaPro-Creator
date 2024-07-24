@@ -13,7 +13,7 @@
     "神奇代码岛",
     "Arena"
   ],
-  "version": "0.2.6",
+  "version": "0.2.7",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -38,7 +38,8 @@
       {
         "command": "ap.file.upload",
         "title": "构建项目->上传",
-        "category": "ArenaPro"
+        "category": "ArenaPro",
+        "when": "ap.activated"
       },
       {
         "command": "ap.file.createProject",
@@ -49,70 +50,90 @@
         "command": "ap.file.mapTool",
         "title": "项目链接地图配置",
         "category": "ArenaPro",
-        "icon": "$(extensions-editor-label-icon)"
+        "icon": "$(extensions-editor-label-icon)",
+        "when": "ap.activated"
       },
       {
         "command": "ap.userCenterTool.showMap",
         "title": "打开创作端地图",
         "category": "ArenaPro",
-        "icon": "$(breakpoints-view-icon)"
+        "icon": "$(breakpoints-view-icon)",
+        "when": "ap.activated"
       },
       {
         "command": "ap.file.checkDts",
         "title": "同步神岛d.ts文件",
         "category": "ArenaPro",
-        "icon": "$(extensions-install-count)"
+        "icon": "$(extensions-install-count)",
+        "when": "ap.activated"
       },
       {
         "command": "ap.chatjpt.code.debug",
         "title": "纠错Debug",
-        "category": "ChatJpt"
+        "category": "ChatJpt",
+        "when": "ap.activated"
       },
       {
         "command": "ap.chatjpt.code.optimization",
         "title": "优化重构",
-        "category": "ChatJpt"
+        "category": "ChatJpt",
+        "when": "ap.activated"
       },
       {
         "command": "ap.chatjpt.code.explainDetail",
         "title": "详细解释",
-        "category": "ChatJpt"
+        "category": "ChatJpt",
+        "when": "ap.activated"
       },
       {
         "command": "ap.chatjpt.code.commentGeneration",
         "title": "注释生成",
-        "category": "ChatJpt"
+        "category": "ChatJpt",
+        "when": "ap.activated"
       },
       {
         "command": "ap.chatjpt.code.naturalLanguageGenerates",
         "title": "自然语言生成",
-        "category": "ChatJpt"
+        "category": "ChatJpt",
+        "when": "ap.activated"
       },
       {
         "command": "ap.chatjpt.code.APIdetailedExplanationsAndExamples",
         "title": "API详细解释和示例",
-        "category": "ChatJpt"
+        "category": "ChatJpt",
+        "when": "ap.activated"
       },
       {
         "command": "ap.chatjpt.code.generateInspirationAndCreativity",
         "title": "衍生更多灵感和创意",
-        "category": "ChatJpt"
+        "category": "ChatJpt",
+        "when": "ap.activated"
       },
       {
         "command": "ap.chatjpt.code.splitKnowledge",
         "title": "拆分知识点并命题",
-        "category": "ChatJpt"
+        "category": "ChatJpt",
+        "when": "ap.activated"
       },
       {
         "command": "ap.chatjpt.code.longFunctionSplit",
         "title": "长函数拆分",
-        "category": "ChatJpt"
+        "category": "ChatJpt",
+        "when": "ap.activated"
       },
       {
         "command": "ap.chatjpt.history",
         "title": "历史对话",
         "category": "ChatJpt",
-        "icon": "$(history)"
+        "icon": "$(history)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.chatjpt.git",
+        "group": "Commit",
+        "title": "Git管理",
+        "icon": "$(arena-icon)",
+        "when": "scmProvider == git"
       }
     ],
     "viewsContainers": {
@@ -151,6 +172,14 @@
           "command": "ap.file.checkDts",
           "when": "resourceFilename == GameAPI.d.ts || resourceFilename == ClientAPI.d.ts && ap.activated",
           "group": "cosy2@1"
+        }
+      ],
+      "scm/title": [
+        {
+          "command": "ap.chatjpt.git",
+          "title": "Git管理",
+          "when": "scmProvider == git",
+          "group": "navigation@-1004"
         }
       ],
       "editor/context": [
@@ -272,7 +301,6 @@
     "@types/vscode": "^1.90.0",
     "@typescript-eslint/eslint-plugin": "^7.14.1",
     "@typescript-eslint/parser": "^7.11.0",
-    "@vscode/l10n-dev": "^0.0.35",
     "@vscode/test-cli": "^0.0.9",
     "@vscode/test-electron": "^2.4.0",
     "eslint": "^8.57.0",
@@ -289,6 +317,7 @@
     "axios": "^1.7.2",
     "form-data": "^4.0.0",
     "jsonc-parser": "^3.3.1",
+    "simple-git": "^3.25.0",
     "uglify-js": "^3.18.0"
   }
 }

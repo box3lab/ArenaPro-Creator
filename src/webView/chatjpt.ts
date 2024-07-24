@@ -263,7 +263,7 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
                         <p>🌟 快速开启学习之旅：  </p>
                         <ul class="instructions">  
                             <li><span class="emoji">💬</span> 直接提问：在下方输入你的问题，按下回车即可发送给我。</li>  
-                            <li><span class="emoji">🖱️</span> 右键调用：在编辑器中点击鼠标右键，选择“Chat吉PT”选项，进一步选择二级菜单内容。</li>  
+                            <li><span class="emoji">🖱️</span> 右键调用：在编辑器中点击鼠标右键，选择菜单内容。</li>  
                         </ul>  
                         <p><span class="emoji">💡</span> 愿你在TypeScript的学习征途中，步步高升，收获满满的知识与成就！  
                             <span class="emoji">🎓</span> 祝你学习旅程充满欢乐与成功！<span class="emoji">🎈</span></p>  
