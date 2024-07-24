@@ -67,6 +67,10 @@ export const showGitBar = async () => {
 
 function postFastChat(gitText: string | void, selectedOption: ExtendedQuickPickItem) {
     if (chatjptConfig && chatjptConfig.view) {
+        if (!gitText) {
+            showInformationMessage('当前没有Git信息可用');
+            return;
+        }
         const data = userDataToChat();
         if (data) {
             chatjptConfig.view.show(true);
