@@ -55,7 +55,7 @@ export async function setFilePath(editor: vscode.TextEditor) {
         // 遍历每个工作区文件夹。
         for (const folder of workspaceFolders) {
             // 检查当前文件是否属于当前工作区文件夹。
-            if (fileUri.path.includes(folder.uri.path)) {
+            if (fileUri.path.toLowerCase().includes(folder.uri.path.toLowerCase())) {
                 // 设置临时路径为当前工作区文件夹的文件系统路径。
                 setTempPath(folder.uri.fsPath);
                 try {
