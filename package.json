@@ -156,6 +156,12 @@
         }
       ]
     },
+    "submenus": [
+      {
+        "id": "chatjpt-menus",
+        "label": "Chat吉PT"
+      }
+    ],
     "menus": {
       "editor/title/run": [
         {
@@ -183,6 +189,14 @@
         }
       ],
       "editor/context": [
+        {
+          "group": "2_cosy",
+          "submenu": "chatjpt-menus",
+          "title": "Chat吉PT",
+          "when": "editorLangId == typescript && ap.activated"
+        }
+      ],
+      "chatjpt-menus": [
         {
           "command": "ap.chatjpt.code.debug",
           "title": "纠错Debug",
