@@ -30,7 +30,8 @@ export default async function createProject() {
     const arenaTerminal = vscode.window.createTerminal({
         cwd: workspaceFolder,
         name: 'ArenaPro',
-        iconPath: vscode.Uri.parse('https://static.codemao.cn/pickduck/HkblwwDdC.png?hash=FjCNOjP--1CsvhtLZVOTP2kWcRX2')
+        iconPath: vscode.Uri.parse('https://static.codemao.cn/pickduck/HkblwwDdC.png?hash=FjCNOjP--1CsvhtLZVOTP2kWcRX2'),
+        shellArgs: ["-c", "echo '欢迎使用ArenaPro' && echo '如有问题，可以访问 https://www.yuque.com/box3lab/doc/vaxne61r5ayevhsw 获取更多支持'"]
     });
     // 显示终端
     arenaTerminal.show();
