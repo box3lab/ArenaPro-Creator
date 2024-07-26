@@ -79,10 +79,9 @@ vscode.window.onDidChangeTextEditorSelection(async (event) => {
     let range;
     let editor;
     const currentTime = Date.now();
-    // 如果这不是第一次选择变更或两次变更时间间隔大于300ms
     if (lastSelectionChangeTime !== null) {
         const timeSinceLastChange = currentTime - lastSelectionChangeTime;
-        if (timeSinceLastChange < 300) {
+        if (timeSinceLastChange > 50 && timeSinceLastChange < 500) {
             editor = event.textEditor;
             // 获取第一个选区的活动位置
             const selection = event.selections[0];

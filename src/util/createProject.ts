@@ -30,15 +30,16 @@ export default async function createProject() {
     const arenaTerminal = vscode.window.createTerminal({
         cwd: workspaceFolder,
         name: 'ArenaPro',
+        message:'欢迎使用ArenaPro！程序正在创建中，请耐心等待。如遇问题，请访问：https://www.yuque.com/box3lab/doc/vaxne61r5ayevhsw 获取帮助。',
         iconPath: vscode.Uri.parse('https://static.codemao.cn/pickduck/HkblwwDdC.png?hash=FjCNOjP--1CsvhtLZVOTP2kWcRX2')
     });
     // 显示终端
     arenaTerminal.show();
     // 延迟100毫秒后，在终端中发送初始化项目的命令
     setTimeout(() => {
-        arenaTerminal.sendText('npx clear-npx-cache', true);
-        arenaTerminal.sendText('npm i create-arena-project@latest -g', true);
-        arenaTerminal.sendText('npm init arena-project .', true);
+        arenaTerminal.sendText('npx --registry=https://mirrors.cloud.tencent.com/npm/ clear-npx-cache', true);
+        arenaTerminal.sendText('npm --registry=https://mirrors.cloud.tencent.com/npm/ i create-arena-project@latest -g', true);
+        arenaTerminal.sendText('npm --registry=https://mirrors.cloud.tencent.com/npm/ init arena-project .', true);
     }, 100);
 }
 

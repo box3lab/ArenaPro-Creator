@@ -14,7 +14,7 @@ import selectBox3Comment from './user/message/getCommentList';
 import selectBox3SysComment from './user/message/getSysMsgList';
 import chatjptLogView from './webView/chatjptLog';
 import sendCodeToAi from './util/aiCodeInteraction/menus';
-import {showGitBar} from './util/aiCodeInteraction/gitMenu';
+import { showGitBar } from './util/aiCodeInteraction/gitMenu';
 import { MyCodeActionProvider } from './util/aiCodeInteraction/quickFix';
 
 export {

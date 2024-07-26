@@ -112,8 +112,6 @@ export async function activate(context: vscode.ExtensionContext) {
     context.subscriptions.push(vscode.commands.registerCommand("ap.chatjpt.code.generateInspirationAndCreativity", () => box3Command.sendCodeToAi('衍生更多灵感和创意', 9)));
     context.subscriptions.push(vscode.commands.registerCommand("ap.chatjpt.code.splitKnowledge", () => box3Command.sendCodeToAi('拆分知识点并命题', 10)));
     context.subscriptions.push(vscode.commands.registerCommand("ap.chatjpt.git", () => box3Command.showGitBar()));
-
-
 }
 /**
  * 扩展停用函数。
