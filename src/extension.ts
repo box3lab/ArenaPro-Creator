@@ -7,7 +7,6 @@ import { OutputChannel } from "./util/vscode/output";
 import "./util/aiCodeInteraction/functionDecorator";
 import { showInformationMessage } from "./util/vscode/message";
 
-
 /**
  * 扩展激活函数。
  * 当扩展被激活时，VS Code 会调用此函数。激活上下文包含了扩展运行时的环境信息。
@@ -15,7 +14,7 @@ import { showInformationMessage } from "./util/vscode/message";
  */
 
 export async function activate(context: vscode.ExtensionContext) {
-
+ 
     vscode.commands.executeCommand('setContext', 'ap.activated', true);
 
     // 设置 VS Code 扩展上下文，以便后续操作可以使用此上下文。
@@ -78,9 +77,6 @@ export async function activate(context: vscode.ExtensionContext) {
     // 注册创建Arena项目命令。
     context.subscriptions.push(vscode.commands.registerCommand("ap.file.createProject", box3Command.createProject));
 
-
-
-
     // 注册手动触发更新神岛d.ts命令。
     context.subscriptions.push(vscode.commands.registerCommand("ap.file.checkDts", () => {
         box3Command.checkDts(true);
@@ -112,6 +108,9 @@ export async function activate(context: vscode.ExtensionContext) {
     context.subscriptions.push(vscode.commands.registerCommand("ap.chatjpt.code.generateInspirationAndCreativity", () => box3Command.sendCodeToAi('衍生更多灵感和创意', 9)));
     context.subscriptions.push(vscode.commands.registerCommand("ap.chatjpt.code.splitKnowledge", () => box3Command.sendCodeToAi('拆分知识点并命题', 10)));
     context.subscriptions.push(vscode.commands.registerCommand("ap.chatjpt.git", () => box3Command.showGitBar()));
+    context.subscriptions.push(vscode.commands.registerCommand("ap.chatjpt.code.fastFunction", () => box3Command.highlightFunction()));
+
+    
 }
 /**
  * 扩展停用函数。
@@ -133,6 +132,7 @@ vscode.workspace.onDidChangeConfiguration(event => {
         box3Command.login();
     }
 });
+
 
 
 

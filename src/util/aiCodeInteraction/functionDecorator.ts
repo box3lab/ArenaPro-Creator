@@ -1,25 +1,23 @@
 import * as vscode from 'vscode';
+import * as path from 'path';
 import { showBar } from './functionMenu';
 import { isActivated } from "../tempPath";
+import { vscodeExtensionContext } from "../request";
+let editor: vscode.TextEditor;
+let range: vscode.Range | undefined;
+let decorationsOptions: vscode.TextEditorDecorationType | null;
 
-/**
- * 高亮给定编辑器中的函数范围
- * @param editor 文本编辑器实例
- * @param range 函数的范围
- */
-function highlightFunctionRange(editor: vscode.TextEditor, range: vscode.Range) {
+
+
+export function highlightFunction() {
+    if (!editor || !range) { return; }
     editor.selection = new vscode.Selection(range.start, range.end);
     editor.revealRange(range);
     showBar(editor.document.getText(range));
+    vscode.commands.executeCommand('setContext', 'ap.chatjpt.code.fastFunction.activated', false);
 }
 
 
-/**
- * 异步获取当前光标位置所在函数的范围
- * @param document 文本文档实例
- * @param position 光标位置
- * @returns 函数的范围或undefined
- */
 async function getFunctionRange(document: vscode.TextDocument, position: vscode.Position): Promise<vscode.Range | undefined> {
     // 获取光标位置的单词范围
     const wordRange = document.getWordRangeAtPosition(position, /\w+/);
@@ -42,15 +40,15 @@ async function getFunctionRange(document: vscode.TextDocument, position: vscode.
 }
 
 /**
- * 在符号列表中查找指定名称的函数符号
+ * 在符号列表中查找指定名称的符号
  * @param symbols 符号列表
  * @param functionName 函数名称
- * @returns 符合条件的函数符号或undefined
+ * @returns 符合条件的符号或undefined
  */
 function findFunctionSymbol(symbols: vscode.DocumentSymbol[], functionName: string): vscode.DocumentSymbol | undefined {
     for (const symbol of symbols) {
-        // 如果符号名称匹配且类型为函数，则返回该符号
-        if (symbol.name === functionName && symbol.kind === vscode.SymbolKind.Function) {
+        // 如果符号名称匹配，则返回该符号
+        if (symbol.name === functionName) {
             return symbol;
         }
         // 如果符号有子符号，则递归查找
@@ -64,37 +62,91 @@ function findFunctionSymbol(symbols: vscode.DocumentSymbol[], functionName: stri
     return undefined;
 }
 
-// 存储上一次选择变更的时间
-let lastSelectionChangeTime: number | null = null;
 
-// 监听文本编辑器的选择变更事件
+setTimeout(() => {
+    const pluginDirectory = vscodeExtensionContext.extensionPath;
+    decorationsOptions = vscode.window.createTextEditorDecorationType({
+        isWholeLine: true,
+        gutterIconPath: path.join(pluginDirectory, 'image', 'jpt.svg'),
+        gutterIconSize: '13px',
+    });
+}, 1000);
+
+/**
+ * 在编辑器中弹出提示信息。
+ * 
+ * 此函数用于在Visual Studio Code编辑器中创建一种装饰，以提示用户可以执行某个特定命令。
+ * 它通过在指定行上添加一个图标和悬停信息来实现，这些信息提示用户可以使用'快速询问'功能。
+ * 如果必要的编辑器实例、范围或装饰选项未定义，则函数将直接返回，不执行任何操作。
+ */
+function popUpPrompt() {
+    // 检查编辑器和范围是否已定义，如果没有定义，则直接返回。
+    if (!editor || !range) { return; }
+    // 检查装饰选项是否已定义，如果没有定义，则直接返回。
+    if (!decorationsOptions) { return; }
+
+    // 创建一个Markdown字符串，用于显示提示信息，其中包括一个图标和一个链接到命令的说明。
+    const msg = new vscode.MarkdownString('$(arena-chatjpt-icon) [快速询问(Alt/Option+Z)](command:ap.chatjpt.code.fastFunction)');
+    // 设置Markdown字符串为受信任的，这样它可以包含HTML代码。
+    msg.isTrusted = true;
+    // 启用主题图标支持，使得Markdown字符串可以显示VS Code主题中的图标。
+    msg.supportThemeIcons = true;
+
+    // 定义装饰选项，它包括一个范围、悬停信息和装饰选项。
+    const decorationOptions = [
+        {
+            // 定义装饰的范围，即在指定行的整个长度上显示装饰。
+            range: new vscode.Range(range.start.line, 0, range.start.line, editor.document.lineAt(range.start.line).range.end.character),
+            // 设置悬停信息为之前创建的Markdown字符串，当用户将鼠标悬停在装饰上时，将显示这些信息。
+            hoverMessage: msg,
+            // 应用之前定义的装饰选项。
+            options: decorationsOptions
+        }
+    ];
+
+    // 在编辑器中应用装饰，使用之前定义的装饰选项和装饰选项数组。
+    editor.setDecorations(decorationsOptions, decorationOptions);
+    vscode.commands.executeCommand('setContext', 'ap.chatjpt.code.fastFunction.activated', true);
+}
+
+
+/**
+ * 监听文本编辑器的选择变化事件。
+ * 当用户在编辑器中通过鼠标改变选区时，此函数将尝试确定当前选区所在的函数范围，
+ * 并据此显示相应的提示信息或装饰编辑器区域。
+ * 
+ * @param event 文本编辑器的选择变化事件对象，包含有关选择变化的信息。
+ */
 vscode.window.onDidChangeTextEditorSelection(async (event) => {
+    // 检查扩展是否已激活，如果没有激活，则直接返回，不执行任何操作。
     if (!isActivated) {
         return;
     }
-    // 忽略鼠标引起的选区变更
+
+    // 如果选择变化不是由鼠标操作引起，则不执行任何操作。
     if (event.kind !== vscode.TextEditorSelectionChangeKind.Mouse) { return; }
-    // 忽略不是ts语言
+
+    // 如果当前编辑器中的文档语言不是 TypeScript，则不执行任何操作。
     if (event.textEditor.document.languageId !== 'typescript') { return; }
-    let range;
-    let editor;
-    const currentTime = Date.now();
-    if (lastSelectionChangeTime !== null) {
-        const timeSinceLastChange = currentTime - lastSelectionChangeTime;
-        if (timeSinceLastChange > 50 && timeSinceLastChange < 500) {
-            editor = event.textEditor;
-            // 获取第一个选区的活动位置
-            const selection = event.selections[0];
-            const document = editor.document;
-            const position = selection.active;
-            // 异步获取该位置所在函数的范围
-            range = await getFunctionRange(document, position);
-        }
-    }
-    // 如果有函数范围和编辑器实例，则高亮函数范围
+
+    // 更新编辑器引用，以便后续使用。
+    editor = event.textEditor;
+
+    // 获取第一个选区的位置信息。
+    const selection = event.selections[0];
+    const document = editor.document;
+    const position = selection.active;
+
+    // 根据当前选中的位置，尝试获取所选中函数的范围。
+    range = await getFunctionRange(document, position);
+
+    // 如果成功获取到函数范围，则显示提示信息。
     if (range && editor) {
-        highlightFunctionRange(editor, range);
+        popUpPrompt();
+    } else {
+        // 如果没有获取到函数范围且没有装饰选项，则不执行任何操作。
+        if (!decorationsOptions) { return; }
+        // 如果没有获取到函数范围，则清除任何现有的装饰。
+        event.textEditor.setDecorations(decorationsOptions, []);
     }
-    // 更新上一次选择变更的时间
-    lastSelectionChangeTime = currentTime;
 });

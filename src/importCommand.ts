@@ -15,6 +15,7 @@ import selectBox3SysComment from './user/message/getSysMsgList';
 import chatjptLogView from './webView/chatjptLog';
 import sendCodeToAi from './util/aiCodeInteraction/menus';
 import { showGitBar } from './util/aiCodeInteraction/gitMenu';
+import { highlightFunction } from './util/aiCodeInteraction/functionDecorator';
 import { MyCodeActionProvider } from './util/aiCodeInteraction/quickFix';
 
 export {
@@ -38,5 +39,6 @@ export {
     chatjptLogView,
     sendCodeToAi,
     MyCodeActionProvider,
-    showGitBar
+    showGitBar,
+    highlightFunction
 };

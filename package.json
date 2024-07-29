@@ -13,10 +13,11 @@
     "神奇代码岛",
     "Arena"
   ],
-  "version": "0.3.1",
+  "version": "0.3.2",
   "engines": {
     "vscode": "^1.90.0"
   },
+  "qna": false,
   "categories": [
     "Extension Packs",
     "Programming Languages",
@@ -272,6 +273,14 @@
         }
       ]
     },
+    "keybindings": [
+      {
+        "command": "ap.chatjpt.code.fastFunction", 
+        "key": "alt+z",
+        "mac": "option+z",
+        "when": "ap.activated && ap.chatjpt.code.fastFunction.activated"
+      }
+    ],
     "configuration": {
       "properties": {
         "userCenterTool.UserAgnet": {
@@ -297,6 +306,13 @@
         "default": {
           "fontPath": "image/arena.woff",
           "fontCharacter": "\\E903"
+        }
+      },
+      "arena-chatjpt-icon": {
+        "description": "arena-chatjpt-icon",
+        "default": {
+          "fontPath": "image/arena.woff",
+          "fontCharacter": "\\E902"
         }
       }
     },
