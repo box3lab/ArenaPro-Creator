@@ -3,7 +3,7 @@ import * as vscode from "vscode";
 import { showErrorMessage, showInformationMessage } from "../../util/vscode/message";
 import { auth } from "../../util/request";
 import { arenaErrorMsg } from "../../util/vscode/errorMsg";
-
+import { CommandId } from "../../command";
 /**
  * 扩展的QuickPickItem接口，包含评论相关的信息。
  * @extends vscode.QuickPickItem VS Code的快速选择项基础接口。
@@ -83,7 +83,7 @@ export default async function selectBox3Comment() {
     // 检查授权状态，如果没有授权则提示登录并返回
     if (!auth) {
         showErrorMessage(arenaErrorMsg.LOG_IN_TO_THE_SHINJIMA_ACCOUNT);
-        vscode.commands.executeCommand('ap.userCenterTool.accountsLogin');
+        vscode.commands.executeCommand(CommandId.userCenterTool_accountsLogin);
         return;
     }
     try {

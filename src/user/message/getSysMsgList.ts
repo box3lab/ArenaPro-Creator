@@ -3,7 +3,7 @@ import * as vscode from "vscode";
 import { showErrorMessage, showInformationMessage } from "../../util/vscode/message";
 import { auth } from "../../util/request";
 import { arenaErrorMsg } from "../../util/vscode/errorMsg";
-
+import { CommandId } from "../../command";
 
 /**
  * 扩展的QuickPickItem接口，包含contentId和contentType两个自定义属性。
@@ -59,7 +59,7 @@ export default async function selectBox3SysComment() {
     // 检查用户授权状态，未授权则提示登录。
     if (!auth) {
         showErrorMessage(arenaErrorMsg.LOG_IN_TO_THE_SHINJIMA_ACCOUNT);
-        vscode.commands.executeCommand('ap.userCenterTool.accountsLogin');
+        vscode.commands.executeCommand(CommandId.userCenterTool_accountsLogin);
         return;
     }
     try {

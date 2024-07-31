@@ -13,7 +13,7 @@
     "神奇代码岛",
     "Arena"
   ],
-  "version": "0.3.2",
+  "version": "0.3.3",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -27,7 +27,6 @@
     "workspaceContains:dao3.config.json"
   ],
   "main": "./dist/extension.js",
-  "l10n": "./l10n",
   "contributes": {
     "title": "神岛ArenaPro编辑器",
     "commands": [
@@ -37,7 +36,7 @@
         "category": "ArenaPro"
       },
       {
-        "command": "ap.file.upload",
+        "command": "ap.file.buildNUpload",
         "title": "构建项目->上传",
         "category": "ArenaPro",
         "when": "ap.activated"
@@ -55,7 +54,7 @@
         "when": "ap.activated"
       },
       {
-        "command": "ap.userCenterTool.showMap",
+        "command": "ap.map.showMap",
         "title": "打开创作端地图",
         "category": "ArenaPro",
         "icon": "$(breakpoints-view-icon)",
@@ -172,7 +171,7 @@
     "menus": {
       "editor/title/run": [
         {
-          "command": "ap.userCenterTool.showMap",
+          "command": "ap.map.showMap",
           "when": "resourceFilename == dao3.config.json && ap.activated",
           "group": "cosy2@1"
         },
@@ -276,8 +275,8 @@
     "keybindings": [
       {
         "command": "ap.chatjpt.code.fastFunction", 
-        "key": "alt+z",
-        "mac": "option+z",
+        "key": "alt+q",
+        "mac": "option+q",
         "when": "ap.activated && ap.chatjpt.code.fastFunction.activated"
       }
     ],

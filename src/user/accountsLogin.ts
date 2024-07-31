@@ -1,9 +1,11 @@
 import { Box3Get, setUserAuth, setUserData, auth } from "../util/request";
 import * as vscode from "vscode";
-import { userCenterTool, STATUS_BAR_COLOR, STATUS_SUCCESS_COLOR, userCenterToolItems } from "../user/userCenterTool";
+import { userCenterToolItems } from "../command";
 import { showErrorMessage, showInformationMessage } from "../util/vscode/message";
-import { ConfigurationItem,ConfigurationKey } from "../util/vscode/setInsConfig";
+import { ConfigurationItem, ConfigurationKey } from "../util/vscode/setInsConfig";
 import { UserDataRootObject } from "../types/config";
+import { CreateStatusBar } from "../init";
+import { CommandId } from "../command";
 /**
  * 请求选项配置，定义了获取内容列表的API请求参数。
  */
@@ -19,7 +21,7 @@ export async function login(isShowInput: boolean = true) {
     try {
         const accountToken = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.ACCOUNT_TOKEN);
         setUserAuth(accountToken as string);
-        if(!accountToken){
+        if (!accountToken) {
             return;
         }
         /**
@@ -64,15 +66,15 @@ export async function logout() {
 function updateUIWithResponse(response?: Record<string, any>): void {
     if (response) {
         // 如果response存在，则设置用户中心工具的颜色为成功状态的颜色，并更新标签为用户的昵称和用户ID。
-        userCenterTool.color = STATUS_SUCCESS_COLOR;
+        CreateStatusBar.userCenterToolObj.color = CreateStatusBar.STATUS_SUCCESS_COLOR;
         userCenterToolItems[0].label = `$(accounts-view-bar-icon) 账号：${response.data.nickname}(${response.data.userId})`;
         // userCenterToolItems[0].description = ``;
         userCenterToolItems[0].command = ``;
     } else {
         // 如果response不存在，则设置用户中心工具的颜色为默认状态的颜色，并更新标签为授权提示信息。
-        userCenterTool.color = STATUS_BAR_COLOR;
+        CreateStatusBar.userCenterToolObj.color = CreateStatusBar.STATUS_BAR_COLOR;
         userCenterToolItems[0].label = `$(accounts-view-bar-icon) 登录神岛账号`;
         // userCenterToolItems[0].description = ``;
-        userCenterToolItems[0].command = `ap.userCenterTool.accountsLogin`;
+        userCenterToolItems[0].command = CommandId.userCenterTool_accountsLogin;
     }
 }

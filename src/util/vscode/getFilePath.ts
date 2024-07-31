@@ -2,7 +2,8 @@
 import { tempPath, setTempPath, isActivated, setActivated } from "../tempPath";
 import path from 'path';
 import * as vscode from "vscode";
-import { buildTool, userCenterTool } from "../../user/userCenterTool";
+import { CreateStatusBar } from "../../init";
+import { CommandId } from "../../command";
 import { read, ReadMode } from "../fs";
 import { BASE_CFG_JSON } from "../packageJson";
 /**
@@ -61,19 +62,19 @@ export async function setFilePath(editor: vscode.TextEditor) {
                 try {
                     await read(path.join(folder.uri.fsPath, BASE_CFG_JSON), { mode: ReadMode.READ });
                 } catch (error) {
-                    buildTool.hide();
-                    userCenterTool.hide();
+                    CreateStatusBar.buildToolObj.hide();
+                    CreateStatusBar.userCenterToolObj.hide();
                     setActivated(false);
-                    vscode.commands.executeCommand('setContext', 'ap.activated', false);
-                    vscode.commands.executeCommand('setContext', 'ap.chatjpt.view.activated', false);
+                    vscode.commands.executeCommand('setContext', CommandId.ap_activated, false);
+                    vscode.commands.executeCommand('setContext', CommandId.chatjpt_activated, false);
                     return;
                 }
-                vscode.commands.executeCommand('setContext', 'ap.activated', true);
-                vscode.commands.executeCommand('setContext', 'ap.chatjpt.view.activated', true);
+                vscode.commands.executeCommand('setContext', CommandId.ap_activated, true);
+                vscode.commands.executeCommand('setContext', CommandId.chatjpt_activated, true);
                 // 更新构建工具提示文本，包括Arena-Ts构建图标和当前工作区文件夹的名称。
-                buildTool.text = '$(arena-build-icon) 构建Arena-Ts（' + folder.name + '）';
-                buildTool.show();
-                userCenterTool.show();
+                CreateStatusBar.buildToolObj.text = '$(arena-build-icon) 构建Arena-Ts（' + folder.name + '）';
+                CreateStatusBar.buildToolObj.show();
+                CreateStatusBar.userCenterToolObj.show();
                 setActivated(true);
                 // 找到对应的工作区文件夹后，中断循环。
                 break;
