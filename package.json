@@ -15,7 +15,7 @@
   ],
   "version": "0.3.3",
   "engines": {
-    "vscode": "^1.90.0"
+    "vscode": "^1.91.0"
   },
   "qna": false,
   "categories": [
@@ -274,7 +274,7 @@
     },
     "keybindings": [
       {
-        "command": "ap.chatjpt.code.fastFunction", 
+        "command": "ap.chatjpt.code.fastFunction",
         "key": "alt+q",
         "mac": "option+q",
         "when": "ap.activated && ap.chatjpt.code.fastFunction.activated"
@@ -339,7 +339,7 @@
   "devDependencies": {
     "@types/mocha": "^10.0.7",
     "@types/node": "20.x",
-    "@types/vscode": "^1.90.0",
+    "@types/vscode": "^1.91.0",
     "@typescript-eslint/eslint-plugin": "^7.14.1",
     "@typescript-eslint/parser": "^7.11.0",
     "@vscode/test-cli": "^0.0.9",
@@ -354,7 +354,6 @@
     "webpack-cli": "^5.1.4"
   },
   "dependencies": {
-    "@types/vscode": "^1.1.37",
     "axios": "^1.7.2",
     "form-data": "^4.0.0",
     "jsonc-parser": "^3.3.1",
