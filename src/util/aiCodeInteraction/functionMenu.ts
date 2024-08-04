@@ -61,6 +61,7 @@ export const showBar = async (text: string) => {
 
         // 如果用户做出了选择。
         if (selectedOption) {
+            
             // 如果webview视图存在，则显示视图并发送用户选择的消息。
             if (chatjptConfig && chatjptConfig.view) {
                 const data = userDataToChat();

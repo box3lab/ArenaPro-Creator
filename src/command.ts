@@ -148,7 +148,6 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
     //注册Chat吉PT Web视图。
     context.subscriptions.push(vscode.window.registerWebviewViewProvider(ChatjptViewModel.viewType, chatjptConfig, { "webviewOptions": { "retainContextWhenHidden": true } }));
 
-
     // 将代码动作提供者注册到VS Code的代码动作系统中。
     // 这里指定提供者适用于文件系统（scheme: 'file'）中的TypeScript语言（language: 'typescript'）。
     context.subscriptions.push(vscode.languages.registerCodeActionsProvider({ scheme: 'file', language: 'typescript' }, new ChatjptCodeActionProvider));

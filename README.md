@@ -10,7 +10,7 @@
 
 ### 支持的 IDE 及操作系统 
 
-- Node.js 20.0.0 or later
+- Node.js V20.x
 - Windows 10/11 / macOS / Linux
 - Visual Studio Code 1.90.0 or later
 

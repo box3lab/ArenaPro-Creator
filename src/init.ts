@@ -2,8 +2,10 @@ import * as vscode from "vscode";
 import * as functionDecorator from './util/aiCodeInteraction/functionDecorator';
 import * as command from "./command";
 import { setLogin } from "./util/request";
+import checkDts from "./util/checkDts";
 //初始化模块。
 export function init(context: vscode.ExtensionContext) {
+    checkDts(false);
     functionDecorator.init(context);
     CreateStatusBar.init(context);
     setLogin();

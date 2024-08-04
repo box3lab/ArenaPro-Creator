@@ -22,13 +22,3 @@ export async function activate(context: vscode.ExtensionContext) {
  * 当扩展被停用时，VS Code 会调用此函数。此函数通常用于清理资源。
  */
 export function deactivate() { }
-
-
-
-
-
-
-
-
-
-
