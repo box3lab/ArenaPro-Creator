@@ -15,7 +15,7 @@
   ],
   "version": "0.3.3",
   "engines": {
-    "vscode": "^1.91.0"
+    "vscode": "^1.90.0"
   },
   "qna": false,
   "categories": [
