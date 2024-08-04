@@ -30,6 +30,14 @@ export const Items: ExtendedQuickPickItem[] = [
     {
         label: "注释生成",
         type: 6
+    }, 
+    {
+        label: "衍生更多灵感和创意",
+        type: 9
+    }, 
+    {
+        label: "拆分知识点并命题",
+        type: 10
     }
 ];
 
@@ -53,6 +61,7 @@ export const showBar = async (text: string) => {
 
         // 如果用户做出了选择。
         if (selectedOption) {
+            
             // 如果webview视图存在，则显示视图并发送用户选择的消息。
             if (chatjptConfig && chatjptConfig.view) {
                 const data = userDataToChat();

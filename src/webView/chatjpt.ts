@@ -1,13 +1,13 @@
 
 import * as vscode from 'vscode';
-import { vscodeExtensionContext } from '../util/request';
 import { userData } from '../util/request';
 import { showErrorMessage, showInformationMessage } from "../util/vscode/message";
 import { arenaErrorMsg } from "../util/vscode/errorMsg";
 import { ConfigurationItem, ConfigurationKey } from "../util/vscode/setInsConfig";
 import path from 'path';
 import { insertTextAtSelection } from "../util/aiCodeInteraction/menus";
-
+import { CommandId } from '../command';
+import { $context } from '../extension';
 export let chatjptConfig: ChatjptViewModel | null;
 export function setChatjptConfig(context: ChatjptViewModel) {
     chatjptConfig = context;
@@ -35,7 +35,7 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
 
     resolveWebviewView(webviewView: vscode.WebviewView) {
         this.view = webviewView;
-        vscode.commands.executeCommand('setContext', 'ap.chatjpt.view.activated', true);
+        vscode.commands.executeCommand('setContext', CommandId.chatjpt_activated, true);
         webviewView.webview.options = {
             enableScripts: true
         };
@@ -117,8 +117,7 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
     }
 
     private _getHtmlForWebview(webview: vscode.Webview) {
-        const pluginDirectory = vscodeExtensionContext.extensionPath;
-        const stylePathOnDisk = path.join(pluginDirectory, 'chatjpt_webui', 'assets');
+        const stylePathOnDisk = path.join($context.extensionPath, 'chatjpt_webui', 'assets');
 
         return `
 <!DOCTYPE html>

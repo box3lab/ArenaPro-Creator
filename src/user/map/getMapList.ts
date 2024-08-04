@@ -4,6 +4,7 @@ import { showErrorMessage, showInformationMessage } from "../../util/vscode/mess
 import { auth } from "../../util/request";
 import { updatePackageJson } from '../../util/packageJson';
 import { arenaErrorMsg } from "../../util/vscode/errorMsg";
+import { CommandId } from "../../command";
 /**
  * 物品接口，扩展了共享的物品属性，添加了描述和ID。
  */
@@ -70,7 +71,7 @@ async function getBox3MapList(): Promise<ExtendedQuickPickItem[]> {
 export default async function selectBox3Map() {
     if (!auth) {
         showErrorMessage(arenaErrorMsg.LOG_IN_TO_THE_SHINJIMA_ACCOUNT);
-        vscode.commands.executeCommand('ap.userCenterTool.accountsLogin');
+        vscode.commands.executeCommand(CommandId.userCenterTool_accountsLogin);
 
         return;
     }

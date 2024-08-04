@@ -5,11 +5,8 @@ import { login } from "../user/accountsLogin";
 import { setInsConfig, ConfigurationItem, ConfigurationKey } from "../util/vscode/setInsConfig";
 import { UserDataRootObject } from "../types/config";
 // 定义一个URL字符串，用于指定API的地址。这个地址是用于扩展与后端服务通信的。
-let stagingUrl: string = 'https://staging-code-api-pc.dao3.fun/';
 let prodUrl: string = 'https://code-api-pc.dao3.fun/';
 
-// 导出一个变量，用于存储VS Code扩展的上下文。这在扩展的生命周期中可能被设置和访问。
-export let vscodeExtensionContext: vscode.ExtensionContext;
 
 // 导出一个用户账号信息对象，方便直接访问用户账号信息。
 export let userData: UserDataRootObject | null;
@@ -17,14 +14,8 @@ export let userData: UserDataRootObject | null;
 // 导出一个授权令牌变量，这个令牌用于授权访问受保护的资源。
 export let auth: string = "";
 
-/**
- * 设置VS Code扩展的上下文。
- * 这个函数被设计为在扩展激活时被调用，以便存储当前的扩展上下文。
- * 
- * @param context VS Code扩展上下文对象，包含了扩展的相关信息和API。
- */
-export async function setVSCodeExtensionContext(context: vscode.ExtensionContext) {
-    vscodeExtensionContext = context;
+
+export async function setLogin() {
     auth = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.ACCOUNT_TOKEN) ?? '';
     if (!await login(false)) {
         auth = '';
@@ -94,7 +85,7 @@ export async function Box3Post(prop: {
     headers?: Record<string, any>
 }): Promise<Record<string, any>> {
     prop.headers = setHeader(prop.headers ?? {});
-    return (await axios.post(prodUrl + prop.url, prop.data, { headers: prop.headers,maxContentLength: Infinity })).data;
+    return (await axios.post(prodUrl + prop.url, prop.data, { headers: prop.headers, maxContentLength: Infinity })).data;
 };
 /**
  * 使用axios库发送一个GET请求。
@@ -108,7 +99,7 @@ export async function Box3Get(prop: {
     headers?: Record<string, any>
 }): Promise<Record<string, any>> {
     prop.headers = setHeader(prop.headers ?? {});
-    return (await axios.get(prodUrl + prop.url, { headers: prop.headers,maxContentLength: Infinity })).data;
+    return (await axios.get(prodUrl + prop.url, { headers: prop.headers, maxContentLength: Infinity })).data;
 };
 
 /**
