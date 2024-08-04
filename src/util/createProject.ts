@@ -3,6 +3,7 @@ import { showInformationMessage, createrProjectInfoMsg } from "../util/vscode/me
 import getFilePath from "../util/vscode/getFilePath";
 import * as vscode from "vscode";
 import { arenaErrorMsg } from "./vscode/errorMsg";
+import { ConfigurationItem, ConfigurationKey } from "./vscode/setInsConfig";
 
 /**
  * 异步创建一个新的项目。
@@ -37,6 +38,13 @@ export default async function createProject() {
     arenaTerminal.show();
     // 延迟100毫秒后，在终端中发送初始化项目的命令
     setTimeout(() => {
+
+        // 如果用户配置了安装脚本，则使用用户配置的安装脚本
+        const script = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.INSTALL_SCRIPT);
+        if (script) {
+            arenaTerminal.sendText(script as string, true);
+            return;
+        }
         arenaTerminal.sendText('npx --registry=https://mirrors.cloud.tencent.com/npm/ clear-npx-cache', true);
         arenaTerminal.sendText('npm --registry=https://mirrors.cloud.tencent.com/npm/ i create-arena-project@latest -g', true);
         arenaTerminal.sendText('npm --registry=https://mirrors.cloud.tencent.com/npm/ init arena-project .', true);
