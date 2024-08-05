@@ -1,0 +1,97 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "PackageConfig",
+    "type": "object",
+    "properties": {
+        "ArenaPro": {
+            "properties": {
+                "file": {
+                    "type": "object",
+                    "properties": {
+                        "typescript": {
+                            "type": "object",
+                            "properties": {
+                                "server": {
+                                    "type": "object",
+                                    "properties": {
+                                        "base": {
+                                            "type": "string"
+                                        },
+                                        "entry": {
+                                            "type": "string"
+                                        },
+                                        "development": {
+                                            "type": "boolean",
+                                            "default": false
+                                        }
+                                    },
+                                    "required": [
+                                        "base"
+                                    ]
+                                },
+                                "client": {
+                                    "type": "object",
+                                    "properties": {
+                                        "base": {
+                                            "type": "string"
+                                        },
+                                        "entry": {
+                                            "type": "string"
+                                        },
+                                        "development": {
+                                            "type": "boolean",
+                                            "default": false
+                                        }
+                                    },
+                                    "required": [
+                                        "base"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "server",
+                                "client"
+                            ],
+                            "additionalProperties": false
+                        },
+                        "experimental": {
+                            "type": "object",
+                            "properties": {
+                                "allowNodeModules": {
+                                    "type": "boolean",
+                                    "default": false
+                                }
+                            }
+                        }
+                    },
+                    "required": [
+                        "typescript"
+                    ],
+                    "additionalProperties": true
+                },
+                "map": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": "string"
+                        },
+                        "editHash": {
+                            "type": "string"
+                        },
+                        "playHash": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "editHash"
+                    ]
+                }
+            },
+            "required": [
+                "file"
+            ]
+        }
+    },
+    "additionalProperties": true
+}

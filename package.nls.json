@@ -1,3 +1,16 @@
 {
-    "ftl-preview-enhanced.openPreviewToTheSide.title": "frameWork Preview Enhanced: Open Preview to the Side"
+    "ap.language.walkthroughs.title": "Settings ArenaPro",
+    "ap.language.walkthroughs.description": "BOX3 is a 3D multiplayer online youth programming creation platform, interesting creation and exploration will start from here;",
+    "ap.language.walkthroughs.login.title": "Login",
+    "ap.language.walkthroughs.login.description": "Enjoy more convenience after login, such as: map running, code synchronization...\n[Open the ArenaPro manager](command:ap.userCenterTool.showBar)",
+    "ap.language.menus.buildNUpload": "Build->Upload",
+    "ap.language.menus.createProject": "Create new Arena Project",
+    "ap.language.menus.mapTool": "Project link Map Configuration",
+    "ap.language.menus.checkDts": "Detect Synchronize BOX3 d.ts Files",
+    "ap.language.menus.accountsLogin": "Login BOX3 Account",
+    "ap.language.menus.setRootDirectoryPath": "Set RootDirectory Path of the Project",
+    "ap.language.menus.addChat": "New Chat",
+    "ap.language.menus.history": "Chat History",
+    "ap.language.properties.accountToken.description": "Set up a BOX3 accountToken\nNote: It must be the same as the source of the browser user agent\nHow to obtain: https://code-api-pc.dao3.fun/auth/user",
+    "ap.language.properties.userAgnet.description": "Set up the browser User-Agent\nNote: The token source must be the same as that of the browser BOX3 account\nHow to obtain: https://passer-by.com/browser/"
 }

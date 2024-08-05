@@ -1,0 +1,31 @@
+export enum arenaErrorMsg {
+
+    OPEN_WORKSPACE = '[10001]请先打开一个工作区',
+
+    PROFILE_AND_MAP_INFORMATION = '[10002]请先配置dao3.config.json',
+
+    CONFIGURE_TYPESCRIPT_INFORMATION = '[10003]请先配置typescript信息',
+
+    CONFIGURE_PACKAGE_JSON = '[10004]请先配置package.json',
+
+    DESCRIPTION_FAILED_TO_PACKAGE_WEBPACK = '[10005]Webpack打包失败',
+
+    LOG_IN_TO_THE_SHINJIMA_ACCOUNT = '[10006]请先登录神岛账号',
+
+    FAILED_TO_OBTAIN_THE_LIST = '[10007]获取失败，列表为空',
+
+    LOG_IN_AND_CONFIGURE_MAP_EDITHASH_CORRECTLY = '[10008]请登录并正确配置地图editHash',
+
+    CONFIGURE_MAP_ID = '[10009]请正确配置地图id',
+
+    INITIALIZATION_FAILED_TRY_TO_REOPEN_THE_PLUG_IN = '[10010]初始化失败，请尝试重新打开插件',
+   
+    FAILED_TO_PULL_THE_CLOUD_SERVER_GOD_ISLAND_DTS_UNABLE_TO_DETECT_UPDATES = '[10011]拉取云端服务器神岛d.ts失败，无法检测更新',
+
+    SHENJIMA_SERVERCLIENT_DTS_DOES_NOT_EXIST_AND_CANNOT_DETECT_UPDATES = '[10012]神岛服务端/客户端d.ts不存在，无法检测更新',
+
+    THERE_IS_CURRENTLY_NO_ACTIVE_EDITOR = '[10013]当前没有活跃的编辑器',
+
+    THE_CURRENT_PROJECT_DOES_NOT_HAVE_GIT_AND_THE_DIFF_LOG_CANNOT_BE_OBTAINED = '[10014]当前项目暂无Git，无法获取相关信息',
+
+}  

@@ -1,71 +1,74 @@
-# chatjpt README
+# 神岛Arena编辑器 —— 重塑开发，共创未来
 
-This is the README for your extension "chatjpt". After writing up a brief description, we recommend including the following sections.
+## 引言
 
-## Features
+告别繁琐，拥抱高效！神岛ArenaPro插件，专为游戏开发者设计，旨在通过无缝集成VSCode与神岛Arena编辑器，为游戏开发带来前所未有的便捷与效率。本插件不仅解决了Arena编辑器功能单一、开发体验不佳的问题，还引入了TypeScript支持与精通神岛API的Chat吉PT，为游戏开发提供更丰富的功能和体验。
 
-Describe specific features of your extension including screenshots of your extension in action. Image paths are relative to this README file.
+## 插件使用指南
 
-For example if there is an image subfolder under your extension project workspace:
+详细的使用介绍、安装步骤及最佳实践，请访问：[ArenaPro插件使用指南](https://www.yuque.com/box3lab/doc/tywuh6mt1dqd6m5m)
 
-\!\[feature X\]\(images/feature-x.png\)
+### 支持的 IDE 及操作系统 
 
-> Tip: Many popular extensions utilize animations. This is an excellent way to show off your extension! We recommend short, focused animations that are easy to follow.
+- Node.js V20.x
+- Windows 10/11 / macOS / Linux
+- Visual Studio Code 1.90.0 or later
 
-## Requirements
 
-If you have any requirements or dependencies, add a section describing those and how to install and configure them.
+## 核心功能亮点
 
-## Extension Settings
+### 🌟 无缝对接，开启新纪元
 
-Include if your extension adds any VS Code settings through the `contributes.configuration` extension point.
+- **直接对接神岛Arena**：作为VSCode的强力插件，彻底摆脱神岛Arena编辑器的束缚，让你的开发环境焕然一新。
+- **焕然一新的体验**：无缝整合，让开发者在熟悉的VSCode环境中，享受VSCode编辑器的强大功能。
 
-For example:
+### 🚀 一键同步，效率倍增
 
-This extension contributes the following settings:
+- **零延迟更新**：告别手动同步的繁琐，一键同步功能确保代码更新即时反映，团队协作更加流畅。
+- **开发效率直线上升**：减少因版本不同步导致的沟通成本，开发效率显著提升。
 
-* `myExtension.enable`: Enable/disable this extension.
-* `myExtension.thing`: Set to `blah` to do something.
+### 🪟 多工作区支持，效率翻倍
 
-## Known Issues
+- **同时管理多个项目**：支持VSCode多工作区功能，让你能够轻松同时管理多个地图项目。
+- **快速切换与编辑**：快速切换、编辑、保存，效率翻倍，助力你构建丰富多彩的游戏世界。
 
-Calling out known issues can help limit users opening duplicate issues against your extension.
+### 💪 TypeScript强化，游戏开发新力量
 
-## Release Notes
+- **拥抱TypeScript**：引入TypeScript支持，让游戏开发更加强大、稳健。
+- **专业特性结合**：结合TypeScript特性，你的游戏将拥有前所未有的品质和稳定性。
 
-Users appreciate release notes as you update your extension.
+### 🚀 一键构建，即时运行
 
-### 1.0.0
+- **简化构建流程**：无需复杂操作，一键构建TypeScript项目并转换为JavaScript代码。
+- **自动上传与运行**：构建完成后自动上传至神岛Arena，即刻运行游戏，创意迅速转化为现实。
 
-Initial release of ...
+### 👀 实时预览，创意无限
 
-### 1.0.1
+- **直接运行编辑器**：在VSCode中直接运行神岛Arena编辑器，实时查看和编辑游戏效果。
+- **即时反馈**：每一次修改都能即时反映在预览中，激发无限创意，加速迭代过程。
 
-Fixed issue #.
+### 🔧 VSCode强大功能，触手可及
 
-### 1.1.0
+- **智能提示与补全**：利用VSCode的智能提示、代码补全、代码联想等功能，提升编码效率。
+- **多文件编辑与自定义布局**：支持多文件同时编辑与自定义工作区布局，满足个性化开发需求。
 
-Added features X, Y, and Z.
+### 📜 Git协同管理，版本控制无忧
 
----
+- **轻松追踪修改**：支持Git协同管理和版本控制，轻松追踪团队成员的修改记录。
+- **避免冲突与误改**：有效减少代码冲突与误改，保护创意成果，确保团队协作顺畅。
 
-## Following extension guidelines
+### 🤖 AI助手加持，编程更轻松
 
-Ensure that you've read through the extensions guidelines and follow the best practices for creating your extension.
+- **编程支持增强**：借助Chat吉PT等AI助手，为开发者提供强大的编程支持，让开发工作更加轻松高效。
 
-* [Extension Guidelines](https://code.visualstudio.com/api/references/extension-guidelines)
 
-## Working with Markdown
+## 结语
 
-You can author your README using Visual Studio Code. Here are some useful editor keyboard shortcuts:
+神岛ArenaPro插件，是每一位追求高效、便捷游戏开发体验的开发者不可多得的利器。它以其强大的功能、无缝的集成和流畅的使用体验，为你开启游戏开发的新篇章。立即体验，让创意与效率同行！
+你的游戏开发，从神岛ArenaPro开始！
 
-* Split the editor (`Cmd+\` on macOS or `Ctrl+\` on Windows and Linux).
-* Toggle preview (`Shift+Cmd+V` on macOS or `Shift+Ctrl+V` on Windows and Linux).
-* Press `Ctrl+Space` (Windows, Linux, macOS) to see a list of Markdown snippets.
+## 鸣谢
 
-## For more information
+[神奇代码岛](https://dao3.fun)
 
-* [Visual Studio Code's Markdown Support](http://code.visualstudio.com/docs/languages/markdown)
-* [Markdown Syntax Reference](https://help.github.com/articles/markdown-basics/)
-
-**Enjoy!**
+[神岛实验室](https://box3lab.com)

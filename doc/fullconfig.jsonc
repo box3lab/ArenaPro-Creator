@@ -1,0 +1,31 @@
+{
+    "ArenaPro": {
+        "file": {
+            "typescript": {
+                "temp": "./temp",
+                "server": {
+                    "base": "./server",
+                    "entry": "App.ts",
+                    "development": false
+                },
+                "client": {
+                    "base": "./client",
+                    "entry": "App.tsx",
+                    "development": false
+                },
+                "types": [
+                    "./server/GameAPI.d.ts",
+                    "./client/ClientAPI.d.ts"
+                ]
+            },
+            "experimental": {
+                "allowNodeModules": false
+            }
+        },
+        "map": {
+            "id": "",
+            "editHash": "",
+            "playHash": ""
+        }
+    }
+}

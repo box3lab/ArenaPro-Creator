@@ -1,0 +1,32 @@
+import * as vscode from "vscode";
+import { login } from "./user/accountsLogin";
+import { setFilePath } from './util/vscode/getFilePath';
+import { onChatjptFunctionDecorator } from './util/aiCodeInteraction/functionDecorator';
+
+export function onAllEvents(context: vscode.ExtensionContext): void {
+
+    //监听设置文件配置变化
+    context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(event => {
+        // 检查是否影响了用户中心工具的账户令牌配置
+        if (event.affectsConfiguration('userCenterTool.AccountToken')) {
+            login();
+        }
+    }));
+
+    // 监听当前活动的文本编辑器变化
+    context.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(event => {
+        // 当有编辑器被更变时，更新文件路径
+        if (event) {
+            setFilePath(event);
+        }
+    }));
+
+
+
+    //监听文本编辑器的选择变化。
+    context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(event => {
+        //Chatjpt函数装饰器检测
+        onChatjptFunctionDecorator(event);
+    }));
+
+}

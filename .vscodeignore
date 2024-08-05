@@ -2,9 +2,13 @@
 .vscode-test/**
 out/**
 node_modules/**
+node_modules
 src/**
+temp/**
+test/**
 .gitignore
 .yarnrc
+.cache
 webpack.config.js
 vsc-extension-quickstart.md
 **/tsconfig.json
