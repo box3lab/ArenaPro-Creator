@@ -16,6 +16,7 @@ import { highlightFunction } from './util/aiCodeInteraction/functionDecorator';
 import { ChatjptCodeActionProvider } from "./util/aiCodeInteraction/quickFix";
 import { setChatjptConfig, ChatjptViewModel } from './webView/chatjpt';
 import { OutputChannel } from "./util/vscode/output";
+import { queryAPI } from "./user/queryAPI";
 /**
  * 命令标识符枚举，用于定义和识别不同的操作命令。
  * 每个命令标识符代表一个特定的操作或功能，通过这些标识符可以触发相应的操作。
@@ -81,6 +82,8 @@ export enum CommandId {
     chatjpt_splitKnowledge = "ap.chatjpt.code.splitKnowledge",
     // 快速选择代码
     chatjpt_fastFunction = "ap.chatjpt.code.fastFunction",
+    // 快速查询指定API
+    chatjpt_queryAPI = "ap.userCenterTool.queryAPI",
     // 注释生成
     chatjpt_git = "ap.chatjpt.git",
 
@@ -100,6 +103,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
     context.subscriptions.push(vscode.commands.registerCommand(CommandId.userCenterTool_sysComment, selectBox3SysComment));
     context.subscriptions.push(vscode.commands.registerCommand(CommandId.userCenterTool_showBar, userCenterToolShowBar));
     context.subscriptions.push(vscode.commands.registerCommand(CommandId.userCenterTool_accountsLogin, login));
+    context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_queryAPI, () => queryAPI()));
 
     // 注册帮助命令，打开在线文档。
     context.subscriptions.push(vscode.commands.registerCommand(CommandId.userCenterTool_help, () => {

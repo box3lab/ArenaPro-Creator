@@ -34,6 +34,11 @@
         "command": "ap.userCenterTool.accountsLogin",
         "title": "登陆神岛账号",
         "category": "ArenaPro"
+      },    
+        {
+        "command": "ap.userCenterTool.queryAPI",
+        "title": "查询选中神岛API",
+        "when": "ap.activated"
       },
       {
         "command": "ap.file.buildNUpload",
@@ -200,6 +205,11 @@
           "submenu": "chatjpt-menus",
           "title": "Chat吉PT",
           "when": "editorLangId == typescript && ap.activated"
+        },
+        {
+          "when": "editorLangId == typescript && ap.activated",
+          "command": "ap.userCenterTool.queryAPI",
+          "group": "cosy2@1"
         }
       ],
       "chatjpt-menus": [
@@ -278,6 +288,12 @@
         "key": "alt+q",
         "mac": "option+q",
         "when": "ap.activated && ap.chatjpt.code.fastFunction.activated"
+      },
+      {
+        "command": "ap.userCenterTool.queryAPI",
+        "key": "alt+z",
+        "mac": "option+z",
+        "when": "ap.activated"
       }
     ],
     "configuration": {
@@ -292,8 +308,8 @@
         },
         "userCenterTool.InstallScript": {
           "type": "string",
-          "editPresentation":"multilineText",
-          "default":"npx --registry=https://mirrors.cloud.tencent.com/npm/ clear-npx-cache\nnpm --registry=https://mirrors.cloud.tencent.com/npm/ i create-arena-project@latest -g\nnpm --registry=https://mirrors.cloud.tencent.com/npm/ init arena-project .",
+          "editPresentation": "multilineText",
+          "default": "npx --registry=https://mirrors.cloud.tencent.com/npm/ clear-npx-cache\nnpm --registry=https://mirrors.cloud.tencent.com/npm/ i create-arena-project@latest -g\nnpm --registry=https://mirrors.cloud.tencent.com/npm/ init arena-project .",
           "markdownDescription": "新建Arena-Ts项目时执行的脚本【一般无需修改】"
         }
       }
