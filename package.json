@@ -13,7 +13,7 @@
     "神奇代码岛",
     "Arena"
   ],
-  "version": "0.3.3",
+  "version": "0.3.4",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -289,6 +289,10 @@
         "userCenterTool.AccountToken": {
           "type": "string",
           "description": "设置神岛账号Token\n注：需和浏览器用户代理来源一致\n获取方式：https://code-api-pc.dao3.fun/auth/user"
+        },
+        "userCenterTool.installScript": {
+          "type": "string",
+          "description": "新建项目时执行的脚本"
         }
       }
     },
