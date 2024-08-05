@@ -284,15 +284,17 @@
       "properties": {
         "userCenterTool.UserAgnet": {
           "type": "string",
-          "description": "设置浏览器用户代理\n注：需和神岛账号Token来源一致\n获取方式：https://passer-by.com/browser/"
+          "markdownDescription": "设置浏览器用户代理，获取方式：https://passer-by.com/browser/"
         },
         "userCenterTool.AccountToken": {
           "type": "string",
-          "description": "设置神岛账号Token\n注：需和浏览器用户代理来源一致\n获取方式：https://code-api-pc.dao3.fun/auth/user"
+          "markdownDescription": "设置神岛账号Token，获取方式：https://code-api-pc.dao3.fun/auth/user"
         },
-        "userCenterTool.installScript": {
+        "userCenterTool.InstallScript": {
           "type": "string",
-          "description": "新建项目时执行的脚本"
+          "editPresentation":"multilineText",
+          "default":"npx --registry=https://mirrors.cloud.tencent.com/npm/ clear-npx-cache\nnpm --registry=https://mirrors.cloud.tencent.com/npm/ i create-arena-project@latest -g\nnpm --registry=https://mirrors.cloud.tencent.com/npm/ init arena-project .",
+          "markdownDescription": "新建Arena-Ts项目时执行的脚本【一般无需修改】"
         }
       }
     },
