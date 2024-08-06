@@ -6,7 +6,7 @@
   "description": "BOX3 <-> VSCode: Reshape development, Create future together",
   "keywords": [
     "box3",
-    "dao3",
+    "dao3", 
     "神岛实验室",
     "Chat吉PT",
     "TypeScript",
@@ -284,15 +284,9 @@
     },
     "keybindings": [
       {
-        "command": "ap.chatjpt.code.fastFunction",
+        "command": "ap.userCenterTool.queryAPI",
         "key": "alt+q",
         "mac": "option+q",
-        "when": "ap.activated && ap.chatjpt.code.fastFunction.activated"
-      },
-      {
-        "command": "ap.userCenterTool.queryAPI",
-        "key": "alt+z",
-        "mac": "option+z",
         "when": "ap.activated"
       }
     ],

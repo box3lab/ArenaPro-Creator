@@ -12,7 +12,7 @@ import selectBox3SysComment from './user/message/getSysMsgList';
 import chatjptLogView from './webView/chatjptLog';
 import sendCodeToAi from './util/aiCodeInteraction/menus';
 import { showGitBar } from './util/aiCodeInteraction/gitMenu';
-import { highlightFunction } from './util/aiCodeInteraction/functionDecorator';
+import { ChatjptFunctionProvider, highlightCodeLinesFunction } from './util/aiCodeInteraction/functionDecorator';
 import { ChatjptCodeActionProvider } from "./util/aiCodeInteraction/quickFix";
 import { setChatjptConfig, ChatjptViewModel } from './webView/chatjpt';
 import { OutputChannel } from "./util/vscode/output";
@@ -103,7 +103,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
     context.subscriptions.push(vscode.commands.registerCommand(CommandId.userCenterTool_sysComment, selectBox3SysComment));
     context.subscriptions.push(vscode.commands.registerCommand(CommandId.userCenterTool_showBar, userCenterToolShowBar));
     context.subscriptions.push(vscode.commands.registerCommand(CommandId.userCenterTool_accountsLogin, login));
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_queryAPI, () => queryAPI()));
+    context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_queryAPI, queryAPI));
 
     // 注册帮助命令，打开在线文档。
     context.subscriptions.push(vscode.commands.registerCommand(CommandId.userCenterTool_help, () => {
@@ -130,8 +130,8 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
     context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_APIdetailedExplanationsAndExamples, () => sendCodeToAi('API详细解释和示例', 8)));
     context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_generateInspirationAndCreativity, () => sendCodeToAi('衍生更多灵感和创意', 9)));
     context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_splitKnowledge, () => sendCodeToAi('拆分知识点并命题', 10)));
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_git, () => showGitBar()));
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_fastFunction, () => highlightFunction()));
+    context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_git, showGitBar));
+    context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_fastFunction, highlightCodeLinesFunction));
     context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_quickFix, (text, fix) => { sendCodeToAi(fix, 90, text); }));
 }
 
@@ -151,6 +151,9 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
     setChatjptConfig(chatjptConfig);
     //注册Chat吉PT Web视图。
     context.subscriptions.push(vscode.window.registerWebviewViewProvider(ChatjptViewModel.viewType, chatjptConfig, { "webviewOptions": { "retainContextWhenHidden": true } }));
+
+    //注册Chatjpt函数快速选择功能
+    context.subscriptions.push(vscode.languages.registerCodeLensProvider({ scheme: 'file', language: 'typescript' }, new ChatjptFunctionProvider()));
 
     // 将代码动作提供者注册到VS Code的代码动作系统中。
     // 这里指定提供者适用于文件系统（scheme: 'file'）中的TypeScript语言（language: 'typescript'）。

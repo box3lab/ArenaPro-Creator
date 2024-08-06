@@ -30,14 +30,6 @@ export const Items: ExtendedQuickPickItem[] = [
     {
         label: "注释生成",
         type: 6
-    }, 
-    {
-        label: "衍生更多灵感和创意",
-        type: 9
-    }, 
-    {
-        label: "拆分知识点并命题",
-        type: 10
     }
 ];
 
