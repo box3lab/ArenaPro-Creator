@@ -13,6 +13,7 @@ import chatjptLogView from './webView/chatjptLog';
 import sendCodeToAi from './util/aiCodeInteraction/menus';
 import { showGitBar } from './util/aiCodeInteraction/gitMenu';
 import { ChatjptFunctionProvider, highlightCodeLinesFunction } from './util/aiCodeInteraction/functionDecorator';
+import { dao3CfgProvider } from './util/dao3CfgQuick';
 import { ChatjptCodeActionProvider } from "./util/aiCodeInteraction/quickFix";
 import { setChatjptConfig, ChatjptViewModel } from './webView/chatjpt';
 import { OutputChannel } from "./util/vscode/output";
@@ -155,8 +156,10 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
     //注册Chatjpt函数快速选择功能
     context.subscriptions.push(vscode.languages.registerCodeLensProvider({ scheme: 'file', language: 'typescript' }, new ChatjptFunctionProvider()));
 
+    //注册daoCfg快速配置功能
+    context.subscriptions.push(vscode.languages.registerCodeLensProvider({ scheme: 'file', language: 'json' }, new dao3CfgProvider()));
+
     // 将代码动作提供者注册到VS Code的代码动作系统中。
-    // 这里指定提供者适用于文件系统（scheme: 'file'）中的TypeScript语言（language: 'typescript'）。
     context.subscriptions.push(vscode.languages.registerCodeActionsProvider({ scheme: 'file', language: 'typescript' }, new ChatjptCodeActionProvider));
 
     // 创建输出频道
@@ -180,11 +183,6 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
     {
         label: "------快捷功能------",
         command: ""
-    },
-    {
-        label: "$(notebook-kernel-select) 游玩地图数据",
-        description: "",
-        command: CommandId.map_playData
     },
     {
         label: "$(comments-view-icon) 评论我的",

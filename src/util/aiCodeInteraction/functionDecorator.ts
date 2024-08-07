@@ -7,7 +7,7 @@ let editor: vscode.TextEditor;
 let range: vscode.Range | undefined;
 let decorationsOptions: vscode.TextEditorDecorationType | null;
 let codeLenses: vscode.CodeLens[] = [];
-
+let command: vscode.Command;
 /**
  * ChatjptFunctionProvider类实现了vscode.CodeLensProvider接口，用于在代码编辑器的侧边栏中提供代码透镜功能
  * 该类的主要作用是查找和标识代码中的函数、类、接口等符号，以便用户能够更方便地跳转到这些代码块
@@ -53,7 +53,7 @@ export function highlightCodeLinesFunction(range: vscode.Range) {
 function findSymbol(symbols: vscode.DocumentSymbol[]) {
     for (const symbol of symbols) {
         if (symbol.kind === vscode.SymbolKind.Function || symbol.kind === vscode.SymbolKind.Class || symbol.kind === vscode.SymbolKind.Interface || symbol.kind === vscode.SymbolKind.Namespace || symbol.kind === vscode.SymbolKind.Constructor || symbol.kind === vscode.SymbolKind.Method) {
-            createsCodeLens(symbol);
+            createsCodeLens(symbol.range);
             // 如果符号有子符号，则递归查找
             if (symbol.children) {
                 findSymbol(symbol.children);
@@ -62,24 +62,23 @@ function findSymbol(symbols: vscode.DocumentSymbol[]) {
     }
 }
 
-/**
+/*
  * 创建代码透镜函数
  * 该函数为给定的文档符号创建一个代码透镜，透镜上显示特定的图标和标题，并绑定到一个命令
  * 
  * @param symbol 文档符号，用于创建代码透镜
  */
-function createsCodeLens(symbol: vscode.DocumentSymbol) {
-    let command: vscode.Command;
+function createsCodeLens(range: vscode.Range) {
     command = {
         // 显示的内容
         title: "$(arena-chatjpt-icon) ▼",
         // 鼠标点击触发的事件
         command: CommandId.chatjpt_fastFunction,
         // 事件的参数
-        arguments: [symbol.range]
+        arguments: [range]
     };
     // 注册进入codelen
-    codeLenses.push(new vscode.CodeLens(symbol.range, command));
+    codeLenses.push(new vscode.CodeLens(range, command));
 }
 
 
@@ -151,7 +150,7 @@ function createsCodeLens(symbol: vscode.DocumentSymbol) {
 
 // /**
 //  * 在编辑器中弹出提示信息。
-//  * 
+//  *
 //  * 此函数用于在Visual Studio Code编辑器中创建一种装饰，以提示用户可以执行某个特定命令。
 //  * 它通过在指定行上添加一个图标和悬停信息来实现，这些信息提示用户可以使用'快速询问'功能。
 //  * 如果必要的编辑器实例、范围或装饰选项未定义，则函数将直接返回，不执行任何操作。
