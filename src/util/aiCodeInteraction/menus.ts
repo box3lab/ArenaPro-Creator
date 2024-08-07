@@ -2,7 +2,8 @@ import * as vscode from 'vscode';
 import { showErrorMessage, showInformationMessage } from "../vscode/message";
 import { userDataToChat, chatjptConfig } from "../../webView/chatjpt";
 import { arenaErrorMsg } from "../vscode/errorMsg";
-
+import { sleep, chatjptViewSleepMs } from "../data";
+import { CommandId } from "../../command";
 
 export function insertTextAtSelection(editor: vscode.TextEditor): string {
     const selections = editor.selections;
@@ -15,10 +16,11 @@ export function insertTextAtSelection(editor: vscode.TextEditor): string {
     return text;
 }
 
-export default function sendCodeToAi(label: string, type: number, auxiliaryText?: string): void {
-    if (chatjptConfig && chatjptConfig.view) {
+export default async function sendCodeToAi(label: string, type: number, auxiliaryText?: string) {
+    vscode.commands.executeCommand(CommandId.chatjpt_workbench);
+    await sleep(chatjptViewSleepMs);
 
-    } else {
+    if (!chatjptConfig || !chatjptConfig.view) {
         showInformationMessage('请先手动激活Chat吉PT对话界面，再使用本功能。');
         return;
     }
@@ -33,12 +35,6 @@ export default function sendCodeToAi(label: string, type: number, auxiliaryText?
         }
         const data = userDataToChat();
         if (data && chatjptConfig) {
-            try {
-                chatjptConfig.view.show(true);
-            } catch (error) {
-                showInformationMessage('请先手动激活Chat吉PT对话界面，再使用本功能。');
-                return;
-            }
 
             chatjptConfig.view.webview.postMessage(
                 {

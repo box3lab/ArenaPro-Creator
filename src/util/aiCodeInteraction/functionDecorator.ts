@@ -71,7 +71,7 @@ function findSymbol(symbols: vscode.DocumentSymbol[]) {
 function createsCodeLens(range: vscode.Range) {
     command = {
         // 显示的内容
-        title: "$(arena-chatjpt-icon) ▼",
+        title: "$(arena-chatjpt-icon) ⇣",
         // 鼠标点击触发的事件
         command: CommandId.chatjpt_fastFunction,
         // 事件的参数

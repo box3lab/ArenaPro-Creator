@@ -56,9 +56,8 @@ export enum CommandId {
     map_playData = "ap.map.playData",
 
     // ──── Chat吉PT AI工具 ───────────────────────────────────────────
-
-    // 激活Chatjpt功能
-    chatjpt_activated = "ap.chatjpt.view.activated",
+    // 激活并显示Chatjpt窗口
+    chatjpt_workbench = "workbench.view.extension.chatjpt",
     // 激活快速询问功能
     chatjpt_fastFunction_activated = "ap.chatjpt.code.fastFunction.activated",
     // 查看Chat吉PT对话日志
@@ -87,6 +86,7 @@ export enum CommandId {
     chatjpt_queryAPI = "ap.userCenterTool.queryAPI",
     // 注释生成
     chatjpt_git = "ap.chatjpt.git",
+    
 
 }
 
@@ -96,7 +96,6 @@ export enum CommandId {
  * @param context VS Code扩展上下文，用于管理扩展的生命周期和订阅事件。
  */
 export function registerAllCommands(context: vscode.ExtensionContext): void {
-
 
 
     context.subscriptions.push(vscode.commands.registerCommand(CommandId.userCenterTool_accountsLogout, logout));
