@@ -132,6 +132,11 @@ export async function buildNUpload() {
                 AppConfig.extension.compile.typescript.allowParallel
             );
 
+            console.log(
+                paths[0],
+                paths[1]
+            );
+
 
             // 读取打包后的文件内容，准备上传。
             if (!paths[0] || !paths[1] || !(await isFileExists(paths[0])) || !await (isFileExists(paths[1]))) {
@@ -153,10 +158,10 @@ export async function buildNUpload() {
             // 报告进度，表示正在上传阶段。
             progress.report({ message: "正在上传" });
             const { READ } = ReadMode;
-            const contents: [Buffer, Buffer] = await Promise.all<[Promise<Buffer>, Promise<Buffer>]>(
+            const contents = await Promise.all<[any, any]>(
                 paths.map((path) =>
                     read(path, { mode: READ, raw: true })
-                ) as [Promise<Buffer>, Promise<Buffer>]
+                ) as [Promise<any>, Promise<any>]
             );
 
             // 上传文件内容。

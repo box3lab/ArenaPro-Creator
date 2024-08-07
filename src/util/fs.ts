@@ -32,7 +32,7 @@ async function readFile(filePath: string): Promise<string> {
     return await fs.readFile(filePath, "utf-8");
 }
 
-async function readRawFile(filePath: string): Promise<Buffer> {
+async function readRawFile(filePath: string) {
     return await fs.readFile(filePath);
 }
 
