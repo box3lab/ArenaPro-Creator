@@ -1,7 +1,7 @@
 import { PackageScriptsConfig, ScriptsConfig } from "../types/translate";
 import { areFoldersOverlapping, fileName, forEachFile, isFileExists } from "../util/fs";
 import { getWebpackConfig } from "./webpack.config";
-import { isAllInstalledInNpm, Logger, resolveIfNotAbsolue, safeReadJSONC } from "../util/data";
+import { isAllInstalledInNpm, Logger, safeReadJSONC } from "../util/data";
 import { showErrorMessage, showProgress, tscErrorMsg } from "../util/vscode/message";
 import AppConfig from "./config";
 import { OutputChannel, OutputWrapper } from "../util/vscode/output";
@@ -383,7 +383,7 @@ class Scripts {
             return await this.config.folderReader.writeFile(p, newContent);
         }));
     }
-    public async readDist(): Promise<Buffer> {
+    public async readDist() {
         return await this.config.folderReader.readRaw(path.resolve(this.config.output));
     }
     async readTsConfig(p: string) {
@@ -448,7 +448,7 @@ class FolderReader {
             }
         }
     }
-    async readRaw(filePath: string): Promise<Buffer> {
+    async readRaw(filePath: string) {
         return await fs.readFile(filePath);
     }
 }

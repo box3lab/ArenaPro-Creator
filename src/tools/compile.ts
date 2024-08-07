@@ -153,10 +153,10 @@ export async function buildNUpload() {
             // 报告进度，表示正在上传阶段。
             progress.report({ message: "正在上传" });
             const { READ } = ReadMode;
-            const contents: [Buffer, Buffer] = await Promise.all<[Promise<Buffer>, Promise<Buffer>]>(
+            const contents = await Promise.all<[any, any]>(
                 paths.map((path) =>
                     read(path, { mode: READ, raw: true })
-                ) as [Promise<Buffer>, Promise<Buffer>]
+                ) as [Promise<any>, Promise<any>]
             );
 
             // 上传文件内容。
