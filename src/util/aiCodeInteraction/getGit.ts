@@ -33,7 +33,6 @@ export async function getDiff(args: string[]): Promise<string | void> {
  * 该函数创建并返回一个simpleGit实例，用于执行Git命令。它通过调用getFilePath函数获取基目录，
  * 并将该基目录作为参数传递给simpleGit函数。
  * 
- * @returns {SimpleGit} 返回一个配置了基目录的simpleGit实例
  */
 function getGit() {
     // 创建并返回一个simpleGit实例，基目录为getFilePath函数返回的路径或空字符串

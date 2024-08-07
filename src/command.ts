@@ -12,10 +12,12 @@ import selectBox3SysComment from './user/message/getSysMsgList';
 import chatjptLogView from './webView/chatjptLog';
 import sendCodeToAi from './util/aiCodeInteraction/menus';
 import { showGitBar } from './util/aiCodeInteraction/gitMenu';
-import { highlightFunction } from './util/aiCodeInteraction/functionDecorator';
+import { ChatjptFunctionProvider, highlightCodeLinesFunction } from './util/aiCodeInteraction/functionDecorator';
+import { dao3CfgProvider } from './util/dao3CfgQuick';
 import { ChatjptCodeActionProvider } from "./util/aiCodeInteraction/quickFix";
 import { setChatjptConfig, ChatjptViewModel } from './webView/chatjpt';
 import { OutputChannel } from "./util/vscode/output";
+import { queryAPI } from "./user/queryAPI";
 /**
  * 命令标识符枚举，用于定义和识别不同的操作命令。
  * 每个命令标识符代表一个特定的操作或功能，通过这些标识符可以触发相应的操作。
@@ -54,9 +56,8 @@ export enum CommandId {
     map_playData = "ap.map.playData",
 
     // ──── Chat吉PT AI工具 ───────────────────────────────────────────
-
-    // 激活Chatjpt功能
-    chatjpt_activated = "ap.chatjpt.view.activated",
+    // 激活并显示Chatjpt窗口
+    chatjpt_workbench = "workbench.view.extension.chatjpt",
     // 激活快速询问功能
     chatjpt_fastFunction_activated = "ap.chatjpt.code.fastFunction.activated",
     // 查看Chat吉PT对话日志
@@ -81,8 +82,11 @@ export enum CommandId {
     chatjpt_splitKnowledge = "ap.chatjpt.code.splitKnowledge",
     // 快速选择代码
     chatjpt_fastFunction = "ap.chatjpt.code.fastFunction",
+    // 快速查询指定API
+    chatjpt_queryAPI = "ap.userCenterTool.queryAPI",
     // 注释生成
     chatjpt_git = "ap.chatjpt.git",
+    
 
 }
 
@@ -94,12 +98,12 @@ export enum CommandId {
 export function registerAllCommands(context: vscode.ExtensionContext): void {
 
 
-
     context.subscriptions.push(vscode.commands.registerCommand(CommandId.userCenterTool_accountsLogout, logout));
     context.subscriptions.push(vscode.commands.registerCommand(CommandId.userCenterTool_comment, selectBox3Comment));
     context.subscriptions.push(vscode.commands.registerCommand(CommandId.userCenterTool_sysComment, selectBox3SysComment));
     context.subscriptions.push(vscode.commands.registerCommand(CommandId.userCenterTool_showBar, userCenterToolShowBar));
     context.subscriptions.push(vscode.commands.registerCommand(CommandId.userCenterTool_accountsLogin, login));
+    context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_queryAPI, queryAPI));
 
     // 注册帮助命令，打开在线文档。
     context.subscriptions.push(vscode.commands.registerCommand(CommandId.userCenterTool_help, () => {
@@ -126,8 +130,8 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
     context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_APIdetailedExplanationsAndExamples, () => sendCodeToAi('API详细解释和示例', 8)));
     context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_generateInspirationAndCreativity, () => sendCodeToAi('衍生更多灵感和创意', 9)));
     context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_splitKnowledge, () => sendCodeToAi('拆分知识点并命题', 10)));
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_git, () => showGitBar()));
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_fastFunction, () => highlightFunction()));
+    context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_git, showGitBar));
+    context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_fastFunction, highlightCodeLinesFunction));
     context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_quickFix, (text, fix) => { sendCodeToAi(fix, 90, text); }));
 }
 
@@ -148,8 +152,13 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
     //注册Chat吉PT Web视图。
     context.subscriptions.push(vscode.window.registerWebviewViewProvider(ChatjptViewModel.viewType, chatjptConfig, { "webviewOptions": { "retainContextWhenHidden": true } }));
 
+    //注册Chatjpt函数快速选择功能
+    context.subscriptions.push(vscode.languages.registerCodeLensProvider({ scheme: 'file', language: 'typescript' }, new ChatjptFunctionProvider()));
+
+    //注册daoCfg快速配置功能
+    context.subscriptions.push(vscode.languages.registerCodeLensProvider({ scheme: 'file', language: 'json' }, new dao3CfgProvider()));
+
     // 将代码动作提供者注册到VS Code的代码动作系统中。
-    // 这里指定提供者适用于文件系统（scheme: 'file'）中的TypeScript语言（language: 'typescript'）。
     context.subscriptions.push(vscode.languages.registerCodeActionsProvider({ scheme: 'file', language: 'typescript' }, new ChatjptCodeActionProvider));
 
     // 创建输出频道
@@ -173,11 +182,6 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
     {
         label: "------快捷功能------",
         command: ""
-    },
-    {
-        label: "$(notebook-kernel-select) 游玩地图数据",
-        description: "",
-        command: CommandId.map_playData
     },
     {
         label: "$(comments-view-icon) 评论我的",

@@ -4,6 +4,7 @@ import * as vscode from "vscode";
 import { login } from "../user/accountsLogin";
 import { setInsConfig, ConfigurationItem, ConfigurationKey } from "../util/vscode/setInsConfig";
 import { UserDataRootObject } from "../types/config";
+import { showProgress } from "../util/vscode/message";
 // 定义一个URL字符串，用于指定API的地址。这个地址是用于扩展与后端服务通信的。
 let prodUrl: string = 'https://code-api-pc.dao3.fun/';
 
@@ -84,8 +85,15 @@ export async function Box3Post(prop: {
     data: any,
     headers?: Record<string, any>
 }): Promise<Record<string, any>> {
-    prop.headers = setHeader(prop.headers ?? {});
-    return (await axios.post(prodUrl + prop.url, prop.data, { headers: prop.headers, maxContentLength: Infinity })).data;
+    let data;
+    await showProgress("ArenaPro：请求数据中，请稍后...", async (progress) => {
+        prop.headers = setHeader(prop.headers ?? {});
+        data = (await axios.post(prodUrl + prop.url, prop.data, { headers: prop.headers, maxContentLength: Infinity })).data;
+    });
+    if (data) {
+        return data;
+    }
+    return {};
 };
 /**
  * 使用axios库发送一个GET请求。
@@ -98,8 +106,16 @@ export async function Box3Get(prop: {
     url: string,
     headers?: Record<string, any>
 }): Promise<Record<string, any>> {
-    prop.headers = setHeader(prop.headers ?? {});
-    return (await axios.get(prodUrl + prop.url, { headers: prop.headers, maxContentLength: Infinity })).data;
+    let data;
+    await showProgress("ArenaPro：请求数据中，请稍后...", async (progress) => {
+        prop.headers = setHeader(prop.headers ?? {});
+        data = (await axios.get(prodUrl + prop.url, { headers: prop.headers, maxContentLength: Infinity })).data;
+    });
+    if (data) {
+        return data;
+    }
+    return {};
+
 };
 
 /**
@@ -113,7 +129,15 @@ export async function get(prop: {
     url: string,
     headers?: Record<string, any>
 }): Promise<string> {
-    return (await axios.get(prop.url, { headers: prop.headers })).data;
+    let data;
+    await showProgress("ArenaPro：请求数据中，请稍后...", async (progress) => {
+        prop.headers = setHeader(prop.headers ?? {});
+        data = (await axios.get(prop.url, { headers: prop.headers })).data;
+    });
+    if (data) {
+        return data;
+    }
+    return '';
 };
 
 /**

@@ -1,5 +1,5 @@
 
-import { showInformationMessage, createrProjectInfoMsg } from "../util/vscode/message";
+import { showInformationMessage, createrProjectInfoMsg, createrProjectNullMsg } from "../util/vscode/message";
 import getFilePath from "../util/vscode/getFilePath";
 import * as vscode from "vscode";
 import { arenaErrorMsg } from "./vscode/errorMsg";
@@ -20,7 +20,7 @@ export default async function createProject() {
         return;
     }
     // 获取工作区的文件夹的路径。
-    const workspaceFolder =  getFilePath();
+    const workspaceFolder = getFilePath();
     // 如果没有找到工作区文件夹，则终止执行
     if (!workspaceFolder) {
         showInformationMessage(arenaErrorMsg.OPEN_WORKSPACE);
@@ -31,13 +31,13 @@ export default async function createProject() {
     const arenaTerminal = vscode.window.createTerminal({
         cwd: workspaceFolder,
         name: 'ArenaPro',
-        message:'欢迎使用ArenaPro！程序正在创建中，请耐心等待。如遇问题，请访问：https://www.yuque.com/box3lab/doc/vaxne61r5ayevhsw 获取帮助。',
+        message: '欢迎使用ArenaPro！程序正在创建中，请耐心等待。如遇问题，请访问：https://www.yuque.com/box3lab/doc/vaxne61r5ayevhsw 获取帮助。',
         iconPath: vscode.Uri.parse('https://static.codemao.cn/pickduck/HkblwwDdC.png?hash=FjCNOjP--1CsvhtLZVOTP2kWcRX2')
     });
     // 显示终端
     arenaTerminal.show();
     // 延迟100毫秒后，在终端中发送初始化项目的命令
-    setTimeout(() => {
+    setTimeout(async () => {
 
         // 如果用户配置了安装脚本，则使用用户配置的安装脚本
         const script = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.INSTALL_SCRIPT);
@@ -45,9 +45,9 @@ export default async function createProject() {
             arenaTerminal.sendText(script as string, true);
             return;
         }
-        arenaTerminal.sendText('npx --registry=https://mirrors.cloud.tencent.com/npm/ clear-npx-cache', true);
-        arenaTerminal.sendText('npm --registry=https://mirrors.cloud.tencent.com/npm/ i create-arena-project@latest -g', true);
-        arenaTerminal.sendText('npm --registry=https://mirrors.cloud.tencent.com/npm/ init arena-project .', true);
+        if (await createrProjectNullMsg()) {
+            vscode.commands.executeCommand('workbench.action.openSettings', 'box3arenapro.userCenterTool');
+        }
     }, 100);
 }
 

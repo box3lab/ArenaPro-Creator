@@ -3,6 +3,9 @@ import { showErrorMessage, showInformationMessage } from "../vscode/message";
 import { chatjptConfig, userDataToChat } from "../../webView/chatjpt";
 import { getDiff } from "../aiCodeInteraction/getGit";
 import { arenaErrorMsg } from "../vscode/errorMsg";
+import { sleep, chatjptViewSleepMs } from "../data";
+import { CommandId } from "../../command";
+
 const STATUS_BAR_TOOLTIP = "Chat吉PT：Git管理";
 
 // 扩展QuickPickItem接口以包含自定义的type字段
@@ -65,15 +68,17 @@ export const showGitBar = async () => {
     }
 };
 
-function postFastChat(gitText: string | void, selectedOption: ExtendedQuickPickItem) {
+async function postFastChat(gitText: string | void, selectedOption: ExtendedQuickPickItem) {
+    if (!gitText) {
+        showInformationMessage('当前没有Git信息可用');
+        return;
+    }
+    vscode.commands.executeCommand(CommandId.chatjpt_workbench);
+    await sleep(chatjptViewSleepMs);
     if (chatjptConfig && chatjptConfig.view) {
-        if (!gitText) {
-            showInformationMessage('当前没有Git信息可用');
-            return;
-        }
         const data = userDataToChat();
         if (data) {
-            chatjptConfig.view.show(true);
+
             chatjptConfig.view.webview.postMessage(
                 {
                     type: 'postFastChat',

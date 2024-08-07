@@ -7,7 +7,7 @@ export enum ConfigurationItem {
 export enum ConfigurationKey {
     ACCOUNT_TOKEN = 'AccountToken',
     USER_AGNET = 'UserAgnet',
-    INSTALL_SCRIPT = 'installScript',
+    INSTALL_SCRIPT = 'InstallScript',
 }
 
 export function setInsConfig(config: string, key: string, value: any) {

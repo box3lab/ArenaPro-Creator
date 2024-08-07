@@ -14,9 +14,6 @@ import { arenaErrorMsg } from "../util/vscode/errorMsg";
  */
 export default async function checkDts(isShowMsg?: boolean): Promise<void> {
     try {
-        if (isShowMsg) {
-            showInformationMessage('正在同步神岛双d.ts中，请稍等...');
-        }
         // 尝试获取 package.json 中的文件配置，用于确定 API 定义文件的位置。
         const arenaProFileConfig = await getPackageJson<PackageConfig["file"]>("file");
         // 如果没有配置，則直接返回。
@@ -71,8 +68,7 @@ export default async function checkDts(isShowMsg?: boolean): Promise<void> {
 
     } catch (error) {
         // 捕获并打印任何错误。
-        console.error("An error occurred:", error);
-        showErrorMessage(`拉取d.ts失败，` + error);
+        console.error("拉取d.ts失败:", error);
     }
 }
 

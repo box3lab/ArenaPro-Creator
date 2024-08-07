@@ -2,6 +2,9 @@ import * as vscode from "vscode";
 import { showErrorMessage, showInformationMessage } from "../vscode/message";
 import { chatjptConfig, userDataToChat } from "../../webView/chatjpt";
 import { arenaErrorMsg } from "../vscode/errorMsg";
+import { sleep, chatjptViewSleepMs } from "../data";
+import { CommandId } from "../../command";
+
 const STATUS_BAR_TOOLTIP = "Chat吉PT";
 
 // 扩展QuickPickItem接口以包含自定义的type字段
@@ -30,14 +33,6 @@ export const Items: ExtendedQuickPickItem[] = [
     {
         label: "注释生成",
         type: 6
-    }, 
-    {
-        label: "衍生更多灵感和创意",
-        type: 9
-    }, 
-    {
-        label: "拆分知识点并命题",
-        type: 10
     }
 ];
 
@@ -58,15 +53,14 @@ export const showBar = async (text: string) => {
             matchOnDescription: true,
             canPickMany: false,
         });
-
         // 如果用户做出了选择。
         if (selectedOption) {
-            
+            vscode.commands.executeCommand(CommandId.chatjpt_workbench);
+            await sleep(chatjptViewSleepMs);
             // 如果webview视图存在，则显示视图并发送用户选择的消息。
             if (chatjptConfig && chatjptConfig.view) {
                 const data = userDataToChat();
                 if (data) {
-                    chatjptConfig.view.show(true);
                     chatjptConfig.view.webview.postMessage(
                         {
                             type: 'postFastChat',

@@ -4,6 +4,11 @@ import fs from "fs/promises";
 import * as jsonc from "jsonc-parser";
 import path from "path";
 
+const chatjptViewSleepMs = 200;
+function sleep(ms: number): Promise<void> {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
 /** 
  * Insert a string into another string at a specific index.
  */
@@ -224,4 +229,6 @@ export {
     safeReadJSONC,
     parallel,
     nowLog,
+    sleep,
+    chatjptViewSleepMs,
 };

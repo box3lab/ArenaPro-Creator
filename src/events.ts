@@ -1,7 +1,6 @@
 import * as vscode from "vscode";
 import { login } from "./user/accountsLogin";
 import { setFilePath } from './util/vscode/getFilePath';
-import { onChatjptFunctionDecorator } from './util/aiCodeInteraction/functionDecorator';
 
 export function onAllEvents(context: vscode.ExtensionContext): void {
 
@@ -23,10 +22,10 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
 
 
 
-    //监听文本编辑器的选择变化。
-    context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(event => {
-        //Chatjpt函数装饰器检测
-        onChatjptFunctionDecorator(event);
-    }));
+    // //监听文本编辑器的选择变化。
+    // context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(event => {
+    //     //Chatjpt函数装饰器检测
+    //     onChatjptFunctionDecorator(event);
+    // }));
 
 }
