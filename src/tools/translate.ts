@@ -230,11 +230,17 @@ class Scripts {
 
     public async compile(): Promise<string> {
         const tsconfigPath = path.resolve(this.config.baseDir, "tsconfig.json");
-        const dist = resolveIfNotAbsolue(
-            (await safeReadJSONC(tsconfigPath))?.compilerOptions?.outDir || ".",
-            path.parse(tsconfigPath).dir
+
+        const tsconfig = await safeReadJSONC(tsconfigPath);
+        const rootDir = path.resolve(path.parse(tsconfigPath).dir, tsconfig?.compilerOptions?.rootDir || path.parse(tsconfigPath).dir);
+        const dist = path.resolve(
+            path.resolve(
+                path.parse(tsconfigPath).dir,
+                tsconfig?.compilerOptions?.outDir || ".",
+            ),
+            path.relative(rootDir, this.config.baseDir)
         );
-        console.log("dist:", dist, path.parse(tsconfigPath).dir, (await safeReadJSONC(tsconfigPath))?.compilerOptions, await safeReadJSONC(tsconfigPath));
+
         const logDir = path.resolve(this.config.baseDir, ".log");
         if (!await isFileExists(tsconfigPath)) {
             throw new Error(`tsconfig.json 不存在: ${tsconfigPath}`);
@@ -249,7 +255,7 @@ class Scripts {
         try {
             const tasks: Promise<void>[] = [];
 
-            const tscProcess = spawn('npx', ['tsc', '--project', tsconfigPath], {
+            const tscProcess = spawn('npx', ['tsc', '--project', path.parse(tsconfigPath).dir], {
                 cwd: path.parse(tsconfigPath).dir,
                 shell: true,
             });
@@ -379,6 +385,10 @@ class Scripts {
     }
     public async readDist(): Promise<Buffer> {
         return await this.config.folderReader.readRaw(path.resolve(this.config.output));
+    }
+    async readTsConfig(p: string) {
+        const content = await this.config.folderReader.readFile(p);
+        return safeReadJSONC(content);
     }
 
     configToString(config: Record<string, Object | number | string | String | any[] | RegExp>, content?: string): string {
