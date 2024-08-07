@@ -132,6 +132,11 @@ export async function buildNUpload() {
                 AppConfig.extension.compile.typescript.allowParallel
             );
 
+            console.log(
+                paths[0],
+                paths[1]
+            );
+
 
             // 读取打包后的文件内容，准备上传。
             if (!paths[0] || !paths[1] || !(await isFileExists(paths[0])) || !await (isFileExists(paths[1]))) {

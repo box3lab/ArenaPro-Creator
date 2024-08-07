@@ -228,38 +228,42 @@ class Scripts {
 
     constructor(protected config: ScriptsConfig) { }
 
-    public async compile(): Promise<string> {
-        const tsconfigPath = path.resolve(this.config.baseDir, "tsconfig.json");
-
-        const tsconfig = await safeReadJSONC(tsconfigPath);
+    private calculateDist(tsconfigPath: string, tsconfig: any): string {
         const rootDir = path.resolve(path.parse(tsconfigPath).dir, tsconfig?.compilerOptions?.rootDir || path.parse(tsconfigPath).dir);
-        const dist = path.resolve(
+        return path.resolve(
             path.resolve(
                 path.parse(tsconfigPath).dir,
                 tsconfig?.compilerOptions?.outDir || ".",
             ),
             path.relative(rootDir, this.config.baseDir)
         );
-
+    }
+    
+    public async compile(): Promise<string> {
+        const tsconfigPath = path.resolve(this.config.baseDir, "tsconfig.json");
+    
+        const tsconfig = await safeReadJSONC(tsconfigPath);
+        const dist = this.calculateDist(tsconfigPath, tsconfig);
+    
         const logDir = path.resolve(this.config.baseDir, ".log");
         if (!await isFileExists(tsconfigPath)) {
             throw new Error(`tsconfig.json 不存在: ${tsconfigPath}`);
         }
-
+    
         await this.config.folderReader.createDir(logDir);
-
+    
         const logFile = path.resolve(logDir, Date.now() + "_typescript-log.log");
         const logger = new Logger("TypeScript Compiler", logFile);
         const output = new OutputWrapper(OutputChannel.getInstance(), `${this.config.type} TSC`);
-
+    
         try {
             const tasks: Promise<void>[] = [];
-
+    
             const tscProcess = spawn('npx', ['tsc', '--project', path.parse(tsconfigPath).dir], {
                 cwd: path.parse(tsconfigPath).dir,
                 shell: true,
             });
-
+    
             await new Promise<void>((resolve, reject) => {
                 tscProcess.stdout.on('data', (data) => {
                     OutputChannel.getInstance().appendLine(data.toString());
@@ -368,10 +372,15 @@ class Scripts {
                     outputWrapper.error(data.toString());
                     console.error(`stderr: ${data}`);
                 });
-                webpackProcess.on('close', (code) => {
+                webpackProcess.on('close', async (code) => {
                     outputWrapper.info(`child process exited with code ${code}`);
                     console.log(`child process exited with code ${code}`);
-                    resolve(path.resolve(this.config.output));
+
+                    const tsconfigPath = path.resolve(this.config.baseDir, "tsconfig.json");
+                    const dist = this.calculateDist(tsconfigPath, await safeReadJSONC(tsconfigPath));
+
+                    console.log("Webpack process finished.", dist);
+                    resolve(path.resolve(dist, fileName(this.config.output)));
                 });
             });
         });
