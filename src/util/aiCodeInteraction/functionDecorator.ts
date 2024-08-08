@@ -38,8 +38,8 @@ export class ChatjptFunctionProvider implements vscode.CodeLensProvider {
 export function highlightCodeLinesFunction(range: vscode.Range) {
     const editor = vscode.window.activeTextEditor;
     if (editor) {
-        editor.selection = new vscode.Selection(range.start, range.end);
-        editor.revealRange(range);
+        editor.selection = new vscode.Selection(new vscode.Position(range.start.line, 0), range.end);
+        editor.revealRange(range, vscode.TextEditorRevealType.InCenterIfOutsideViewport);
         showBar(editor.document.getText(range));
     }
 }
@@ -71,7 +71,7 @@ function findSymbol(symbols: vscode.DocumentSymbol[]) {
 function createsCodeLens(range: vscode.Range) {
     command = {
         // 显示的内容
-        title: "$(arena-chatjpt-icon) ⇣",
+        title: "$(arena-chatjpt-icon)$(arena-down-icon)",
         // 鼠标点击触发的事件
         command: CommandId.chatjpt_fastFunction,
         // 事件的参数

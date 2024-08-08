@@ -1,8 +1,8 @@
-import { Box3Get, setUserAuth, setUserData, auth } from "../util/request";
+import { Box3Get, setUserAuth, setUserData } from "../util/request";
 import * as vscode from "vscode";
 import { userCenterToolItems } from "../command";
 import { showErrorMessage, showInformationMessage } from "../util/vscode/message";
-import { ConfigurationItem, ConfigurationKey } from "../util/vscode/setInsConfig";
+import { ConfigurationItem, ConfigurationKey, setInsConfig } from "../util/vscode/setInsConfig";
 import { UserDataRootObject } from "../types/config";
 import { CreateStatusBar } from "../init";
 import { CommandId } from "../command";
@@ -33,6 +33,7 @@ export async function login(isShowInput: boolean = true) {
          */
         if (!response || response.code !== 200) {
             const errorMsg = isShowInput ? `神岛账号登录失败：${response?.msg}` : `神岛账号Token已失效，请尝试重新登录`;
+            setInsConfig(ConfigurationItem.USER_CENTER_TOOL, ConfigurationKey.ACCOUNT_TOKEN, '');
             showErrorMessage(errorMsg);
             return;
         }
