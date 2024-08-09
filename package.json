@@ -13,7 +13,7 @@
     "神奇代码岛",
     "Arena"
   ],
-  "version": "0.3.7",
+  "version": "0.3.6",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -27,9 +27,8 @@
     "workspaceContains:dao3.config.json"
   ],
   "main": "./dist/extension.js",
- 
   "contributes": {
-    "title": "神岛ArenaPro编辑器",      
+    "title": "神岛ArenaPro编辑器",
     "commands": [
       {
         "command": "ap.userCenterTool.accountsLogin",
@@ -281,7 +280,12 @@
           "type": "string",
           "editPresentation": "multilineText",
           "default": "npx --registry=https://mirrors.cloud.tencent.com/npm/ clear-npx-cache\nnpm --registry=https://mirrors.cloud.tencent.com/npm/ i create-arena-project@latest -g\nnpm --registry=https://mirrors.cloud.tencent.com/npm/ init arena-project .",
-          "markdownDescription": "新建Arena-Ts项目时执行的脚本【一般无需修改】"
+          "markdownDescription": "新建Arena-Ts项目时执行的脚本，一般无需修改"
+        },
+        "userCenterTool.ChatjptShortcutCode": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "是否在Arena-Ts项目中显示Chat吉PT快捷代码图标按钮？"
         }
       }
     },

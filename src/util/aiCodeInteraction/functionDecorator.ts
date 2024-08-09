@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
 import { showBar } from './functionMenu';
-import { isActivated } from "../tempPath";
 import { CommandId } from "../../command";
+import { ConfigurationItem, ConfigurationKey } from "../../util/vscode/setInsConfig";
 let editor: vscode.TextEditor;
 let range: vscode.Range | undefined;
 let decorationsOptions: vscode.TextEditorDecorationType | null;
@@ -22,6 +22,11 @@ export class ChatjptFunctionProvider implements vscode.CodeLensProvider {
      * @returns 返回一个代码透镜数组，包含所有找到的代码透镜
      */
     public async provideCodeLenses(document: vscode.TextDocument, token: vscode.CancellationToken): Promise<vscode.CodeLens[]> {
+        if (!vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.CHATJPT_SHORTCUT_CODE)) { return []; }
+        const fileName = path.basename(document.fileName);
+        if (fileName.endsWith('d.ts')) {
+            return [];
+        }
         const symbols = await vscode.commands.executeCommand<vscode.DocumentSymbol[]>('vscode.executeDocumentSymbolProvider', document.uri);
         codeLenses = [];
         findSymbol(symbols);
@@ -53,11 +58,15 @@ export function highlightCodeLinesFunction(range: vscode.Range) {
 function findSymbol(symbols: vscode.DocumentSymbol[]) {
     for (const symbol of symbols) {
         if (symbol.kind === vscode.SymbolKind.Function || symbol.kind === vscode.SymbolKind.Class || symbol.kind === vscode.SymbolKind.Interface || symbol.kind === vscode.SymbolKind.Namespace || symbol.kind === vscode.SymbolKind.Constructor || symbol.kind === vscode.SymbolKind.Method) {
-            createsCodeLens(symbol.range);
             // 如果符号有子符号，则递归查找
             if (symbol.children) {
                 findSymbol(symbol.children);
             }
+            if (symbol.name.includes('()')) {
+                continue;
+            }
+            createsCodeLens(symbol.range);
+
         }
     }
 }
