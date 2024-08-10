@@ -22,7 +22,7 @@ export class ChatjptFunctionProvider implements vscode.CodeLensProvider {
      * @returns 返回一个代码透镜数组，包含所有找到的代码透镜
      */
     public async provideCodeLenses(document: vscode.TextDocument, token: vscode.CancellationToken): Promise<vscode.CodeLens[]> {
-        if (!vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.CHATJPT_SHORTCUT_CODE)) { return []; }
+        if (!vscode.workspace.getConfiguration(ConfigurationItem.CHATJPT_TOOL).get(ConfigurationKey.CHATJPT_SHORTCUT_CODE)) { return []; }
         const fileName = path.basename(document.fileName);
         if (fileName.endsWith('d.ts')) {
             return [];
@@ -43,7 +43,7 @@ export class ChatjptFunctionProvider implements vscode.CodeLensProvider {
 export function highlightCodeLinesFunction(range: vscode.Range) {
     const editor = vscode.window.activeTextEditor;
     if (editor) {
-        editor.selection = new vscode.Selection(new vscode.Position(range.start.line, 0), range.end);
+        editor.selection = new vscode.Selection(new vscode.Position(range.start.line, 0), new vscode.Position(range.end.line, 9999));
         editor.revealRange(range, vscode.TextEditorRevealType.InCenterIfOutsideViewport);
         showBar(editor.document.getText(range));
     }
@@ -57,19 +57,19 @@ export function highlightCodeLinesFunction(range: vscode.Range) {
  */
 function findSymbol(symbols: vscode.DocumentSymbol[]) {
     for (const symbol of symbols) {
-        if (symbol.kind === vscode.SymbolKind.Function || symbol.kind === vscode.SymbolKind.Class || symbol.kind === vscode.SymbolKind.Interface || symbol.kind === vscode.SymbolKind.Namespace || symbol.kind === vscode.SymbolKind.Constructor || symbol.kind === vscode.SymbolKind.Method) {
-            // 如果符号有子符号，则递归查找
-            if (symbol.children) {
-                findSymbol(symbol.children);
-            }
+        // 如果符号有子符号，则递归查找
+        if (symbol.children) { findSymbol(symbol.children); }
+        if (!isShouldCreateCodeLens(symbol.kind)) { continue; }
+        if (!vscode.workspace.getConfiguration(ConfigurationItem.CHATJPT_TOOL).get(ConfigurationKey.CHATJPT_SHORTCUT_CODE_ANY_FUNCTION)) {
             if (symbol.name.includes('()')) {
                 continue;
             }
-            createsCodeLens(symbol.range);
-
         }
+        createsCodeLens(symbol.range);
+
     }
 }
+
 
 /*
  * 创建代码透镜函数
@@ -90,13 +90,33 @@ function createsCodeLens(range: vscode.Range) {
     codeLenses.push(new vscode.CodeLens(range, command));
 }
 
-
-
-
-
-
-
-
+function isShouldCreateCodeLens(kind: vscode.SymbolKind) {
+    return vscode.workspace.getConfiguration(ConfigurationItem.CHATJPT_TOOL).get(getConfigurationKeyForSymbolKind(kind));
+}
+function getConfigurationKeyForSymbolKind(kind: vscode.SymbolKind) {
+    switch (kind) {
+        case vscode.SymbolKind.Class:
+            return ConfigurationKey.CHATJPT_SHORTCUT_CODE_CLASS;
+        case vscode.SymbolKind.Constructor:
+            return ConfigurationKey.CHATJPT_SHORTCUT_CODE_CONSTRUCTOR;
+        case vscode.SymbolKind.Enum:
+            return ConfigurationKey.CHATJPT_SHORTCUT_CODE_ENUM;
+        case vscode.SymbolKind.Interface:
+            return ConfigurationKey.CHATJPT_SHORTCUT_CODE_INTERFACE;
+        case vscode.SymbolKind.Method:
+            return ConfigurationKey.CHATJPT_SHORTCUT_CODE_METHOD;
+        case vscode.SymbolKind.Module:
+            return ConfigurationKey.CHATJPT_SHORTCUT_CODE_MODULE;
+        case vscode.SymbolKind.Namespace:
+            return ConfigurationKey.CHATJPT_SHORTCUT_CODE_NAMESPACE;
+        case vscode.SymbolKind.Variable:
+            return ConfigurationKey.CHATJPT_SHORTCUT_CODE_VARIABLE;
+        case vscode.SymbolKind.Function:
+            return ConfigurationKey.CHATJPT_SHORTCUT_CODE_FUNCTION;
+        default:
+            return '';
+    }
+}
 
 
 //以下暂时不需要，由上方功能代替

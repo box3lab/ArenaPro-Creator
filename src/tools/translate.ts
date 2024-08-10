@@ -255,7 +255,7 @@ class Scripts {
     
         await this.config.folderReader.createDir(logDir);
     
-        const logFile = path.resolve(logDir, Date.now() + "_typescript-log.log");
+        const logFile = path.resolve(logDir, Date.now() + "_typescript.log");
         const logger = new Logger("TypeScript Compiler", logFile);
         const output = new OutputWrapper(OutputChannel.getInstance(), `${this.config.type} TSC`);
     

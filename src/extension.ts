@@ -11,11 +11,11 @@ export let $context: vscode.ExtensionContext;
  */
 export async function activate(context: vscode.ExtensionContext) {
     $context = context;
-    init.init(context);
     command.registerAllCommands(context);
     command.executeAllCommands();
     command.registerAllActions(context);
     events.onAllEvents(context);
+    init.init(context);
 }
 
 

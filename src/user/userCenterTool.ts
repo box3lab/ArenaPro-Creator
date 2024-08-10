@@ -1,8 +1,6 @@
 import * as vscode from "vscode";
 import { showErrorMessage } from "../util/vscode/message";
-import { userCenterToolItems, CommandId } from "../command";
-
-
+import { userCenterToolItems, commandToSetting } from "../command";
 
 // 对用户操作进行处理的函数
 export const userCenterToolShowBar = async () => {
@@ -14,8 +12,11 @@ export const userCenterToolShowBar = async () => {
         });
 
         if (selectedOption && selectedOption.command) {
-            if (selectedOption.command === CommandId.userCenterTool_accountsLogin) {
-                vscode.commands.executeCommand('workbench.action.openSettings', 'box3arenapro.userCenterTool');
+            // 使用映射表来查找对应的设置项
+            const settingItem = commandToSetting.get(selectedOption.command);
+            // 根据找到的设置项执行命令，如果没有找到，则直接执行传入的命令
+            if (settingItem) {
+                vscode.commands.executeCommand('workbench.action.openSettings', settingItem);
             } else {
                 vscode.commands.executeCommand(selectedOption.command);
             }
@@ -25,4 +26,5 @@ export const userCenterToolShowBar = async () => {
         // 处理可能的用户取消操作或其他异常
         showErrorMessage(`选择操作遇到错误: ${error}`);
     }
-}; 
+};
+

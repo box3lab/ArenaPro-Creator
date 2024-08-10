@@ -276,16 +276,66 @@
           "type": "string",
           "markdownDescription": "第二步：设置神岛账号Token，获取方式：https://code-api-pc.dao3.fun/auth/user"
         },
-        "userCenterTool.InstallScript": {
+        "nodeJsTool.InstallScript": {
           "type": "string",
           "editPresentation": "multilineText",
           "default": "npx --registry=https://mirrors.cloud.tencent.com/npm/ clear-npx-cache\nnpm --registry=https://mirrors.cloud.tencent.com/npm/ i create-arena-project@latest -g\nnpm --registry=https://mirrors.cloud.tencent.com/npm/ init arena-project .",
-          "markdownDescription": "新建Arena-Ts项目时执行的脚本，一般无需修改"
+          "description": "新建Arena-Ts项目时执行的脚本"
         },
-        "userCenterTool.ChatjptShortcutCode": {
+        "chatjptTool.ShortcutCode": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "是否在Arena-Ts项目中显示Chat吉PT快捷代码图标按钮？"
+          "description": "在Ts项目中显示快捷代码按钮？"
+        },
+        "chatjptTool.ShortcutCodeFunction": {
+          "type": "boolean",
+          "default": true,
+          "description": "显示在函数（Function）上？"
+        },
+        "chatjptTool.ShortcutCodeAnyFunction": {
+          "type": "boolean",
+          "default": true,
+          "description": "显示在匿名函数（Function）上？"
+        },
+        "chatjptTool.ShortcutCodeModule": {
+          "type": "boolean",
+          "default": false,
+          "description": "显示在模块（Module）上？"
+        },
+        "chatjptTool.ShortcutCodeNamespace": {
+          "type": "boolean",
+          "default": false,
+          "description": "显示在命名空间（Namespace）上？"
+        },
+        "chatjptTool.ShortcutCodeClass": {
+          "type": "boolean",
+          "default": false,
+          "description": "显示在类（Class）上？"
+        },
+        "chatjptTool.ShortcutCodeMethod": {
+          "type": "boolean",
+          "default": true,
+          "description": "显示在方法（Method）上？"
+        },
+        "chatjptTool.ShortcutCodeConstructor": {
+          "type": "boolean",
+          "default": true,
+          "description": "显示在构造函数（Constructor）上？"
+        },
+        "chatjptTool.ShortcutCodeEnum": {
+          "type": "boolean",
+          "default": false,
+          "description": "显示在枚举（Enum）上？"
+        },
+        "chatjptTool.ShortcutCodeInterface": {
+          "type": "boolean",
+          "default": true,
+          "description": "显示在接口（Interface）上？"
+        },
+        "chatjptTool.ShortcutCodeVariable": {
+          "type": "boolean",
+          "default": false,
+          "description": "显示在变量（Variable）上？"
         }
       }
     },

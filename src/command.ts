@@ -18,6 +18,7 @@ import { ChatjptCodeActionProvider } from "./util/aiCodeInteraction/quickFix";
 import { setChatjptConfig, ChatjptViewModel } from './webView/chatjpt';
 import { OutputChannel } from "./util/vscode/output";
 import { queryAPI } from "./user/queryAPI";
+import { ConfigurationItem } from "./util/vscode/setInsConfig";
 /**
  * 命令标识符枚举，用于定义和识别不同的操作命令。
  * 每个命令标识符代表一个特定的操作或功能，通过这些标识符可以触发相应的操作。
@@ -48,7 +49,8 @@ export enum CommandId {
     file_createProject = "ap.file.createProject",
     // 检查项目d.ts文件版本
     file_checkDts = "ap.file.checkDts",
-
+    // 调起NodeJs相关设置界面
+    file_nodeJs_setting = "ap.file.nodeJs.setting",
     // ──── 地图查看工具 ───────────────────────────────────────────
     // 显示该地图项目创作端
     map_showMap = "ap.map.showMap",
@@ -60,6 +62,8 @@ export enum CommandId {
     chatjpt_workbench = "workbench.view.extension.chatjpt",
     // 激活快速询问功能
     chatjpt_fastFunction_activated = "ap.chatjpt.code.fastFunction.activated",
+    // 调起Chat吉PT设置界面
+    chatjpt_setting = "ap.chatjpt.setting",
     // 查看Chat吉PT对话日志
     chatjpt_history = "ap.chatjpt.history",
     // 快速修复代码
@@ -86,7 +90,7 @@ export enum CommandId {
     chatjpt_queryAPI = "ap.userCenterTool.queryAPI",
     // 注释生成
     chatjpt_git = "ap.chatjpt.git",
-    
+
 
 }
 
@@ -96,43 +100,44 @@ export enum CommandId {
  * @param context VS Code扩展上下文，用于管理扩展的生命周期和订阅事件。
  */
 export function registerAllCommands(context: vscode.ExtensionContext): void {
+    const registerCommand = vscode.commands.registerCommand;
+    context.subscriptions.push(
+        registerCommand(CommandId.userCenterTool_accountsLogout, logout),
+        registerCommand(CommandId.userCenterTool_comment, selectBox3Comment),
+        registerCommand(CommandId.userCenterTool_sysComment, selectBox3SysComment),
+        registerCommand(CommandId.userCenterTool_showBar, userCenterToolShowBar),
+        registerCommand(CommandId.userCenterTool_accountsLogin, login),
+        registerCommand(CommandId.chatjpt_queryAPI, queryAPI),
 
+        // 注册帮助命令，打开在线文档。
+        registerCommand(CommandId.userCenterTool_help, () => {
+            vscode.env.openExternal(vscode.Uri.parse('https://www.yuque.com/box3lab/api'));
+        }),
 
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.userCenterTool_accountsLogout, logout));
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.userCenterTool_comment, selectBox3Comment));
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.userCenterTool_sysComment, selectBox3SysComment));
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.userCenterTool_showBar, userCenterToolShowBar));
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.userCenterTool_accountsLogin, login));
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_queryAPI, queryAPI));
+        // 注册地图相关命令。
+        registerCommand(CommandId.map_showMap, box3MapView),
+        registerCommand(CommandId.map_playData, selectBox3PlayMap),
 
-    // 注册帮助命令，打开在线文档。
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.userCenterTool_help, () => {
-        vscode.env.openExternal(vscode.Uri.parse('https://www.yuque.com/box3lab/api'));
-    }));
+        // 注册文件相关命令。
+        registerCommand(CommandId.file_checkDts, () => checkDts(true)),
+        registerCommand(CommandId.file_createProject, createProject),
+        registerCommand(CommandId.file_buildNUpload, buildNUpload),
+        registerCommand(CommandId.file_mapTool, selectBox3Map),
 
-    // 注册地图相关命令。
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.map_showMap, box3MapView));
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.map_playData, selectBox3PlayMap));
-
-    // 注册文件相关命令。
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.file_checkDts, () => checkDts(true)));
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.file_createProject, createProject));
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.file_buildNUpload, buildNUpload));
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.file_mapTool, selectBox3Map));
-
-    // 注册聊天机器人相关命令。
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_history, chatjptLogView));
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_debug, () => sendCodeToAi('代码Debug', 1)));
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_optimization, () => sendCodeToAi('优化重构', 2)));
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_explainDetail, () => sendCodeToAi('详细解释', 3)));
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_commentGeneration, () => sendCodeToAi('注释生成', 6)));
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_naturalLanguageGenerates, () => sendCodeToAi('自然语言生成', 5)));
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_APIdetailedExplanationsAndExamples, () => sendCodeToAi('API详细解释和示例', 8)));
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_generateInspirationAndCreativity, () => sendCodeToAi('衍生更多灵感和创意', 9)));
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_splitKnowledge, () => sendCodeToAi('拆分知识点并命题', 10)));
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_git, showGitBar));
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_fastFunction, highlightCodeLinesFunction));
-    context.subscriptions.push(vscode.commands.registerCommand(CommandId.chatjpt_quickFix, (text, fix) => { sendCodeToAi(fix, 90, text); }));
+        // 注册聊天机器人相关命令。
+        registerCommand(CommandId.chatjpt_history, chatjptLogView),
+        registerCommand(CommandId.chatjpt_debug, () => sendCodeToAi('代码Debug', 1)),
+        registerCommand(CommandId.chatjpt_optimization, () => sendCodeToAi('优化重构', 2)),
+        registerCommand(CommandId.chatjpt_explainDetail, () => sendCodeToAi('详细解释', 3)),
+        registerCommand(CommandId.chatjpt_commentGeneration, () => sendCodeToAi('注释生成', 6)),
+        registerCommand(CommandId.chatjpt_naturalLanguageGenerates, () => sendCodeToAi('自然语言生成', 5)),
+        registerCommand(CommandId.chatjpt_APIdetailedExplanationsAndExamples, () => sendCodeToAi('API详细解释和示例', 8)),
+        registerCommand(CommandId.chatjpt_generateInspirationAndCreativity, () => sendCodeToAi('衍生更多灵感和创意', 9)),
+        registerCommand(CommandId.chatjpt_splitKnowledge, () => sendCodeToAi('拆分知识点并命题', 10)),
+        registerCommand(CommandId.chatjpt_git, showGitBar),
+        registerCommand(CommandId.chatjpt_fastFunction, highlightCodeLinesFunction),
+        registerCommand(CommandId.chatjpt_quickFix, (text, fix) => { sendCodeToAi(fix, 90, text); })
+    );
 }
 
 // 通过此函数执行所有已注册的命令。
@@ -169,8 +174,16 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
 
 // 扩展QuickPickItem接口以包含自定义的command字段
 interface ExtendedQuickPickItem extends vscode.QuickPickItem {
-    command: string; // 方便选择该项时调用命令
+    command?: CommandId; // 方便选择该项时调用命令
 }
+
+// 定义一个映射表来存储命令ID与对应的设置项
+export const commandToSetting = new Map([
+    [CommandId.userCenterTool_accountsLogin, ConfigurationItem.USER_CENTER_TOOL],
+    [CommandId.chatjpt_setting, ConfigurationItem.CHATJPT_TOOL],
+    [CommandId.file_nodeJs_setting, ConfigurationItem.NODEJS_TOOL]
+]);
+
 
 // 工具条项目定义分离出来，便于管理和可能的扩展
 export const userCenterToolItems: ExtendedQuickPickItem[] = [
@@ -181,7 +194,6 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
     },
     {
         label: "------快捷功能------",
-        command: ""
     },
     {
         label: "$(comments-view-icon) 评论我的",
@@ -195,7 +207,6 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
     },
     {
         label: "------其他功能------",
-        command: ""
     },
     {
         label: "$(notebook) 神岛API文档",
@@ -207,5 +218,17 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
         description: "",
         command: CommandId.userCenterTool_accountsLogout
     },
-
+    {
+        label: "------插件配置------",
+    },
+    {
+        label: "$(settings-gear) NodeJs相关",
+        description: "",
+        command: CommandId.file_nodeJs_setting
+    },
+    {
+        label: "$(settings-gear) Chat吉PT",
+        description: "",
+        command: CommandId.chatjpt_setting
+    },
 ];
