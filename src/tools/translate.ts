@@ -379,13 +379,16 @@ class Scripts {
             "config": "__$0",
             "deepMerge": "__$1",
             "merge": "__$2",
+            "tryRequire": "__$3",
         };
-        const deepMerge = `($0,$1)=>{Object.keys($1).forEach($2=>{if($1[$2] instanceof Object && $2 in $0){$1[$2]=(${alias.deepMerge})($0[$2],$1[$2]);}});return Object.assign($0||{},$1);};`;
+        const deepMerge = `($0,$1,$3)=>{$3.keys($1).forEach($2=>{if($1[$2] instanceof $3 && $2 in $0){$1[$2]=(${alias.deepMerge}).call(null,$0[$2],$1[$2],$3);}});return $3.assign($0||{},$1);};`;
+        const tryRequire = `(()=>{try{return require(${JSON.stringify(resolve.replace(/\\/g, "/"))});}catch(e){return {}};})`;
     
         const loader = [
-            `const ${alias.config} = require(${JSON.stringify(resolve.replace(/\\/g, "/"))})`,
+            `const ${alias.tryRequire} = ${tryRequire};`,
+            `const ${alias.config} = (${alias.tryRequire})()`,
             `const ${alias.deepMerge} = ${deepMerge.toString()}`,
-            `const ${alias.merge} = ($0, $1) => ${alias.deepMerge}($0, $1)`
+            `const ${alias.merge} = ($0, $1) => ${alias.deepMerge}.call(null,$0,$1,Object)`,
         ];
         const tail = (varName: string, value: string) => (
             [
