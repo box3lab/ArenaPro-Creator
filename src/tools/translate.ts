@@ -1,10 +1,12 @@
 import { PackageScriptsConfig, ScriptsConfig } from "../types/translate";
 import { areFoldersOverlapping, fileName, forEachFile, isFileExists } from "../util/fs";
 import { getWebpackConfig } from "./webpack.config";
-import { isAllInstalledInNpm, Logger, safeReadJSONC } from "../util/data";
+import { isAllInstalledInNpm, Logger, resolveIfNotAbsolue, safeReadJSONC } from "../util/data";
 import { showErrorMessage, showProgress, tscErrorMsg } from "../util/vscode/message";
-import AppConfig from "./config";
 import { OutputChannel, OutputWrapper } from "../util/vscode/output";
+import { BASE_CFG_JSON } from "../util/packageJson";
+import getFilePath from "../util/vscode/getFilePath";
+import AppConfig from "./config";
 
 import { spawn } from 'child_process';
 import path from "path";
@@ -211,6 +213,7 @@ class Scripts {
                 entry: path.resolve(config.server.base, config.server.entry),
                 output: path.resolve(config.server.base, AppConfig.extension.compile.compileDistDir, "_server_bundle.js"),
                 experimental: config.experimental,
+                webpack: config.server.webpack,
             }),
             client: new Scripts({
                 type: "client",
@@ -221,7 +224,7 @@ class Scripts {
                 entry: path.resolve(config.client.base, config.client.entry),
                 output: path.resolve(config.client.base, AppConfig.extension.compile.compileDistDir, "_client_bundle.js"),
                 experimental: config.experimental,
-
+                webpack: config.client.webpack,
             }),
         };
     }
@@ -346,15 +349,55 @@ class Scripts {
 
         console.log("Webpack config:", webpackConfig);
 
+        let head: {
+            head: string,
+            tail: (varName: string, value: string) => string,
+        };
+        if (this.config.webpack) {
+            head = this.getLoader(
+                resolveIfNotAbsolue(this.config.webpack, path.parse(getFilePath(BASE_CFG_JSON) || "").dir)
+            );
+        } else {
+            head = { head: "", tail: (_: string, value: string) => (value) };
+        }
+
         // 由于TerserPlugin的问题，需要使用webpack-cli
         await this.config.folderReader.writeFile(
             path.resolve(this.config.tempDir, "webpack.config.js"),
             this.configToString(
                 webpackConfig as any,
+                head.head,
+                head.tail
             )
         );
 
         return await this.webpackProcess();
+    }
+
+    getLoader(resolve: string) {
+        const alias = {
+            "config": "__$0",
+            "deepMerge": "__$1",
+            "merge": "__$2",
+        };
+        const deepMerge = `($0,$1)=>{Object.keys($1).forEach($2=>{if($1[$2] instanceof Object && $2 in $0){$1[$2]=(${alias.deepMerge})($0[$2],$1[$2]);}});return Object.assign($0||{},$1);};`;
+    
+        const loader = [
+            `const ${alias.config} = require(${JSON.stringify(resolve.replace(/\\/g, "/"))})`,
+            `const ${alias.deepMerge} = ${deepMerge.toString()}`,
+            `const ${alias.merge} = ($0, $1) => ${alias.deepMerge}($0, $1)`
+        ];
+        const tail = (varName: string, value: string) => (
+            [
+                `${value}`,
+                `\n${varName} = ${alias.merge}(${varName}, ${alias.config})`,
+            ].join(";")
+        );
+    
+        return {
+            head: loader.join(';'),
+            tail: tail,
+        };
     }
 
     async webpackProcess() {
@@ -400,8 +443,13 @@ class Scripts {
         return safeReadJSONC(content);
     }
 
-    configToString(config: Record<string, Object | number | string | String | any[] | RegExp>, content?: string): string {
-        const head = (content || "") + "\n" + "module.exports = ";
+    configToString(
+        config: Record<string, Object | number | string | String | any[] | RegExp>, 
+        content?: string,
+        handler?: (varName: string, value: string) => string
+    ): string {
+        const varName = "__CONFIG__";
+        const head = (content || "") + ";\n" + `var ${varName} = `;
         const body = JSON.stringify(config, (_, value) => {
             if (value instanceof RegExp) {
                 return `__REGEXP__${value.toString()}__REGEXP__`;
@@ -412,11 +460,14 @@ class Scripts {
         }, 4);
 
         // 替换标记为字符串和正则表达式的部分
-        const finalBody = body
-            .replace(/"__STRING__(.*?)__STRING__"/g, (match, p1) => p1)
-            .replace(/"__REGEXP__(.*?)__REGEXP__"/g, (match, p1) => p1);
+        let finalBody = body
+            .replace(/"__STRING__(.*?)__STRING__"/g, (_, p1) => p1)
+            .replace(/"__REGEXP__(.*?)__REGEXP__"/g, (_, p1) => p1);
+        if (handler) {
+            finalBody = handler(varName, finalBody);
+        }
 
-        return head + finalBody + ";\n";
+        return head + (finalBody) + `;\n;module.exports = ${varName};`;
     }
 }
 

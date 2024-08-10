@@ -28,7 +28,7 @@ function solveIfNotAbsolute(temp: string, base?: string) {
  * 它使用了进度条来反馈过程中的状态。
  */
 export async function buildNUpload() {
-    const buildPath =  getFilePath();
+    const buildPath = getFilePath();
     if (!tempPath) {
         return;
     }
@@ -56,7 +56,7 @@ export async function buildNUpload() {
 
                 return;
             }
-            
+
             // 根据配置信息初始化客户端对象，用于后续的上传操作。
             const client = new Client({
                 token: auth,
@@ -73,7 +73,7 @@ export async function buildNUpload() {
             }
             Scripts.setRootDir(data);
 
-            const pkgPath = path.parse( getFilePath(BASE_CFG_JSON) || "").dir;
+            const pkgPath = path.parse(getFilePath(BASE_CFG_JSON) || "").dir;
             if (!pkgPath) {
                 showErrorMessage(arenaErrorMsg.CONFIGURE_PACKAGE_JSON);
 
@@ -84,13 +84,15 @@ export async function buildNUpload() {
                     base: solveIfNotAbsolute(arenaProFileConfig.typescript.server.base, pkgPath ?? ""),
                     entry: arenaProFileConfig.typescript.server.entry || "App.ts",
                     development: !!arenaProFileConfig.typescript.server.development,
+                    webpack: arenaProFileConfig.typescript.server.webpack || undefined,
                 },
                 client: {
                     base: solveIfNotAbsolute(arenaProFileConfig.typescript.client.base, pkgPath ?? ""),
                     entry: arenaProFileConfig.typescript.client.entry || "clientApp.ts",
                     development: !!arenaProFileConfig.typescript.client.development,
+                    webpack: arenaProFileConfig.typescript.client.webpack || undefined,
                 },
-                experimental: arenaProFileConfig.experimental || {}
+                experimental: arenaProFileConfig.experimental || {},
             });
 
             // 安装依赖

@@ -7,11 +7,13 @@ export type PackageConfig = Record<string, any> & {
                 base: string;
                 entry?: string;
                 development?: boolean;
+                webpack?: string;
             },
             "client": {
                 base: string;
                 entry?: string;
                 development?: boolean;
+                webpack?: string;
             },
         };
         "experimental"?: {
