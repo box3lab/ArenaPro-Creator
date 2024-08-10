@@ -40,7 +40,7 @@ export default async function createProject() {
     setTimeout(async () => {
 
         // 如果用户配置了安装脚本，则使用用户配置的安装脚本
-        const script = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.INSTALL_SCRIPT);
+        const script = vscode.workspace.getConfiguration(ConfigurationItem.NODEJS_TOOL).get(ConfigurationKey.INSTALL_SCRIPT);
         if (script) {
             arenaTerminal.sendText(script as string, true);
             return;
