@@ -23,6 +23,9 @@
                                         "development": {
                                             "type": "boolean",
                                             "default": false
+                                        },
+                                        "webpack": {
+                                            "type": "string"
                                         }
                                     },
                                     "required": [
@@ -41,6 +44,9 @@
                                         "development": {
                                             "type": "boolean",
                                             "default": false
+                                        },
+                                        "webpack": {
+                                            "type": "string"
                                         }
                                     },
                                     "required": [
