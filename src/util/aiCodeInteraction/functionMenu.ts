@@ -55,12 +55,12 @@ export const showBar = async (text: string) => {
         });
         // 如果用户做出了选择。
         if (selectedOption) {
-            vscode.commands.executeCommand(CommandId.chatjpt_workbench);
-            await sleep(chatjptViewSleepMs);
-            // 如果webview视图存在，则显示视图并发送用户选择的消息。
-            if (chatjptConfig && chatjptConfig.view) {
-                const data = userDataToChat();
-                if (data) {
+            const data = userDataToChat();
+            if (data) {
+                vscode.commands.executeCommand(CommandId.chatjpt_workbench);
+                await sleep(chatjptViewSleepMs);
+                // 如果webview视图存在，则显示视图并发送用户选择的消息。
+                if (chatjptConfig && chatjptConfig.view) {
                     chatjptConfig.view.webview.postMessage(
                         {
                             type: 'postFastChat',
@@ -74,11 +74,12 @@ export const showBar = async (text: string) => {
                             userAgnet: data.ua,
                         }
                     );
+
                 } else {
-                    showErrorMessage(arenaErrorMsg.LOG_IN_TO_THE_SHINJIMA_ACCOUNT);
+                    showInformationMessage('请先手动激活Chat吉PT对话界面，再使用本功能。');
                 }
             } else {
-                showInformationMessage('请先手动激活Chat吉PT对话界面，再使用本功能。');
+                showErrorMessage(arenaErrorMsg.LOG_IN_TO_THE_SHINJIMA_ACCOUNT);
             }
         }
     } catch (error) {

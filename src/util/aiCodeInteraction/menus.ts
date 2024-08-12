@@ -17,13 +17,7 @@ export function insertTextAtSelection(editor: vscode.TextEditor): string {
 }
 
 export default async function sendCodeToAi(label: string, type: number, auxiliaryText?: string) {
-    vscode.commands.executeCommand(CommandId.chatjpt_workbench);
-    await sleep(chatjptViewSleepMs);
 
-    if (!chatjptConfig || !chatjptConfig.view) {
-        showInformationMessage('请先手动激活Chat吉PT对话界面，再使用本功能。');
-        return;
-    }
     const editor = vscode.window.activeTextEditor;
     if (!editor) {
         return;
@@ -34,8 +28,13 @@ export default async function sendCodeToAi(label: string, type: number, auxiliar
             text = auxiliaryText;
         }
         const data = userDataToChat();
-        if (data && chatjptConfig) {
-
+        if (data) {
+            vscode.commands.executeCommand(CommandId.chatjpt_workbench);
+            await sleep(chatjptViewSleepMs);
+            if (!chatjptConfig || !chatjptConfig.view) {
+                showInformationMessage('请先手动激活Chat吉PT对话界面，再使用本功能。');
+                return;
+            }
             chatjptConfig.view.webview.postMessage(
                 {
                     type: 'postFastChat',

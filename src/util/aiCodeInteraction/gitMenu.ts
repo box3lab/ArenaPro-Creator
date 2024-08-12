@@ -73,12 +73,11 @@ async function postFastChat(gitText: string | void, selectedOption: ExtendedQuic
         showInformationMessage('当前没有Git信息可用');
         return;
     }
-    vscode.commands.executeCommand(CommandId.chatjpt_workbench);
-    await sleep(chatjptViewSleepMs);
-    if (chatjptConfig && chatjptConfig.view) {
-        const data = userDataToChat();
-        if (data) {
-
+    const data = userDataToChat();
+    if (data) {
+        vscode.commands.executeCommand(CommandId.chatjpt_workbench);
+        await sleep(chatjptViewSleepMs);
+        if (chatjptConfig && chatjptConfig.view) {
             chatjptConfig.view.webview.postMessage(
                 {
                     type: 'postFastChat',
@@ -92,10 +91,11 @@ async function postFastChat(gitText: string | void, selectedOption: ExtendedQuic
                     userAgnet: data.ua,
                 }
             );
+
         } else {
-            showErrorMessage(arenaErrorMsg.LOG_IN_TO_THE_SHINJIMA_ACCOUNT);
+            showInformationMessage('请先手动激活Chat吉PT对话界面，再使用本功能。');
         }
     } else {
-        showInformationMessage('请先手动激活Chat吉PT对话界面，再使用本功能。');
+        showErrorMessage(arenaErrorMsg.LOG_IN_TO_THE_SHINJIMA_ACCOUNT);
     }
 }
