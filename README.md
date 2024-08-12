@@ -1,19 +1,18 @@
 # 神岛Arena编辑器 —— 重塑开发，共创未来
 
-## 引言
+## 支持VSCode与TypeScript的神岛游戏制作插件
 
 告别繁琐，拥抱高效！神岛ArenaPro插件，专为游戏开发者设计，旨在通过无缝集成VSCode与神岛Arena编辑器，为游戏开发带来前所未有的便捷与效率。本插件不仅解决了Arena编辑器功能单一、开发体验不佳的问题，还引入了TypeScript支持与精通神岛API的Chat吉PT，为游戏开发提供更丰富的功能和体验。
 
 ## 插件使用指南
 
-详细的使用介绍、安装步骤及最佳实践，请访问：[ArenaPro插件使用指南](https://www.yuque.com/box3lab/doc/tywuh6mt1dqd6m5m)
+详细的使用介绍、安装步骤及最佳实践，请访问：[神岛ArenaPro Creator手册](https://www.yuque.com/box3lab/arenapro)
 
-### 支持的 IDE 及操作系统 
+### 支持的 IDE 及操作系统
 
 - Node.js V20.x
 - Windows 10/11 / macOS / Linux
 - Visual Studio Code 1.90.0 or later
-
 
 ## 核心功能亮点
 
@@ -34,7 +33,7 @@
 
 ### 💪 TypeScript强化，游戏开发新力量
 
-- **拥抱TypeScript**：引入TypeScript支持，让游戏开发更加强大、稳健。
+- **拥抱TypeScript**：引入TypeScript**全方位支持**，让游戏开发更加强大、稳健。
 - **专业特性结合**：结合TypeScript特性，你的游戏将拥有前所未有的品质和稳定性。
 
 ### 🚀 一键构建，即时运行
@@ -61,11 +60,12 @@
 
 - **编程支持增强**：借助Chat吉PT等AI助手，为开发者提供强大的编程支持，让开发工作更加轻松高效。
 
-
 ## 结语
 
 神岛ArenaPro插件，是每一位追求高效、便捷游戏开发体验的开发者不可多得的利器。它以其强大的功能、无缝的集成和流畅的使用体验，为你开启游戏开发的新篇章。立即体验，让创意与效率同行！
-你的游戏开发，从神岛ArenaPro开始！
+
+
+**你的游戏开发，从神岛ArenaPro  Creator开始！**
 
 ## 鸣谢
 
