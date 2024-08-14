@@ -241,32 +241,32 @@ class Scripts {
             path.relative(rootDir, this.config.baseDir)
         );
     }
-    
+
     public async compile(): Promise<string> {
         const tsconfigPath = path.resolve(this.config.baseDir, "tsconfig.json");
-    
+
         const tsconfig = await safeReadJSONC(tsconfigPath);
         const dist = this.calculateDist(tsconfigPath, tsconfig);
-    
+
         const logDir = path.resolve(this.config.baseDir, ".log");
         if (!await isFileExists(tsconfigPath)) {
             throw new Error(`tsconfig.json 不存在: ${tsconfigPath}`);
         }
-    
+
         await this.config.folderReader.createDir(logDir);
-    
+
         const logFile = path.resolve(logDir, Date.now() + "_typescript.log");
         const logger = new Logger("TypeScript Compiler", logFile);
         const output = new OutputWrapper(OutputChannel.getInstance(), `${this.config.type} TSC`);
-    
+
         try {
             const tasks: Promise<void>[] = [];
-    
+
             const tscProcess = spawn('npx', ['tsc', '--project', path.parse(tsconfigPath).dir], {
                 cwd: path.parse(tsconfigPath).dir,
                 shell: true,
             });
-    
+
             await new Promise<void>((resolve, reject) => {
                 tscProcess.stdout.on('data', (data) => {
                     OutputChannel.getInstance().appendLine(data.toString());
@@ -315,7 +315,7 @@ class Scripts {
             entry: input,
             dist: path.parse(output).dir,
             filename: fileName(output),
-            mode: this.config.development ? "development" : "production",
+            mode: "production",
             ...(isClient ? { libraryTarget: "module" } : {})
         }, {
             optimization: {
@@ -383,7 +383,7 @@ class Scripts {
         };
         const deepMerge = `($0,$1,$3)=>{$3.keys($1).forEach($2=>{if($1[$2] instanceof $3 && $2 in $0){$1[$2]=(${alias.deepMerge}).call(null,$0[$2],$1[$2],$3);}});return $3.assign($0||{},$1);};`;
         const tryRequire = `(()=>{try{return require(${JSON.stringify(resolve.replace(/\\/g, "/"))});}catch(e){return {}};})`;
-    
+
         const loader = [
             `const ${alias.tryRequire} = ${tryRequire};`,
             `const ${alias.config} = (${alias.tryRequire})()`,
@@ -396,7 +396,7 @@ class Scripts {
                 `\n${varName} = ${alias.merge}(${varName}, ${alias.config})`,
             ].join(";")
         );
-    
+
         return {
             head: loader.join(';'),
             tail: tail,
@@ -447,7 +447,7 @@ class Scripts {
     }
 
     configToString(
-        config: Record<string, Object | number | string | String | any[] | RegExp>, 
+        config: Record<string, Object | number | string | String | any[] | RegExp>,
         content?: string,
         handler?: (varName: string, value: string) => string
     ): string {
