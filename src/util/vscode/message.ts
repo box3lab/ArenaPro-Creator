@@ -59,3 +59,11 @@ export async function createrProjectNullMsg(): Promise<boolean> {
     return false;
 }
 
+export async function loginNullMsg(errorMsg: string): Promise<boolean> {
+    const select = await vscode.window.showErrorMessage(errorMsg, "立刻登录", "取消");
+    if (select === '立刻登录') {
+        return true;
+    }
+    return false;
+}
+

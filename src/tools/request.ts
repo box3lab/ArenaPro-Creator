@@ -7,6 +7,7 @@ import { showErrorMessage } from "../util/vscode/message";
 import FormData from "form-data";
 import axios from "axios";
 
+import { PackageConfig } from "src/types/config";
 type ClientConfig = {
     token: string;
     mapId: string;
@@ -31,8 +32,16 @@ class Client {
 
     constructor(protected config: ClientConfig) { }
 
-    async updateFile(type: keyof typeof Client.FileMetas, content: string | Buffer): Promise<true | Error> {
-        const fileMeta = Client.FileMetas[type];
+    async updateFile(type: keyof typeof Client.FileMetas, content: string | Buffer, arenaProServerOutputName: string | undefined, arenaProClientOutputName: string | undefined): Promise<true | Error> {
+        const fileMeta = Client.FileMetas[type];;
+        if (arenaProServerOutputName && arenaProClientOutputName) {
+            if (type === 0) {
+                fileMeta.file = arenaProServerOutputName;
+            } else if (type === 1) {
+                fileMeta.file = arenaProClientOutputName;
+            }
+        }
+
         const fileContent = Buffer.isBuffer(content) ? content : Buffer.from(content, "utf-8");
 
         const formData = new FormData();
@@ -65,8 +74,8 @@ class Client {
         });
 
     }
-    async updateAllFiles(files: [string | Buffer, string | Buffer]): Promise<void> {
-        let res = await tasks(files.map((content, type) => () => this.updateFile(type as 0 | 1, content)));
+    async updateAllFiles(files: [string | Buffer, string | Buffer], server: string | undefined, client: string | undefined): Promise<void> {
+        let res = await tasks(files.map((content, type) => () => this.updateFile(type as 0 | 1, content, server, client)));
         if (res.some((v) => v instanceof Error)) {
             showErrorMessage("Failed to update files: " + res.map((v) => v instanceof Error ? v.message : "").join(", "));
             throw new Error("Failed to update files: " + res.map((v) => v instanceof Error ? v.message : "").join(", "));

@@ -1,11 +1,11 @@
 import { Box3Get, setUserAuth, setUserData } from "../util/request";
 import * as vscode from "vscode";
 import { userCenterToolItems } from "../command";
-import { showErrorMessage, showInformationMessage } from "../util/vscode/message";
+import { showErrorMessage, showInformationMessage, loginNullMsg } from "../util/vscode/message";
 import { ConfigurationItem, ConfigurationKey, setInsConfig } from "../util/vscode/setInsConfig";
 import { UserDataRootObject } from "../types/config";
 import { CreateStatusBar } from "../init";
-import { CommandId } from "../command";
+import { CommandId, commandToSetting } from "../command";
 /**
  * 请求选项配置，定义了获取内容列表的API请求参数。
  */
@@ -32,9 +32,11 @@ export async function login(isShowInput: boolean = true) {
          * 检查响应是否成功，如果不成功则返回错误消息。
          */
         if (!response || response.code !== 200) {
-            const errorMsg = isShowInput ? `神岛账号登录失败：${response?.msg}` : `神岛账号Token已失效，请尝试重新登录`;
+            const errorMsg = isShowInput ? `神岛账号登录失败：${response?.msg}` : `ArenaPro：账号Token已失效，请尝试重新登录`;
             setInsConfig(ConfigurationItem.USER_CENTER_TOOL, ConfigurationKey.ACCOUNT_TOKEN, '');
-            showErrorMessage(errorMsg);
+            if (await loginNullMsg(errorMsg)) {
+                vscode.commands.executeCommand('workbench.action.openSettings', commandToSetting.get(CommandId.userCenterTool_accountsLogin));
+            }
             return;
         }
         setUserData(response as UserDataRootObject);

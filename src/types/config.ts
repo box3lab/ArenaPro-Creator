@@ -19,7 +19,8 @@ export type PackageConfig = Record<string, any> & {
         "experimental"?: {
             "allowNodeModules"?: boolean;
         };
-    };
+    },
+    "outputAndUpdate"?: string[],
     "map": {
         "id": string;
         "editHash": string;

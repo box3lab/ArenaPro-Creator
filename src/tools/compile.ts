@@ -42,10 +42,13 @@ export async function buildNUpload() {
         try {
             // 记录开始时间，用于计算整个过程的耗时。
             const time = Date.now();
-
+            let arenaProClientOutputName = undefined;
+            let arenaProServerOutputName = undefined;
             // 分别获取文件和地图的配置信息。
             const arenaProFileConfig = await getPackageJson<PackageConfig["file"]>("file");
             const arenaProMapConfig = await getPackageJson<PackageConfig["map"]>("map");
+            const arenaProOutputNameConfig = await getPackageJson<PackageConfig["outputAndUpdate"]>("outputAndUpdate");
+
             // 校验配置信息是否完整，如果不完整则显示错误消息并终止操作。
             if (!arenaProFileConfig || !arenaProMapConfig) {
                 showErrorMessage(arenaErrorMsg.PROFILE_AND_MAP_INFORMATION);
@@ -56,7 +59,10 @@ export async function buildNUpload() {
 
                 return;
             }
-
+            if (arenaProOutputNameConfig && arenaProOutputNameConfig.length > 0) {
+                arenaProClientOutputName = "_client_" + arenaProOutputNameConfig[0];
+                arenaProServerOutputName = "_server_" + arenaProOutputNameConfig[0];
+            }
             // 根据配置信息初始化客户端对象，用于后续的上传操作。
             const client = new Client({
                 token: auth,
@@ -122,7 +128,7 @@ export async function buildNUpload() {
                             base: void 0,
                             ext: ".js",
                         }),
-                        path.resolve(serverDist, AppConfig.extension.compile.typescript.outputBundle.server),
+                        path.resolve(serverDist, arenaProServerOutputName || AppConfig.extension.compile.typescript.outputBundle.server),
                     ),
                     () => scripts.client.pack(
                         path.format({
@@ -130,7 +136,7 @@ export async function buildNUpload() {
                             base: void 0,
                             ext: ".js",
                         }),
-                        path.resolve(clientDist, AppConfig.extension.compile.typescript.outputBundle.client),
+                        path.resolve(clientDist, arenaProClientOutputName || AppConfig.extension.compile.typescript.outputBundle.client),
                     )
                 ],
                 AppConfig.extension.compile.typescript.allowParallel
@@ -169,7 +175,7 @@ export async function buildNUpload() {
             );
 
             // 上传文件内容。
-            await client.updateAllFiles(contents);
+            await client.updateAllFiles(contents, arenaProServerOutputName, arenaProClientOutputName);
             // 完成上传，显示成功消息和耗时。
             showInformationMessage("构建并上传完成! 用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
             outputWrapper.info("Finish building and uploading task.");

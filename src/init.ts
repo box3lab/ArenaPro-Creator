@@ -1,7 +1,7 @@
 import * as vscode from "vscode";
 import * as command from "./command";
 import { setLogin } from "./util/request";
-import checkDts from "./util/checkDts";
+import checkDts from "./util/mapFile/checkDts";
 //初始化模块。
 export function init(context: vscode.ExtensionContext) {
     checkDts(false);

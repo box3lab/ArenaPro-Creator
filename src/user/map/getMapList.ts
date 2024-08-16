@@ -85,7 +85,7 @@ export default async function selectBox3Map() {
             return;
         }
         const selectedOption = await vscode.window.showQuickPick(dataSource, {
-            title: 'ArenaPro：链接你的扩展地图到本地项目',
+            title: 'ArenaPro：链接扩展地图到本地项目',
             matchOnDescription: true,
             canPickMany: false,
         });

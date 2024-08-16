@@ -5,20 +5,21 @@ import { login, logout } from './user/accountsLogin';
 import box3MapView from './webView/dao3map';
 import selectBox3PlayMap from './user/map/getPlayMap';
 import { buildNUpload } from './tools/compile';
-import createProject from './util/createProject';
-import checkDts from './util/checkDts';
+import createProject from './util/mapFile/createProject';
+import checkDts from './util/mapFile/checkDts';
 import selectBox3Comment from './user/message/getCommentList';
 import selectBox3SysComment from './user/message/getSysMsgList';
 import chatjptLogView from './webView/chatjptLog';
 import sendCodeToAi from './util/aiCodeInteraction/menus';
 import { showGitBar } from './util/aiCodeInteraction/gitMenu';
 import { ChatjptFunctionProvider, highlightCodeLinesFunction } from './util/aiCodeInteraction/functionDecorator';
-import { dao3CfgProvider } from './util/dao3CfgQuick';
+import { dao3CfgProvider } from './util/mapFile/dao3CfgQuick';
 import { ChatjptCodeActionProvider } from "./util/aiCodeInteraction/quickFix";
 import { setChatjptConfig, ChatjptViewModel } from './webView/chatjpt';
 import { OutputChannel } from "./util/vscode/output";
 import { queryAPI } from "./user/queryAPI";
 import { ConfigurationItem } from "./util/vscode/setInsConfig";
+import { outputAndUpdateShowBar } from "./util/mapFile/setOutputAndUpdate";
 /**
  * 命令标识符枚举，用于定义和识别不同的操作命令。
  * 每个命令标识符代表一个特定的操作或功能，通过这些标识符可以触发相应的操作。
@@ -41,6 +42,8 @@ export enum CommandId {
     userCenterTool_help = "ap.userCenterTool.help",
 
     // ──── 项目文件工具 ───────────────────────────────────────────
+    // 配置该输出上传指定文件名称，打开选择框
+    file_outputName = "ap.file.outputName",
     // 配置该项目至扩展地图，打开选择框
     file_mapTool = "ap.file.mapTool",
     // 上传Ts项目并打包
@@ -123,6 +126,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         registerCommand(CommandId.file_createProject, createProject),
         registerCommand(CommandId.file_buildNUpload, buildNUpload),
         registerCommand(CommandId.file_mapTool, selectBox3Map),
+        registerCommand(CommandId.file_outputName, outputAndUpdateShowBar),
 
         // 注册聊天机器人相关命令。
         registerCommand(CommandId.chatjpt_history, chatjptLogView),
