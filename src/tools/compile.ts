@@ -93,12 +93,14 @@ export async function buildNUpload() {
                     entry: arenaProFileConfig.typescript.server.entry || "App.ts",
                     development: !!arenaProFileConfig.typescript.server.development,
                     webpack: arenaProFileConfig.typescript.server.webpack,
+                    output: arenaProServerOutputName || "_server_bundle.js",
                 },
                 client: {
                     base: solveIfNotAbsolute(arenaProFileConfig.typescript.client.base, pkgPath ?? ""),
                     entry: arenaProFileConfig.typescript.client.entry || "clientApp.ts",
                     development: !!arenaProFileConfig.typescript.client.development,
                     webpack: arenaProFileConfig.typescript.client.webpack,
+                    output: arenaProClientOutputName || "_client_bundle.js",
                 },
                 experimental: arenaProFileConfig.experimental || {},
             });
@@ -144,7 +146,7 @@ export async function buildNUpload() {
 
             console.log(
                 paths[0],
-                paths[1]
+                paths[1],
             );
 
 

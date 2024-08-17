@@ -193,7 +193,6 @@ export const commandToSetting = new Map([
 export const userCenterToolItems: ExtendedQuickPickItem[] = [
     {
         label: "$(accounts-view-bar-icon) 登录神岛账号",
-        description: "",
         command: CommandId.userCenterTool_accountsLogin
     },
     {
@@ -201,12 +200,10 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
     },
     {
         label: "$(comments-view-icon) 评论我的",
-        description: "",
         command: CommandId.userCenterTool_comment
     },
     {
         label: "$(comment-add) 系统评论",
-        description: "",
         command: CommandId.userCenterTool_sysComment
     },
     {
@@ -214,12 +211,10 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
     },
     {
         label: "$(notebook) 神岛API文档",
-        description: "",
         command: CommandId.userCenterTool_help
     },
     {
         label: "$(log-out) 退出登录",
-        description: "",
         command: CommandId.userCenterTool_accountsLogout
     },
     {
@@ -227,12 +222,10 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
     },
     {
         label: "$(settings-gear) NodeJs相关",
-        description: "",
         command: CommandId.file_nodeJs_setting
     },
     {
         label: "$(settings-gear) Chat吉PT",
-        description: "",
         command: CommandId.chatjpt_setting
     },
 ];
