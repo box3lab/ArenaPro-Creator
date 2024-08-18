@@ -158,20 +158,19 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
     const chatjptConfig = new ChatjptViewModel();
     // 设置 chatjpt 视图对象，以便后续操作可以使用此上下文。
     setChatjptConfig(chatjptConfig);
-    //注册Chat吉PT Web视图。
-    context.subscriptions.push(vscode.window.registerWebviewViewProvider(ChatjptViewModel.viewType, chatjptConfig, { "webviewOptions": { "retainContextWhenHidden": true } }));
 
-    //注册Chatjpt函数快速选择功能
-    context.subscriptions.push(vscode.languages.registerCodeLensProvider({ scheme: 'file', language: 'typescript' }, new ChatjptFunctionProvider()));
-
-    //注册daoCfg快速配置功能
-    context.subscriptions.push(vscode.languages.registerCodeLensProvider({ scheme: 'file', language: 'json' }, new dao3CfgProvider()));
-
-    // 将代码动作提供者注册到VS Code的代码动作系统中。
-    context.subscriptions.push(vscode.languages.registerCodeActionsProvider({ scheme: 'file', language: 'typescript' }, new ChatjptCodeActionProvider));
-
-    // 创建输出频道
-    context.subscriptions.push(OutputChannel.setOutputChannel("ArenaPro").getInstance().getOutputChannel());
+    context.subscriptions.push(
+        //注册Chat吉PT Web视图。
+        vscode.window.registerWebviewViewProvider(ChatjptViewModel.viewType, chatjptConfig, { "webviewOptions": { "retainContextWhenHidden": true } }),
+        //注册Chatjpt函数快速选择功能
+        vscode.languages.registerCodeLensProvider({ scheme: 'file', language: 'typescript' }, new ChatjptFunctionProvider),
+        //注册daoCfg快速配置功能
+        vscode.languages.registerCodeLensProvider({ scheme: 'file', language: 'json' }, new dao3CfgProvider),
+        // 将代码动作提供者注册到VS Code的代码动作系统中。
+        vscode.languages.registerCodeActionsProvider({ scheme: 'file', language: 'typescript' }, new ChatjptCodeActionProvider),
+        // 创建输出频道
+        OutputChannel.setOutputChannel("ArenaPro").getInstance().getOutputChannel()
+    );
 }
 
 

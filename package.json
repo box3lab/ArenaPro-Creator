@@ -15,7 +15,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.4.2",
+  "version": "0.4.3",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -382,7 +382,27 @@
         "fileMatch": [
           "/dao3.config.json"
         ],
-        "url": "https://gist.githubusercontent.com/helloyork/f859765899f5072bcdf8cf3526ed22ed/raw/0cc971bcc3f0f331204144712dddf6dfa7f97e12/package-schema.json"
+        "url": "./image/dao3.config.jsonc"
+      }
+    ],
+    "walkthroughs": [
+      {
+        "id": "arenaProHelp",
+        "title": "ArenaPro Creator入门教程",
+        "description": "告别繁琐，拥抱高效！神岛ArenaPro Creator插件，专为游戏开发者设计，旨在通过无缝集成VSCode与神岛Arena编辑器，为游戏开发带来前所未有的便捷与效率。",
+        "steps": [
+          {
+            "id": "steps_one",
+            "title": "关于插件",
+            "description": "了解关于本插件的具体使用方式，助你快速上手\n[插件使用文档](https://www.yuque.com/box3lab/arenapro)",
+            "media": {
+              "markdown": "md/one.md"
+            },
+            "completionEvents": [
+              "onLink:https://www.yuque.com/box3lab/arenapro"
+            ]
+          }
+        ]
       }
     ]
   },

@@ -1,0 +1,129 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "PackageConfig",
+    "type": "object",
+    "properties": {
+        "ArenaPro": {
+            "description": "ArenaPro Creator插件项目配置\n配置说明：https://www.yuque.com/box3lab/arenapro/sy893f7o2uddd2f4",
+            "properties": {
+                "file": {
+                    "type": "object",
+                    "description": "脚本配置",
+                    "properties": {
+                        "typescript": {
+                            "type": "object",
+                            "description": "typescript脚本配置",
+                            "properties": {
+                                "server": {
+                                    "type": "object",
+                                    "description": "神岛服务端脚本配置",
+                                    "properties": {
+                                        "base": {
+                                            "type": "string",
+                                            "description": "基目录路径"
+                                        },
+                                        "entry": {
+                                            "type": "string",
+                                            "description": "编译用的入口文件，用于指定打包所需文件"
+                                        },
+                                        "development": {
+                                            "type": "boolean",
+                                            "default": false,
+                                            "description": "是否开启webpack打包开发者模式，开启后将不压缩和混淆代码"
+                                        },
+                                        "webpack": {
+                                            "type": "string",
+                                            "description": "自定义webpack配置文件路径"
+                                        }
+                                    },
+                                    "required": [
+                                        "base"
+                                    ]
+                                },
+                                "client": {
+                                    "type": "object",
+                                    "description": "神岛客户端脚本配置",
+                                    "properties": {
+                                        "base": {
+                                            "type": "string",
+                                            "description": "基目录路径"
+                                        },
+                                        "entry": {
+                                            "type": "string",
+                                            "description": "编译用的入口文件，用于指定打包所需文件"
+                                        },
+                                        "development": {
+                                            "type": "boolean",
+                                            "default": false,
+                                            "description": "是否开启webpack打包开发者模式，开启后将不压缩和混淆代码"
+                                        },
+                                        "webpack": {
+                                            "type": "string",
+                                            "description": "自定义webpack配置文件路径"
+                                        }
+                                    },
+                                    "required": [
+                                        "base"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "server",
+                                "client"
+                            ],
+                            "additionalProperties": false
+                        },
+                        "experimental": {
+                            "type": "object",
+                            "description": "实验性配置",
+                            "properties": {
+                                "allowNodeModules": {
+                                    "type": "boolean",
+                                    "default": false,
+                                    "description": "实验性，是否允许导入npm模块包，可能会导致神岛地图崩溃"
+                                }
+                            }
+                        }
+                    },
+                    "required": [
+                        "typescript"
+                    ],
+                    "additionalProperties": true
+                },
+                "map": {
+                    "type": "object",
+                    "description": "神岛扩展地图配置",
+                    "properties": {
+                        "id": {
+                            "type": "string",
+                            "description": "地图项目的ID，用于指定上传编译后的文件到指定地图"
+                        },
+                        "editHash": {
+                            "type": "string",
+                            "description": "地图项目的创作端Hash，用于在VSCode中访问地图创作端"
+                        },
+                        "playHash": {
+                            "type": "string",
+                            "description": "地图项目的游玩端Hash"
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "editHash"
+                    ]
+                },
+                "outputAndUpdate": {
+                    "type": "array",
+                    "default": [
+                        "bundle.js"
+                    ],
+                    "description": "编译后输出文件和上传到神岛地图中的文件名预设值，默认选择第一位为当前文件名"
+                }
+            },
+            "required": [
+                "file"
+            ]
+        }
+    },
+    "additionalProperties": true
+}
