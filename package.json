@@ -377,7 +377,7 @@
         "fileMatch": [
           "/dao3.config.json"
         ],
-        "url": "./schemas/dao3.config.jsonc"
+        "url": "./schemas/dao3.config-schemas.json"
       }
     ],
     "walkthroughs": [
