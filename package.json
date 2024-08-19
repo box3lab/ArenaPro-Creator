@@ -195,11 +195,6 @@
           "submenu": "chatjpt-menus",
           "title": "Chat吉PT",
           "when": "editorLangId == typescript && ap.activated"
-        },
-        {
-          "when": "editorLangId == typescript && ap.activated",
-          "command": "ap.userCenterTool.queryAPI",
-          "group": "cosy2@1"
         }
       ],
       "chatjpt-menus": [
@@ -382,7 +377,7 @@
         "fileMatch": [
           "/dao3.config.json"
         ],
-        "url": "./image/dao3.config.jsonc"
+        "url": "./schemas/dao3.config.jsonc"
       }
     ],
     "walkthroughs": [
