@@ -34,7 +34,7 @@ function createsMapCodeLens(range: vscode.Range) {
     let command2 = {
         title: "$(notebook-kernel-select) 游玩端数据",
         command: CommandId.map_playData,
-        tooltip: '获取该项目地图的游玩数据，未上架地图无法获取数据'
+        tooltip: '获取该项目地图的游玩数据，未发布地图无法获取数据'
 
     };
     let command3 = {
