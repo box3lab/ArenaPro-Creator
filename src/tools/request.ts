@@ -32,8 +32,13 @@ class Client {
 
     constructor(protected config: ClientConfig) { }
 
-    async updateFile(type: keyof typeof Client.FileMetas, content: string | Buffer, arenaProServerOutputName: string | undefined, arenaProClientOutputName: string | undefined): Promise<true | Error> {
-        const fileMeta = Client.FileMetas[type];;
+    async updateFile(
+        type: keyof typeof Client.FileMetas, 
+        content: string | Buffer, 
+        arenaProServerOutputName: string | undefined, 
+        arenaProClientOutputName: string | undefined
+    ): Promise<true | Error> {
+        const fileMeta = Client.FileMetas[type];
         if (arenaProServerOutputName && arenaProClientOutputName) {
             if (type === 0) {
                 fileMeta.file = arenaProServerOutputName;
@@ -53,7 +58,7 @@ class Client {
             contentType: 'application/javascript',
         });
 
-        return new Promise((resolve, reject) => {
+        return new Promise<true | Error>((resolve, reject) => {
             axios({
                 method: "post",
                 url: Client.BASE_URL + Client.Endpoints.update,
@@ -65,19 +70,24 @@ class Client {
                 maxBodyLength: Infinity
             }).then((res) => {
                 const data = res.data;
-                if (res.status !== 200 || data.code !== 200) {throw new Error("上传js文件失败，错误码：" + data.code + "\n原因：" + data.msg); }
+                if (res.status !== 200 || data.code !== 200) {
+                    const e = new Error("上传js文件失败，错误码：" + data.code + "\n原因：" + data.msg);
+                    console.log("[ERROR]", e);
+                    resolve(e);
+                }
                 resolve(true);
             }).catch((error) => {
                 console.log(error);
-                reject((error instanceof Error) ? error : new Error());
+                resolve((error instanceof Error) ? error : new Error(error));
             });
         });
 
     }
     async updateAllFiles(files: [string | Buffer, string | Buffer], server: string | undefined, client: string | undefined): Promise<void> {
-        let res = await tasks(files.map((content, type) => () => this.updateFile(type as 0 | 1, content, server, client)));
-        if (res.some((v) => v instanceof Error)) {
-            throw new Error("上传js文件失败：" + res.map((v) => v instanceof Error ? v.message : "").join(", "));
+        const res = await tasks(files.map((content, type) => () => this.updateFile(type as 0 | 1, content, server, client)));
+        const rejected = res.filter((v) => v instanceof Error);
+        if (rejected.length) {
+            throw new Error(rejected[0].message);
         }
     }
 
