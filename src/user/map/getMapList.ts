@@ -12,12 +12,14 @@ interface Item {
     name: string;
     describe: string;
     id: string;
-    playHash: string;// 游玩端Hash
-    editHash: string; // 编辑端Hash
+    playHash: string;
+    editHash: string;
+    subMaps: Record<string, any>
 }
 
 // 扩展QuickPickItem接口以包含自定义的command字段
 interface ExtendedQuickPickItem extends vscode.QuickPickItem {
+    subMaps: Record<string, any>;
     playHash: any;// 游玩端Hash
     editHash: string; // 编辑端Hash
 }
@@ -31,7 +33,7 @@ const requestOptions = {
     data: {
         title: "",
         type: 1,
-        limit: 24,
+        limit: 99,
         offset: 0,
         orderBy: 1,
         orderDesc: true
@@ -63,6 +65,7 @@ async function getBox3MapList(): Promise<ExtendedQuickPickItem[]> {
         editHash: item.editHash,
         playHash: item.playHash,
         detail: `${escapeHtml(item.describe)}`,
+        subMaps: item.subMaps
     }));
     return dataSource;
 
@@ -86,6 +89,42 @@ export default async function selectBox3Map() {
         }
         const selectedOption = await vscode.window.showQuickPick(dataSource, {
             title: 'ArenaPro：链接扩展地图到本地项目',
+            matchOnDescription: true,
+            canPickMany: false,
+        });
+
+        if (selectedOption) {
+            if (selectedOption.subMaps.length === 1) {
+                updatePackageJson('map', {
+                    id: selectedOption.description,
+                    editHash: selectedOption.editHash,
+                    playHash: selectedOption.playHash
+                });
+                showInformationMessage(`已链接到扩展地图: ${selectedOption.label}`);
+            } else {
+                selectBox3AffiliateMap(selectedOption.label, selectedOption.subMaps);
+            }
+
+        }
+
+    } catch (error) {
+        // 处理可能的用户取消操作或其他异常
+        showErrorMessage(`选择操作遇到错误: ${error}`);
+    }
+}
+
+async function selectBox3AffiliateMap(label: string, subMaps: Record<string, any>) {
+    try {
+        const dataSource: ExtendedQuickPickItem[] = subMaps.map((item: Item) => ({
+            label: `${escapeHtml(item.name)}`,
+            description: item.id.toString(),
+            editHash: item.editHash,
+            playHash: item.playHash
+        }));
+
+        const selectedOption = await vscode.window.showQuickPick(dataSource, {
+            title: 'ArenaPro：链接扩展地图到本地项目',
+            placeHolder: '选择《' + label + '》的主附地图',
             matchOnDescription: true,
             canPickMany: false,
         });

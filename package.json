@@ -15,7 +15,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.4.4",
+  "version": "0.4.5",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -273,11 +273,18 @@
       "properties": {
         "userCenterTool.UserAgnet": {
           "type": "string",
+          "editPresentation": "multilineText",
           "markdownDescription": "第一步：设置浏览器用户代理\n\n获取方式：https://passer-by.com/browser/"
         },
         "userCenterTool.AccountToken": {
           "type": "string",
+          "editPresentation": "multilineText",
           "markdownDescription": "第二步：设置神岛账号Token\n\n获取方式：https://code-api-pc.dao3.fun/auth/user"
+        },
+        "userCenterTool.openMap": {
+          "type": "boolean",
+          "default": false,
+          "description": "是否使用系统浏览器打开创作端？"
         },
         "nodeJsTool.InstallScript": {
           "type": "string",

@@ -19,10 +19,16 @@ const requestOptions = {
  */
 export async function login(isShowInput: boolean = true) {
     try {
-        const accountToken = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.ACCOUNT_TOKEN);
-        setUserAuth(accountToken as string);
+        const accountToken = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.ACCOUNT_TOKEN) as string;
         if (!accountToken) {
             return;
+        }
+        const dataJson = isValidJson(accountToken);
+        if (dataJson) {
+            setInsConfig(ConfigurationItem.USER_CENTER_TOOL, ConfigurationKey.ACCOUNT_TOKEN, dataJson);
+            setUserAuth(dataJson);
+        } else {
+            setUserAuth(accountToken);
         }
         /**
          * 发送请求并等待响应。
@@ -75,5 +81,13 @@ function updateUIWithResponse(response?: Record<string, any>): void {
         // 如果response不存在，则设置用户中心工具的颜色为默认状态的颜色，并更新标签为授权提示信息。
         CreateStatusBar.userCenterToolObj.color = CreateStatusBar.STATUS_BAR_COLOR;
         userCenterToolItems[0].label = `$(accounts-view-bar-icon) 登录神岛账号`;
+    }
+}
+
+function isValidJson(jsonString: string): false | undefined | string {
+    try {
+        return JSON.parse(jsonString).data.token;
+    } catch (error) {
+        return false;
     }
 }

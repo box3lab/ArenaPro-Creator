@@ -3,12 +3,18 @@ import { getPackageJson } from '../util/packageJson';
 import { auth } from "../util/request";
 import { showErrorMessage } from "../util/vscode/message";
 import { arenaErrorMsg } from "../util/vscode/errorMsg";
+import { ConfigurationItem, ConfigurationKey } from "../../src/util/vscode/setInsConfig";
 export default function box3MapView() {
+    const isOpenBrowser = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.OPEN_MAP) as Boolean;
     getPackageJson('map')
         .then((packageJson) => {
             if (packageJson?.editHash && auth && packageJson?.editHash.length > 0) {
                 const editHash = encodeHTML(packageJson.editHash);
                 const authEncoded = encodeHTML(auth);
+                if (isOpenBrowser) {
+                    vscode.env.openExternal(vscode.Uri.parse(`https://dao3.fun/edit/${editHash}?token=${authEncoded}`));
+                    return;
+                }
                 const web = vscode.window.createWebviewPanel(
                     'ArenaPro',
                     'Arena创作端',

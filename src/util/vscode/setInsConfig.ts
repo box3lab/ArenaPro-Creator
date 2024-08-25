@@ -7,8 +7,9 @@ export enum ConfigurationItem {
 }
 
 export enum ConfigurationKey {
-    ACCOUNT_TOKEN = 'AccountToken',
+    ACCOUNT_TOKEN = 'AccountToken', 
     USER_AGNET = 'UserAgnet',
+    OPEN_MAP = 'openMap',
     INSTALL_SCRIPT = 'InstallScript',
     CHATJPT_SHORTCUT_CODE = 'ShortcutCode',
     CHATJPT_SHORTCUT_CODE_FUNCTION = 'ShortcutCodeFunction',

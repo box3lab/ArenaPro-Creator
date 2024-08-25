@@ -65,11 +65,11 @@ class Client {
                 maxBodyLength: Infinity
             }).then((res) => {
                 const data = res.data;
-                if (res.status !== 200 || data.code !== 200) { throw new Error("Failed to update file with " + data.code + "\n" + data.message); }
+                if (res.status !== 200 || data.code !== 200) {throw new Error("上传js文件失败，错误码：" + data.code + "\n原因：" + data.msg); }
                 resolve(true);
             }).catch((error) => {
                 console.log(error);
-                reject((error instanceof Error) ? error : new Error("Failed to update file: " + error));
+                reject((error instanceof Error) ? error : new Error());
             });
         });
 
@@ -77,8 +77,7 @@ class Client {
     async updateAllFiles(files: [string | Buffer, string | Buffer], server: string | undefined, client: string | undefined): Promise<void> {
         let res = await tasks(files.map((content, type) => () => this.updateFile(type as 0 | 1, content, server, client)));
         if (res.some((v) => v instanceof Error)) {
-            showErrorMessage("Failed to update files: " + res.map((v) => v instanceof Error ? v.message : "").join(", "));
-            throw new Error("Failed to update files: " + res.map((v) => v instanceof Error ? v.message : "").join(", "));
+            throw new Error("上传js文件失败：" + res.map((v) => v instanceof Error ? v.message : "").join(", "));
         }
     }
 
