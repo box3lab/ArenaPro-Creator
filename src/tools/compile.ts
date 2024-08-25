@@ -186,7 +186,7 @@ export async function buildNUpload() {
             // 如果过程中出现错误，显示错误消息。
             console.log(err);
 
-            showErrorMessage((err instanceof Error) ? (err.message + "\n" + err.stack) : "出现错误: " + err);
+            showErrorMessage((err instanceof Error) ? (err.message || "") : ("出现错误: " + err));
             outputWrapper.error("An error occurred during building and uploading task: " + err);
         }
 

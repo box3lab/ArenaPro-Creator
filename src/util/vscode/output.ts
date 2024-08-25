@@ -16,13 +16,38 @@ export class OutputChannel {
         return OutputChannel.instance;
     }
 
-    private outputChannel: vscode.OutputChannel;
+    private outputChannel: vscode.LogOutputChannel;
     private constructor() {
-        this.outputChannel = vscode.window.createOutputChannel(OutputChannel.name);
+        this.outputChannel = vscode.window.createOutputChannel(OutputChannel.name, {
+            log: true
+        });
     }
     public appendLine(value: string) {
         this.outputChannel.appendLine(value);
         return this;
+    }
+    public info(value: string) {
+        this.outputChannel.info(value);
+        return this;
+    }
+    public warn(value: string) {
+        this.outputChannel.warn(value);
+        return this;
+    }
+    public error(value: string) {
+        this.outputChannel.error(value);
+        return this;
+    }
+    public debug(value: string) {
+        this.outputChannel.appendLine(value);
+        return this;
+    }
+    public trace(value: string) {
+        this.outputChannel.appendLine(value);
+        return this;
+    }
+    public verbose(value: string) {
+        return this.trace(value);
     }
     public show() {
         this.outputChannel.show();
@@ -41,31 +66,40 @@ export class OutputChannel {
 
 export class OutputWrapper {
     static OutputType = {
-        INFO: 'INFO',
+        INFO: 'info',
         WARN: 'WARN',
-        ERROR: 'ERROR',
+        ERROR: 'error',
         SUCCESS: 'SUCCESS',
         LOG: 'LOG'
     };
     constructor(private outputChannel: OutputChannel, protected prefix?: string) { }
     private generate(msg: string, type: typeof OutputWrapper.OutputType[keyof typeof OutputWrapper.OutputType]) {
-        const prefix = `[${type}] ${this.prefix ? ("(" + this.prefix + ")") : ''}`;
+        const prefix = `${this.prefix ? ("(" + this.prefix + ")") : ''}`;
         return msg?.toString().replace(/\x1b\[[0-9;]*m/g, '')?.split('\n').map((line) => `${prefix} ${line}`).join('\n');
     }
     public info(msg: string) {
-        this.outputChannel.appendLine(this.generate(msg, OutputWrapper.OutputType.INFO));
+        this.outputChannel.info(this.generate(msg, OutputWrapper.OutputType.INFO));
     }
     public warn(msg: string) {
-        this.outputChannel.appendLine(this.generate(msg, OutputWrapper.OutputType.WARN));
+        this.outputChannel.warn(this.generate(msg, OutputWrapper.OutputType.WARN));
     }
     public error(msg: string) {
-        this.outputChannel.appendLine(this.generate(msg, OutputWrapper.OutputType.ERROR));
+        this.outputChannel.error(this.generate(msg, OutputWrapper.OutputType.ERROR));
     }
     public success(msg: string) {
-        this.outputChannel.appendLine(this.generate(msg, OutputWrapper.OutputType.SUCCESS));
+        this.outputChannel.info(this.generate(msg, OutputWrapper.OutputType.SUCCESS));
     }
     public log(msg: string) {
-        this.outputChannel.appendLine(this.generate(msg, OutputWrapper.OutputType.LOG));
+        this.outputChannel.info(this.generate(msg, OutputWrapper.OutputType.LOG));
+    }
+    public debug(msg: string) {
+        this.outputChannel.debug(this.generate(msg, OutputWrapper.OutputType.INFO));
+    }
+    public trace(msg: string) {
+        this.outputChannel.trace(this.generate(msg, OutputWrapper.OutputType.INFO));
+    }
+    public verbose(msg: string) {
+        this.outputChannel.verbose(this.generate(msg, OutputWrapper.OutputType.INFO));
     }
 }
 

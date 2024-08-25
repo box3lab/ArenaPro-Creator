@@ -299,7 +299,7 @@ class Scripts {
             await Promise.all(tasks);
             return dist;
         } catch (error) {
-            throw new Error('tsc编译失败: ' + error);
+            throw new Error(error);
         }
     }
     /**
