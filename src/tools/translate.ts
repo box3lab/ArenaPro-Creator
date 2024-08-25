@@ -269,8 +269,8 @@ class Scripts {
 
             await new Promise<void>((resolve, reject) => {
                 tscProcess.stdout.on('data', (data) => {
-                    OutputChannel.getInstance().appendLine(data.toString());
-                    if (data.toString().includes(":error TS")) {
+                    // OutputChannel.getInstance().appendLine(data.toString());
+                    if (data.toString().includes(": error TS")) {
                         tasks.push(logger.error(data.toString()));
                         output.error(data.toString());
                     } else {
@@ -282,10 +282,10 @@ class Scripts {
                     if (code === 0) {
                         resolve();
                         tasks.push(logger.info('tsc 编译结束'));
-                        output.success(`tsc 编译结束，输出: ${dist} , 日志: ${logFile} , 退出码: ${code}，类型：${this.config.type}`);
+                        output.success(`tsc 编译结束，日志: ${logFile} , 退出码: ${code}，类型：${this.config.type}`);
                     } else {
-                        reject(new Error('tsc编译失败，退出码: ' + code));
-                        tasks.push(logger.error('tsc编译失败，退出码: ' + code));
+                        reject(new Error('tsc 编译失败，退出码: ' + code));
+                        tasks.push(logger.error('tsc 编译失败，退出码: ' + code));
                         tscErrorMsg(logFile);
                     }
                 });
@@ -293,13 +293,13 @@ class Scripts {
                     output.error(data.toString());
                     showErrorMessage(data.toString());
                     tasks.push(logger.error(data.toString()));
-                    reject(new Error('tsc编译失败: ' + data.toString()));
+                    reject(new Error('tsc 编译失败: ' + data.toString()));
                 });
             });
             await Promise.all(tasks);
             return dist;
         } catch (error) {
-            throw new Error(error);
+            throw new Error(String(error));
         }
     }
     /**

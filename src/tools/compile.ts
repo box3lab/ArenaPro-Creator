@@ -34,7 +34,7 @@ export async function buildNUpload() {
     }
 
     const outputWrapper = new OutputWrapper(
-        OutputChannel.getInstance().show().appendLine("\n")
+        OutputChannel.getInstance().show()
     );
     outputWrapper.info("Start building and uploading task.");
     // 显示一个进度条，用于指示构建和上传的总体进度。
@@ -180,7 +180,7 @@ export async function buildNUpload() {
             await client.updateAllFiles(contents, arenaProServerOutputName, arenaProClientOutputName);
             // 完成上传，显示成功消息和耗时。
             showInformationMessage("构建并上传完成! 用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
-            outputWrapper.info("Finish building and uploading task.");
+            outputWrapper.success("Finish building and uploading task.");
 
         } catch (err) {
             // 如果过程中出现错误，显示错误消息。
