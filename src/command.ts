@@ -20,6 +20,8 @@ import { OutputChannel } from "./util/vscode/output";
 import { queryAPI } from "./user/queryAPI";
 import { ConfigurationItem } from "./util/vscode/setInsConfig";
 import { outputAndUpdateShowBar } from "./util/mapFile/setOutputAndUpdate";
+import { MapTreeDataProvider } from "./util/mapFile/treeData";
+const mapTreeDataProvider = new MapTreeDataProvider();
 /**
  * 命令标识符枚举，用于定义和识别不同的操作命令。
  * 每个命令标识符代表一个特定的操作或功能，通过这些标识符可以触发相应的操作。
@@ -59,7 +61,8 @@ export enum CommandId {
     map_showMap = "ap.map.showMap",
     // 查看该项目游玩数据
     map_playData = "ap.map.playData",
-
+    // 刷新扩展地图树视图
+    map_treeDataRefresh = "ap.map.treeDataRefresh",
     // ──── Chat吉PT AI工具 ───────────────────────────────────────────
     // 激活并显示Chatjpt窗口
     chatjpt_workbench = "workbench.view.extension.chatjpt",
@@ -120,6 +123,9 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         // 注册地图相关命令。
         registerCommand(CommandId.map_showMap, box3MapView),
         registerCommand(CommandId.map_playData, selectBox3PlayMap),
+        registerCommand(CommandId.map_treeDataRefresh, () => {
+            mapTreeDataProvider.refresh();
+        }),
 
         // 注册文件相关命令。
         registerCommand(CommandId.file_checkDts, () => checkDts(true)),
@@ -160,11 +166,13 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
     setChatjptConfig(chatjptConfig);
 
     context.subscriptions.push(
-        //注册Chat吉PT Web视图。
+        // 注册扩展地图树状视图
+        vscode.window.createTreeView('ExpandMap', { treeDataProvider: mapTreeDataProvider }),
+        // 注册Chat吉PT Web视图。
         vscode.window.registerWebviewViewProvider(ChatjptViewModel.viewType, chatjptConfig, { "webviewOptions": { "retainContextWhenHidden": true } }),
-        //注册Chatjpt函数快速选择功能
+        // 注册Chatjpt函数快速选择功能
         vscode.languages.registerCodeLensProvider({ scheme: 'file', language: 'typescript' }, new ChatjptFunctionProvider),
-        //注册daoCfg快速配置功能
+        // 注册daoCfg快速配置功能
         vscode.languages.registerCodeLensProvider({ scheme: 'file', language: 'json' }, new dao3CfgProvider),
         // 将代码动作提供者注册到VS Code的代码动作系统中。
         vscode.languages.registerCodeActionsProvider({ scheme: 'file', language: 'typescript' }, new ChatjptCodeActionProvider),

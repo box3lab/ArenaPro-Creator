@@ -4,24 +4,34 @@ import { auth } from "../util/request";
 import { showErrorMessage } from "../util/vscode/message";
 import { arenaErrorMsg } from "../util/vscode/errorMsg";
 import { ConfigurationItem, ConfigurationKey } from "../../src/util/vscode/setInsConfig";
-export default function box3MapView() {
+import path from "path";
+import { $context } from "../extension";
+export default function box3MapView(editHash?: string, label?: string) {
     const isOpenBrowser = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.OPEN_MAP) as Boolean;
+    if (editHash) {
+        if (auth) {
+            const authEncoded = encodeHTML(auth);
+            if (isOpenBrowser) {
+                openExternal(editHash, authEncoded);
+                return;
+            }
+            createWebviewPanel(editHash, authEncoded, label);
+            return;
+        } else {
+            showErrorMessage(arenaErrorMsg.LOG_IN_AND_CONFIGURE_MAP_EDITHASH_CORRECTLY);
+            return;
+        }
+    }
     getPackageJson('map')
         .then((packageJson) => {
             if (packageJson?.editHash && auth && packageJson?.editHash.length > 0) {
                 const editHash = encodeHTML(packageJson.editHash);
                 const authEncoded = encodeHTML(auth);
                 if (isOpenBrowser) {
-                    vscode.env.openExternal(vscode.Uri.parse(`https://dao3.fun/edit/${editHash}?token=${authEncoded}`));
+                    openExternal(editHash, authEncoded);
                     return;
                 }
-                const web = vscode.window.createWebviewPanel(
-                    'ArenaPro',
-                    'Arena创作端',
-                    vscode.ViewColumn.Active,
-                    { enableScripts: true, retainContextWhenHidden: true }
-                );
-                web.webview.html = getWebviewContent(editHash, authEncoded);
+                createWebviewPanel(editHash, authEncoded);
 
             } else {
                 showErrorMessage(arenaErrorMsg.LOG_IN_AND_CONFIGURE_MAP_EDITHASH_CORRECTLY);
@@ -33,6 +43,19 @@ export default function box3MapView() {
         });
 }
 
+function createWebviewPanel(editHash: string, authEncoded: string, label?: string) {
+    const web = vscode.window.createWebviewPanel(
+        'ArenaPro',
+        label ?? '地图创作端',
+        vscode.ViewColumn.Active,
+        { enableScripts: true, retainContextWhenHidden: true }
+    );
+    web.webview.html = getWebviewContent(editHash, authEncoded);
+    web.iconPath = vscode.Uri.file(path.join($context.extensionPath, 'image', 'arena.svg'));
+}
+function openExternal(editHash: string, authEncoded: string) {
+    vscode.env.openExternal(vscode.Uri.parse(`https://dao3.fun/edit/${editHash}?token=${authEncoded}`));
+}
 function getWebviewContent(editHash: string, auth: string) {
     return `
 <!DOCTYPE html>

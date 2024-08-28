@@ -15,7 +15,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.4.6",
+  "version": "0.4.7",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -57,6 +57,12 @@
         "command": "ap.file.mapTool",
         "title": "项目链接地图配置",
         "category": "ArenaPro",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeDataRefresh",
+        "title": "刷新扩展地图列表",
+        "icon": "$(refresh)",
         "when": "ap.activated"
       },
       {
@@ -157,6 +163,12 @@
       ]
     },
     "views": {
+      "scm": [
+        {
+          "id": "ExpandMap",
+          "name": "神岛扩展地图"
+        }
+      ],
       "chatjpt": [
         {
           "type": "webview",
@@ -257,6 +269,11 @@
         {
           "command": "ap.chatjpt.history",
           "when": "view == chatjpt",
+          "group": "navigation@1"
+        },
+        {
+          "command": "ap.map.treeDataRefresh",
+          "when": "view == ExpandMap",
           "group": "navigation@1"
         }
       ]

@@ -1,3 +1,5 @@
+import path from "path";
+import { $context } from "../extension";
 import * as vscode from "vscode";
 export default function chatjptLogView() {
 
@@ -8,7 +10,7 @@ export default function chatjptLogView() {
         { enableScripts: true, retainContextWhenHidden: true }
     );
     web.webview.html = getWebviewContent();
-
+    web.iconPath = vscode.Uri.file(path.join($context.extensionPath, 'image', 'icon.png'));
 }
 
 function getWebviewContent() {

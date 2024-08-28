@@ -18,8 +18,8 @@ interface Item {
 }
 
 // 扩展QuickPickItem接口以包含自定义的command字段
-interface ExtendedQuickPickItem extends vscode.QuickPickItem {
-    subMaps: Record<string, any>;
+export interface ExtendedQuickPickItem extends vscode.QuickPickItem {
+    subMaps: Record<string, any>[];
     playHash: any;// 游玩端Hash
     editHash: string; // 编辑端Hash
 }
@@ -44,7 +44,7 @@ const requestOptions = {
  * 异步获取扩展地图列表数组。
  * @returns 返回承诺，解析为数据项数组。
  */
-async function getBox3MapList(): Promise<ExtendedQuickPickItem[]> {
+export async function getBox3MapList(): Promise<ExtendedQuickPickItem[]> {
     /**
      * 发送请求并等待响应。
      */
