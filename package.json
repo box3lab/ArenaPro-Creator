@@ -15,7 +15,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.4.7",
+  "version": "0.4.8",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -163,9 +163,9 @@
       ]
     },
     "views": {
-      "scm": [
+      "explorer": [
         {
-          "id": "ExpandMap",
+          "id": "expandMap",
           "name": "神岛扩展地图"
         }
       ],
@@ -273,7 +273,7 @@
         },
         {
           "command": "ap.map.treeDataRefresh",
-          "when": "view == ExpandMap",
+          "when": "view == expandMap",
           "group": "navigation@1"
         }
       ]

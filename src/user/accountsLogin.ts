@@ -73,6 +73,7 @@ export async function logout() {
  * @param response 可选参数，包含用户信息的响应对象。
  */
 function updateUIWithResponse(response?: Record<string, any>): void {
+    vscode.commands.executeCommand(CommandId.map_treeDataRefresh);
     if (response) {
         // 如果response存在，则设置用户中心工具的颜色为成功状态的颜色，并更新标签为用户的昵称和用户ID。
         CreateStatusBar.userCenterToolObj.color = CreateStatusBar.STATUS_SUCCESS_COLOR;

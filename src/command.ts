@@ -167,7 +167,7 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
 
     context.subscriptions.push(
         // 注册扩展地图树状视图
-        vscode.window.createTreeView('ExpandMap', { treeDataProvider: mapTreeDataProvider }),
+        vscode.window.createTreeView('expandMap', { treeDataProvider: mapTreeDataProvider }),
         // 注册Chat吉PT Web视图。
         vscode.window.registerWebviewViewProvider(ChatjptViewModel.viewType, chatjptConfig, { "webviewOptions": { "retainContextWhenHidden": true } }),
         // 注册Chatjpt函数快速选择功能
