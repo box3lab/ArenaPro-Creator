@@ -46,7 +46,7 @@ export default function box3MapView(editHash?: string, label?: string) {
 
 function createWebviewPanel(editHash: string, authEncoded: string, label?: string) {
     const web = vscode.window.createWebviewPanel(
-        'ArenaPro',
+        'arenaPro',
         label ?? '地图创作端',
         vscode.ViewColumn.Active,
         { enableScripts: true, retainContextWhenHidden: true }

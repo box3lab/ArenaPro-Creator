@@ -7,16 +7,19 @@ import { arenaErrorMsg } from "../../util/vscode/errorMsg";
 import { CommandId } from "../../command";
 import { PackageConfig } from '../../types/config';
 import insertCode from "../../util/vscode/insertCode";
+import openInternetImage from '../../webView/img';
 /**
  * 物品接口，扩展了共享的物品属性，添加了描述和ID。
  */
 interface Item {
     name: string;
     size: number;
+    previewImage: string;
 }
 
 export interface ExtendedQuickPickItem extends vscode.QuickPickItem {
     type?: number;
+    view?: string;
 }
 
 
@@ -51,6 +54,7 @@ export async function getBox3MapPhotoList(): Promise<ExtendedQuickPickItem[] | u
                     const dataSource: ExtendedQuickPickItem[] = response.data.map((item: Item) => ({
                         label: `${escapeHtml(item.name)}`,
                         description: (item.size / 1000).toFixed(2).toString() + "KB",
+                        view: "https://assets.box3.fun/engine/m/" + item.previewImage
                     }));
                     return dataSource;
                 }
@@ -59,27 +63,37 @@ export async function getBox3MapPhotoList(): Promise<ExtendedQuickPickItem[] | u
 }
 
 export default async function selectBox3MapPhotoDetail(photo: ExtendedQuickPickItem) {
-    insertCode("picture/" + photo.label);
-    // try {
-    //     const dataSource: ExtendedQuickPickItem[] = [{
-    //         label: `插入路径`,
-    //         description: `在光标处插入图片路径`,
-    //         type: 1
-    //     }];
-    //     const selectedOption = await vscode.window.showQuickPick(dataSource, {
-    //         title: `《${photo.label.trim()}》图片操作`,
-    //         matchOnDescription: true,
-    //         canPickMany: false,
-    //     });
+    try {
+        const dataSource: ExtendedQuickPickItem[] = [{
+            label: `插入路径`,
+            type: 1
+        }, {
+            label: `查看预览图`,
+            type: 2
+        }, {
+            label: `复制图片直链`,
+            type: 3
+        }];
+        const selectedOption = await vscode.window.showQuickPick(dataSource, {
+            title: `《${photo.label.trim()}》图片操作`,
+            matchOnDescription: true,
+            canPickMany: false,
+        });
 
-    //     if (selectedOption) {
-    //         if (selectedOption.type === 1) {
-    //             insertCode("picture/" + photo.label);
-    //         }
-    //     }
+        if (selectedOption) {
+            if (selectedOption.type === 1) {
+                insertCode("picture/" + photo.label);
+            }
+            if (selectedOption.type === 2 && photo.view) {
+                openInternetImage(photo.view);
+            }
+            if (selectedOption.type === 3 && photo.view) {
+                vscode.env.clipboard.writeText(photo.view);
+            }
+        }
 
-    // } catch (error) {
-    //     // 处理可能的用户取消操作或其他异常
-    //     showErrorMessage(`选择操作遇到错误: ${error}`);
-    // }
+    } catch (error) {
+        // 处理可能的用户取消操作或其他异常
+        showErrorMessage(`选择操作遇到错误: ${error}`);
+    }
 }

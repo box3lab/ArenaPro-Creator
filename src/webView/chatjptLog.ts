@@ -4,7 +4,7 @@ import * as vscode from "vscode";
 export default function chatjptLogView() {
 
     const web = vscode.window.createWebviewPanel(
-        'ArenaPro',
+        'arenaPro',
         'Chat吉PT对话日志',
         vscode.ViewColumn.Active,
         { enableScripts: true, retainContextWhenHidden: true }

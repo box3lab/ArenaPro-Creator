@@ -121,6 +121,30 @@ export async function Box3Get(prop: {
 };
 
 /**
+ * 使用axios库发送一个PUT请求。
+ * @param {Object} prop - 请求配置对象。
+ * @param {string} prop.url - 请求的URL路径。
+ * @param {any} [prop.headers] - 请求的头部信息，默认为空对象。
+ * @returns {Promise<Record<string, any>>} - 返回一个Promise，解析为API响应的数据部分。
+ */
+export async function Box3Put(prop: {
+    url: string,
+    data?: any,
+    headers?: Record<string, any>
+}): Promise<Record<string, any>> {
+    let data;
+    await showProgress("ArenaPro：请求数据中，请稍后...", async (progress) => {
+        prop.headers = setHeader(prop.headers ?? {});
+        data = (await axios.put(prodUrl + prop.url, prop.data, { headers: prop.headers, maxContentLength: Infinity })).data;
+    });
+    if (data) {
+        return data;
+    }
+    return {};
+
+};
+
+/**
  * 使用axios库发送一个普通的GET请求。
  * @param {Object} prop - 请求配置对象。
  * @param {string} prop.url - 请求的URL路径。
