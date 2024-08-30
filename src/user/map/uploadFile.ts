@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
-import { readFile, getFileSize } from "../../util/fs";
+import { getFileSize } from "../../util/fs";
 import { Box3Post } from '../../util/request';
 import { CommandId } from "../../command";
-
+import fs from 'fs/promises';
 /**
  * 打开文件选择对话框，允许用户选择文件，然后调用回调函数处理
  * @param options 文件对话框的选项
@@ -27,11 +27,7 @@ async function uploadFiles(files: vscode.Uri[], callback: Function, CommandId?: 
     // 遍历每个文件并上传
     for (const fileUri of files) {
         try {
-            // 读取文件内容
-            const fileContent = await readFile(fileUri.fsPath);
-            // 创建一个包含文件内容的 Blob 对象，准备上传
-            const blob = new Blob([fileContent], { type: 'application/json' });
-            await uploadFile(fileUri, blob, callback);
+            await uploadFile(fileUri, callback);
         } catch (error) {
             // 如果文件读取失败，显示错误消息
             vscode.window.showErrorMessage(`读取文件失败: ${error}`);
@@ -50,11 +46,13 @@ async function uploadFiles(files: vscode.Uri[], callback: Function, CommandId?: 
  * @param fileContent 文件的内容，以 Blob 格式
  * @param callback 文件上传后的回调函数
  */
-async function uploadFile(fileUri: vscode.Uri, fileContent: Blob, callback: Function): Promise<void> {
+async function uploadFile(fileUri: vscode.Uri, callback: Function): Promise<void> {
+    // 读取图片文件
+    const imageBuffer = await fs.readFile(fileUri.fsPath);
     // 创建 FormData 对象，用于提交文件
     const formData = new FormData();
     // 将文件添加到 FormData 对象中
-    formData.append('file', fileContent, fileUri.path.split('/').pop());
+    formData.append('file', new Blob([imageBuffer]), fileUri.path.split('/').pop());
 
     try {
         // 准备请求选项
