@@ -6,6 +6,7 @@ import { arenaErrorMsg } from "../util/vscode/errorMsg";
 import { ConfigurationItem, ConfigurationKey } from "../../src/util/vscode/setInsConfig";
 import path from "path";
 import { $context } from "../extension";
+import { PackageConfig } from "../types/config";
 export default function box3MapView(editHash?: string, label?: string) {
     const isOpenBrowser = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.OPEN_MAP) as Boolean;
     if (editHash) {
@@ -22,7 +23,7 @@ export default function box3MapView(editHash?: string, label?: string) {
             return;
         }
     }
-    getPackageJson('map')
+    getPackageJson<PackageConfig>('map')
         .then((packageJson) => {
             if (packageJson?.editHash && auth && packageJson?.editHash.length > 0) {
                 const editHash = encodeHTML(packageJson.editHash);

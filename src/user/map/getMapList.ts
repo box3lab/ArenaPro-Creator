@@ -60,7 +60,7 @@ export async function getBox3MapList(): Promise<ExtendedQuickPickItem[]> {
      * 处理响应数据，映射物品到数据项格式，并转义HTML字符以防止XSS攻击。
      */
     const dataSource: ExtendedQuickPickItem[] = response.data.rows.map((item: Item) => ({
-        label: `${escapeHtml(item.name)}`,
+        label: `${escapeHtml(item.name.trim())}`,
         description: item.id.toString(),
         editHash: item.editHash,
         playHash: item.playHash,
@@ -100,6 +100,8 @@ export default async function selectBox3Map() {
                     editHash: selectedOption.editHash,
                     playHash: selectedOption.playHash
                 });
+                vscode.commands.executeCommand(CommandId.map_treeDataMapPhotoRefresh);
+                vscode.commands.executeCommand(CommandId.map_treeDataMapModelsRefresh);
                 showInformationMessage(`已链接到扩展地图: ${selectedOption.label}`);
             } else {
                 selectBox3AffiliateMap(selectedOption.label, selectedOption.subMaps);
@@ -135,6 +137,8 @@ async function selectBox3AffiliateMap(label: string, subMaps: Record<string, any
                 editHash: selectedOption.editHash,
                 playHash: selectedOption.playHash
             });
+            vscode.commands.executeCommand(CommandId.map_treeDataMapPhotoRefresh);
+            vscode.commands.executeCommand(CommandId.map_treeDataMapModelsRefresh);
             showInformationMessage(`已链接到扩展地图: ${selectedOption.label}`);
         }
 

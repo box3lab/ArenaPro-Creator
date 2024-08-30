@@ -17,11 +17,20 @@ import { dao3CfgProvider } from './util/mapFile/dao3CfgQuick';
 import { ChatjptCodeActionProvider } from "./util/aiCodeInteraction/quickFix";
 import { setChatjptConfig, ChatjptViewModel } from './webView/chatjpt';
 import { OutputChannel } from "./util/vscode/output";
-import { queryAPI } from "./user/queryAPI";
 import { ConfigurationItem } from "./util/vscode/setInsConfig";
 import { outputAndUpdateShowBar } from "./util/mapFile/setOutputAndUpdate";
-import { MapTreeDataProvider } from "./util/mapFile/treeData";
+import MapTreeDataProvider from "./util/mapFile/tree/expandMap";
+import ModelsMapTreeDataProvider from "./util/mapFile/tree/modelsMap";
+import PhotoMapTreeDataProvider from "./util/mapFile/tree/photoMap";
+import selectBox3MapModelDetail from "./user/map/getMapModelList";
+import selectBox3MapPhotoDetail from "./user/map/getMapPhotoList";
+import openFileSelected from "./user/map/uploadFile";
+import { setBox3MapPhoto } from "./user/map/setMapData";
+
 const mapTreeDataProvider = new MapTreeDataProvider();
+const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
+const photoMapTreeDataProvider = new PhotoMapTreeDataProvider();
+
 /**
  * 命令标识符枚举，用于定义和识别不同的操作命令。
  * 每个命令标识符代表一个特定的操作或功能，通过这些标识符可以触发相应的操作。
@@ -62,7 +71,18 @@ export enum CommandId {
     // 查看该项目游玩数据
     map_playData = "ap.map.playData",
     // 刷新扩展地图树视图
-    map_treeDataRefresh = "ap.map.treeDataRefresh",
+    map_treeDataMapRefresh = "ap.map.treeDataMapRefresh",
+    // 刷新Arena模型树视图
+    map_treeDataMapModelsRefresh = "ap.map.treeDataMapModelsRefresh",
+    // 刷新Arena图片树视图
+    map_treeDataMapPhotoRefresh = "ap.map.treeDataMapPhotoRefresh",
+    // Arena模型树处理
+    map_selectBox3MapModelDetail = "ap.map.selectBox3MapModelDetail",
+    // Arena图片树处理
+    map_selectBox3MapPhotoDetail = "ap.map.selectBox3MapPhotoDetail",
+    // Arena图片上传处理
+    map_treeDataMapPhotoUpload = "ap.map.treeDataMapPhotoUpload",
+
     // ──── Chat吉PT AI工具 ───────────────────────────────────────────
     // 激活并显示Chatjpt窗口
     chatjpt_workbench = "workbench.view.extension.chatjpt",
@@ -92,8 +112,6 @@ export enum CommandId {
     chatjpt_splitKnowledge = "ap.chatjpt.code.splitKnowledge",
     // 快速选择代码
     chatjpt_fastFunction = "ap.chatjpt.code.fastFunction",
-    // 快速查询指定API
-    chatjpt_queryAPI = "ap.userCenterTool.queryAPI",
     // 注释生成
     chatjpt_git = "ap.chatjpt.git",
 
@@ -113,7 +131,6 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         registerCommand(CommandId.userCenterTool_sysComment, selectBox3SysComment),
         registerCommand(CommandId.userCenterTool_showBar, userCenterToolShowBar),
         registerCommand(CommandId.userCenterTool_accountsLogin, login),
-        registerCommand(CommandId.chatjpt_queryAPI, queryAPI),
 
         // 注册帮助命令，打开在线文档。
         registerCommand(CommandId.userCenterTool_help, () => {
@@ -123,8 +140,30 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         // 注册地图相关命令。
         registerCommand(CommandId.map_showMap, box3MapView),
         registerCommand(CommandId.map_playData, selectBox3PlayMap),
-        registerCommand(CommandId.map_treeDataRefresh, () => {
+        registerCommand(CommandId.map_treeDataMapRefresh, () => {
             mapTreeDataProvider.refresh();
+        }),
+        registerCommand(CommandId.map_treeDataMapModelsRefresh, () => {
+            modelsMapTreeDataProvider.refresh();
+        }),
+        registerCommand(CommandId.map_treeDataMapPhotoRefresh, () => {
+            photoMapTreeDataProvider.refresh();
+        }),
+        registerCommand(CommandId.map_selectBox3MapModelDetail, selectBox3MapModelDetail),
+        registerCommand(CommandId.map_selectBox3MapPhotoDetail, selectBox3MapPhotoDetail),
+        registerCommand(CommandId.map_treeDataMapPhotoUpload, () => {
+            openFileSelected({
+                canSelectFiles: true,
+                canSelectFolders: false,
+                canSelectMany: true,
+                title: '选择需上传的图片文件[支持批量上传]',
+                openLabel: "上传",
+                filters: {
+                    '图片文件': ['jfif', 'pjpeg', 'jpg', 'jpeg', 'pjp', 'png']
+                }
+            }, (v: Record<string, any>) => {
+                setBox3MapPhoto(v);
+            }, CommandId.map_treeDataMapPhotoRefresh);
         }),
 
         // 注册文件相关命令。
@@ -168,6 +207,10 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
     context.subscriptions.push(
         // 注册扩展地图树状视图
         vscode.window.createTreeView('expandMap', { treeDataProvider: mapTreeDataProvider }),
+        // 注册Arena项目模型树状视图
+        vscode.window.createTreeView('modelsMap', { treeDataProvider: modelsMapTreeDataProvider }),
+        // 注册Arena项目图片树状视图
+        vscode.window.createTreeView('photoMap', { treeDataProvider: photoMapTreeDataProvider }),
         // 注册Chat吉PT Web视图。
         vscode.window.registerWebviewViewProvider(ChatjptViewModel.viewType, chatjptConfig, { "webviewOptions": { "retainContextWhenHidden": true } }),
         // 注册Chatjpt函数快速选择功能

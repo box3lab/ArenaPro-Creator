@@ -61,7 +61,9 @@ export function setUserData(context?: UserDataRootObject) {
  */
 function setHeader(headers: Record<string, any>) {
     // 设置Content-Type头部，指定数据格式为JSON
-    headers["Content-Type"] = "application/json";
+    if (!headers["Content-Type"]) {
+        headers["Content-Type"] = "application/json";
+    };
     // 设置Authorization头部，用于身份验证。这里的auth变量应事先定义并包含有效的认证信息。
     headers["Authorization"] = auth;
     // 设置User-Agent头部，模拟浏览器发送请求，以避免一些服务器对非浏览器请求的限制。
@@ -82,7 +84,7 @@ function setHeader(headers: Record<string, any>) {
  */
 export async function Box3Post(prop: {
     url: string,
-    data: any,
+    data?: any,
     headers?: Record<string, any>
 }): Promise<Record<string, any>> {
     let data;

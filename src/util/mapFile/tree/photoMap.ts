@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
-import { getBox3MapList, ExtendedQuickPickItem } from "../../user/map/getMapList";
-import { CommandId } from "../../command";
+import { getBox3MapPhotoList, ExtendedQuickPickItem } from "../../../user/map/getMapPhotoList";
+import { CommandId } from "../../../command";
 /**
  * 表示 Visual Studio Code 中地图树视图的一个项目。
  * 继承 vscode.TreeItem 并添加特定于应用程序的属性，如 children。
@@ -30,7 +30,7 @@ class MapTreeItem extends vscode.TreeItem {
  * 为 Visual Studio Code 中的地图树视图提供数据。
  * 实现 vscode.TreeDataProvider 接口以提供 getTreeItem、getChildren 和 refresh 功能。
  */
-export class MapTreeDataProvider implements vscode.TreeDataProvider<MapTreeItem> {
+export default class PhotoMapTreeDataProvider implements vscode.TreeDataProvider<MapTreeItem> {
     // 用于信号树数据已更改的 EventEmitter。
     private _onDidChangeTreeData: vscode.EventEmitter<MapTreeItem | undefined> = new vscode.EventEmitter<MapTreeItem | undefined>();
 
@@ -54,9 +54,13 @@ export class MapTreeDataProvider implements vscode.TreeDataProvider<MapTreeItem>
      */
     async getChildren(element?: MapTreeItem | undefined): Promise<MapTreeItem[]> {
         if (!element) {
-            // 如果没有提供元素，则从地图列表构建树结构。
-            const mapData = this.buildTree(await getBox3MapList());
-            return mapData;
+            const data = await getBox3MapPhotoList();
+            if (data) {
+                // 如果没有提供元素，则从地图列表构建树结构。
+                const mapData = this.buildTree(data);
+                return mapData;
+            }
+            return [];
         }
         // 返回指定元素的子项（如果存在）。
         return element.children || [];
@@ -69,34 +73,13 @@ export class MapTreeDataProvider implements vscode.TreeDataProvider<MapTreeItem>
      */
     private buildTree(data: ExtendedQuickPickItem[]): MapTreeItem[] {
         return data.map((item) => {
-            const treeItem = new MapTreeItem(item.label.trim(), String(item.description), item.detail ?? '',
-                item.subMaps && item.subMaps.length > 1 ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None,
-                item.subMaps && item.subMaps.length > 1 ? undefined : {
-                    title: "打开创作端",
-                    command: CommandId.map_showMap,
-                    arguments: [item.editHash, item.label.trim()]
+            const treeItem = new MapTreeItem(item.label.trim(), String(item.description), item.detail ?? '', vscode.TreeItemCollapsibleState.None,
+                {
+                    title: "图片处理",
+                    command: CommandId.map_selectBox3MapPhotoDetail,
+                    arguments: [item]
                 }
             );
-            if (item.subMaps && item.subMaps.length > 1) {
-                // 递归构造具有 subMaps 的项目的子节点。
-                treeItem.children = this.buildTree2(item.subMaps);
-            }
-            return treeItem;
-        });
-    }
-
-    /**
-     * 从子地图数据列表构造树结构。
-     * @param data 表示子地图数据的记录列表。
-     * @returns 表示构造的树节点的 MapTreeItem 数组。
-     */
-    private buildTree2(data: Record<string, any>[]): MapTreeItem[] {
-        return data.map((item) => {
-            const treeItem = new MapTreeItem(item.name.trim(), String(item.id), item.detail ?? '', vscode.TreeItemCollapsibleState.None, {
-                title: "打开创作端",
-                command: CommandId.map_showMap,
-                arguments: [item.editHash, item.name.trim()]
-            });
             return treeItem;
         });
     }

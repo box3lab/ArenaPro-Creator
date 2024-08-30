@@ -8,6 +8,7 @@ import path from 'path';
 import { insertTextAtSelection } from "../util/aiCodeInteraction/menus";
 import { CommandId } from '../command';
 import { $context } from '../extension';
+import insertCode from '../util/vscode/insertCode';
 export let chatjptConfig: ChatjptViewModel | null;
 export function setChatjptConfig(context: ChatjptViewModel) {
     chatjptConfig = context;
@@ -49,7 +50,8 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
                     showInformationMessage('代码复制成功');
                 }
                 if (message.type === 'insert') {
-                    this.insertCode(message.text);
+                    insertCode(message.text);
+                    this.formatDocumentAfterDelay();
                 }
 
                 if (message.type === 'sendChat') {
@@ -83,36 +85,9 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
         this.view = panel;
     }
 
-
-
-    insertTextAtSelection(text: string, editor: vscode.TextEditor): void {
-        const edit = new vscode.WorkspaceEdit();
-        const selections = editor.selections;
-        if (selections.length > 0) {
-            for (const selection of selections) {
-                const start = selection.start;
-                const end = selection.end;
-                edit.replace(editor.document.uri, new vscode.Range(start, end), text);
-            }
-        } else {
-            edit.insert(editor.document.uri, editor.selection.active, text);
-        }
-        vscode.workspace.applyEdit(edit);
-    }
-
     async formatDocumentAfterDelay(): Promise<void> {
         await new Promise((resolve) => setTimeout(resolve, DELAY_BEFORE_FORMAT_MS));
         await vscode.commands.executeCommand(FORMAT_DOCUMENT_COMMAND);
-    }
-
-    insertCode(text: string): void {
-        const editor = vscode.window.activeTextEditor;
-        if (!editor) {
-            showErrorMessage(arenaErrorMsg.THERE_IS_CURRENTLY_NO_ACTIVE_EDITOR);
-            return;
-        }
-        this.insertTextAtSelection(text, editor);
-        this.formatDocumentAfterDelay();
     }
 
     private _getHtmlForWebview(webview: vscode.Webview) {

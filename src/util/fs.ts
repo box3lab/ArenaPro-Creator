@@ -24,6 +24,10 @@ async function forEachFile(dirPath: string, cb?: (path: string) => any): Promise
     return result;
 }
 
+async function getFileSize(filePath: string): Promise<number> {
+    return (await fs.stat(filePath)).size;
+}
+
 async function copyFile(src: string, dest: string): Promise<void> {
     return await fs.copyFile(src, dest);
 }
@@ -167,6 +171,8 @@ function areFoldersOverlapping(folder1: string, folder2: string): boolean {
 }
 
 export {
+    getFileSize,
+    readFile,
     forEachFile,
     copyFile,
     writeFile,

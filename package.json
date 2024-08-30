@@ -38,11 +38,6 @@
         "category": "ArenaPro"
       },
       {
-        "command": "ap.userCenterTool.queryAPI",
-        "title": "查询选中神岛API",
-        "when": "ap.activated"
-      },
-      {
         "command": "ap.file.buildNUpload",
         "title": "构建项目->上传",
         "category": "ArenaPro",
@@ -60,9 +55,27 @@
         "when": "ap.activated"
       },
       {
-        "command": "ap.map.treeDataRefresh",
+        "command": "ap.map.treeDataMapRefresh",
         "title": "刷新扩展地图列表",
         "icon": "$(refresh)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeDataMapModelsRefresh",
+        "title": "刷新模型资源列表",
+        "icon": "$(refresh)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeDataMapPhotoRefresh",
+        "title": "刷新图片资源列表",
+        "icon": "$(refresh)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeDataMapPhotoUpload",
+        "title": "上传图片",
+        "icon": "$(cloud-upload)",
         "when": "ap.activated"
       },
       {
@@ -159,14 +172,30 @@
           "id": "chatjpt",
           "title": "Chat吉PT",
           "icon": "image/jpt.svg"
+        },
+        {
+          "id": "arenaExplorer",
+          "title": "Arena地图资源管理器",
+          "icon": "image/arena.svg"
         }
       ]
     },
     "views": {
-      "explorer": [
+      "arenaExplorer": [
         {
+          "type": "tree",
+          "id": "modelsMap",
+          "name": "模型"
+        },
+        {
+          "type": "tree",
+          "id": "photoMap",
+          "name": "图片"
+        },
+        {
+          "type": "tree",
           "id": "expandMap",
-          "name": "神岛扩展地图"
+          "name": "扩展地图"
         }
       ],
       "chatjpt": [
@@ -272,15 +301,30 @@
           "group": "navigation@1"
         },
         {
-          "command": "ap.map.treeDataRefresh",
+          "command": "ap.map.treeDataMapRefresh",
           "when": "view == expandMap",
+          "group": "navigation@1"
+        },
+        {
+          "command": "ap.map.treeDataMapModelsRefresh",
+          "when": "view == modelsMap",
+          "group": "navigation@1"
+        },
+        {
+          "command": "ap.map.treeDataMapPhotoRefresh",
+          "when": "view == photoMap",
+          "group": "navigation@2"
+        },
+        {
+          "command": "ap.map.treeDataMapPhotoUpload",
+          "when": "view == photoMap",
           "group": "navigation@1"
         }
       ]
     },
     "keybindings": [
       {
-        "command": "ap.userCenterTool.queryAPI",
+        "command": "ap.file.buildNUpload",
         "key": "alt+q",
         "mac": "option+q",
         "when": "ap.activated"
