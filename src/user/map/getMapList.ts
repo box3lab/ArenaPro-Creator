@@ -22,6 +22,7 @@ interface Item {
 }
 
 export interface ExtendedQuickPickItem extends vscode.QuickPickItem {
+    id?: number;
     name?: string;
     subMaps: Record<string, any>[];
     playHash: any;// 游玩端Hash
@@ -192,7 +193,7 @@ export async function selectBox3MapExpandDetail(map: ExtendedQuickPickItem) {
 
         if (selectedOption) {
             if (selectedOption.type === 1) {
-                insertCode(map.description ?? "");
+                insertCode(map.description ?? String(map.id) ?? "");
             }
             if (selectedOption.type === 2) {
                 vscode.commands.executeCommand(CommandId.map_showMap, map.editHash, map.label.trim());
