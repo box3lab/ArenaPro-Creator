@@ -45,7 +45,7 @@ export async function buildNUpload() {
     outputWrapper.info("Start building and uploading task.");
 
     // 显示一个进度条，用于指示构建和上传的总体进度。
-    showProgress("正在构建Arena-Ts项目", async (progress) => {
+    showProgress("构建Arena-Ts项目", async (progress) => {
         try {
             // 记录开始时间，用于计算整个过程的耗时。
             const time = Date.now();
