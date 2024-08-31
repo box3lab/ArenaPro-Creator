@@ -145,3 +145,4 @@ export default async function selectBox3MapModelDetail(modal: ExtendedQuickPickI
         showErrorMessage(`选择操作遇到错误: ${error}`);
     }
 }
+

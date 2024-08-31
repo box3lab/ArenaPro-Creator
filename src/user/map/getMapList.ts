@@ -5,25 +5,35 @@ import { auth } from "../../util/request";
 import { updatePackageJson } from '../../util/packageJson';
 import { arenaErrorMsg } from "../../util/vscode/errorMsg";
 import { CommandId } from "../../command";
+import insertCode from "../../util/vscode/insertCode";
 /**
  * 物品接口，扩展了共享的物品属性，添加了描述和ID。
  */
 interface Item {
+    reason: any;
     name: string;
     describe: string;
     id: string;
     playHash: string;
     editHash: string;
-    subMaps: Record<string, any>
+    subMaps: Record<string, any>;
+    auditStatus: number,
+    publishedVersionId: number | null
 }
 
-// 扩展QuickPickItem接口以包含自定义的command字段
 export interface ExtendedQuickPickItem extends vscode.QuickPickItem {
+    name?: string;
     subMaps: Record<string, any>[];
     playHash: any;// 游玩端Hash
     editHash: string; // 编辑端Hash
+    auditStatus: number;
+    publishedVersionId: number | null,
+    reason: string[] | null
 }
 
+export interface ExtendedQuickPickItem2 extends vscode.QuickPickItem {
+    type: number
+}
 
 /**
  * 请求选项配置，定义了获取内容列表的API请求参数。
@@ -65,7 +75,10 @@ export async function getBox3MapList(): Promise<ExtendedQuickPickItem[]> {
         editHash: item.editHash,
         playHash: item.playHash,
         detail: `${escapeHtml(item.describe)}`,
-        subMaps: item.subMaps
+        subMaps: item.subMaps,
+        auditStatus: item.auditStatus,
+        publishedVersionId: item.publishedVersionId,
+        reason: item.reason,
     }));
     return dataSource;
 
@@ -140,6 +153,53 @@ async function selectBox3AffiliateMap(label: string, subMaps: Record<string, any
             vscode.commands.executeCommand(CommandId.map_treeDataMapPhotoRefresh);
             vscode.commands.executeCommand(CommandId.map_treeDataMapModelsRefresh);
             showInformationMessage(`已链接到扩展地图: ${selectedOption.label}`);
+        }
+
+    } catch (error) {
+        // 处理可能的用户取消操作或其他异常
+        showErrorMessage(`选择操作遇到错误: ${error}`);
+    }
+}
+
+
+export async function selectBox3MapExpandDetail(map: ExtendedQuickPickItem) {
+    try {
+        if (map.name) {
+            map.label = map.name;
+        }
+        let reason = '';
+        if (map.reason) {
+            for (const item of map.reason) {
+                reason += item + "\n";
+            }
+        }
+        const dataSource: ExtendedQuickPickItem2[] = [{
+            label: `插入地图ID`,
+            type: 1
+        }, {
+            label: `进入创作端`,
+            type: 2
+        }, {
+            label: `复制游玩端直链`,
+            type: 3
+        }];
+        const selectedOption = await vscode.window.showQuickPick(dataSource, {
+            title: `《${map.label.trim()}》扩展地图操作`,
+            placeHolder: reason,
+            matchOnDescription: true,
+            canPickMany: false,
+        });
+
+        if (selectedOption) {
+            if (selectedOption.type === 1) {
+                insertCode(map.description ?? "");
+            }
+            if (selectedOption.type === 2) {
+                vscode.commands.executeCommand(CommandId.map_showMap, map.editHash, map.label.trim());
+            }
+            if (selectedOption.type === 2) {
+                vscode.env.clipboard.writeText("https://dao3.fun/play/" + map.playHash);
+            }
         }
 
     } catch (error) {

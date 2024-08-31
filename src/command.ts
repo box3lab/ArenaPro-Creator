@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import selectBox3Map from './user/map/getMapList';
+import selectBox3Map, { selectBox3MapExpandDetail } from './user/map/getMapList';
 import { userCenterToolShowBar } from './user/userCenterTool';
 import { login, logout } from './user/accountsLogin';
 import box3MapView from './webView/dao3map';
@@ -76,6 +76,8 @@ export enum CommandId {
     map_treeDataMapModelsRefresh = "ap.map.treeDataMapModelsRefresh",
     // 刷新Arena图片树视图
     map_treeDataMapPhotoRefresh = "ap.map.treeDataMapPhotoRefresh",
+    // Arena扩展地图树处理
+    map_treeDataExpandMapUpload = "ap.map.treeDataExpandMapUpload",
     // Arena模型树处理
     map_selectBox3MapModelDetail = "ap.map.selectBox3MapModelDetail",
     // Arena图片树处理
@@ -149,6 +151,8 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         registerCommand(CommandId.map_treeDataMapPhotoRefresh, () => {
             photoMapTreeDataProvider.refresh();
         }),
+
+        registerCommand(CommandId.map_treeDataExpandMapUpload, selectBox3MapExpandDetail),
         registerCommand(CommandId.map_selectBox3MapModelDetail, selectBox3MapModelDetail),
         registerCommand(CommandId.map_selectBox3MapPhotoDetail, selectBox3MapPhotoDetail),
         registerCommand(CommandId.map_treeDataMapPhotoUpload, () => {
