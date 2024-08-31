@@ -3,6 +3,13 @@ import { getBox3MapList, ExtendedQuickPickItem } from "../../../user/map/getMapL
 import { CommandId } from "../../../command";
 import path from "path";
 import { $context } from "../../../extension";
+
+// 定义一个枚举类型 nodeImg，用于集中管理节点图像的文件名
+enum nodeImg {
+    "hourglass_node.svg",  // 沙漏节点的图像文件名
+    "success.svg",         // 成功状态的图像文件名
+    "warn_node.svg"        // 警告节点的图像文件名
+}
 /**
  * 表示 Visual Studio Code 中地图树视图的一个项目。
  * 继承 vscode.TreeItem 并添加特定于应用程序的属性，如 children。
@@ -75,7 +82,7 @@ export default class MapTreeDataProvider implements vscode.TreeDataProvider<MapT
                     command: CommandId.map_treeDataExpandMapUpload,
                     arguments: [item]
                 },
-                item.auditStatus === 1 ? vscode.Uri.file(path.join($context.extensionPath, 'image', 'success.svg')) : item.auditStatus === 2 ? vscode.Uri.file(path.join($context.extensionPath, 'image', 'warn_node.svg')) : undefined
+                item.auditStatus !== null ? vscode.Uri.file(path.join($context.extensionPath, 'image', nodeImg[item.auditStatus])) : undefined
             );
             if (item.subMaps && item.subMaps.length > 1) {
                 // 递归构造具有 subMaps 的项目的子节点。

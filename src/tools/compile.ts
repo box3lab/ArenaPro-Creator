@@ -14,6 +14,7 @@ import * as vscode from "vscode";
 import type { PackageConfig } from "../types/config";
 import { ConfigurationItem, ConfigurationKey } from "../util/vscode/setInsConfig";
 import path from "path";
+import { CreateStatusBar } from "../init";
 
 function solveIfNotAbsolute(temp: string, base?: string) {
     if (tempPath) {
@@ -28,17 +29,23 @@ function solveIfNotAbsolute(temp: string, base?: string) {
  * 它使用了进度条来反馈过程中的状态。
  */
 export async function buildNUpload() {
+    if (CreateStatusBar.buildToolObj.tooltip === "构建Arena-Ts项目中，请等待...") {
+        OutputChannel.getInstance().show();
+        return;
+    }
     const buildPath = getFilePath();
     if (!tempPath) {
         return;
     }
-
+    CreateStatusBar.buildToolObj.text = '$(loading~spin) Arena-Ts构建中...';
+    CreateStatusBar.buildToolObj.tooltip = "构建Arena-Ts项目中，请等待...";
     const outputWrapper = new OutputWrapper(
-        OutputChannel.getInstance().show()
+        OutputChannel.getInstance()
     );
     outputWrapper.info("Start building and uploading task.");
+
     // 显示一个进度条，用于指示构建和上传的总体进度。
-    showProgress("正在构建并上传", async (progress) => {
+    showProgress("正在构建Arena-Ts项目并上传...", async (progress) => {
         try {
             // 记录开始时间，用于计算整个过程的耗时。
             const time = Date.now();
@@ -51,12 +58,13 @@ export async function buildNUpload() {
 
             // 校验配置信息是否完整，如果不完整则显示错误消息并终止操作。
             if (!arenaProFileConfig || !arenaProMapConfig) {
+                stopCompileBuildToolObj();
                 showErrorMessage(arenaErrorMsg.PROFILE_AND_MAP_INFORMATION);
                 return;
             }
             if (!arenaProFileConfig.typescript) {
+                stopCompileBuildToolObj();
                 showErrorMessage(arenaErrorMsg.CONFIGURE_TYPESCRIPT_INFORMATION);
-
                 return;
             }
             if (arenaProOutputNameConfig && arenaProOutputNameConfig.length > 0) {
@@ -75,6 +83,7 @@ export async function buildNUpload() {
             // 根据配置信息初始化脚本对象，用于代码的打包。
             const data = buildPath;
             if (!data) {
+                stopCompileBuildToolObj();
                 return;
             }
             Scripts.setRootDir(data);
@@ -82,7 +91,7 @@ export async function buildNUpload() {
             const pkgPath = path.parse(getFilePath(BASE_CFG_JSON) || "").dir;
             if (!pkgPath) {
                 showErrorMessage(arenaErrorMsg.CONFIGURE_PACKAGE_JSON);
-
+                stopCompileBuildToolObj();
                 return;
             }
             // const basePath = solveIfNotAbsolute(arenaProFileConfig.typescript.server.base, pkgPath);
@@ -144,25 +153,28 @@ export async function buildNUpload() {
                 AppConfig.extension.compile.typescript.allowParallel
             );
 
-            console.log(
-                paths[0],
-                paths[1],
-            );
+            // console.log(
+            //     paths[0],
+            //     paths[1],
+            // );
 
 
             // 读取打包后的文件内容，准备上传。
             if (!paths[0] || !paths[1] || !(await isFileExists(paths[0])) || !await (isFileExists(paths[1]))) {
+                stopCompileBuildToolObj();
                 showErrorMessage(arenaErrorMsg.DESCRIPTION_FAILED_TO_PACKAGE_WEBPACK);
                 return;
             }
 
             // 检查打包结果是否存在，如果不存在则显示错误消息。
             if (!auth) {
+                stopCompileBuildToolObj();
                 showInformationMessage("打包成功，上传前请先登录神岛账号。用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
                 return;
             }
 
             if (!arenaProMapConfig.id || !arenaProMapConfig.editHash) {
+                stopCompileBuildToolObj();
                 showInformationMessage("打包成功，地图信息暂未配置，无法上传至地图。用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
                 return;
             }
@@ -181,14 +193,19 @@ export async function buildNUpload() {
             // 完成上传，显示成功消息和耗时。
             showInformationMessage("构建并上传完成! 用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
             outputWrapper.success("Finish building and uploading task.");
-
+            stopCompileBuildToolObj();
         } catch (err) {
             // 如果过程中出现错误，显示错误消息。
             console.log(err);
-
             showErrorMessage((err instanceof Error) ? (err.message || "") : ("出现错误: " + err));
             outputWrapper.error("An error occurred during building and uploading task: " + err);
+            stopCompileBuildToolObj();
         }
 
     });
+}
+
+export function stopCompileBuildToolObj() {
+    CreateStatusBar.buildToolObj.text = '$(arena-build-icon) 构建Ts';
+    CreateStatusBar.buildToolObj.tooltip = "";
 }

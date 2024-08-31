@@ -1,7 +1,6 @@
 
 import * as vscode from 'vscode';
 import { nowLog } from '../data';
-
 export class OutputChannel {
     static name: string = 'OutputChannel';
     public static setOutputChannel(name: string) {
@@ -85,6 +84,7 @@ export class OutputWrapper {
     }
     public error(msg: string) {
         this.outputChannel.error(this.generate(msg, OutputWrapper.OutputType.ERROR));
+        OutputChannel.getInstance().show();
     }
     public success(msg: string) {
         this.outputChannel.info(this.generate(msg, OutputWrapper.OutputType.SUCCESS));
@@ -94,6 +94,7 @@ export class OutputWrapper {
     }
     public debug(msg: string) {
         this.outputChannel.debug(this.generate(msg, OutputWrapper.OutputType.INFO));
+        OutputChannel.getInstance().show();
     }
     public trace(msg: string) {
         this.outputChannel.trace(this.generate(msg, OutputWrapper.OutputType.INFO));
