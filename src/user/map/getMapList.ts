@@ -113,9 +113,10 @@ export default async function selectBox3Map() {
                     id: selectedOption.description,
                     editHash: selectedOption.editHash,
                     playHash: selectedOption.playHash
+                }).then(() => {
+                    refres();
+                    showInformationMessage(`已链接到扩展地图: ${selectedOption.label}`);
                 });
-                refres();
-                showInformationMessage(`已链接到扩展地图: ${selectedOption.label}`);
             } else {
                 selectBox3AffiliateMap(selectedOption.label, selectedOption.subMaps);
             }
@@ -149,9 +150,10 @@ async function selectBox3AffiliateMap(label: string, subMaps: Record<string, any
                 id: selectedOption.description,
                 editHash: selectedOption.editHash,
                 playHash: selectedOption.playHash
+            }).then(() => {
+                refres();
+                showInformationMessage(`已链接到扩展地图: ${selectedOption.label}`);
             });
-            refres();
-            showInformationMessage(`已链接到扩展地图: ${selectedOption.label}`);
         }
 
     } catch (error) {
