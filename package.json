@@ -73,6 +73,18 @@
         "when": "ap.activated"
       },
       {
+        "command": "ap.map.treeDataMapTempChatPlayRefresh",
+        "title": "刷新临时频道[游玩端]列表",
+        "icon": "$(refresh)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeDataMapTempChatEditRefresh",
+        "title": "刷新临时频道[创作端]列表",
+        "icon": "$(refresh)",
+        "when": "ap.activated"
+      },
+      {
         "command": "ap.map.treeDataMapPhotoUpload",
         "title": "上传图片",
         "icon": "$(cloud-upload)",
@@ -194,6 +206,16 @@
         },
         {
           "type": "tree",
+          "id": "tempChatPlayMap",
+          "name": "临时聊天频道[游玩端]"
+        },
+        {
+          "type": "tree",
+          "id": "tempChatEditMap",
+          "name": "临时聊天频道[创作端]"
+        },
+        {
+          "type": "tree",
           "id": "expandMap",
           "name": "扩展地图"
         }
@@ -311,9 +333,19 @@
           "group": "navigation@1"
         },
         {
-          "command": "ap.map.treeDataMapPhotoRefresh",
-          "when": "view == photoMap",
+          "command": "ap.map.treeDataMapTempChatEditRefresh",
+          "when": "view == tempChatEditMap",
+          "group": "navigation@1"
+        },
+        {
+          "command": "ap.map.treeDataMapTempChatPlayRefresh",
+          "when": "view == tempChatPlayMap",
           "group": "navigation@2"
+        },
+        {
+          "command": "ap.map.treeDataMapTempChatPlayRefresh",
+          "when": "view == photoMap",
+          "group": "navigation@1"
         },
         {
           "command": "ap.map.treeDataMapPhotoUpload",

@@ -114,8 +114,7 @@ export default async function selectBox3Map() {
                     editHash: selectedOption.editHash,
                     playHash: selectedOption.playHash
                 });
-                vscode.commands.executeCommand(CommandId.map_treeDataMapPhotoRefresh);
-                vscode.commands.executeCommand(CommandId.map_treeDataMapModelsRefresh);
+                refres();
                 showInformationMessage(`已链接到扩展地图: ${selectedOption.label}`);
             } else {
                 selectBox3AffiliateMap(selectedOption.label, selectedOption.subMaps);
@@ -151,8 +150,7 @@ async function selectBox3AffiliateMap(label: string, subMaps: Record<string, any
                 editHash: selectedOption.editHash,
                 playHash: selectedOption.playHash
             });
-            vscode.commands.executeCommand(CommandId.map_treeDataMapPhotoRefresh);
-            vscode.commands.executeCommand(CommandId.map_treeDataMapModelsRefresh);
+            refres();
             showInformationMessage(`已链接到扩展地图: ${selectedOption.label}`);
         }
 
@@ -207,4 +205,11 @@ export async function selectBox3MapExpandDetail(map: ExtendedQuickPickItem) {
         // 处理可能的用户取消操作或其他异常
         showErrorMessage(`选择操作遇到错误: ${error}`);
     }
+}
+
+function refres() {
+    vscode.commands.executeCommand(CommandId.map_treeDataMapPhotoRefresh);
+    vscode.commands.executeCommand(CommandId.map_treeDataMapModelsRefresh);
+    vscode.commands.executeCommand(CommandId.map_treeDataMapTempChatPlayRefresh);
+    vscode.commands.executeCommand(CommandId.map_treeDataMapTempChatEditRefresh);
 }

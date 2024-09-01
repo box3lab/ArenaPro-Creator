@@ -20,16 +20,21 @@ import { OutputChannel } from "./util/vscode/output";
 import { ConfigurationItem } from "./util/vscode/setInsConfig";
 import { outputAndUpdateShowBar } from "./util/mapFile/setOutputAndUpdate";
 import MapTreeDataProvider from "./util/mapFile/tree/expandMap";
+import TempChatPlayMapTreeDataProvider from "./util/mapFile/tree/tempChatPlayMap";
 import ModelsMapTreeDataProvider from "./util/mapFile/tree/modelsMap";
 import PhotoMapTreeDataProvider from "./util/mapFile/tree/photoMap";
 import selectBox3MapModelDetail from "./user/map/getMapModelList";
 import selectBox3MapPhotoDetail from "./user/map/getMapPhotoList";
+import selectBox3MapTempChatDetail from "./user/map/getTempChatMapList";
+
 import openFileSelected from "./user/map/uploadFile";
 import { setBox3MapPhoto } from "./user/map/setMapData";
 
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const photoMapTreeDataProvider = new PhotoMapTreeDataProvider();
+const tempChatPlayMapTreeDataProvider = new TempChatPlayMapTreeDataProvider("play");
+const tempChatEditMapTreeDataProvider = new TempChatPlayMapTreeDataProvider("edit");
 
 /**
  * 命令标识符枚举，用于定义和识别不同的操作命令。
@@ -76,6 +81,10 @@ export enum CommandId {
     map_treeDataMapModelsRefresh = "ap.map.treeDataMapModelsRefresh",
     // 刷新Arena图片树视图
     map_treeDataMapPhotoRefresh = "ap.map.treeDataMapPhotoRefresh",
+    // 刷新Arena图片临时聊天频道[游玩端]视图
+    map_treeDataMapTempChatPlayRefresh = "ap.map.treeDataMapTempChatPlayRefresh",
+    // 刷新Arena图片临时聊天频道[创作端]视图
+    map_treeDataMapTempChatEditRefresh = "ap.map.treeDataMapTempChatEditRefresh",
     // Arena扩展地图树处理
     map_treeDataExpandMapUpload = "ap.map.treeDataExpandMapUpload",
     // Arena模型树处理
@@ -84,6 +93,8 @@ export enum CommandId {
     map_selectBox3MapPhotoDetail = "ap.map.selectBox3MapPhotoDetail",
     // Arena图片上传处理
     map_treeDataMapPhotoUpload = "ap.map.treeDataMapPhotoUpload",
+    // Arena临时频道树处理
+    map_selectBox3MapTempChatDetail = "ap.map.selectBox3MapTempChatDetail",
 
     // ──── Chat吉PT AI工具 ───────────────────────────────────────────
     // 激活并显示Chatjpt窗口
@@ -151,10 +162,18 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         registerCommand(CommandId.map_treeDataMapPhotoRefresh, () => {
             photoMapTreeDataProvider.refresh();
         }),
+        registerCommand(CommandId.map_treeDataMapTempChatPlayRefresh, () => {
+            tempChatPlayMapTreeDataProvider.refresh();
+        }),
+        registerCommand(CommandId.map_treeDataMapTempChatEditRefresh, () => {
+            tempChatEditMapTreeDataProvider.refresh();
+        }),
 
         registerCommand(CommandId.map_treeDataExpandMapUpload, selectBox3MapExpandDetail),
         registerCommand(CommandId.map_selectBox3MapModelDetail, selectBox3MapModelDetail),
         registerCommand(CommandId.map_selectBox3MapPhotoDetail, selectBox3MapPhotoDetail),
+        registerCommand(CommandId.map_selectBox3MapTempChatDetail, selectBox3MapTempChatDetail),
+
         registerCommand(CommandId.map_treeDataMapPhotoUpload, () => {
             openFileSelected({
                 canSelectFiles: true,
@@ -215,6 +234,10 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
         vscode.window.createTreeView('modelsMap', { treeDataProvider: modelsMapTreeDataProvider }),
         // 注册Arena项目图片树状视图
         vscode.window.createTreeView('photoMap', { treeDataProvider: photoMapTreeDataProvider }),
+        // 注册Arena项目临时聊天频道[游玩端]树状视图
+        vscode.window.createTreeView('tempChatPlayMap', { treeDataProvider: tempChatPlayMapTreeDataProvider }),
+        // 注册Arena项目临时聊天频道[创作端]树状视图
+        vscode.window.createTreeView('tempChatEditMap', { treeDataProvider: tempChatEditMapTreeDataProvider }),
         // 注册Chat吉PT Web视图。
         vscode.window.registerWebviewViewProvider(ChatjptViewModel.viewType, chatjptConfig, { "webviewOptions": { "retainContextWhenHidden": true } }),
         // 注册Chatjpt函数快速选择功能
