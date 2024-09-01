@@ -107,36 +107,7 @@ export default async function selectBox3MapModelDetail(modal: ExtendedQuickPickI
                     });
             }
             if (selectedOption.type === 5) {
-                getPackageJson<PackageConfig>('map')
-                    .then(async (packageJson) => {
-                        if (packageJson) {
-                            // 显示输入框
-                            const userInput = await vscode.window.showInputBox({
-                                prompt: '重命名模型名称',
-                                value: modal.label,
-                                ignoreFocusOut: false,
-                            });
-
-                            if (userInput) {
-                                const requestOptions = {
-                                    url: "model/project-shared/rename?mapId=" + packageJson.id + "&modelId=" + modal.description + "&modelName=" + userInput,
-                                };
-                                /**
-                                 * 发送请求并等待响应。
-                                 */
-                                const response = await Box3Put(requestOptions);
-                                /**
-                                 * 检查响应是否成功，如果不成功则返回错误消息。
-                                 */
-                                if (!response || response.code !== 200) {
-                                    showErrorMessage(`重命名模型失败: ${response.msg}`);
-                                    return;
-                                }
-                                vscode.commands.executeCommand(CommandId.map_treeDataMapModelsRefresh);
-                            }
-                        }
-                    });
-
+                renameModel('map', modal);
             }
         }
 
@@ -146,3 +117,41 @@ export default async function selectBox3MapModelDetail(modal: ExtendedQuickPickI
     }
 }
 
+
+// 用于处理重命名模型的操作
+async function renameModel(packageJsonPath: string, modal: ExtendedQuickPickItem): Promise<void> {
+    try {
+        // 获取 package.json 文件内容
+        const packageJson = await getPackageJson<PackageConfig>(packageJsonPath);
+
+        if (packageJson) {
+            // 显示输入框
+            const userInput = await vscode.window.showInputBox({
+                prompt: '重命名模型名称',
+                value: modal.label,
+                ignoreFocusOut: false,
+            });
+
+            if (userInput) {
+                const requestOptions = {
+                    url: `model/project-shared/rename?mapId=${packageJson.id}&modelId=${modal.description}&modelName=${encodeURIComponent(userInput)}`,
+                };
+
+                // 发送请求并等待响应
+                const response = await Box3Put(requestOptions);
+
+                // 检查响应是否成功
+                if (!response || response.code !== 200) {
+                    showErrorMessage(`重命名模型失败: ${response?.msg}`);
+                    return;
+                }
+
+                // 刷新树形视图
+                vscode.commands.executeCommand(CommandId.map_treeDataMapModelsRefresh);
+            }
+        }
+    } catch (error) {
+        showErrorMessage('重命名模型时发生错误');
+        console.error(error);
+    }
+}

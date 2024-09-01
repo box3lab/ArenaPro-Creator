@@ -73,15 +73,29 @@ export default async function selectBox3MapTempChatDetail(modal: ExtendedQuickPi
         const dataSource: ExtendedQuickPickItem[] = response.data.map((item: string) => ({
             label: item,
         }));
+        dataSource.unshift({
+            label: `插入频道ID`,
+            type: 1
+        }, {
+            label: `↓↓↓当前频道存在的玩家ID↓↓↓`,
+            type: 2
+        });
         const selectedOption = await vscode.window.showQuickPick(dataSource, {
-            title: `《${modal.label}》频道存在的玩家ID列表`,
-            placeHolder: "当前共" + String(dataSource.length) + "位玩家",
+            title: `《${modal.label}》频道操作`,
+            placeHolder: "当前共" + String(dataSource.length - 2) + "位玩家",
             matchOnDescription: true,
             canPickMany: false,
         });
 
         if (selectedOption) {
-            vscode.env.openExternal(vscode.Uri.parse('https://dao3.fun/profile/' + selectedOption.label));
+            if (selectedOption.type === 2) {
+                return;
+            }
+            if (selectedOption.type === 1) {
+                insertCode(modal.label);
+            } else {
+                vscode.env.openExternal(vscode.Uri.parse('https://dao3.fun/profile/' + selectedOption.label));
+            }
         }
 
     } catch (error) {
