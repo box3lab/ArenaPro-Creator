@@ -23,18 +23,21 @@ import MapTreeDataProvider from "./util/mapFile/tree/expandMap";
 import TempChatPlayMapTreeDataProvider from "./util/mapFile/tree/tempChatPlayMap";
 import ModelsMapTreeDataProvider from "./util/mapFile/tree/modelsMap";
 import PhotoMapTreeDataProvider from "./util/mapFile/tree/photoMap";
-import selectBox3MapModelDetail from "./user/map/getMapModelList";
-import selectBox3MapPhotoDetail from "./user/map/getMapPhotoList";
 import selectBox3MapTempChatDetail from "./user/map/getTempChatMapList";
-
+import insertCode from "./util/vscode/insertCode";
+import openInternetImage from './webView/img';
 import openFileSelected from "./user/map/uploadFile";
 import { setBox3MapPhoto } from "./user/map/setMapData";
-
+import { getPackageJson } from './util/packageJson';
+import { PackageConfig } from './types/config';
+import { renameModel } from './user/map/getMapModelList';
+import { auth } from "./util/request";
+import { showInformationMessage } from "./util/vscode/message";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const photoMapTreeDataProvider = new PhotoMapTreeDataProvider();
-const tempChatPlayMapTreeDataProvider = new TempChatPlayMapTreeDataProvider("play");
 const tempChatEditMapTreeDataProvider = new TempChatPlayMapTreeDataProvider("edit");
+const tempChatPlayMapTreeDataProvider = new TempChatPlayMapTreeDataProvider("play");
 
 /**
  * 命令标识符枚举，用于定义和识别不同的操作命令。
@@ -70,6 +73,10 @@ export enum CommandId {
     file_checkDts = "ap.file.checkDts",
     // 调起NodeJs相关设置界面
     file_nodeJs_setting = "ap.file.nodeJs.setting",
+    // 显示Arena资源管理器
+    file_openArena = "ap.file.openArena",
+    // 激活并显示Arena资源管理器
+    file_workbench = "workbench.view.extension.arenaExplorer",
     // ──── 地图查看工具 ───────────────────────────────────────────
     // 显示该地图项目创作端
     map_showMap = "ap.map.showMap",
@@ -87,15 +94,32 @@ export enum CommandId {
     map_treeDataMapTempChatEditRefresh = "ap.map.treeDataMapTempChatEditRefresh",
     // Arena扩展地图树处理
     map_treeDataExpandMapUpload = "ap.map.treeDataExpandMapUpload",
-    // Arena模型树处理
-    map_selectBox3MapModelDetail = "ap.map.selectBox3MapModelDetail",
-    // Arena图片树处理
-    map_selectBox3MapPhotoDetail = "ap.map.selectBox3MapPhotoDetail",
     // Arena图片上传处理
     map_treeDataMapPhotoUpload = "ap.map.treeDataMapPhotoUpload",
     // Arena临时频道树处理
     map_selectBox3MapTempChatDetail = "ap.map.selectBox3MapTempChatDetail",
-
+    // 插入Arena模型路径树处理
+    map_insertCode_model = "ap.map.insertCode.model",
+    // 查看Arena模型预览图树处理
+    map_preview_model = "ap.map.preview.model",
+    // 查看Arena模型文件树处理
+    map_model_view = "ap.map.model.view",
+    // 重命名Arena模型文件树处理
+    map_model_rename = "ap.map.model.rename",
+    // 插入Arena图片路径树处理
+    map_insertCode_photo = "ap.map.insertCode.photo",
+    // 查看Arena图片预览图树处理
+    map_preview_photo = "ap.map.preview.photo",
+    // 复制Arena图片直链接树处理
+    map_copy_url_photo = "ap.map.copy.url.photo",
+    // 插入Arena临时频道ID树处理
+    map_insertCode_tempChat = "ap.map.insertCode.tempChat",
+    // 插入Arena扩展地图ID树处理
+    map_insertCode_expandMap = "ap.map.insertCode.expandMap",
+    // 查看Arena扩展地图创作端树处理
+    map_expandMap_view = "ap.map.expandMap.view",
+    // 复制Arena扩展地图游玩端直链树处理
+    map_copy_url_expandMap_play = "ap.map.copy.url.expandMap.play",
     // ──── Chat吉PT AI工具 ───────────────────────────────────────────
     // 激活并显示Chatjpt窗口
     chatjpt_workbench = "workbench.view.extension.chatjpt",
@@ -170,10 +194,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         }),
 
         registerCommand(CommandId.map_treeDataExpandMapUpload, selectBox3MapExpandDetail),
-        registerCommand(CommandId.map_selectBox3MapModelDetail, selectBox3MapModelDetail),
-        registerCommand(CommandId.map_selectBox3MapPhotoDetail, selectBox3MapPhotoDetail),
         registerCommand(CommandId.map_selectBox3MapTempChatDetail, selectBox3MapTempChatDetail),
-
         registerCommand(CommandId.map_treeDataMapPhotoUpload, () => {
             openFileSelected({
                 canSelectFiles: true,
@@ -188,6 +209,46 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
                 setBox3MapPhoto(v);
             }, CommandId.map_treeDataMapPhotoRefresh);
         }),
+        registerCommand(CommandId.map_preview_model, (modal) => {
+            openInternetImage(modal.view);
+        }),
+        registerCommand(CommandId.map_model_view, (modal) => {
+            getPackageJson<PackageConfig>('map')
+                .then(async (packageJson) => {
+                    if (packageJson && auth) {
+                        vscode.env.openExternal(vscode.Uri.parse('https://voxa.dao3.fun/?parentType=engine&token=' + auth + '&modelId=' + modal.description + '&mapId=' + packageJson.id));
+                    } else {
+                        showInformationMessage("请先登录账号或链接地图");
+                    }
+                });
+        }),
+        registerCommand(CommandId.map_model_rename, (modal) => {
+            renameModel('map', modal);
+        }),
+        registerCommand(CommandId.map_insertCode_model, (modal) => {
+            insertCode("mesh/" + modal.label + ".vb");
+        }),
+        registerCommand(CommandId.map_insertCode_photo, (photo) => {
+            insertCode("picture/" + photo.label);
+        }),
+        registerCommand(CommandId.map_insertCode_tempChat, (tempChat) => {
+            insertCode(tempChat.label);
+        }),
+        registerCommand(CommandId.map_insertCode_expandMap, (expandMap) => {
+            insertCode(expandMap.mapId);
+        }),
+        registerCommand(CommandId.map_preview_photo, (photo) => {
+            openInternetImage(photo.view);
+        }),
+        registerCommand(CommandId.map_copy_url_photo, (photo) => {
+            vscode.env.clipboard.writeText(photo.view);
+        }),
+        registerCommand(CommandId.map_expandMap_view, (map) => {
+            vscode.commands.executeCommand(CommandId.map_showMap, map.editHash, map.label.trim());
+        }),
+        registerCommand(CommandId.map_copy_url_expandMap_play, (map) => {
+            vscode.env.clipboard.writeText("https://dao3.fun/play/" + map.playHash);
+        }),
 
         // 注册文件相关命令。
         registerCommand(CommandId.file_checkDts, () => checkDts(true)),
@@ -195,6 +256,9 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         registerCommand(CommandId.file_buildNUpload, buildNUpload),
         registerCommand(CommandId.file_mapTool, selectBox3Map),
         registerCommand(CommandId.file_outputName, outputAndUpdateShowBar),
+        registerCommand(CommandId.file_openArena, () => {
+            vscode.commands.executeCommand(CommandId.file_workbench);
+        }),
 
         // 注册聊天机器人相关命令。
         registerCommand(CommandId.chatjpt_history, chatjptLogView),
@@ -234,10 +298,10 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
         vscode.window.createTreeView('modelsMap', { treeDataProvider: modelsMapTreeDataProvider }),
         // 注册Arena项目图片树状视图
         vscode.window.createTreeView('photoMap', { treeDataProvider: photoMapTreeDataProvider }),
-        // 注册Arena项目临时聊天频道[游玩端]树状视图
-        vscode.window.createTreeView('tempChatPlayMap', { treeDataProvider: tempChatPlayMapTreeDataProvider }),
         // 注册Arena项目临时聊天频道[创作端]树状视图
         vscode.window.createTreeView('tempChatEditMap', { treeDataProvider: tempChatEditMapTreeDataProvider }),
+        // 注册Arena项目临时聊天频道[游玩端]树状视图
+        vscode.window.createTreeView('tempChatPlayMap', { treeDataProvider: tempChatPlayMapTreeDataProvider }),
         // 注册Chat吉PT Web视图。
         vscode.window.registerWebviewViewProvider(ChatjptViewModel.viewType, chatjptConfig, { "webviewOptions": { "retainContextWhenHidden": true } }),
         // 注册Chatjpt函数快速选择功能

@@ -91,6 +91,65 @@
         "when": "ap.activated"
       },
       {
+        "command": "ap.map.insertCode.model",
+        "title": "插入模型路径",
+        "icon": "$(go-to-file)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.tempChat",
+        "title": "插入临时频道ID",
+        "icon": "$(go-to-file)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.preview.model",
+        "title": "查看模型预览图",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.model.view",
+        "title": "查看模型文件",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.model.rename",
+        "title": "重命名模型",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.photo",
+        "title": "插入图片路径",
+        "icon": "$(go-to-file)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.expandMap",
+        "title": "插入扩展地图ID",
+        "icon": "$(go-to-file)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.preview.photo",
+        "title": "查看图片预览图",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.copy.url.photo",
+        "title": "复制图片直链",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.copy.url.expandMap.play",
+        "title": "复制地图游玩端直链",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.expandMap.view",
+        "title": "进入地图创作端",
+        "when": "ap.activated"
+      },
+      {
         "command": "ap.map.showMap",
         "title": "打开创作端地图",
         "category": "ArenaPro",
@@ -107,6 +166,12 @@
         "title": "同步神岛d.ts文件",
         "category": "ArenaPro",
         "icon": "$(extensions-install-count)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.file.openArena",
+        "title": "显示Arena资源管理器",
+        "category": "ArenaPro",
         "when": "ap.activated"
       },
       {
@@ -192,6 +257,12 @@
         }
       ]
     },
+    "viewsWelcome": [
+      {
+        "view": "expandMap",
+        "contents": "暂未获取到扩展地图。你可以：\n[普通转扩展地图](https://dao3.fun/creator)"
+      }
+    ],
     "views": {
       "arenaExplorer": [
         {
@@ -206,13 +277,13 @@
         },
         {
           "type": "tree",
-          "id": "tempChatPlayMap",
-          "name": "临时聊天频道[游玩端]"
+          "id": "tempChatEditMap",
+          "name": "临时聊天频道[创作端]"
         },
         {
           "type": "tree",
-          "id": "tempChatEditMap",
-          "name": "临时聊天频道[创作端]"
+          "id": "tempChatPlayMap",
+          "name": "临时聊天频道[游玩端]"
         },
         {
           "type": "tree",
@@ -237,6 +308,63 @@
       }
     ],
     "menus": {
+      "view/item/context": [
+        {
+          "command": "ap.map.insertCode.model",
+          "when": "view == modelsMap",
+          "group": "inline"
+        },
+        {
+          "command": "ap.map.preview.model",
+          "when": "view == modelsMap",
+          "group": "navigation@1"
+        },
+        {
+          "command": "ap.map.model.view",
+          "when": "view == modelsMap",
+          "group": "navigation@2"
+        },
+        {
+          "command": "ap.map.model.rename",
+          "when": "view == modelsMap",
+          "group": "navigation@3"
+        },
+        {
+          "command": "ap.map.insertCode.photo",
+          "when": "view == photoMap",
+          "group": "inline"
+        },
+        {
+          "command": "ap.map.preview.photo",
+          "when": "view == photoMap",
+          "group": "navigation@1"
+        },
+        {
+          "command": "ap.map.copy.url.photo",
+          "when": "view == photoMap",
+          "group": "navigation@2"
+        },
+        {
+          "command": "ap.map.insertCode.tempChat",
+          "when": "view == tempChatPlayMap || view == tempChatEditMap",
+          "group": "inline"
+        },
+        {
+          "command": "ap.map.insertCode.expandMap",
+          "when": "view == expandMap",
+          "group": "inline"
+        },
+        {
+          "command": "ap.map.expandMap.view",
+          "when": "view == expandMap",
+          "group": "navigation@1"
+        },
+        {
+          "command": "ap.map.copy.url.expandMap.play",
+          "when": "view == expandMap",
+          "group": "navigation@2"
+        }
+      ],
       "editor/title/run": [
         {
           "command": "ap.file.checkDts",
@@ -343,7 +471,7 @@
           "group": "navigation@2"
         },
         {
-          "command": "ap.map.treeDataMapTempChatPlayRefresh",
+          "command": "ap.map.treeDataMapPhotoRefresh",
           "when": "view == photoMap",
           "group": "navigation@1"
         },
@@ -359,6 +487,12 @@
         "command": "ap.file.buildNUpload",
         "key": "alt+q",
         "mac": "option+q",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.file.openArena",
+        "key": "alt+a",
+        "mac": "option+a",
         "when": "ap.activated"
       }
     ],

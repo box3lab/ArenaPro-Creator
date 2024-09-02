@@ -18,8 +18,7 @@ interface Item {
 }
 
 export interface ExtendedQuickPickItem extends vscode.QuickPickItem {
-    type?: number;
-    view?: string;
+    view: string;
 }
 
 
@@ -60,40 +59,4 @@ export async function getBox3MapPhotoList(): Promise<ExtendedQuickPickItem[] | u
                 }
             }
         });
-}
-
-export default async function selectBox3MapPhotoDetail(photo: ExtendedQuickPickItem) {
-    try {
-        const dataSource: ExtendedQuickPickItem[] = [{
-            label: `插入路径`,
-            type: 1
-        }, {
-            label: `查看预览图`,
-            type: 2
-        }, {
-            label: `复制图片直链`,
-            type: 3
-        }];
-        const selectedOption = await vscode.window.showQuickPick(dataSource, {
-            title: `《${photo.label.trim()}》图片操作`,
-            matchOnDescription: true,
-            canPickMany: false,
-        });
-
-        if (selectedOption) {
-            if (selectedOption.type === 1) {
-                insertCode("picture/" + photo.label);
-            }
-            if (selectedOption.type === 2 && photo.view) {
-                openInternetImage(photo.view);
-            }
-            if (selectedOption.type === 3 && photo.view) {
-                vscode.env.clipboard.writeText(photo.view);
-            }
-        }
-
-    } catch (error) {
-        // 处理可能的用户取消操作或其他异常
-        showErrorMessage(`选择操作遇到错误: ${error}`);
-    }
 }

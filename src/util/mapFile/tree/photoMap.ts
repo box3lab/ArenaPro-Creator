@@ -10,16 +10,13 @@ class MapTreeItem extends vscode.TreeItem {
 
     /**
      * 构造 MapTreeItem 的实例。
-     * @param label 树项的标签。
-     * @param description 树项的描述。
-     * @param tooltip 悬停时显示的工具提示。
-     * @param collapsibleState 树项的折叠状态。
      */
     constructor(
         public readonly label: string,
         public readonly description: string,
         public readonly tooltip: string,
         public readonly collapsibleState: vscode.TreeItemCollapsibleState,
+        public readonly view: string,
         public readonly command?: vscode.Command
     ) {
         super(label, collapsibleState);
@@ -73,13 +70,7 @@ export default class PhotoMapTreeDataProvider implements vscode.TreeDataProvider
      */
     private buildTree(data: ExtendedQuickPickItem[]): MapTreeItem[] {
         return data.map((item) => {
-            const treeItem = new MapTreeItem(item.label.trim(), String(item.description), item.detail ?? '', vscode.TreeItemCollapsibleState.None,
-                {
-                    title: "图片处理",
-                    command: CommandId.map_selectBox3MapPhotoDetail,
-                    arguments: [item]
-                }
-            );
+            const treeItem = new MapTreeItem(item.label.trim(), String(item.description), item.detail ?? '', vscode.TreeItemCollapsibleState.None, item.view);
             return treeItem;
         });
     }

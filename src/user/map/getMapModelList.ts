@@ -21,8 +21,7 @@ interface Item {
 }
 
 export interface ExtendedQuickPickItem extends vscode.QuickPickItem {
-    type?: number;
-    view?: string;
+    view: string;
 }
 
 
@@ -67,59 +66,8 @@ export async function getBox3MapModelList(): Promise<ExtendedQuickPickItem[] | u
 }
 
 
-export default async function selectBox3MapModelDetail(modal: ExtendedQuickPickItem) {
-    try {
-        const dataSource: ExtendedQuickPickItem[] = [{
-            label: `插入路径`,
-            type: 1
-        }, {
-            label: `查看预览图`,
-            type: 2
-        }, {
-            label: `查看模型`,
-            type: 4
-        }, {
-            label: `重命名`,
-            type: 5
-        }];
-        const selectedOption = await vscode.window.showQuickPick(dataSource, {
-            title: `《${modal.label.trim()}》模型操作`,
-            matchOnDescription: true,
-            canPickMany: false,
-        });
-
-        if (selectedOption) {
-            if (selectedOption.type === 1) {
-                insertCode("mesh/" + modal.label + ".vb");
-            }
-            if (selectedOption.type === 2 && modal.view) {
-                openInternetImage(modal.view);
-            }
-            if (selectedOption.type === 3) {
-                vscode.env.openExternal(vscode.Uri.parse('https://dao3.fun/edit-model/' + modal.description));
-            }
-            if (selectedOption.type === 4) {
-                getPackageJson<PackageConfig>('map')
-                    .then(async (packageJson) => {
-                        if (packageJson) {
-                            vscode.env.openExternal(vscode.Uri.parse('https://voxa.dao3.fun/?parentType=engine&token=' + auth + '&modelId=' + modal.description + '&mapId=' + packageJson.id));
-                        }
-                    });
-            }
-            if (selectedOption.type === 5) {
-                renameModel('map', modal);
-            }
-        }
-
-    } catch (error) {
-        // 处理可能的用户取消操作或其他异常
-        showErrorMessage(`选择操作遇到错误: ${error}`);
-    }
-}
-
-
 // 用于处理重命名模型的操作
-async function renameModel(packageJsonPath: string, modal: ExtendedQuickPickItem): Promise<void> {
+export async function renameModel(packageJsonPath: string, modal: ExtendedQuickPickItem): Promise<void> {
     try {
         // 获取 package.json 文件内容
         const packageJson = await getPackageJson<PackageConfig>(packageJsonPath);

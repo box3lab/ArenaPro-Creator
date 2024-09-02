@@ -25,8 +25,10 @@ class MapTreeItem extends vscode.TreeItem {
         public readonly description: string,
         public readonly tooltip: string,
         public readonly collapsibleState: vscode.TreeItemCollapsibleState,
-        public readonly command?: vscode.Command,
-        public readonly iconPath?: vscode.Uri
+        public readonly mapId: string,
+        public readonly editHash: string,
+        public readonly playHash: string,
+        public readonly iconPath?: vscode.Uri,
     ) {
         super(label, collapsibleState);
     }
@@ -75,14 +77,17 @@ export default class MapTreeDataProvider implements vscode.TreeDataProvider<MapT
      */
     private buildTree(data: ExtendedQuickPickItem[]): MapTreeItem[] {
         return data.map((item) => {
-            const treeItem = new MapTreeItem(item.label.trim(), String(item.description) + (item.publishedVersionId ? " V" + item.publishedVersionId : ""), item.detail ?? '',
+            let reason = '';
+            if (item.reason) {
+                for (const item2 of item.reason) {
+                    reason += item2 + "\n";
+                }
+                reason = "审核驳回原因：" + reason;
+            }
+            const treeItem = new MapTreeItem(item.label.trim(), String(item.description) + (item.publishedVersionId ? " V" + item.publishedVersionId : ""), reason + item.detail,
                 item.subMaps && item.subMaps.length > 1 ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None,
-                item.subMaps && item.subMaps.length > 1 ? undefined : {
-                    title: "扩展地图处理",
-                    command: CommandId.map_treeDataExpandMapUpload,
-                    arguments: [item]
-                },
-                item.auditStatus !== null ? vscode.Uri.file(path.join($context.extensionPath, 'image', nodeImg[item.auditStatus])) : undefined
+                String(item.description), item.editHash, item.playHash,
+                item.auditStatus !== null ? vscode.Uri.file(path.join($context.extensionPath, 'image', nodeImg[item.auditStatus])) : item.reason ? vscode.Uri.file(path.join($context.extensionPath, 'image', nodeImg[2])) : undefined
             );
             if (item.subMaps && item.subMaps.length > 1) {
                 // 递归构造具有 subMaps 的项目的子节点。
@@ -98,14 +103,12 @@ export default class MapTreeDataProvider implements vscode.TreeDataProvider<MapT
      * @returns 表示构造的树节点的 MapTreeItem 数组。
      */
     private buildTree2(data: Record<string, any>[]): MapTreeItem[] {
-        return data.map((item) => {
-            const treeItem = new MapTreeItem(item.name.trim(), String(item.id), item.detail ?? '', vscode.TreeItemCollapsibleState.None, {
-                title: "扩展地图处理",
-                command: CommandId.map_treeDataExpandMapUpload,
-                arguments: [item]
-            });
+        let data2 = data.map((item) => {
+            const treeItem = new MapTreeItem(item.name.trim(), String(item.id), item.detail ?? '', vscode.TreeItemCollapsibleState.None, String(item.id), item.editHash, item.playHash);
             return treeItem;
         });
+        delete data2[0];
+        return data2;
     }
 
     /**
