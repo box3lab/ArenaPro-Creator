@@ -3,35 +3,38 @@ import * as path from 'path';
 import { CommandId } from "../../command";
 import { getPackageJson } from '../packageJson';
 import { PackageConfig } from 'src/types/config';
-import { mapLish, getBox3MapList } from '../../user/map/getMapList';
+import { mapLish, getBox3MapList, setIsMapLish, isMapLish } from '../../user/map/getMapList';
 let codeLenses: vscode.CodeLens[] = [];
 export class dao3CfgProvider implements vscode.CodeLensProvider {
     public async provideCodeLenses(document: vscode.TextDocument, token: vscode.CancellationToken): Promise<vscode.CodeLens[]> {
         codeLenses = [];
-        findPatternInText(new RegExp(/(?:"map"\s*:\s*\{)([\s\S]*)(\})/), createsMapCodeLens, document);
-        let output = await getPackageJson<PackageConfig["outputAndUpdate"]>("outputAndUpdate") ?? ['_bundle.js'];
+        let dao3CfgJson = JSON.parse(document.getText());
+        let output = dao3CfgJson.ArenaPro.map ?? {};
+        findPatternInText(new RegExp(/(?:"map"\s*:\s*\{)([\s\S]*)(\})/), createsMapCodeLens, document, output);
+        output = dao3CfgJson.ArenaPro.outputAndUpdate[0] ?? 'bundle.js';
         findPatternInText(new RegExp(/(?:"outputAndUpdate"\s*:\s*\[)([\s\S]*)(\])/), createsOutputAndUpdateCodeLens, document, output);
         return codeLenses;
     }
 }
 
-async function findPatternInText(pattern: RegExp, createCodeLensFunction: (range: vscode.Range, output?: string[]) => void, document: vscode.TextDocument, output?: string[]) {
+async function findPatternInText(pattern: RegExp, createCodeLensFunction: (line: vscode.TextLine, output: string | Record<string, any>) => void, document: vscode.TextDocument, output: string | Record<string, any>) {
     let text = document.getText();
     let regex = new RegExp(pattern);
     let matches;
 
     if ((matches = regex.exec(text)) !== null) {
         const line = document.lineAt(document.positionAt(matches.index).line);
-        createCodeLensFunction(line.range, output);
+        createCodeLensFunction(line, output);
     }
 }
 
-async function createsMapCodeLens(range: vscode.Range) {
-    let data1 = await getMapByEditHashAndId();
+async function createsMapCodeLens(line: vscode.TextLine, output: string | Record<string, any>) {
+    let mapJson = output as Record<string, any>;
+    let data1 = await getMapByEditHashAndId(mapJson);
     let title1 = "扩展地图链接";
     let tooltip1 = "获取该神岛账号下的扩展地图";
     if (data1) {
-        title1 = "扩展地图：" + data1.label;
+        title1 = "扩展地图：" + data1.name;
         tooltip1 = data1.detail ?? "";
     }
     let command1 = {
@@ -50,38 +53,41 @@ async function createsMapCodeLens(range: vscode.Range) {
         command: CommandId.map_showMap,
     };
     codeLenses.push(
-        new vscode.CodeLens(range, command1),
-        new vscode.CodeLens(range, command2),
-        new vscode.CodeLens(range, command3),
+        new vscode.CodeLens(line.range, command1),
+        new vscode.CodeLens(line.range, command2),
+        new vscode.CodeLens(line.range, command3),
     );
 }
 
 
-async function getMapByEditHashAndId() {
-    return getPackageJson<PackageConfig>('map')
-        .then(async (packageJson) => {
-            if (packageJson) {
-                const editHash = packageJson.editHash;
-                const id = packageJson.id;
-                if (editHash && id) {
-                    if (!mapLish) {
-                        await getBox3MapList();
-                    }
-                    return mapLish.find(mapLish => mapLish.editHash === editHash && mapLish.description === id);
-                }
+async function getMapByEditHashAndId(packageJson: Record<string, any>) {
+    const editHash = packageJson.editHash;
+    const id = Number(packageJson.id);
+    if (editHash && id) {
+        if (!mapLish && !isMapLish) {
+            setIsMapLish(true);
+            await getBox3MapList();
+        }
+        let data;
+        for (const item of mapLish) {
+            data = item.subMaps.find(item => item.editHash === editHash && item.id === id);
+            if (data) {
+                console.log(data);
+                data['detail'] = item.detail;
+                return data;
             }
-        });
+        }
+        return;
+    }
 }
 
-function createsOutputAndUpdateCodeLens(range: vscode.Range, output: string[] | undefined) {
-    if (output) {
-        let command1 = {
-            title: "$(output) 编译输出文件名：" + output[0],
-            command: CommandId.file_outputName,
-            tooltip: '选择输出列表下的指定值，用于指定编译后的文件名。系统会自动加上前缀区分'
-        };
-        codeLenses.push(new vscode.CodeLens(range, command1));
-    }
+function createsOutputAndUpdateCodeLens(line: vscode.TextLine, output: string | Record<string, any>) {
+    let command1 = {
+        title: "$(output) 编译输出文件名：" + output as string,
+        command: CommandId.file_outputName,
+        tooltip: '选择输出列表下的指定值，用于指定编译后的文件名。系统会自动加上前缀区分'
+    };
+    codeLenses.push(new vscode.CodeLens(line.range, command1));
 }
 
 

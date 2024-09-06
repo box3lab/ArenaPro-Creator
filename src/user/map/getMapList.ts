@@ -8,7 +8,11 @@ import { CommandId } from "../../command";
 import insertCode from "../../util/vscode/insertCode";
 import getFilePath from "../../util/vscode/getFilePath";
 
-export let mapLish: ExtendedQuickPickItem[];
+export let mapLish: ExtendedQuickPickItem[] = [];
+export let isMapLish: boolean = false;
+export function setIsMapLish(is: boolean) {
+    isMapLish = is;
+}
 /**
  * 物品接口，扩展了共享的物品属性，添加了描述和ID。
  */

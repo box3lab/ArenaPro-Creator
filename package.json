@@ -15,7 +15,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.5.1",
+  "version": "0.5.2",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -649,11 +649,14 @@
           },
           {
             "id": "steps_three",
-            "title": "创建项目文件夹",
-            "description": "请在电脑本地创建一个文件夹，以用于存储Arena-Ts项目。",
+            "title": "拉取Arena-Ts项目文件",
+            "description": "请在电脑本地创建一个文件夹，以用于存储项目。\n并新建Arena-Ts项目到该文件夹中。\n[新建Arena-Ts项目](command:ap.file.createProject)",
             "media": {
               "markdown": "md/createFolders.md"
-            }
+            },
+            "completionEvents": [
+              "onCommand:ap.file.createProject"
+            ]
           },
           {
             "id": "steps_four",
