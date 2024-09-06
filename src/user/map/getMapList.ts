@@ -8,6 +8,7 @@ import { CommandId } from "../../command";
 import insertCode from "../../util/vscode/insertCode";
 import getFilePath from "../../util/vscode/getFilePath";
 
+export let mapLish: ExtendedQuickPickItem[];
 /**
  * 物品接口，扩展了共享的物品属性，添加了描述和ID。
  */
@@ -83,7 +84,8 @@ export async function getBox3MapList(): Promise<ExtendedQuickPickItem[]> {
         publishedVersionId: item.publishedVersionId,
         reason: item.reason,
     }));
-    return dataSource;
+    mapLish = dataSource;
+    return mapLish;
 
 }
 

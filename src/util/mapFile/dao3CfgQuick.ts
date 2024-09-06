@@ -3,6 +3,7 @@ import * as path from 'path';
 import { CommandId } from "../../command";
 import { getPackageJson } from '../packageJson';
 import { PackageConfig } from 'src/types/config';
+import { mapLish, getBox3MapList } from '../../user/map/getMapList';
 let codeLenses: vscode.CodeLens[] = [];
 export class dao3CfgProvider implements vscode.CodeLensProvider {
     public async provideCodeLenses(document: vscode.TextDocument, token: vscode.CancellationToken): Promise<vscode.CodeLens[]> {
@@ -25,11 +26,18 @@ async function findPatternInText(pattern: RegExp, createCodeLensFunction: (range
     }
 }
 
-function createsMapCodeLens(range: vscode.Range) {
+async function createsMapCodeLens(range: vscode.Range) {
+    let data1 = await getMapByEditHashAndId();
+    let title1 = "扩展地图链接";
+    let tooltip1 = "获取该神岛账号下的扩展地图";
+    if (data1) {
+        title1 = "扩展地图：" + data1.label;
+        tooltip1 = data1.detail ?? "";
+    }
     let command1 = {
-        title: "$(extensions-editor-label-icon) 扩展地图链接",
+        title: "$(extensions-editor-label-icon) " + title1,
         command: CommandId.file_mapTool,
-        tooltip: '获取该神岛账号下的扩展地图'
+        tooltip: tooltip1
     };
     let command2 = {
         title: "$(notebook-kernel-select) 游玩端数据",
@@ -49,7 +57,21 @@ function createsMapCodeLens(range: vscode.Range) {
 }
 
 
-
+async function getMapByEditHashAndId() {
+    return getPackageJson<PackageConfig>('map')
+        .then(async (packageJson) => {
+            if (packageJson) {
+                const editHash = packageJson.editHash;
+                const id = packageJson.id;
+                if (editHash && id) {
+                    if (!mapLish) {
+                        await getBox3MapList();
+                    }
+                    return mapLish.find(mapLish => mapLish.editHash === editHash && mapLish.description === id);
+                }
+            }
+        });
+}
 
 function createsOutputAndUpdateCodeLens(range: vscode.Range, output: string[] | undefined) {
     if (output) {
