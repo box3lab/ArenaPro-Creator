@@ -15,7 +15,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.5.0",
+  "version": "0.5.1",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -272,26 +272,31 @@
         {
           "type": "tree",
           "id": "modelsMap",
+          "when": "ap.activated",
           "name": "模型"
         },
         {
           "type": "tree",
           "id": "photoMap",
+          "when": "ap.activated",
           "name": "图片"
         },
         {
           "type": "tree",
           "id": "tempChatEditMap",
+          "when": "ap.activated",
           "name": "临时聊天频道[创作端]"
         },
         {
           "type": "tree",
           "id": "tempChatPlayMap",
+          "when": "ap.activated",
           "name": "临时聊天频道[游玩端]"
         },
         {
           "type": "tree",
           "id": "expandMap",
+          "when": "ap.activated",
           "name": "扩展地图"
         }
       ],
@@ -688,7 +693,7 @@
             "title": "Hello World项目",
             "description": "带你填写第一个神岛TypeScript程序。\n[查看教程](https://www.yuque.com/box3lab/arenapro/ka7wgn4eeett48nl)",
             "media": {
-              "image":"image/helloWorld.png",
+              "image": "image/helloWorld.png",
               "altText": "Hello World"
             },
             "completionEvents": [
