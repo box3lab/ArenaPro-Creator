@@ -6,6 +6,8 @@ import { updatePackageJson } from '../../util/packageJson';
 import { arenaErrorMsg } from "../../util/vscode/errorMsg";
 import { CommandId } from "../../command";
 import insertCode from "../../util/vscode/insertCode";
+import getFilePath from "../../util/vscode/getFilePath";
+
 /**
  * 物品接口，扩展了共享的物品属性，添加了描述和ID。
  */
@@ -89,9 +91,17 @@ export default async function selectBox3Map() {
     if (!auth) {
         showErrorMessage(arenaErrorMsg.LOG_IN_TO_THE_SHINJIMA_ACCOUNT);
         vscode.commands.executeCommand(CommandId.userCenterTool_accountsLogin);
-
         return;
     }
+    // 获取工作区的文件夹的路径。
+    const workspaceFolder = getFilePath();
+    // 如果没有找到工作区文件夹，则终止执行
+    if (!workspaceFolder) {
+        showInformationMessage(arenaErrorMsg.OPEN_WORKSPACE);
+        vscode.commands.executeCommand(CommandId.ap_files_focusFilesExplorer);
+        return;
+    }
+
     try {
         const dataSource = await getBox3MapList();
         if (!dataSource) {
@@ -208,6 +218,7 @@ export async function selectBox3MapExpandDetail(map: ExtendedQuickPickItem) {
         showErrorMessage(`选择操作遇到错误: ${error}`);
     }
 }
+
 
 function refres() {
     vscode.commands.executeCommand(CommandId.map_treeDataMapPhotoRefresh);

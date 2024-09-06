@@ -41,7 +41,7 @@ export async function login(isShowInput: boolean = true) {
             const errorMsg = isShowInput ? `神岛账号登录失败：${response?.msg}` : `ArenaPro：账号Token已失效，请尝试重新登录`;
             setInsConfig(ConfigurationItem.USER_CENTER_TOOL, ConfigurationKey.ACCOUNT_TOKEN, '');
             if (await loginNullMsg(errorMsg)) {
-                vscode.commands.executeCommand('workbench.action.openSettings', commandToSetting.get(CommandId.userCenterTool_accountsLogin));
+                openLoginSetting();
             }
             return;
         }
@@ -68,6 +68,9 @@ export async function logout() {
     }
 }
 
+export function openLoginSetting() {
+    vscode.commands.executeCommand(CommandId.ap_openSettings, commandToSetting.get(CommandId.userCenterTool_accountsLogin));
+}
 /**
  * 根据响应数据更新用户中心的UI展示。
  * @param response 可选参数，包含用户信息的响应对象。

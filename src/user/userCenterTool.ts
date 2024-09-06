@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { showErrorMessage } from "../util/vscode/message";
-import { userCenterToolItems, commandToSetting } from "../command";
+import { userCenterToolItems, commandToSetting, CommandId } from "../command";
 
 // 对用户操作进行处理的函数
 export const userCenterToolShowBar = async () => {
@@ -16,7 +16,7 @@ export const userCenterToolShowBar = async () => {
             const settingItem = commandToSetting.get(selectedOption.command);
             // 根据找到的设置项执行命令，如果没有找到，则直接执行传入的命令
             if (settingItem) {
-                vscode.commands.executeCommand('workbench.action.openSettings', settingItem);
+                vscode.commands.executeCommand(CommandId.ap_openSettings, settingItem);
             } else {
                 vscode.commands.executeCommand(selectedOption.command);
             }

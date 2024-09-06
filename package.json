@@ -33,6 +33,10 @@
     "title": "神岛ArenaPro编辑器",
     "commands": [
       {
+        "command": "ap.setting.userCenterTool",
+        "title": "打开用户设置界面"
+      },
+      {
         "command": "ap.userCenterTool.accountsLogin",
         "title": "登陆神岛账号",
         "category": "ArenaPro"
@@ -618,17 +622,77 @@
       {
         "id": "arenaProHelp",
         "title": "ArenaPro Creator入门教程",
-        "description": "告别繁琐，拥抱高效！神岛ArenaPro Creator插件，专为游戏开发者设计，旨在通过无缝集成VSCode与神岛Arena编辑器，为游戏开发带来前所未有的便捷与效率。",
+        "description": "当你见到此界面，即意味ArenaPro Creator插件已启动。\n欢迎使用，祝操作顺畅，享受神岛<->VSCode创作乐趣！",
         "steps": [
           {
             "id": "steps_one",
-            "title": "关于插件",
-            "description": "了解关于本插件的具体使用方式，助你快速上手\n[插件使用文档](https://www.yuque.com/box3lab/arenapro)",
+            "title": "关于本插件",
             "media": {
-              "markdown": "md/one.md"
+              "markdown": "md/qa.md"
+            }
+          },
+          {
+            "id": "steps_two",
+            "title": "准备工作",
+            "description": "在继续之前，请确认你的电脑已安装Node.js V20.x版本。若已安装，请跳过此步骤。\n如已安装，请在标题旁打勾确认。\n[下载NodeJs](https://nodejs.cn/en)",
+            "media": {
+              "markdown": "md/nodejs.md"
             },
             "completionEvents": [
-              "onLink:https://www.yuque.com/box3lab/arenapro"
+              "onLink:https://nodejs.cn/en"
+            ]
+          },
+          {
+            "id": "steps_three",
+            "title": "创建项目文件夹",
+            "description": "请在电脑本地创建一个文件夹，以用于存储Arena-Ts项目。",
+            "media": {
+              "markdown": "md/createFolders.md"
+            }
+          },
+          {
+            "id": "steps_four",
+            "title": "登录神岛账号",
+            "description": "连接神岛账号，轻松登录插件。\n[立刻登录](command:ap.setting.userCenterTool)",
+            "media": {
+              "markdown": "md/login.md"
+            },
+            "completionEvents": [
+              "onCommand:ap.setting.userCenterTool"
+            ]
+          },
+          {
+            "id": "steps_five",
+            "title": "链接Arena地图到项目",
+            "description": "链接扩展地图，实现数据同步与脚本上传。\n[选择扩展地图](command:ap.file.mapTool)",
+            "media": {
+              "markdown": "md/linkMap.md"
+            },
+            "completionEvents": [
+              "onCommand:ap.file.mapTool"
+            ]
+          },
+          {
+            "id": "steps_six",
+            "title": "Arena地图资源管理器",
+            "description": "无需离开VSCode，轻松浏览与管理地图资源。\n[打开地图资源管理器](command:ap.file.openArena)",
+            "media": {
+              "markdown": "md/arenaFileMag.md"
+            },
+            "completionEvents": [
+              "onCommand:ap.file.openArena"
+            ]
+          },
+          {
+            "id": "steps_seven",
+            "title": "Hello World项目",
+            "description": "带你填写第一个神岛TypeScript程序。\n[查看教程](https://www.yuque.com/box3lab/arenapro/ka7wgn4eeett48nl)",
+            "media": {
+              "image":"image/helloWorld.png",
+              "altText": "Hello World"
+            },
+            "completionEvents": [
+              "onLink:https://www.yuque.com/box3lab/arenapro/ka7wgn4eeett48nl"
             ]
           }
         ]

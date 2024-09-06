@@ -4,7 +4,7 @@ import getFilePath from "../../util/vscode/getFilePath";
 import * as vscode from "vscode";
 import { arenaErrorMsg } from "../vscode/errorMsg";
 import { ConfigurationItem, ConfigurationKey } from "../vscode/setInsConfig";
-
+import { CommandId, commandToSetting } from "../../command";
 /**
  * 异步创建一个新的项目。
  * 
@@ -46,7 +46,7 @@ export default async function createProject() {
             return;
         }
         if (await createrProjectNullMsg()) {
-            vscode.commands.executeCommand('workbench.action.openSettings', 'box3arenapro.userCenterTool');
+            vscode.commands.executeCommand(CommandId.ap_openSettings, commandToSetting.get(CommandId.userCenterTool_accountsLogin));
         }
     }, 100);
 }

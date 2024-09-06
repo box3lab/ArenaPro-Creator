@@ -1,7 +1,7 @@
 import * as vscode from "vscode";
 import selectBox3Map, { selectBox3MapExpandDetail } from './user/map/getMapList';
 import { userCenterToolShowBar } from './user/userCenterTool';
-import { login, logout } from './user/accountsLogin';
+import { login, logout, openLoginSetting } from './user/accountsLogin';
 import box3MapView from './webView/dao3map';
 import selectBox3PlayMap from './user/map/getPlayMap';
 import { buildNUpload } from './tools/compile';
@@ -46,6 +46,10 @@ const tempChatPlayMapTreeDataProvider = new TempChatPlayMapTreeDataProvider("pla
 export enum CommandId {
     // 插件激活管理
     ap_activated = "ap.activated",
+    // 显示vscode文件资源管理器
+    ap_files_focusFilesExplorer = "workbench.files.action.focusFilesExplorer",
+    // 打开设置界面
+    ap_openSettings = "workbench.action.openSettings",
     // ──── 用户中心工具 ───────────────────────────────────────────
     // 显示用户管理选择框
     userCenterTool_showBar = "ap.userCenterTool.showBar",
@@ -59,6 +63,8 @@ export enum CommandId {
     userCenterTool_sysComment = "ap.userCenterTool.sysComment",
     // 神岛API文档
     userCenterTool_help = "ap.userCenterTool.help",
+    // 打开神岛用户设置界面
+    userCenterTool_setting = "ap.setting.userCenterTool",
 
     // ──── 项目文件工具 ───────────────────────────────────────────
     // 配置该输出上传指定文件名称，打开选择框
@@ -168,6 +174,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         registerCommand(CommandId.userCenterTool_sysComment, selectBox3SysComment),
         registerCommand(CommandId.userCenterTool_showBar, userCenterToolShowBar),
         registerCommand(CommandId.userCenterTool_accountsLogin, login),
+        registerCommand(CommandId.userCenterTool_setting, openLoginSetting),
 
         // 注册帮助命令，打开在线文档。
         registerCommand(CommandId.userCenterTool_help, () => {
