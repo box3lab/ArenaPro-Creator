@@ -14,11 +14,6 @@ import { CommandId, commandToSetting } from "../../command";
  * 最后，函数将在延迟100毫秒后，在终端中发送命令来初始化一个新的Arena项目。
  */
 export default async function createProject() {
-    // 检查是否可以创建项目信息消息
-    if (!await createrProjectInfoMsg()) {
-        // 如果无法创建项目信息消息，则终止执行
-        return;
-    }
     // 获取工作区的文件夹的路径。
     const workspaceFolder = getFilePath();
     // 如果没有找到工作区文件夹，则终止执行
@@ -26,6 +21,12 @@ export default async function createProject() {
         showInformationMessage(arenaErrorMsg.OPEN_WORKSPACE);
         return;
     }
+    // 检查是否可以创建项目信息消息
+    if (!await createrProjectInfoMsg()) {
+        // 如果无法创建项目信息消息，则终止执行
+        return;
+    }
+
 
     // 创建一个ArenaPro专用终端
     const arenaTerminal = vscode.window.createTerminal({
