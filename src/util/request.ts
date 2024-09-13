@@ -151,10 +151,10 @@ export async function Box3Put(prop: {
  * @param {any} [prop.headers] - 请求的头部信息，默认为空对象。
  * @returns {Promise<Record<string, any>>} - 返回一个Promise，解析为API响应的数据部分。
  */
-export async function get(prop: {
+export async function get<T>(prop: {
     url: string,
     headers?: Record<string, any>
-}): Promise<string> {
+}): Promise<T | undefined> {
     let data;
     await showProgress("ArenaPro：请求数据中，请稍后...", async (progress) => {
         prop.headers = setHeader(prop.headers ?? {});
@@ -163,7 +163,7 @@ export async function get(prop: {
     if (data) {
         return data;
     }
-    return '';
+    return;
 };
 
 /**

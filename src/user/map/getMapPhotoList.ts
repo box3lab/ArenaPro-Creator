@@ -45,7 +45,7 @@ export async function getBox3MapPhotoList(): Promise<ExtendedQuickPickItem[] | u
                      */
                     if (!response || response.code !== 200) {
                         showErrorMessage(`获取地图图片失败: ${response?.msg}`);
-                        return [];
+                        return;
                     }
                     /**+
                      * 处理响应数据，映射物品到数据项格式，并转义HTML字符以防止XSS攻击。

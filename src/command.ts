@@ -22,6 +22,7 @@ import { outputAndUpdateShowBar } from "./util/mapFile/setOutputAndUpdate";
 import MapTreeDataProvider from "./util/mapFile/tree/expandMap";
 import TempChatPlayMapTreeDataProvider from "./util/mapFile/tree/tempChatPlayMap";
 import ModelsMapTreeDataProvider from "./util/mapFile/tree/modelsMap";
+import UiMapTreeDataProvider, { generateUiPath } from "./util/mapFile/tree/uiMap";
 import PhotoMapTreeDataProvider from "./util/mapFile/tree/photoMap";
 import selectBox3MapTempChatDetail from "./user/map/getTempChatMapList";
 import insertCode from "./util/vscode/insertCode";
@@ -35,6 +36,7 @@ import { auth } from "./util/request";
 import { showInformationMessage } from "./util/vscode/message";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
+const uiMapTreeDataProvider = new UiMapTreeDataProvider();
 const photoMapTreeDataProvider = new PhotoMapTreeDataProvider();
 const tempChatEditMapTreeDataProvider = new TempChatPlayMapTreeDataProvider("edit");
 const tempChatPlayMapTreeDataProvider = new TempChatPlayMapTreeDataProvider("play");
@@ -90,6 +92,8 @@ export enum CommandId {
     map_playData = "ap.map.playData",
     // 刷新扩展地图树视图
     map_treeDataMapRefresh = "ap.map.treeDataMapRefresh",
+    // 刷新Arena界面树视图
+    map_treeDataMapUiRefresh = "ap.map.treeDataMapUiRefresh",
     // 刷新Arena模型树视图
     map_treeDataMapModelsRefresh = "ap.map.treeDataMapModelsRefresh",
     // 刷新Arena图片树视图
@@ -114,6 +118,8 @@ export enum CommandId {
     map_model_rename = "ap.map.model.rename",
     // 插入Arena图片路径树处理
     map_insertCode_photo = "ap.map.insertCode.photo",
+    // 插入ArenaUI路径树处理
+    map_insertCode_ui = "ap.map.insertCode.ui",
     // 查看Arena图片预览图树处理
     map_preview_photo = "ap.map.preview.photo",
     // 复制Arena图片直链接树处理
@@ -187,6 +193,9 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         registerCommand(CommandId.map_treeDataMapRefresh, () => {
             mapTreeDataProvider.refresh();
         }),
+        registerCommand(CommandId.map_treeDataMapUiRefresh, () => {
+            uiMapTreeDataProvider.refresh();
+        }),
         registerCommand(CommandId.map_treeDataMapModelsRefresh, () => {
             modelsMapTreeDataProvider.refresh();
         }),
@@ -237,6 +246,13 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         }),
         registerCommand(CommandId.map_insertCode_photo, (photo) => {
             insertCode("picture/" + photo.label);
+        }),
+        registerCommand(CommandId.map_insertCode_ui, (ui) => {
+            if (typeof ui.type !== "string" || ui.type !== "UiScreen") {
+                insertCode(generateUiPath(ui, uiMapTreeDataProvider));
+            } else {
+                insertCode(`UiScreen.getAllScreen().find(obj => obj.name === '${ui.label}')`);
+            }
         }),
         registerCommand(CommandId.map_insertCode_tempChat, (tempChat) => {
             insertCode(tempChat.label);
@@ -301,6 +317,8 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
     context.subscriptions.push(
         // 注册扩展地图树状视图
         vscode.window.createTreeView('expandMap', { treeDataProvider: mapTreeDataProvider }),
+        // 注册Arena项目UI界面树状视图
+        vscode.window.createTreeView('uiMap', { treeDataProvider: uiMapTreeDataProvider }),
         // 注册Arena项目模型树状视图
         vscode.window.createTreeView('modelsMap', { treeDataProvider: modelsMapTreeDataProvider }),
         // 注册Arena项目图片树状视图

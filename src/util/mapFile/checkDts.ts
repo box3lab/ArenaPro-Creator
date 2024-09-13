@@ -80,7 +80,7 @@ async function fetchApiData(): Promise<{ gameAPI: string; clientAPI: string }> {
     const urls = ["GameAPI.d.ts", "ClientAPI.d.ts"];
     for (const url of urls) {
         // 尝试从远程获取每个 API 定义文件的内容。
-        const response = await get({ url: "https://static.pgaot.com/Assets/ts/" + url });
+        const response = await get<string>({ url: "https://static.pgaot.com/Assets/ts/" + url });
         if (response) {
             // 根据文件名将内容分配给相应的属性。
             data[url.includes("Game") ? "gameAPI" : "clientAPI"] = response;

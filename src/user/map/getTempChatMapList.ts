@@ -39,7 +39,7 @@ export async function getBox3MapTempChatList(mode: "edit" | "play"): Promise<Ext
                      */
                     if (!response || response.code !== 200) {
                         showErrorMessage(`获取地图临时聊天频道失败: ${response.msg}`);
-                        return [];
+                        return;
                     }
                     /**+
                      * 处理响应数据，映射物品到数据项格式，并转义HTML字符以防止XSS攻击。
@@ -68,7 +68,7 @@ export default async function selectBox3MapTempChatDetail(modal: ExtendedQuickPi
          */
         if (!response || response.code !== 200) {
             showErrorMessage(`获取地图临时聊天频道玩家列表失败: ${response.msg}`);
-            return [];
+            return;
         }
         const dataSource: ExtendedQuickPickItem[] = response.data.map((item: string) => ({
             label: item,

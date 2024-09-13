@@ -20,13 +20,13 @@ let items: ExtendedQuickPickItem[];
  * 异步获取Box3游戏地图信息。
  * @returns 返回一个Promise，解析为ExtendedQuickPickItem数组或null。
  */
-async function getBox3PlayMap(): Promise<ExtendedQuickPickItem[] | null> {
+async function getBox3PlayMap(): Promise<ExtendedQuickPickItem[] | undefined> {
     // 从package.json中获取地图配置。
     const arenaProMapConfig = await getPackageJson<PackageConfig["map"]>("map");
     // 如果没有配置或没有id，显示错误消息并返回null。
     if (!arenaProMapConfig || !arenaProMapConfig.id) {
         showErrorMessage(arenaErrorMsg.CONFIGURE_MAP_ID);
-        return null;
+        return;
     }
 
     // 使用id获取地图详细信息。
@@ -37,7 +37,7 @@ async function getBox3PlayMap(): Promise<ExtendedQuickPickItem[] | null> {
     // 如果响应不成功，显示错误消息并返回null。
     if (!response || response.code !== 200) {
         showErrorMessage(`获取游玩地图失败: ${response?.msg}`);
-        return null;
+        return;
     }
 
     // 初始化items数组，并填充地图相关信息。

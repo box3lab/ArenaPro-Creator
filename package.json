@@ -15,7 +15,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.5.2",
+  "version": "0.5.3",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -61,6 +61,12 @@
       {
         "command": "ap.map.treeDataMapRefresh",
         "title": "刷新扩展地图列表",
+        "icon": "$(refresh)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeDataMapUiRefresh",
+        "title": "刷新界面资源列表",
         "icon": "$(refresh)",
         "when": "ap.activated"
       },
@@ -124,6 +130,12 @@
       {
         "command": "ap.map.insertCode.photo",
         "title": "插入图片路径",
+        "icon": "$(go-to-file)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.ui",
+        "title": "插入UI路径代码",
         "icon": "$(go-to-file)",
         "when": "ap.activated"
       },
@@ -271,6 +283,12 @@
       "arenaExplorer": [
         {
           "type": "tree",
+          "id": "uiMap",
+          "when": "ap.activated",
+          "name": "界面"
+        },
+        {
+          "type": "tree",
           "id": "modelsMap",
           "when": "ap.activated",
           "name": "模型"
@@ -341,6 +359,11 @@
         {
           "command": "ap.map.insertCode.photo",
           "when": "view == photoMap",
+          "group": "inline"
+        },
+        {
+          "command": "ap.map.insertCode.ui",
+          "when": "view == uiMap",
           "group": "inline"
         },
         {
@@ -462,6 +485,11 @@
         {
           "command": "ap.map.treeDataMapRefresh",
           "when": "view == expandMap",
+          "group": "navigation@1"
+        },
+        {
+          "command": "ap.map.treeDataMapUiRefresh",
+          "when": "view == uiMap",
           "group": "navigation@1"
         },
         {
@@ -702,6 +730,14 @@
             "completionEvents": [
               "onLink:https://www.yuque.com/box3lab/arenapro/ka7wgn4eeett48nl"
             ]
+          },
+          {
+            "id": "steps_eight",
+            "title": "项目Debug模式",
+            "description": "启用debug模式后，编译的JavaScript代码将保持未压缩与未加密状态，从而极大便利了程序的调试过程，确保流畅无阻。",
+            "media": {
+              "markdown": "md/deBug.md"
+            }
           }
         ]
       }

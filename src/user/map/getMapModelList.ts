@@ -48,7 +48,7 @@ export async function getBox3MapModelList(): Promise<ExtendedQuickPickItem[] | u
                      */
                     if (!response || response.code !== 200) {
                         showErrorMessage(`获取地图模型失败: ${response?.code}`);
-                        return [];
+                        return;
                     }
                     /**+
                      * 处理响应数据，映射物品到数据项格式，并转义HTML字符以防止XSS攻击。

@@ -72,7 +72,6 @@ async function getMapByEditHashAndId(packageJson: Record<string, any>) {
         for (const item of mapLish) {
             data = item.subMaps.find(item => item.editHash === editHash && item.id === id);
             if (data) {
-                console.log(data);
                 data['detail'] = item.detail;
                 return data;
             }
