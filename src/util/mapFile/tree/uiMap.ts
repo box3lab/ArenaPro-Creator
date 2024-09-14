@@ -151,27 +151,52 @@ export default class UiMapTreeDataProvider implements vscode.TreeDataProvider<Ma
     }
 }
 
+/**
+ * 生成UI路径的函数
+ * 
+ * 此函数根据给定的UI树项和UI映射树数据提供者生成一个UI路径字符串
+ * UI路径用于在UI自动化测试或脚本中定位特定的UI元素
+ * 
+ * @param ui 当前的UI树项，包含UI元素的信息及其在树中的位置
+ * @param uiMapTreeDataProvider UI映射树数据提供者，存储所有UI元素的数据
+ * @returns 返回生成的UI路径字符串，用于定位特定UI元素
+ */
 export function generateUiPath(ui: MapTreeItem, uiMapTreeDataProvider: UiMapTreeDataProvider) {
+    // 获取当前UI元素的父级UI元素
     let a = uiMapTreeDataProvider.uiData[ui.parentId];
+    // 创建一个数组，用于存储从当前UI元素到根元素的路径
     let b = [uiMapTreeDataProvider.uiData[ui.id]];
+    // 如果父级UI元素存在，则将其添加到路径数组中
     if (a) {
         b.push(a);
     }
+    // 初始化路径字符串
     let c = "";
+    // 遍历UI元素的父级链，直到达到根元素
     while (a && a.parentId !== 'ROOT_ID') {
         a = uiMapTreeDataProvider.uiData[a.parentId];
         b.push(a);
     }
+    // 使用reduce函数反转路径数组并将其转换为字符串
     b = b.reduce((acc, curr) => [...acc, curr], []).reverse();
     c = b.map(item => {
+        // 根据UI元素的类型生成不同的路径查找方法
         if (item && item.value && item.value.type !== 'screen' && item.value.data && item.value.data.type !== 'scrollBox') {
             return `findChildByName<${uiNodeType[item.value.data.type]}>("${item.name}")?.`;
         } else {
             if (item && item.value && item.value.type !== 'screen') {
                 return `findChildByName("${item.name}")?.`;
+            } else {
+                if (item.default_ui) {
+                    return `ui.`;
+                } else {
+                    return `UiScreen.getAllScreen().find(obj => obj.name === '${item.name}')?.`;
+                }
+
             }
         }
         return "";
     }).join("");
+    // 移除字符串末尾的不需要的字符并返回生成的UI路径
     return c.slice(0, -2);
 }

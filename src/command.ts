@@ -118,8 +118,10 @@ export enum CommandId {
     map_model_rename = "ap.map.model.rename",
     // 插入Arena图片路径树处理
     map_insertCode_photo = "ap.map.insertCode.photo",
+    // 插入ArenaUI完整路径树处理
+    map_insertCode_uiFullPath = "ap.map.insertCode.uiFullPath",
     // 插入ArenaUI路径树处理
-    map_insertCode_ui = "ap.map.insertCode.ui",
+    map_insertCode_uiPath = "ap.map.insertCode.uiPath",
     // 查看Arena图片预览图树处理
     map_preview_photo = "ap.map.preview.photo",
     // 复制Arena图片直链接树处理
@@ -247,11 +249,22 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         registerCommand(CommandId.map_insertCode_photo, (photo) => {
             insertCode("picture/" + photo.label);
         }),
-        registerCommand(CommandId.map_insertCode_ui, (ui) => {
+        registerCommand(CommandId.map_insertCode_uiFullPath, (ui) => {
             if (typeof ui.type !== "string" || ui.type !== "UiScreen") {
                 insertCode(generateUiPath(ui, uiMapTreeDataProvider));
             } else {
                 insertCode(`UiScreen.getAllScreen().find(obj => obj.name === '${ui.label}')`);
+            }
+        }),
+        registerCommand(CommandId.map_insertCode_uiPath, (ui) => {
+            if (ui && ui.label) {
+                if (ui.type === 'UiScreen') {
+                    insertCode(`UiScreen.getAllScreen().find(obj => obj.name === '${ui.label}')`);
+                } else if (ui.type === '') {
+                    insertCode(`findChildByName("${ui.label}")`);
+                } else {
+                    insertCode(`findChildByName<${ui.type}>("${ui.label}")`);
+                }
             }
         }),
         registerCommand(CommandId.map_insertCode_tempChat, (tempChat) => {
