@@ -155,9 +155,9 @@ export default class UiMapTreeDataProvider implements vscode.TreeDataProvider<Ma
      */
     generateUiPath(ui: MapTreeItem) {
         // 获取当前UI元素的父级UI元素
-        let a = this.uiData.uiData[ui.parentId];
+        let a = this.uiData[ui.parentId];
         // 创建一个数组，用于存储从当前UI元素到根元素的路径
-        let b = [this.uiData.uiData[ui.id]];
+        let b = [this.uiData[ui.id]];
         // 如果父级UI元素存在，则将其添加到路径数组中
         if (a) {
             b.push(a);
@@ -166,7 +166,7 @@ export default class UiMapTreeDataProvider implements vscode.TreeDataProvider<Ma
         let c = "";
         // 遍历UI元素的父级链，直到达到根元素
         while (a && a.parentId !== 'ROOT_ID') {
-            a = this.uiData.uiData[a.parentId];
+            a = this.uiData[a.parentId];
             b.push(a);
         }
         // 使用reduce函数反转路径数组并将其转换为字符串
