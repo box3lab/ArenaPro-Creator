@@ -6,7 +6,7 @@ export default function openInternetImage(imageUrl: string) {
     const panel = vscode.window.createWebviewPanel(
         'arenaPro',
         'Arena图片资源',
-        vscode.ViewColumn.Beside,
+        vscode.ViewColumn.Two,
         {
             enableScripts: false,
             retainContextWhenHidden: false

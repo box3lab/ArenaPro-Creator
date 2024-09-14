@@ -135,13 +135,18 @@
       },
       {
         "command": "ap.map.insertCode.uiFullPath",
-        "title": "插入界面完整路径",
+        "title": "插入元素完整路径",
         "icon": "$(go-to-file)",
         "when": "ap.activated"
       },
       {
         "command": "ap.map.insertCode.uiPath",
-        "title": "插入界面当前路径",
+        "title": "插入元素当前路径",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.preview.ui.config",
+        "title": "查看元素配置项",
         "when": "ap.activated"
       },
       {
@@ -375,6 +380,11 @@
           "command": "ap.map.insertCode.uiPath",
           "when": "view == uiMap",
           "group": "navigation@1"
+        },
+        {
+          "command": "ap.map.preview.ui.config",
+          "when": "view == uiMap",
+          "group": "navigation@2"
         },
         {
           "command": "ap.map.preview.photo",

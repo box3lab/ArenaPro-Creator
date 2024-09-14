@@ -22,10 +22,11 @@ import { outputAndUpdateShowBar } from "./util/mapFile/setOutputAndUpdate";
 import MapTreeDataProvider from "./util/mapFile/tree/expandMap";
 import TempChatPlayMapTreeDataProvider from "./util/mapFile/tree/tempChatPlayMap";
 import ModelsMapTreeDataProvider from "./util/mapFile/tree/modelsMap";
-import UiMapTreeDataProvider, { generateUiPath } from "./util/mapFile/tree/uiMap";
+import UiMapTreeDataProvider from "./util/mapFile/tree/uiMap";
 import PhotoMapTreeDataProvider from "./util/mapFile/tree/photoMap";
 import selectBox3MapTempChatDetail from "./user/map/getTempChatMapList";
 import insertCode from "./util/vscode/insertCode";
+import openAndWriteTextDocument from "./util/vscode/openAndWriteTextDocument";
 import openInternetImage from './webView/img';
 import openFileSelected from "./user/map/uploadFile";
 import { setBox3MapPhoto } from "./user/map/setMapData";
@@ -108,6 +109,8 @@ export enum CommandId {
     map_treeDataMapPhotoUpload = "ap.map.treeDataMapPhotoUpload",
     // Arena临时频道树处理
     map_selectBox3MapTempChatDetail = "ap.map.selectBox3MapTempChatDetail",
+    // ArenaUI元素配置项处理
+    map_preview_ui_config = "ap.map.preview.ui.config",
     // 插入Arena模型路径树处理
     map_insertCode_model = "ap.map.insertCode.model",
     // 查看Arena模型预览图树处理
@@ -240,6 +243,13 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
                     }
                 });
         }),
+        registerCommand(CommandId.map_preview_ui_config, (ui) => {
+            openAndWriteTextDocument({
+                language: "json",
+                content: ui.tooltip,
+                viewColumn: vscode.ViewColumn.Two
+            });
+        }),
         registerCommand(CommandId.map_model_rename, (modal) => {
             renameModel('map', modal);
         }),
@@ -251,12 +261,13 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         }),
         registerCommand(CommandId.map_insertCode_uiFullPath, (ui) => {
             if (typeof ui.type !== "string" || ui.type !== "UiScreen") {
-                insertCode(generateUiPath(ui, uiMapTreeDataProvider));
+                insertCode(uiMapTreeDataProvider.generateUiPath(ui));
             } else {
                 insertCode(`UiScreen.getAllScreen().find(obj => obj.name === '${ui.label}')`);
             }
         }),
         registerCommand(CommandId.map_insertCode_uiPath, (ui) => {
+
             if (ui && ui.label) {
                 if (ui.type === 'UiScreen') {
                     insertCode(`UiScreen.getAllScreen().find(obj => obj.name === '${ui.label}')`);
