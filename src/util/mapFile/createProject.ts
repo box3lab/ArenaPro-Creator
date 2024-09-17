@@ -19,6 +19,7 @@ export default async function createProject() {
     // 如果没有找到工作区文件夹，则终止执行
     if (!workspaceFolder) {
         showInformationMessage(arenaErrorMsg.OPEN_WORKSPACE);
+        vscode.commands.executeCommand(CommandId.ap_files_focusFilesExplorer);
         return;
     }
     // 检查是否可以创建项目信息消息
