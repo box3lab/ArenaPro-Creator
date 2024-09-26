@@ -1,11 +1,11 @@
 import { get } from '../request';
 import { showInformationMessage, showErrorMessage } from '../vscode/message';
 import { getPackageJson } from '../packageJson';
-import type { PackageConfig } from '../../types/config';
+import type { PackageConfig } from '@ap/types/config';
 import { read, ReadMode, writeFile } from "../fs";
 import { tempPath } from "../tempPath";
 import path from 'path';
-import { arenaErrorMsg } from "../../util/vscode/errorMsg";
+import { arenaErrorMsg } from "@ap/util/vscode/errorMsg";
 /**
  * 检查并更新 TypeScript 定义文件 ClientAPI.d.ts 和 GameAPI.d.ts。
  * 这个函数首先从 package.json 中读取配置，确定客户端和服务器 API 定义文件的路径。

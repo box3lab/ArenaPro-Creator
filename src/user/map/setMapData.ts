@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
-import { Box3Post } from '../../util/request';
-import { showErrorMessage, showInformationMessage } from "../../util/vscode/message";
-import { PackageConfig } from '../../types/config';
-import { updatePackageJson, getPackageJson } from '../../util/packageJson';
+import { Box3Post } from '@ap/util/request';
+import { showErrorMessage, showInformationMessage } from "@ap/util/vscode/message";
+import { PackageConfig } from '@ap/types/config';
+import { updatePackageJson, getPackageJson } from '@ap/util/packageJson';
 export interface ExtendedQuickPickItem extends vscode.QuickPickItem {
 }
 

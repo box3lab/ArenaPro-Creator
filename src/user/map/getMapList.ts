@@ -1,12 +1,12 @@
-import { Box3Post, escapeHtml } from "../../util/request";
+import { apiAndPCType, apiType, Box3Post, escapeHtml } from "@ap/util/request";
 import * as vscode from "vscode";
-import { showErrorMessage, showInformationMessage } from "../../util/vscode/message";
-import { auth } from "../../util/request";
-import { updatePackageJson } from '../../util/packageJson';
-import { arenaErrorMsg } from "../../util/vscode/errorMsg";
-import { CommandId } from "../../command";
-import insertCode from "../../util/vscode/insertCode";
-import getFilePath from "../../util/vscode/getFilePath";
+import { showErrorMessage, showInformationMessage } from "@ap/util/vscode/message";
+import { auth } from "@ap/util/request";
+import { updatePackageJson } from '@ap/util/packageJson';
+import { arenaErrorMsg } from "@ap/util/vscode/errorMsg";
+import { CommandId } from "@ap/command";
+import insertCode from "@ap/util/vscode/insertCode";
+import getFilePath from "@ap/util/vscode/getFilePath";
 
 export let mapLish: ExtendedQuickPickItem[] = [];
 export let isMapLish: boolean = false;
@@ -215,7 +215,7 @@ export async function selectBox3MapExpandDetail(map: ExtendedQuickPickItem) {
                 vscode.commands.executeCommand(CommandId.map_showMap, map.editHash, map.label.trim());
             }
             if (selectedOption.type === 2) {
-                vscode.env.clipboard.writeText("https://dao3.fun/play/" + map.playHash);
+                vscode.env.clipboard.writeText(apiAndPCType[apiType].pc + "play/" + map.playHash);
             }
         }
 

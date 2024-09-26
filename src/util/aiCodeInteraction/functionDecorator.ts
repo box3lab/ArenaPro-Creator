@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
 import { showBar } from './functionMenu';
-import { CommandId } from "../../command";
-import { ConfigurationItem, ConfigurationKey } from "../../util/vscode/setInsConfig";
+import { CommandId } from "@ap/command";
+import { ConfigurationItem, ConfigurationKey } from "@ap/util/vscode/setInsConfig";
 let editor: vscode.TextEditor;
 let range: vscode.Range | undefined;
 let decorationsOptions: vscode.TextEditorDecorationType | null;

@@ -1,7 +1,7 @@
 
-import { showErrorMessage } from "../util/vscode/message";
-import getFilePath from "../util/vscode/getFilePath";
-import { initializeConfig, PackageConfig } from '../types/config';
+import { showErrorMessage } from "@ap/util/vscode/message";
+import getFilePath from "@ap/util/vscode/getFilePath";
+import { initializeConfig, PackageConfig } from '@ap/types/config';
 import { read, ReadMode, writeFile } from "./fs";
 import { parseJSON, tryRun } from "./data";
 

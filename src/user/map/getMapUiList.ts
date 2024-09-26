@@ -1,13 +1,13 @@
-import { Box3Get, get } from "../../util/request";
+import { Box3Get, get } from "@ap/util/request";
 import * as vscode from "vscode";
-import { showErrorMessage, showInformationMessage } from "../../util/vscode/message";
-import { auth } from "../../util/request";
-import { updatePackageJson, getPackageJson } from '../../util/packageJson';
-import { arenaErrorMsg } from "../../util/vscode/errorMsg";
-import { CommandId } from "../../command";
-import { PackageConfig } from '../../types/config';
-import insertCode from "../../util/vscode/insertCode";
-import openInternetImage from '../../webView/img';
+import { showErrorMessage, showInformationMessage } from "@ap/util/vscode/message";
+import { auth } from "@ap/util/request";
+import { updatePackageJson, getPackageJson } from '@ap/util/packageJson';
+import { arenaErrorMsg } from "@ap/util/vscode/errorMsg";
+import { CommandId } from "@ap/command";
+import { PackageConfig } from '@ap/types/config';
+import insertCode from "@ap/util/vscode/insertCode";
+import openInternetImage from '@ap/webView/img';
 
 
 /**

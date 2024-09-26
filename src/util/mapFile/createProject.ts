@@ -1,10 +1,10 @@
 
-import { showInformationMessage, createrProjectInfoMsg, createrProjectNullMsg } from "../../util/vscode/message";
-import getFilePath from "../../util/vscode/getFilePath";
+import { showInformationMessage, createrProjectInfoMsg, createrProjectNullMsg } from "@ap/util/vscode/message";
+import getFilePath from "@ap/util/vscode/getFilePath";
 import * as vscode from "vscode";
 import { arenaErrorMsg } from "../vscode/errorMsg";
 import { ConfigurationItem, ConfigurationKey } from "../vscode/setInsConfig";
-import { CommandId, commandToSetting } from "../../command";
+import { CommandId, commandToSetting } from "@ap/command";
 /**
  * 异步创建一个新的项目。
  * 

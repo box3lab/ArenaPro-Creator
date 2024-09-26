@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
-import { login } from "./user/accountsLogin";
-import { setFilePath } from './util/vscode/getFilePath';
+import { login, logout } from "@ap/user/accountsLogin";
+import { setAPIType } from "@ap/util/request";
+import { setFilePath } from '@ap/util/vscode/getFilePath';
 
 export function onAllEvents(context: vscode.ExtensionContext): void {
 
@@ -9,6 +10,11 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
         // 检查是否影响了用户中心工具的账户令牌配置
         if (event.affectsConfiguration('userCenterTool.AccountToken')) {
             login();
+        }
+        // 检查是否影响了平台环境配置
+        if (event.affectsConfiguration('nodeJsTool.Box3APIType')) {
+            setAPIType();
+            logout();
         }
     }));
 

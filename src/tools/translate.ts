@@ -1,11 +1,11 @@
-import { PackageScriptsConfig, ScriptsConfig } from "../types/translate";
-import { areFoldersOverlapping, fileName, forEachFile, isFileExists } from "../util/fs";
+import { PackageScriptsConfig, ScriptsConfig } from "@ap/types/translate";
+import { areFoldersOverlapping, fileName, forEachFile, isFileExists } from "@ap/util/fs";
 import { getWebpackConfig } from "./webpack.config";
-import { isAllInstalledInNpm, Logger, resolveIfNotAbsolue, safeReadJSONC } from "../util/data";
-import { showErrorMessage, showProgress, tscErrorMsg } from "../util/vscode/message";
-import { OutputChannel, OutputWrapper } from "../util/vscode/output";
-import { BASE_CFG_JSON } from "../util/packageJson";
-import getFilePath from "../util/vscode/getFilePath";
+import { isAllInstalledInNpm, Logger, resolveIfNotAbsolue, safeReadJSONC } from "@ap/util/data";
+import { showErrorMessage, showProgress, tscErrorMsg } from "@ap/util/vscode/message";
+import { OutputChannel, OutputWrapper } from "@ap/util/vscode/output";
+import { BASE_CFG_JSON } from "@ap/util/packageJson";
+import getFilePath from "@ap/util/vscode/getFilePath";
 import AppConfig from "./config";
 
 import { spawn } from 'child_process';

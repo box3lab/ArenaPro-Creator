@@ -2,8 +2,8 @@
 import { tempPath, setTempPath, isActivated, setActivated } from "../tempPath";
 import path from 'path';
 import * as vscode from "vscode";
-import { CreateStatusBar } from "../../init";
-import { CommandId } from "../../command";
+import { CreateStatusBar } from "@ap/init";
+import { CommandId } from "@ap/command";
 import { read, ReadMode } from "../fs";
 import { BASE_CFG_JSON } from "../packageJson";
 /**

@@ -1,44 +1,46 @@
 import * as vscode from "vscode";
-import selectBox3Map, { selectBox3MapExpandDetail } from './user/map/getMapList';
-import { userCenterToolShowBar } from './user/userCenterTool';
-import { login, logout, openLoginSetting } from './user/accountsLogin';
-import box3MapView from './webView/dao3map';
-import selectBox3PlayMap from './user/map/getPlayMap';
-import { buildNUpload } from './tools/compile';
-import createProject from './util/mapFile/createProject';
-import checkDts from './util/mapFile/checkDts';
-import selectBox3Comment from './user/message/getCommentList';
-import selectBox3SysComment from './user/message/getSysMsgList';
-import chatjptLogView from './webView/chatjptLog';
-import sendCodeToAi from './util/aiCodeInteraction/menus';
-import { showGitBar } from './util/aiCodeInteraction/gitMenu';
-import { ChatjptFunctionProvider, highlightCodeLinesFunction } from './util/aiCodeInteraction/functionDecorator';
-import { dao3CfgProvider } from './util/mapFile/dao3CfgQuick';
-import { ChatjptCodeActionProvider } from "./util/aiCodeInteraction/quickFix";
-import { setChatjptConfig, ChatjptViewModel } from './webView/chatjpt';
-import { OutputChannel } from "./util/vscode/output";
-import { ConfigurationItem } from "./util/vscode/setInsConfig";
-import { outputAndUpdateShowBar } from "./util/mapFile/setOutputAndUpdate";
-import MapTreeDataProvider from "./util/mapFile/tree/expandMap";
-import TempChatPlayMapTreeDataProvider from "./util/mapFile/tree/tempChatPlayMap";
-import ModelsMapTreeDataProvider from "./util/mapFile/tree/modelsMap";
-import UiMapTreeDataProvider from "./util/mapFile/tree/uiMap";
-import PhotoMapTreeDataProvider from "./util/mapFile/tree/photoMap";
-import selectBox3MapTempChatDetail from "./user/map/getTempChatMapList";
-import insertCode from "./util/vscode/insertCode";
-import openAndWriteTextDocument from "./util/vscode/openAndWriteTextDocument";
-import openInternetImage from './webView/img';
-import openFileSelected from "./user/map/uploadFile";
-import { setBox3MapPhoto } from "./user/map/setMapData";
-import { getPackageJson } from './util/packageJson';
-import { PackageConfig } from './types/config';
-import { renameModel } from './user/map/getMapModelList';
-import { auth } from "./util/request";
-import { showInformationMessage } from "./util/vscode/message";
+import selectBox3Map, { selectBox3MapExpandDetail } from '@ap/user/map/getMapList';
+import { userCenterToolShowBar } from '@ap/user/userCenterTool';
+import { login, logout, openLoginSetting } from '@ap/user/accountsLogin';
+import box3MapView from '@ap/webView/dao3map';
+import selectBox3PlayMap from '@ap/user/map/getPlayMap';
+import { buildNUpload } from '@ap/tools/compile';
+import createProject from '@ap/util/mapFile/createProject';
+import checkDts from '@ap/util/mapFile/checkDts';
+import selectBox3Comment from '@ap/user/message/getCommentList';
+import selectBox3SysComment from '@ap/user/message/getSysMsgList';
+import chatjptLogView from '@ap/webView/chatjptLog';
+import sendCodeToAi from '@ap/util/aiCodeInteraction/menus';
+import { showGitBar } from '@ap/util/aiCodeInteraction/gitMenu';
+import { ChatjptFunctionProvider, highlightCodeLinesFunction } from '@ap/util/aiCodeInteraction/functionDecorator';
+import { dao3CfgProvider } from '@ap/util/mapFile/dao3CfgQuick';
+import { ChatjptCodeActionProvider } from "@ap/util/aiCodeInteraction/quickFix";
+import { setChatjptConfig, ChatjptViewModel } from '@ap/webView/chatjpt';
+import { OutputChannel } from "@ap/util/vscode/output";
+import { ConfigurationItem } from "@ap/util/vscode/setInsConfig";
+import { outputAndUpdateShowBar } from "@ap/util/mapFile/setOutputAndUpdate";
+import MapTreeDataProvider from "@ap/util/mapFile/tree/expandMap";
+import TempChatPlayMapTreeDataProvider from "@ap/util/mapFile/tree/tempChatPlayMap";
+import ModelsMapTreeDataProvider from "@ap/util/mapFile/tree/modelsMap";
+import UiMapTreeDataProvider from "@ap/util/mapFile/tree/uiMap";
+import PhotoMapTreeDataProvider from "@ap/util/mapFile/tree/photoMap";
+import selectBox3MapTempChatDetail from "@ap/user/map/getTempChatMapList";
+import insertCode from "@ap/util/vscode/insertCode";
+import openAndWriteTextDocument from "@ap/util/vscode/openAndWriteTextDocument";
+import openInternetImage from '@ap/webView/img';
+import openFileSelected from "@ap/user/map/uploadFile";
+import { setBox3MapPhoto } from "@ap/user/map/setMapData";
+import { getPackageJson } from '@ap/util/packageJson';
+import { PackageConfig } from '@ap/types/config';
+import { renameModel } from '@ap/user/map/getMapModelList';
+import { auth, apiAndPCType, apiType } from "@ap/util/request";
+import { showInformationMessage } from "@ap/util/vscode/message";
+import StorageMapTreeDataProvider from "@ap/util/mapFile/tree/storageMap";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const uiMapTreeDataProvider = new UiMapTreeDataProvider();
 const photoMapTreeDataProvider = new PhotoMapTreeDataProvider();
+const storageMapTreeDataProvider = new StorageMapTreeDataProvider();
 const tempChatEditMapTreeDataProvider = new TempChatPlayMapTreeDataProvider("edit");
 const tempChatPlayMapTreeDataProvider = new TempChatPlayMapTreeDataProvider("play");
 
@@ -91,6 +93,10 @@ export enum CommandId {
     map_showMap = "ap.map.showMap",
     // 查看该项目游玩数据
     map_playData = "ap.map.playData",
+    // 获取组数据空间树视图
+    map_treeDataMapLinkGroupStorage = "ap.map.treeDataMapLinkGroupStorage",
+    // 获取普通数据空间树视图
+    map_treeDataMapLinkDataStorage = "ap.map.treeDataMapLinkDataStorage",
     // 刷新扩展地图树视图
     map_treeDataMapRefresh = "ap.map.treeDataMapRefresh",
     // 刷新Arena界面树视图
@@ -189,7 +195,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
 
         // 注册帮助命令，打开在线文档。
         registerCommand(CommandId.userCenterTool_help, () => {
-            vscode.env.openExternal(vscode.Uri.parse('https://www.yuque.com/box3lab/api'));
+            vscode.env.openExternal(vscode.Uri.parse('https://docs.box3lab.com/api/'));
         }),
 
         // 注册地图相关命令。
@@ -214,6 +220,16 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
             tempChatEditMapTreeDataProvider.refresh();
         }),
 
+
+        registerCommand(CommandId.map_treeDataMapLinkGroupStorage, () => {
+            vscode.window.showInputBox({
+                prompt: '请输入当前地图下的数据组空间名称',
+            }).then((input) => {
+                if (input) {
+                    vscode.window.showInformationMessage(`您输入的内容是：${input}`);
+                }
+            });
+        }),
         registerCommand(CommandId.map_treeDataExpandMapUpload, selectBox3MapExpandDetail),
         registerCommand(CommandId.map_selectBox3MapTempChatDetail, selectBox3MapTempChatDetail),
         registerCommand(CommandId.map_treeDataMapPhotoUpload, () => {
@@ -294,7 +310,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
             vscode.commands.executeCommand(CommandId.map_showMap, map.editHash, map.label.trim());
         }),
         registerCommand(CommandId.map_copy_url_expandMap_play, (map) => {
-            vscode.env.clipboard.writeText("https://dao3.fun/play/" + map.playHash);
+            vscode.env.clipboard.writeText(apiAndPCType[apiType].pc + "play/" + map.playHash);
         }),
 
         // 注册文件相关命令。
@@ -347,6 +363,8 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
         vscode.window.createTreeView('modelsMap', { treeDataProvider: modelsMapTreeDataProvider }),
         // 注册Arena项目图片树状视图
         vscode.window.createTreeView('photoMap', { treeDataProvider: photoMapTreeDataProvider }),
+        // 注册Arena项目数据库树状视图
+        vscode.window.createTreeView('storageMap', { treeDataProvider: storageMapTreeDataProvider }),
         // 注册Arena项目临时聊天频道[创作端]树状视图
         vscode.window.createTreeView('tempChatEditMap', { treeDataProvider: tempChatEditMapTreeDataProvider }),
         // 注册Arena项目临时聊天频道[游玩端]树状视图

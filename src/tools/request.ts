@@ -1,8 +1,8 @@
-import { auth, Box3Post } from "../util/request";
-import { BodyInit } from "../types/request";
-import { concatString, tasks } from "../util/data";
+import { auth, Box3Post } from "@ap/util/request";
+import { BodyInit } from "@ap/types/request";
+import { concatString, tasks } from "@ap/util/data";
 import { FolderReader } from "./translate";
-import { showErrorMessage } from "../util/vscode/message";
+import { apiAndPCType, apiType } from "@ap/util/request";
 
 import FormData from "form-data";
 import axios from "axios";
@@ -17,9 +17,8 @@ type ClientConfig = {
 };
 
 class Client {
-    static BASE_URL = "https://code-api-pc.dao3.fun";
     static Endpoints = {
-        update: "/open/script/save-or-update",
+        update: "open/script/save-or-update",
     };
     static FileMetas = {
         0: {
@@ -33,9 +32,9 @@ class Client {
     constructor(protected config: ClientConfig) { }
 
     async updateFile(
-        type: keyof typeof Client.FileMetas, 
-        content: string | Buffer, 
-        arenaProServerOutputName: string | undefined, 
+        type: keyof typeof Client.FileMetas,
+        content: string | Buffer,
+        arenaProServerOutputName: string | undefined,
         arenaProClientOutputName: string | undefined
     ): Promise<true | Error> {
         const fileMeta = Client.FileMetas[type];
@@ -61,7 +60,7 @@ class Client {
         return new Promise<true | Error>((resolve, reject) => {
             axios({
                 method: "post",
-                url: Client.BASE_URL + Client.Endpoints.update,
+                url: apiAndPCType[apiType].api + Client.Endpoints.update,
                 headers: {
                     'Authorization': auth,
                     'X-Dao-Ua': this.config.ua || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0'

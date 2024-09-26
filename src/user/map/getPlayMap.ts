@@ -1,9 +1,9 @@
-import { Box3Get, escapeHtml } from "../../util/request";
+import { apiAndPCType, apiType, Box3Get, escapeHtml } from "@ap/util/request";
 import * as vscode from "vscode";
-import { showErrorMessage, showInformationMessage } from "../../util/vscode/message";
-import { getPackageJson } from '../../util/packageJson';
-import { arenaErrorMsg } from "../../util/vscode/errorMsg";
-import type { PackageConfig } from "../../types/config";
+import { showErrorMessage, showInformationMessage } from "@ap/util/vscode/message";
+import { getPackageJson } from '@ap/util/packageJson';
+import { arenaErrorMsg } from "@ap/util/vscode/errorMsg";
+import type { PackageConfig } from "@ap/types/config";
 
 
 /**
@@ -46,7 +46,7 @@ async function getBox3PlayMap(): Promise<ExtendedQuickPickItem[] | undefined> {
         label: `$(debug-breakpoint-log) ${escapeHtml(response.data.name)}`,
         description: '地图名称',
         detail: `${escapeHtml(response.data.description)}`,
-        url: 'https://dao3.fun/exp/experience/detail/' + response.data.contentId.toString(),
+        url: apiAndPCType[apiType].pc + 'exp/experience/detail/' + response.data.contentId.toString(),
     },
         {
             label: `$(getting-started-beginner) ${escapeHtml(response.data.publishedAt)} / V${response.data.publishedVersion.toString()}`,
@@ -81,7 +81,7 @@ async function getBox3PlayMap(): Promise<ExtendedQuickPickItem[] | undefined> {
         },
         {
             label: `${escapeHtml(response.data.author.nickname)}(${response.data.author.authorId.toString()})`,
-            url: 'https://dao3.fun/profile/' + response.data.author.authorId.toString(),
+            url: apiAndPCType[apiType].pc + 'profile/' + response.data.author.authorId.toString(),
         },
         {
             label: `-----合作者-----`,
@@ -91,7 +91,7 @@ async function getBox3PlayMap(): Promise<ExtendedQuickPickItem[] | undefined> {
     for (const value of response.data.coAuthors) {
         items.push({
             label: `${escapeHtml(value.nickname)}(${value.userId.toString()})`,
-            url: 'https://dao3.fun/profile/' + value.userId.toString(),
+            url: apiAndPCType[apiType].pc + 'profile/' + value.userId.toString(),
         });
     }
     return items;

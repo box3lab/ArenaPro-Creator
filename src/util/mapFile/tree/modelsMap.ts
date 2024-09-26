@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
-import { getBox3MapModelList, ExtendedQuickPickItem } from "../../../user/map/getMapModelList";
-import { CommandId } from "../../../command";
+import { getBox3MapModelList, ExtendedQuickPickItem } from "@ap/user/map/getMapModelList";
+import { CommandId } from "@ap/command";
 /**
  * 表示 Visual Studio Code 中地图树视图的一个项目。
  * 继承 vscode.TreeItem 并添加特定于应用程序的属性，如 children。

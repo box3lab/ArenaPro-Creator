@@ -1,10 +1,10 @@
 import * as vscode from "vscode";
 import { showErrorMessage, showInformationMessage } from "../vscode/message";
-import { chatjptConfig, userDataToChat } from "../../webView/chatjpt";
+import { chatjptConfig, userDataToChat } from "@ap/webView/chatjpt";
 import { getDiff } from "../aiCodeInteraction/getGit";
 import { arenaErrorMsg } from "../vscode/errorMsg";
 import { sleep, chatjptViewSleepMs } from "../data";
-import { CommandId } from "../../command";
+import { CommandId } from "@ap/command";
 
 const STATUS_BAR_TOOLTIP = "Chat吉PT：Git管理";
 

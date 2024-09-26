@@ -1,9 +1,9 @@
-import { Box3Get, Box3Post, escapeHtml } from "../../util/request";
+import { Box3Get, Box3Post, escapeHtml } from "@ap/util/request";
 import * as vscode from "vscode";
-import { showErrorMessage, showInformationMessage } from "../../util/vscode/message";
-import { auth } from "../../util/request";
-import { arenaErrorMsg } from "../../util/vscode/errorMsg";
-import { CommandId } from "../../command";
+import { showErrorMessage, showInformationMessage } from "@ap/util/vscode/message";
+import { auth } from "@ap/util/request";
+import { arenaErrorMsg } from "@ap/util/vscode/errorMsg";
+import { CommandId } from "@ap/command";
 /**
  * 扩展的QuickPickItem接口，包含评论相关的信息。
  * @extends vscode.QuickPickItem VS Code的快速选择项基础接口。

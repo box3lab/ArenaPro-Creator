@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
-import { getFileSize } from "../../util/fs";
-import { Box3Post } from '../../util/request';
-import { CommandId } from "../../command";
+import { getFileSize } from "@ap/util/fs";
+import { Box3Post } from '@ap/util/request';
+import { CommandId } from "@ap/command";
 import fs from 'fs/promises';
 /**
  * 打开文件选择对话框，允许用户选择文件，然后调用回调函数处理

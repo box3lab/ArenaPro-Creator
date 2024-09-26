@@ -1,8 +1,8 @@
 import * as vscode from "vscode";
-import { getBox3MapList, ExtendedQuickPickItem } from "../../../user/map/getMapList";
-import { CommandId } from "../../../command";
+import { getBox3MapList, ExtendedQuickPickItem } from "@ap/user/map/getMapList";
+import { CommandId } from "@ap/command";
 import path from "path";
-import { $context } from "../../../extension";
+import { $context } from "@ap/extension";
 
 // 定义一个枚举类型 nodeImg，用于集中管理节点图像的文件名
 enum nodeImg {

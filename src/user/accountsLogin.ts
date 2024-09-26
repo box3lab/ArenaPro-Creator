@@ -1,11 +1,11 @@
-import { Box3Get, setUserAuth, setUserData } from "../util/request";
+import { Box3Get, setUserAuth, setUserData } from "@ap/util/request";
 import * as vscode from "vscode";
-import { userCenterToolItems } from "../command";
-import { showErrorMessage, showInformationMessage, loginNullMsg } from "../util/vscode/message";
-import { ConfigurationItem, ConfigurationKey, setInsConfig } from "../util/vscode/setInsConfig";
-import { UserDataRootObject } from "../types/config";
-import { CreateStatusBar } from "../init";
-import { CommandId, commandToSetting } from "../command";
+import { userCenterToolItems } from "@ap/command";
+import { showErrorMessage, showInformationMessage, loginNullMsg } from "@ap/util/vscode/message";
+import { ConfigurationItem, ConfigurationKey, setInsConfig } from "@ap/util/vscode/setInsConfig";
+import { UserDataRootObject } from "@ap/types/config";
+import { CreateStatusBar } from "@ap/init";
+import { CommandId, commandToSetting } from "@ap/command";
 /**
  * 请求选项配置，定义了获取内容列表的API请求参数。
  */

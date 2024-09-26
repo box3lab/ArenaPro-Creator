@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
-import { showErrorMessage } from "../util/vscode/message";
-import { userCenterToolItems, commandToSetting, CommandId } from "../command";
+import { showErrorMessage } from "@ap/util/vscode/message";
+import { userCenterToolItems, commandToSetting, CommandId } from "@ap/command";
 
 // 对用户操作进行处理的函数
 export const userCenterToolShowBar = async () => {

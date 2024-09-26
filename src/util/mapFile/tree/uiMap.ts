@@ -1,8 +1,8 @@
 import * as vscode from "vscode";
-import { getBox3MapUiList } from "../../../user/map/getMapUiList";
-import { CommandId } from "../../../command";
+import { getBox3MapUiList } from "@ap/user/map/getMapUiList";
+import { CommandId } from "@ap/command";
 import path from "path";
-import { $context } from "../../../extension";
+import { $context } from "@ap/extension";
 
 interface Node {
     [key: string]: string;

@@ -1,7 +1,7 @@
 import * as vscode from "vscode";
-import * as command from "./command";
-import * as events from "./events";
-import * as init from "./init";
+import * as command from "@ap/command";
+import * as events from "@ap/events";
+import * as init from "@ap/init";
 
 export let $context: vscode.ExtensionContext;
 /**

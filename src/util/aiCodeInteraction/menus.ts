@@ -1,9 +1,9 @@
 import * as vscode from 'vscode';
 import { showErrorMessage, showInformationMessage } from "../vscode/message";
-import { userDataToChat, chatjptConfig } from "../../webView/chatjpt";
+import { userDataToChat, chatjptConfig } from "@ap/webView/chatjpt";
 import { arenaErrorMsg } from "../vscode/errorMsg";
 import { sleep, chatjptViewSleepMs } from "../data";
-import { CommandId } from "../../command";
+import { CommandId } from "@ap/command";
 
 export function insertTextAtSelection(editor: vscode.TextEditor): string {
     const selections = editor.selections;

@@ -1,13 +1,42 @@
 
 import axios from 'axios';
 import * as vscode from "vscode";
-import { login } from "../user/accountsLogin";
-import { setInsConfig, ConfigurationItem, ConfigurationKey } from "../util/vscode/setInsConfig";
-import { UserDataRootObject } from "../types/config";
-import { showProgress } from "../util/vscode/message";
-// 定义一个URL字符串，用于指定API的地址。这个地址是用于扩展与后端服务通信的。
-let prodUrl: string = 'https://code-api-pc.dao3.fun/';
+import { login } from "@ap/user/accountsLogin";
+import { setInsConfig, ConfigurationItem, ConfigurationKey } from "@ap/util/vscode/setInsConfig";
+import { UserDataRootObject } from "@ap/types/config";
+import { showProgress } from "@ap/util/vscode/message";
 
+
+export const apiAndPCType = {
+    "生产环境": {
+        api: "https://code-api-pc.dao3.fun/",
+        pc: "https://dao3.fun/"
+    },
+    "预生产环境（staging）": {
+        api: "https://staging-code-api-pc.dao3.fun/",
+        pc: "https://staging.dao3.fun/"
+    },
+    "开发环境（development）": {
+        api: "https://development-code-api-pc.dao3.fun/",
+        pc: "https://development.dao3.fun/"
+    }
+};
+
+
+// 导出一个引擎接口模式，用于区分生产环境和开发环境。
+export let apiType: keyof typeof apiAndPCType = "生产环境";
+
+// 定义一个URL字符串，用于指定API的地址。这个地址是用于扩展与后端服务通信的。
+export let prodUrl: string = apiAndPCType[apiType].api;
+
+
+
+export function setAPIType() {
+    apiType = vscode.workspace.getConfiguration(ConfigurationItem.NODEJS_TOOL).get(ConfigurationKey.BOX3_API_TYPE) ?? "生产环境";
+    prodUrl = apiAndPCType[apiType].api;
+};
+
+setAPIType();
 
 // 导出一个用户账号信息对象，方便直接访问用户账号信息。
 export let userData: UserDataRootObject | null;
@@ -46,6 +75,9 @@ export function setUserData(context?: UserDataRootObject) {
     if (context) {
         userData = context;
     } else {
+        if (!auth) {
+            return;
+        }
         userData = null;
         auth = '';
         setInsConfig(ConfigurationItem.USER_CENTER_TOOL, ConfigurationKey.ACCOUNT_TOKEN, '');

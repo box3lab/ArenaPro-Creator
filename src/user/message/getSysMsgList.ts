@@ -1,9 +1,9 @@
-import { Box3Get, Box3Post, escapeHtml } from "../../util/request";
+import { apiAndPCType, apiType, Box3Get, Box3Post, escapeHtml } from "@ap/util/request";
 import * as vscode from "vscode";
-import { showErrorMessage, showInformationMessage } from "../../util/vscode/message";
-import { auth } from "../../util/request";
-import { arenaErrorMsg } from "../../util/vscode/errorMsg";
-import { CommandId } from "../../command";
+import { showErrorMessage, showInformationMessage } from "@ap/util/vscode/message";
+import { auth } from "@ap/util/request";
+import { arenaErrorMsg } from "@ap/util/vscode/errorMsg";
+import { CommandId } from "@ap/command";
 
 /**
  * 扩展的QuickPickItem接口，包含contentId和contentType两个自定义属性。
@@ -40,7 +40,7 @@ async function getBox3CommentList(): Promise<ExtendedQuickPickItem[]> {
     for (const value of response.data.rows) {
         items.push({
             label: `${escapeHtml(value.msgContent)}`,
-            detail: escapeHtml(value.title) + "   时间："+value.createdAt,
+            detail: escapeHtml(value.title) + "   时间：" + value.createdAt,
             contentId: value.contentId,
             contentType: value.contentType
         });
@@ -83,10 +83,10 @@ export default async function selectBox3SysComment() {
 
         // 如果用户选择了某个通知，根据通知类型打开相应的URL。
         if (selectedOption) {
-            if (selectedOption.contentType === 1 ) {
-                url = 'https://dao3.fun/exp/experience/detail/' + selectedOption.contentId;
+            if (selectedOption.contentType === 1) {
+                url = apiAndPCType[apiType].pc + 'exp/experience/detail/' + selectedOption.contentId;
             } else {
-                url = 'https://dao3.fun/exp/model/detail/' + selectedOption.contentId;
+                url = apiAndPCType[apiType].pc + 'exp/model/detail/' + selectedOption.contentId;
             }
             vscode.env.openExternal(vscode.Uri.parse(url));
         }

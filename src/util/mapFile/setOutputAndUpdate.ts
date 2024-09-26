@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
-import { showErrorMessage, showInformationMessage } from "../../util/vscode/message";
-import { userCenterToolItems, commandToSetting } from "../../command";
+import { showErrorMessage, showInformationMessage } from "@ap/util/vscode/message";
+import { userCenterToolItems, commandToSetting } from "@ap/command";
 import { getPackageJson, updatePackageJson } from "../packageJson";
 import { PackageConfig } from "src/types/config";
 

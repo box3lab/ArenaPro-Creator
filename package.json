@@ -59,6 +59,18 @@
         "when": "ap.activated"
       },
       {
+        "command": "ap.map.treeDataMapLinkDataStorage",
+        "title": "连接普通数据空间",
+        "icon": "$(refresh)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeDataMapLinkGroupStorage",
+        "title": "连接组数据空间",
+        "icon": "$(refresh)",
+        "when": "ap.activated"
+      },
+      {
         "command": "ap.map.treeDataMapRefresh",
         "title": "刷新扩展地图列表",
         "icon": "$(refresh)",
@@ -287,10 +299,20 @@
       {
         "view": "expandMap",
         "contents": "暂未获取到扩展地图。你可以：\n[普通转扩展地图](https://dao3.fun/creator)"
+      },
+      {
+        "view": "storageMap",
+        "contents": "请先配置当前地图的数据空间名：\n[配置数据空间名【Group】](command:ap.map.treeDataMapLinkGroupStorage)\n或\n[配置数据空间名【普通】](command:ap.map.treeDataMapLinkDataStorage)"
       }
     ],
     "views": {
       "arenaExplorer": [
+        {
+          "type": "tree",
+          "id": "storageMap",
+          "when": "ap.activated",
+          "name": "数据空间"
+        },
         {
           "type": "tree",
           "id": "uiMap",
@@ -498,6 +520,16 @@
       ],
       "view/title": [
         {
+          "command": "ap.map.treeDataMapLinkDataStorage",
+          "when": "view == storageMap",
+          "group": "navigation@1"
+        },
+        {
+          "command": "ap.map.treeDataMapLinkGroupStorage",
+          "when": "view == storageMap",
+          "group": "navigation@2"
+        },
+        {
           "command": "ap.chatjpt.history",
           "when": "view == chatjpt",
           "group": "navigation@1"
@@ -565,7 +597,7 @@
           "editPresentation": "multilineText",
           "markdownDescription": "第二步：设置神岛账号Token\n\n获取方式：https://code-api-pc.dao3.fun/auth/user"
         },
-        "userCenterTool.openMap": {
+        "userCenterTool.OpenMap": {
           "type": "boolean",
           "default": false,
           "description": "是否使用系统浏览器打开创作端？"
@@ -575,6 +607,21 @@
           "editPresentation": "multilineText",
           "default": "npx --registry=https://mirrors.cloud.tencent.com/npm/ clear-npx-cache\nnpm --registry=https://mirrors.cloud.tencent.com/npm/ i create-arena-project@latest -g\nnpm --registry=https://mirrors.cloud.tencent.com/npm/ init arena-project .",
           "description": "新建Arena-Ts项目时执行的脚本"
+        },
+        "nodeJsTool.Box3APIType": {
+          "type": "string",
+          "default": "生产环境",
+          "description": "一般情况下，请勿擅自修改，此区域专为官方技术设计，保障VSCode插件开发测试。\n切换后，请使用环境对应的账号登录和测试。",
+          "enum": [
+            "生产环境",
+            "预生产环境（staging）",
+            "开发环境（development）"
+          ],
+          "enumDescriptions": [
+            "生产环境：正式环境，用户在此环境中创作地图。",
+            "预生产环境：官方发版前测试用，不影响用户，为正式生产做准备。",
+            "开发环境：官方在开发过程中测试用，较多漏洞，不影响用户。"
+          ]
         },
         "chatjptTool.ShortcutCode": {
           "type": "boolean",

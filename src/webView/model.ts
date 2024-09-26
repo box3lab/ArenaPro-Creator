@@ -1,12 +1,11 @@
 import * as vscode from "vscode";
-import { getPackageJson } from '../util/packageJson';
-import { auth } from "../util/request";
-import { showErrorMessage } from "../util/vscode/message";
-import { arenaErrorMsg } from "../util/vscode/errorMsg";
-import { ConfigurationItem, ConfigurationKey } from "../../src/util/vscode/setInsConfig";
+import { getPackageJson } from '@ap/util/packageJson';
+import { auth } from "@ap/util/request";
+import { showErrorMessage } from "@ap/util/vscode/message";
+import { arenaErrorMsg } from "@ap/util/vscode/errorMsg";
 import path from "path";
-import { $context } from "../extension";
-import { PackageConfig } from "../types/config";
+import { $context } from "@ap/extension";
+import { PackageConfig } from "@ap/types/config";
 export default function box3ModelView(modelId: string, label: string) {
     getPackageJson<PackageConfig>('map')
         .then((packageJson) => {

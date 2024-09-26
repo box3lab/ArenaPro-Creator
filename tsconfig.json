@@ -9,9 +9,19 @@
         "rootDir": "src",
         "strict": true,
         "outDir": "dist",
-		"baseUrl": ".",
-        "allowImportingTsExtensions":false,
+        "baseUrl": ".",
+        "allowImportingTsExtensions": false,
+        "paths": {
+            "@ap/*": [
+                "./src/*"
+            ],
+        }
     },
-    "include": ["src/**/*"],
-	"exclude": ["node_modules/**/*", "dist/**/*"]
+    "include": [
+        "src/**/*"
+    ],
+    "exclude": [
+        "node_modules/**/*",
+        "dist/**/*"
+    ]
 }

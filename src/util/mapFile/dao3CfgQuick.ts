@@ -1,9 +1,9 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
-import { CommandId } from "../../command";
+import { CommandId } from "@ap/command";
 import { getPackageJson } from '../packageJson';
 import { PackageConfig } from 'src/types/config';
-import { mapLish, getBox3MapList, setIsMapLish, isMapLish } from '../../user/map/getMapList';
+import { mapLish, getBox3MapList, setIsMapLish, isMapLish } from '@ap/user/map/getMapList';
 let codeLenses: vscode.CodeLens[] = [];
 export class dao3CfgProvider implements vscode.CodeLensProvider {
     public async provideCodeLenses(document: vscode.TextDocument, token: vscode.CancellationToken): Promise<vscode.CodeLens[]> {

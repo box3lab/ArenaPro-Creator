@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { CommandId } from "../../command";
+import { CommandId } from "@ap/command";
 export class ChatjptCodeActionProvider implements vscode.CodeActionProvider {
     provideCodeActions(document: vscode.TextDocument, range: vscode.Range | vscode.Selection, context: vscode.CodeActionContext, token: vscode.CancellationToken): vscode.ProviderResult<vscode.Command[] | vscode.CodeAction[]> {
         let actions: vscode.CodeAction[] = [];

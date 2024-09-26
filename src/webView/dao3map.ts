@@ -1,12 +1,13 @@
 import * as vscode from "vscode";
-import { getPackageJson } from '../util/packageJson';
-import { auth } from "../util/request";
-import { showErrorMessage } from "../util/vscode/message";
-import { arenaErrorMsg } from "../util/vscode/errorMsg";
-import { ConfigurationItem, ConfigurationKey } from "../../src/util/vscode/setInsConfig";
+import { getPackageJson } from '@ap/util/packageJson';
+import { auth } from "@ap/util/request";
+import { showErrorMessage } from "@ap/util/vscode/message";
+import { arenaErrorMsg } from "@ap/util/vscode/errorMsg";
+import { apiAndPCType, apiType } from "@ap/util/request";
+import { ConfigurationItem, ConfigurationKey } from "@ap/util/vscode/setInsConfig";
 import path from "path";
-import { $context } from "../extension";
-import { PackageConfig } from "../types/config";
+import { $context } from "@ap/extension";
+import { PackageConfig } from "@ap/types/config";
 export default function box3MapView(editHash?: string, label?: string) {
     const isOpenBrowser = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.OPEN_MAP) as Boolean;
     if (editHash) {
@@ -55,7 +56,7 @@ function createWebviewPanel(editHash: string, authEncoded: string, label?: strin
     web.iconPath = vscode.Uri.file(path.join($context.extensionPath, 'image', 'arena.svg'));
 }
 function openExternal(editHash: string, authEncoded: string) {
-    vscode.env.openExternal(vscode.Uri.parse(`https://dao3.fun/edit/${editHash}?token=${authEncoded}`));
+    vscode.env.openExternal(vscode.Uri.parse(`${apiAndPCType[apiType].pc}edit/${editHash}?token=${authEncoded}`));
 }
 function getWebviewContent(editHash: string, auth: string) {
     return `
@@ -71,7 +72,7 @@ function getWebviewContent(editHash: string, auth: string) {
     </style>
 </head>
 <body>
-<iframe id="box3iframe" name="box3iframe" height="100%" width="100%" src="https://dao3.fun/edit/${editHash}?token=${auth}" scrolling="auto" frameborder="0" allow="geolocation; mircophone; camera; clipboard-read; clipboard-write"></iframe>
+<iframe id="box3iframe" name="box3iframe" height="100%" width="100%" src="${apiAndPCType[apiType].pc}edit/${editHash}?token=${auth}" scrolling="auto" frameborder="0" allow="geolocation; mircophone; camera; clipboard-read; clipboard-write"></iframe>
 <script>
     var box3iframe = document.getElementById("box3iframe"); 
     function changeFrameHeightAndWidth() { 

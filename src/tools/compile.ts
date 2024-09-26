@@ -1,20 +1,20 @@
-import { BASE_CFG_JSON, getPackageJson } from "../util/packageJson";
+import { BASE_CFG_JSON, getPackageJson } from "@ap/util/packageJson";
 import { Client } from "./request";
-import { auth } from "../util/request";
+import { auth } from "@ap/util/request";
 import { FolderReader, Scripts } from "./translate";
-import { showErrorMessage, showInformationMessage, showProgress } from "../util/vscode/message";
-import { isFileExists, read, ReadMode } from "../util/fs";
-import { tempPath } from "../util/tempPath";
-import { parallel } from "../util/data";
-import { arenaErrorMsg } from "../util/vscode/errorMsg";
-import { OutputChannel, OutputWrapper } from "../util/vscode/output";
+import { showErrorMessage, showInformationMessage, showProgress } from "@ap/util/vscode/message";
+import { isFileExists, read, ReadMode } from "@ap/util/fs";
+import { tempPath } from "@ap/util/tempPath";
+import { parallel } from "@ap/util/data";
+import { arenaErrorMsg } from "@ap/util/vscode/errorMsg";
+import { OutputChannel, OutputWrapper } from "@ap/util/vscode/output";
 import AppConfig from "./config";
-import getFilePath from '../util/vscode/getFilePath';
+import getFilePath from '@ap/util/vscode/getFilePath';
 import * as vscode from "vscode";
-import type { PackageConfig } from "../types/config";
-import { ConfigurationItem, ConfigurationKey } from "../util/vscode/setInsConfig";
+import type { PackageConfig } from "@ap/types/config";
+import { ConfigurationItem, ConfigurationKey } from "@ap/util/vscode/setInsConfig";
 import path from "path";
-import { CreateStatusBar } from "../init";
+import { CreateStatusBar } from "@ap/init";
 
 function solveIfNotAbsolute(temp: string, base?: string) {
     if (tempPath) {

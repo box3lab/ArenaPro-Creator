@@ -1,13 +1,13 @@
-import { Box3Get, Box3Put, escapeHtml } from "../../util/request";
+import { apiAndPCType, apiType, Box3Get, Box3Put, escapeHtml } from "@ap/util/request";
 import * as vscode from "vscode";
-import { showErrorMessage, showInformationMessage } from "../../util/vscode/message";
-import { auth } from "../../util/request";
-import { updatePackageJson, getPackageJson } from '../../util/packageJson';
-import { arenaErrorMsg } from "../../util/vscode/errorMsg";
-import { CommandId } from "../../command";
-import insertCode from "../../util/vscode/insertCode";
-import { PackageConfig } from '../../types/config';
-import openInternetImage from '../../webView/img';
+import { showErrorMessage, showInformationMessage } from "@ap/util/vscode/message";
+import { auth } from "@ap/util/request";
+import { updatePackageJson, getPackageJson } from '@ap/util/packageJson';
+import { arenaErrorMsg } from "@ap/util/vscode/errorMsg";
+import { CommandId } from "@ap/command";
+import insertCode from "@ap/util/vscode/insertCode";
+import { PackageConfig } from '@ap/types/config';
+import openInternetImage from '@ap/webView/img';
 
 
 export interface ExtendedQuickPickItem extends vscode.QuickPickItem {
@@ -81,7 +81,7 @@ export default async function selectBox3MapTempChatDetail(modal: ExtendedQuickPi
         });
 
         if (selectedOption) {
-            vscode.env.openExternal(vscode.Uri.parse('https://dao3.fun/profile/' + selectedOption.label));
+            vscode.env.openExternal(vscode.Uri.parse(apiAndPCType[apiType].pc + 'profile/' + selectedOption.label));
         }
     } catch (error) {
         // 处理可能的用户取消操作或其他异常

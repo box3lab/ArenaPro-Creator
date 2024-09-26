@@ -1,13 +1,13 @@
-import { Box3Get, Box3Put, escapeHtml } from "../../util/request";
+import { Box3Get, Box3Put, escapeHtml } from "@ap/util/request";
 import * as vscode from "vscode";
-import { showErrorMessage, showInformationMessage } from "../../util/vscode/message";
-import { auth } from "../../util/request";
-import { updatePackageJson, getPackageJson } from '../../util/packageJson';
-import { arenaErrorMsg } from "../../util/vscode/errorMsg";
-import { CommandId } from "../../command";
-import insertCode from "../../util/vscode/insertCode";
-import { PackageConfig } from '../../types/config';
-import openInternetImage from '../../webView/img';
+import { showErrorMessage, showInformationMessage } from "@ap/util/vscode/message";
+import { auth } from "@ap/util/request";
+import { updatePackageJson, getPackageJson } from '@ap/util/packageJson';
+import { arenaErrorMsg } from "@ap/util/vscode/errorMsg";
+import { CommandId } from "@ap/command";
+import insertCode from "@ap/util/vscode/insertCode";
+import { PackageConfig } from '@ap/types/config';
+import openInternetImage from '@ap/webView/img';
 
 /**
  * 物品接口，扩展了共享的物品属性，添加了描述和ID。

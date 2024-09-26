@@ -1,5 +1,5 @@
 import path from "path";
-import { $context } from "../extension";
+import { $context } from "@ap/extension";
 import * as vscode from "vscode";
 export default function chatjptLogView() {
 

@@ -1,5 +1,5 @@
-import { Box3Get } from "../../util/request";
-import { showErrorMessage } from "../../util/vscode/message";
+import { Box3Get } from "@ap/util/request";
+import { showErrorMessage } from "@ap/util/vscode/message";
 
 
 /**

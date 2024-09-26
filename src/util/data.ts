@@ -1,5 +1,5 @@
 import { exec } from "child_process";
-import { DeepPartial } from "../types/util";
+import { DeepPartial } from "@ap/types/util";
 import fs from "fs/promises";
 import * as jsonc from "jsonc-parser";
 import path from "path";

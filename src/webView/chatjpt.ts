@@ -1,14 +1,13 @@
 
 import * as vscode from 'vscode';
-import { userData } from '../util/request';
-import { showErrorMessage, showInformationMessage } from "../util/vscode/message";
-import { arenaErrorMsg } from "../util/vscode/errorMsg";
-import { ConfigurationItem, ConfigurationKey } from "../util/vscode/setInsConfig";
+import { userData } from '@ap/util/request';
+import { showErrorMessage, showInformationMessage } from "@ap/util/vscode/message";
+import { arenaErrorMsg } from "@ap/util/vscode/errorMsg";
+import { ConfigurationItem, ConfigurationKey } from "@ap/util/vscode/setInsConfig";
 import path from 'path';
-import { insertTextAtSelection } from "../util/aiCodeInteraction/menus";
-import { CommandId } from '../command';
-import { $context } from '../extension';
-import insertCode from '../util/vscode/insertCode';
+import { insertTextAtSelection } from "@ap/util/aiCodeInteraction/menus";
+import { $context } from '@ap/extension';
+import insertCode from '@ap/util/vscode/insertCode';
 export let chatjptConfig: ChatjptViewModel | null;
 export function setChatjptConfig(context: ChatjptViewModel) {
     chatjptConfig = context;
