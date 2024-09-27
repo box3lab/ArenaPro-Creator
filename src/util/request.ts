@@ -27,7 +27,7 @@ export const apiAndPCType = {
 export let apiType: keyof typeof apiAndPCType = "生产环境";
 
 // 定义一个URL字符串，用于指定API的地址。这个地址是用于扩展与后端服务通信的。
-export let prodUrl: string = apiAndPCType[apiType].api;
+let prodUrl: string = apiAndPCType[apiType].api;
 
 
 

@@ -36,6 +36,8 @@ import { renameModel } from '@ap/user/map/getMapModelList';
 import { auth, apiAndPCType, apiType } from "@ap/util/request";
 import { showInformationMessage } from "@ap/util/vscode/message";
 import StorageMapTreeDataProvider from "@ap/util/mapFile/tree/storageMap";
+import { getMapStorage, getMapStorageList } from "@ap/user/map/getMapStorage";
+import { setMapStorageValue } from "@ap/user/map/setMapStorage";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const uiMapTreeDataProvider = new UiMapTreeDataProvider();
@@ -97,6 +99,14 @@ export enum CommandId {
     map_treeDataMapLinkGroupStorage = "ap.map.treeDataMapLinkGroupStorage",
     // 获取普通数据空间树视图
     map_treeDataMapLinkDataStorage = "ap.map.treeDataMapLinkDataStorage",
+    // 修改数据空间值树视图
+    map_treeDataMapSetDataStorage = "ap.map.treeDataMapSetDataStorage",
+    // 新增数据空间键值对树视图
+    map_treeDataMapNewDataStorage = "ap.map.treeDataMapNewDataStorage",
+    // 删除数据空间键值对树视图
+    map_treeDataMapDeleteDataStorage = "ap.map.treeDataMapDeleteDataStorage",
+    // 刷新Arena数据空间树视图
+    map_treeDataMapDataStorageRefresh = "ap.map.treeDataMapDataStorageRefresh",
     // 刷新扩展地图树视图
     map_treeDataMapRefresh = "ap.map.treeDataMapRefresh",
     // 刷新Arena界面树视图
@@ -219,14 +229,46 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         registerCommand(CommandId.map_treeDataMapTempChatEditRefresh, () => {
             tempChatEditMapTreeDataProvider.refresh();
         }),
-
+        registerCommand(CommandId.map_treeDataMapDataStorageRefresh, () => {
+            getMapStorageList().then(() => {
+                storageMapTreeDataProvider.refresh();
+            });
+        }),
+        registerCommand(CommandId.map_treeDataMapSetDataStorage, async (e) => {
+            let value = await vscode.window.showInputBox({
+                prompt: '当前键：' + e.label + '，请输入新值的内容',
+                value: e.tooltip
+            });
+            if (value) {
+                await setMapStorageValue({
+                    key: e.label,
+                    value: value
+                });
+                await getMapStorageList();
+                storageMapTreeDataProvider.refresh();
+            }
+        }),
 
         registerCommand(CommandId.map_treeDataMapLinkGroupStorage, () => {
             vscode.window.showInputBox({
-                prompt: '请输入当前地图下的数据组空间名称',
-            }).then((input) => {
-                if (input) {
-                    vscode.window.showInformationMessage(`您输入的内容是：${input}`);
+                prompt: '请输入当前地图下的数据“组”空间名称',
+            }).then((storageName) => {
+                if (storageName) {
+                    getMapStorageList({ storageName, isGroup: true }).then(() => {
+                        storageMapTreeDataProvider.refresh();
+                    });
+                }
+            });
+        }),
+        registerCommand(CommandId.map_treeDataMapLinkDataStorage, () => {
+            vscode.window.showInputBox({
+                prompt: '请输入当前地图下的数据“普通”空间名称',
+            }).then((storageName) => {
+                if (storageName) {
+                    getMapStorageList({ storageName, isGroup: false }).then(() => {
+                        storageMapTreeDataProvider.refresh();
+                    });
+
                 }
             });
         }),

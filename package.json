@@ -59,15 +59,36 @@
         "when": "ap.activated"
       },
       {
-        "command": "ap.map.treeDataMapLinkDataStorage",
-        "title": "连接普通数据空间",
+        "command": "ap.map.treeDataMapDataStorageRefresh",
+        "title": "刷新数据列表",
         "icon": "$(refresh)",
         "when": "ap.activated"
       },
       {
+        "command": "ap.map.treeDataMapLinkDataStorage",
+        "title": "连接'普通'数据空间",
+        "when": "ap.activated"
+      },
+      {
         "command": "ap.map.treeDataMapLinkGroupStorage",
-        "title": "连接组数据空间",
-        "icon": "$(refresh)",
+        "title": "连接'组'数据空间",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeDataMapSetDataStorage",
+        "title": "修改数据值",
+        "icon": "$(pencil)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeDataMapNewDataStorage",
+        "title": "新增数据",
+        "icon": "$(add)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeDataMapDeleteDataStorage",
+        "title": "删除数据",
         "when": "ap.activated"
       },
       {
@@ -369,6 +390,16 @@
     "menus": {
       "view/item/context": [
         {
+          "command": "ap.map.treeDataMapSetDataStorage",
+          "when": "view == storageMap",
+          "group": "inline"
+        },
+        {
+          "command": "ap.map.treeDataMapDeleteDataStorage",
+          "when": "view == storageMap",
+          "group": "navigation@1"
+        },
+        {
           "command": "ap.map.insertCode.model",
           "when": "view == modelsMap",
           "group": "inline"
@@ -520,12 +551,12 @@
       ],
       "view/title": [
         {
-          "command": "ap.map.treeDataMapLinkDataStorage",
+          "command": "ap.map.treeDataMapNewDataStorage",
           "when": "view == storageMap",
           "group": "navigation@1"
         },
         {
-          "command": "ap.map.treeDataMapLinkGroupStorage",
+          "command": "ap.map.treeDataMapDataStorageRefresh",
           "when": "view == storageMap",
           "group": "navigation@2"
         },
@@ -611,7 +642,7 @@
         "nodeJsTool.Box3APIType": {
           "type": "string",
           "default": "生产环境",
-          "description": "一般情况下，请勿擅自修改，此区域专为官方技术设计，保障VSCode插件开发测试。\n切换后，请使用环境对应的账号登录和测试。",
+          "description": "一般情况下，请勿擅自修改，此功能专为官方设计的，保障VSCode插件开发测试。\n切换后，请使用环境对应的账号登录和测试。",
           "enum": [
             "生产环境",
             "预生产环境（staging）",
@@ -789,13 +820,13 @@
           {
             "id": "steps_seven",
             "title": "Hello World项目",
-            "description": "带你填写第一个神岛TypeScript程序。\n[查看教程](https://www.yuque.com/box3lab/arenapro/ka7wgn4eeett48nl)",
+            "description": "带你填写第一个神岛TypeScript程序。\n[查看教程](https://docs.box3lab.com/arenapro/guide/HelloWorld/one.html)",
             "media": {
               "image": "image/helloWorld.png",
               "altText": "Hello World"
             },
             "completionEvents": [
-              "onLink:https://www.yuque.com/box3lab/arenapro/ka7wgn4eeett48nl"
+              "onLink:https://docs.box3lab.com/arenapro/guide/HelloWorld/one.html"
             ]
           },
           {
