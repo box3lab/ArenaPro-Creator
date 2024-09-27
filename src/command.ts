@@ -34,17 +34,16 @@ import { getPackageJson } from '@ap/util/packageJson';
 import { PackageConfig } from '@ap/types/config';
 import { renameModel } from '@ap/user/map/getMapModelList';
 import { auth, apiAndPCType, apiType } from "@ap/util/request";
-import { showInformationMessage } from "@ap/util/vscode/message";
+import { showInformationMessage, deleteMapDataStorageDataNullMsg, showWarningMessage } from "@ap/util/vscode/message";
 import StorageMapTreeDataProvider from "@ap/util/mapFile/tree/storageMap";
-import { getMapStorage, getMapStorageList } from "@ap/user/map/getMapStorage";
-import { setMapStorageValue } from "@ap/user/map/setMapStorage";
+import { getDataConfig, getDataCount, getMapStorageList, isValidJson } from "@ap/user/map/getMapStorage";
+import { deleteMapStorageKey, setMapStorageValue, warmDataStorageConfig } from "@ap/user/map/setMapStorage";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const uiMapTreeDataProvider = new UiMapTreeDataProvider();
 const photoMapTreeDataProvider = new PhotoMapTreeDataProvider();
 const storageMapTreeDataProvider = new StorageMapTreeDataProvider();
 const tempChatEditMapTreeDataProvider = new TempChatPlayMapTreeDataProvider("edit");
-const tempChatPlayMapTreeDataProvider = new TempChatPlayMapTreeDataProvider("play");
 
 /**
  * 命令标识符枚举，用于定义和识别不同的操作命令。
@@ -96,33 +95,45 @@ export enum CommandId {
     // 查看该项目游玩数据
     map_playData = "ap.map.playData",
     // 获取组数据空间树视图
-    map_treeDataMapLinkGroupStorage = "ap.map.treeDataMapLinkGroupStorage",
+    map_treeDataMapLinkGroupStorage = "ap.map.treeData.dataStorage.group.link",
     // 获取普通数据空间树视图
-    map_treeDataMapLinkDataStorage = "ap.map.treeDataMapLinkDataStorage",
+    map_treeDataMapLinkDataStorage = "ap.map.treeData.dataStorage.link",
     // 修改数据空间值树视图
-    map_treeDataMapSetDataStorage = "ap.map.treeDataMapSetDataStorage",
+    map_treeDataMapSetDataStorageKey = "ap.map.treeData.dataStorage.set.data",
     // 新增数据空间键值对树视图
-    map_treeDataMapNewDataStorage = "ap.map.treeDataMapNewDataStorage",
-    // 删除数据空间键值对树视图
-    map_treeDataMapDeleteDataStorage = "ap.map.treeDataMapDeleteDataStorage",
+    map_treeDataMapNewDataStorageKey = "ap.map.treeData.dataStorage.new.data",
+    // 数据空间数据下一页
+    map_treeDataMapDataStorageNext = "ap.map.treeData.dataStorage.next.data",
+    // 数据空间数据上一页
+    map_treeDataMapDataStoragePrevious = "ap.map.treeData.dataStorage.previous.data",
+    // 约束数据空间目标值
+    map_treeDataMapDataStorageTarget = "ap.map.treeData.dataStorage.constraint.target",
+    // 数据空间升序
+    map_treeDataMapDataStorageAscending = "ap.map.treeData.dataStorage.constraint.ascending",
+    // 数据空间降序
+    map_treeDataMapDataStorageDescending = "ap.map.treeData.dataStorage.constraint.descending",
+    // 数据空间数值区间设置
+    map_treeDataMapDataStorageRange = "ap.map.treeData.dataStorage.constraint.range",
+    // 查看数据空间配置
+    map_treeDataMapDataStorageConfig = "ap.map.preview.dataStorage.config",
+    // 查看数据空间值数据
+    map_preview_dataStorage_value = "ap.map.preview.dataStorage.value",
     // 刷新Arena数据空间树视图
-    map_treeDataMapDataStorageRefresh = "ap.map.treeDataMapDataStorageRefresh",
+    map_treeDataMapDataStorageRefresh = "ap.map.treeData.dataStorage.refresh",
     // 刷新扩展地图树视图
-    map_treeDataMapRefresh = "ap.map.treeDataMapRefresh",
+    map_treeDataMapRefresh = "ap.map.treeData.refresh",
     // 刷新Arena界面树视图
-    map_treeDataMapUiRefresh = "ap.map.treeDataMapUiRefresh",
+    map_treeDataMapUiRefresh = "ap.map.treeData.ui.refresh",
     // 刷新Arena模型树视图
-    map_treeDataMapModelsRefresh = "ap.map.treeDataMapModelsRefresh",
+    map_treeDataMapModelsRefresh = "ap.map.treeData.models.refresh",
     // 刷新Arena图片树视图
-    map_treeDataMapPhotoRefresh = "ap.map.treeDataMapPhotoRefresh",
-    // 刷新Arena图片临时聊天频道[游玩端]视图
-    map_treeDataMapTempChatPlayRefresh = "ap.map.treeDataMapTempChatPlayRefresh",
-    // 刷新Arena图片临时聊天频道[创作端]视图
-    map_treeDataMapTempChatEditRefresh = "ap.map.treeDataMapTempChatEditRefresh",
+    map_treeDataMapPhotoRefresh = "ap.map.treeData.photo.refresh",
+    // 刷新Arena图片临时聊天频道视图
+    map_treeDataMapTempChatEditRefresh = "ap.map.treeData.tempChatEdit.refresh",
+    // Arena图片上传处理
+    map_treeDataMapPhotoUpload = "ap.map.treeData.photo.upload",
     // Arena扩展地图树处理
     map_treeDataExpandMapUpload = "ap.map.treeDataExpandMapUpload",
-    // Arena图片上传处理
-    map_treeDataMapPhotoUpload = "ap.map.treeDataMapPhotoUpload",
     // Arena临时频道树处理
     map_selectBox3MapTempChatDetail = "ap.map.selectBox3MapTempChatDetail",
     // ArenaUI元素配置项处理
@@ -223,9 +234,6 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         registerCommand(CommandId.map_treeDataMapPhotoRefresh, () => {
             photoMapTreeDataProvider.refresh();
         }),
-        registerCommand(CommandId.map_treeDataMapTempChatPlayRefresh, () => {
-            tempChatPlayMapTreeDataProvider.refresh();
-        }),
         registerCommand(CommandId.map_treeDataMapTempChatEditRefresh, () => {
             tempChatEditMapTreeDataProvider.refresh();
         }),
@@ -234,14 +242,42 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
                 storageMapTreeDataProvider.refresh();
             });
         }),
-        registerCommand(CommandId.map_treeDataMapSetDataStorage, async (e) => {
-            let value = await vscode.window.showInputBox({
-                prompt: '当前键：' + e.label + '，请输入新值的内容',
-                value: e.tooltip
+        registerCommand(CommandId.map_treeDataMapNewDataStorageKey, async (ev) => {
+            if (!warmDataStorageConfig()) {
+                return;
+            }
+            let key = await vscode.window.showInputBox({
+                title: '【新增】键',
+                prompt: '请输入新键名，支持字符串类型。',
             });
-            if (value) {
+            if (!key) {
+                return;
+            }
+            let value = await vscode.window.showInputBox({
+                title: '【新增】值',
+                prompt: '请输入新值，支持任意类型。',
+            });
+            if (key && value) {
                 await setMapStorageValue({
-                    key: e.label,
+                    key: key,
+                    value: value
+                });
+                await getMapStorageList();
+                storageMapTreeDataProvider.refresh();
+            }
+        }),
+        registerCommand(CommandId.map_treeDataMapSetDataStorageKey, async (ev) => {
+            if (!warmDataStorageConfig()) {
+                return;
+            }
+            let value = await vscode.window.showInputBox({
+                title: '【更新】键：' + ev.label,
+                prompt: '请输入新值的内容，支持任意类型。',
+                value: ev.tooltip
+            });
+            if (value && value !== ev.tooltip) {
+                await setMapStorageValue({
+                    key: ev.label,
                     value: value
                 });
                 await getMapStorageList();
@@ -249,12 +285,96 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
             }
         }),
 
-        registerCommand(CommandId.map_treeDataMapLinkGroupStorage, () => {
+
+        registerCommand(CommandId.map_treeDataMapDataStorageTarget, () => {
+            if (!warmDataStorageConfig()) {
+                return;
+            }
             vscode.window.showInputBox({
-                prompt: '请输入当前地图下的数据“组”空间名称',
+                title: '数据空间：设置约束目标路径',
+                placeHolder: 'a.b.c.d.e',
+                prompt: `约束目标值的路径，当值是JSON格式时，指定用作排序的值的路径。例如传入score时，会取值上score属性的值作为排序、 区间的限制目标； 级联最多5级，`,
+            }).then(async (target) => {
+                if (target) {
+                    getDataConfig.constraint.target = target;
+                    await getMapStorageList();
+                    storageMapTreeDataProvider.refresh();
+                }
+            });
+
+        }),
+        registerCommand(CommandId.map_treeDataMapDataStorageDescending, async () => {
+            if (!warmDataStorageConfig()) {
+                return;
+            }
+            getDataConfig.constraint.ascending = true;
+            await getMapStorageList();
+            storageMapTreeDataProvider.refresh();
+        }),
+        registerCommand(CommandId.map_treeDataMapDataStorageNext, async () => {
+            if (!warmDataStorageConfig()) {
+                return;
+            }
+            if (getDataConfig.offset + 100 >= getDataCount) {
+                showInformationMessage("已到最后页");
+                return;
+            }
+            getDataConfig.offset += 100;
+            await getMapStorageList();
+            storageMapTreeDataProvider.refresh();
+        }),
+        registerCommand(CommandId.map_treeDataMapDataStoragePrevious, async () => {
+            if (!warmDataStorageConfig()) {
+                return;
+            }
+            if (getDataConfig.offset <= 0) {
+                showInformationMessage("已到最前页");
+                return;
+            }
+            getDataConfig.offset -= 100;
+            getDataConfig.offset = Math.max(0, getDataConfig.offset);
+            await getMapStorageList();
+            storageMapTreeDataProvider.refresh();
+        }),
+        registerCommand(CommandId.map_treeDataMapDataStorageAscending, async () => {
+            if (!warmDataStorageConfig()) {
+                return;
+            }
+            getDataConfig.constraint.ascending = false;
+            await getMapStorageList();
+            storageMapTreeDataProvider.refresh();
+        }),
+        registerCommand(CommandId.map_treeDataMapDataStorageRange, () => {
+            if (!warmDataStorageConfig()) {
+                return;
+            }
+            vscode.window.showInputBox({
+                title: '数据空间：设置数据闭区间范围',
+                prompt: '过滤超出闭区间的数值；格式为：[min,max]',
+                value: `[${getDataConfig.constraint.min ?? 0},${getDataConfig.constraint.max ?? 100}]`
+            }).then(async (value) => {
+                if (value) {
+                    const regex = /^\[\s*(-?\d+)\s*,\s*(-?\d+)\s*\]$/;
+                    const match = value.match(regex);
+                    if (!match) {
+                        showWarningMessage("输入格式错误，请输入有效的区间范围！");
+                        return;
+                    }
+                    const [min, max] = match.slice(1).map(Number);
+                    getDataConfig.constraint.min = min;
+                    getDataConfig.constraint.max = max;
+                    await getMapStorageList();
+                    storageMapTreeDataProvider.refresh();
+                }
+            });
+        }),
+        registerCommand(CommandId.map_treeDataMapLinkGroupStorage, (ev) => {
+            vscode.window.showInputBox({
+                title: '数据空间',
+                prompt: '请输入当前地图下的“组”数据空间名称',
             }).then((storageName) => {
                 if (storageName) {
-                    getMapStorageList({ storageName, isGroup: true }).then(() => {
+                    getMapStorageList({ storageName, isGroup: true, offset: 0, constraint: {} }).then(() => {
                         storageMapTreeDataProvider.refresh();
                     });
                 }
@@ -262,10 +382,11 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         }),
         registerCommand(CommandId.map_treeDataMapLinkDataStorage, () => {
             vscode.window.showInputBox({
-                prompt: '请输入当前地图下的数据“普通”空间名称',
+                title: '数据空间',
+                prompt: '请输入当前地图下的“普通”数据空间名称',
             }).then((storageName) => {
                 if (storageName) {
-                    getMapStorageList({ storageName, isGroup: false }).then(() => {
+                    getMapStorageList({ storageName, isGroup: false, offset: 0, constraint: {} }).then(() => {
                         storageMapTreeDataProvider.refresh();
                     });
 
@@ -300,6 +421,21 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
                         showInformationMessage("请先登录账号或链接地图");
                     }
                 });
+        }),
+
+        registerCommand(CommandId.map_treeDataMapDataStorageConfig, () => {
+            openAndWriteTextDocument({
+                language: "json",
+                content: JSON.stringify(getDataConfig),
+                viewColumn: vscode.ViewColumn.Two
+            });
+        }),
+        registerCommand(CommandId.map_preview_dataStorage_value, (value) => {
+            openAndWriteTextDocument({
+                language: isValidJson(value.tooltip.replace(/\s+/g, '')) ? "json" : "PlainText",
+                content: value.tooltip,
+                viewColumn: vscode.ViewColumn.Two
+            });
         }),
         registerCommand(CommandId.map_preview_ui_config, (ui) => {
             openAndWriteTextDocument({
@@ -407,10 +543,8 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
         vscode.window.createTreeView('photoMap', { treeDataProvider: photoMapTreeDataProvider }),
         // 注册Arena项目数据库树状视图
         vscode.window.createTreeView('storageMap', { treeDataProvider: storageMapTreeDataProvider }),
-        // 注册Arena项目临时聊天频道[创作端]树状视图
+        // 注册Arena项目临时聊天频道树状视图
         vscode.window.createTreeView('tempChatEditMap', { treeDataProvider: tempChatEditMapTreeDataProvider }),
-        // 注册Arena项目临时聊天频道[游玩端]树状视图
-        vscode.window.createTreeView('tempChatPlayMap', { treeDataProvider: tempChatPlayMapTreeDataProvider }),
         // 注册Chat吉PT Web视图。
         vscode.window.registerWebviewViewProvider(ChatjptViewModel.viewType, chatjptConfig, { "webviewOptions": { "retainContextWhenHidden": true } }),
         // 注册Chatjpt函数快速选择功能

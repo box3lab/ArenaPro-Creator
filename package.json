@@ -15,7 +15,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.5.5",
+  "version": "0.5.6",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -59,76 +59,107 @@
         "when": "ap.activated"
       },
       {
-        "command": "ap.map.treeDataMapDataStorageRefresh",
-        "title": "刷新数据列表",
+        "command": "ap.map.preview.dataStorage.config",
+        "title": "查看数据空间配置",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeData.dataStorage.constraint.target",
+        "title": "设置约束目标值路径",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeData.dataStorage.constraint.ascending",
+        "title": "数据升序",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeData.dataStorage.constraint.descending",
+        "title": "数据降序",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeData.dataStorage.constraint.range",
+        "title": "数值闭区间筛选",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeData.dataStorage.refresh",
+        "title": "刷新数据空间",
         "icon": "$(refresh)",
         "when": "ap.activated"
       },
       {
-        "command": "ap.map.treeDataMapLinkDataStorage",
+        "command": "ap.map.treeData.dataStorage.link",
         "title": "连接'普通'数据空间",
         "when": "ap.activated"
       },
       {
-        "command": "ap.map.treeDataMapLinkGroupStorage",
+        "command": "ap.map.treeData.dataStorage.group.link",
         "title": "连接'组'数据空间",
         "when": "ap.activated"
       },
       {
-        "command": "ap.map.treeDataMapSetDataStorage",
+        "command": "ap.map.treeData.dataStorage.previous.data",
+        "title": "上一页",
+        "icon": "$(chevron-left)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeData.dataStorage.next.data",
+        "title": "下一页",
+        "icon": "$(chevron-right)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeData.dataStorage.set.data",
         "title": "修改数据值",
         "icon": "$(pencil)",
         "when": "ap.activated"
       },
       {
-        "command": "ap.map.treeDataMapNewDataStorage",
-        "title": "新增数据",
+        "command": "ap.map.preview.dataStorage.value",
+        "title": "查看值数据",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeData.dataStorage.new.data",
+        "title": "新增键值对",
         "icon": "$(add)",
         "when": "ap.activated"
       },
       {
-        "command": "ap.map.treeDataMapDeleteDataStorage",
-        "title": "删除数据",
-        "when": "ap.activated"
-      },
-      {
-        "command": "ap.map.treeDataMapRefresh",
+        "command": "ap.map.treeData.refresh",
         "title": "刷新扩展地图列表",
         "icon": "$(refresh)",
         "when": "ap.activated"
       },
       {
-        "command": "ap.map.treeDataMapUiRefresh",
+        "command": "ap.map.treeData.ui.refresh",
         "title": "刷新界面资源列表",
         "icon": "$(refresh)",
         "when": "ap.activated"
       },
       {
-        "command": "ap.map.treeDataMapModelsRefresh",
+        "command": "ap.map.treeData.models.refresh",
         "title": "刷新模型资源列表",
         "icon": "$(refresh)",
         "when": "ap.activated"
       },
       {
-        "command": "ap.map.treeDataMapPhotoRefresh",
+        "command": "ap.map.treeData.photo.refresh",
         "title": "刷新图片资源列表",
         "icon": "$(refresh)",
         "when": "ap.activated"
       },
       {
-        "command": "ap.map.treeDataMapTempChatPlayRefresh",
-        "title": "刷新临时频道[游玩端]列表",
+        "command": "ap.map.treeData.tempChatEdit.refresh",
+        "title": "刷新临时频道列表",
         "icon": "$(refresh)",
         "when": "ap.activated"
       },
       {
-        "command": "ap.map.treeDataMapTempChatEditRefresh",
-        "title": "刷新临时频道[创作端]列表",
-        "icon": "$(refresh)",
-        "when": "ap.activated"
-      },
-      {
-        "command": "ap.map.treeDataMapPhotoUpload",
+        "command": "ap.map.treeData.photo.upload",
         "title": "上传图片",
         "icon": "$(cloud-upload)",
         "when": "ap.activated"
@@ -323,7 +354,7 @@
       },
       {
         "view": "storageMap",
-        "contents": "请先配置当前地图的数据空间名：\n[配置数据空间名【Group】](command:ap.map.treeDataMapLinkGroupStorage)\n或\n[配置数据空间名【普通】](command:ap.map.treeDataMapLinkDataStorage)"
+        "contents": "请先配置当前地图的数据空间名：\n[配置数据空间名【组】](command:ap.map.treeData.dataStorage.group.link)\n或\n[配置数据空间名【普通】](command:ap.map.treeData.dataStorage.link)"
       }
     ],
     "views": {
@@ -338,31 +369,25 @@
           "type": "tree",
           "id": "uiMap",
           "when": "ap.activated",
-          "name": "界面"
+          "name": "UI界面"
         },
         {
           "type": "tree",
           "id": "modelsMap",
           "when": "ap.activated",
-          "name": "模型"
+          "name": "3D模型"
         },
         {
           "type": "tree",
           "id": "photoMap",
           "when": "ap.activated",
-          "name": "图片"
+          "name": "平面图片"
         },
         {
           "type": "tree",
           "id": "tempChatEditMap",
           "when": "ap.activated",
-          "name": "临时聊天频道[创作端]"
-        },
-        {
-          "type": "tree",
-          "id": "tempChatPlayMap",
-          "when": "ap.activated",
-          "name": "临时聊天频道[游玩端]"
+          "name": "临时聊天频道"
         },
         {
           "type": "tree",
@@ -390,12 +415,13 @@
     "menus": {
       "view/item/context": [
         {
-          "command": "ap.map.treeDataMapSetDataStorage",
+          "command": "ap.map.treeData.dataStorage.set.data",
           "when": "view == storageMap",
           "group": "inline"
         },
+        
         {
-          "command": "ap.map.treeDataMapDeleteDataStorage",
+          "command": "ap.map.preview.dataStorage.value",
           "when": "view == storageMap",
           "group": "navigation@1"
         },
@@ -451,7 +477,7 @@
         },
         {
           "command": "ap.map.insertCode.tempChat",
-          "when": "view == tempChatPlayMap || view == tempChatEditMap",
+          "when": " view == tempChatEditMap",
           "group": "inline"
         },
         {
@@ -550,15 +576,55 @@
         }
       ],
       "view/title": [
+      {
+        "command": "ap.map.preview.dataStorage.config",
+        "when": "view == storageMap",
+        "group": "config@1"
+      },
         {
-          "command": "ap.map.treeDataMapNewDataStorage",
+          "command": "ap.map.treeData.dataStorage.previous.data",
+          "when": "view == storageMap",
+          "group": "navigation@2"
+        },
+        {
+          "command": "ap.map.treeData.dataStorage.next.data",
+          "when": "view == storageMap",
+          "group": "navigation@3"
+        },
+        {
+          "command": "ap.map.treeData.dataStorage.group.link",
+          "when": "view == storageMap",
+          "group": "get@1"
+        },
+        {
+          "command": "ap.map.treeData.dataStorage.link",
+          "when": "view == storageMap",
+          "group": "get@2"
+        },
+        {
+          "command": "ap.map.treeData.dataStorage.new.data",
           "when": "view == storageMap",
           "group": "navigation@1"
         },
         {
-          "command": "ap.map.treeDataMapDataStorageRefresh",
+          "command": "ap.map.treeData.dataStorage.constraint.target",
           "when": "view == storageMap",
-          "group": "navigation@2"
+          "group": "target@1"
+        },
+        {
+          "command": "ap.map.treeData.dataStorage.constraint.ascending",
+          "when": "view == storageMap",
+          "group": "ascending@1"
+        },
+        {
+          "command": "ap.map.treeData.dataStorage.constraint.descending",
+          "when": "view == storageMap",
+          "group": "ascending@2"
+        },
+        {
+          "command": "ap.map.treeData.dataStorage.constraint.range",
+          "when": "view == storageMap",
+          "group": "range@1"
         },
         {
           "command": "ap.chatjpt.history",
@@ -566,37 +632,32 @@
           "group": "navigation@1"
         },
         {
-          "command": "ap.map.treeDataMapRefresh",
+          "command": "ap.map.treeData.refresh",
           "when": "view == expandMap",
           "group": "navigation@1"
         },
         {
-          "command": "ap.map.treeDataMapUiRefresh",
+          "command": "ap.map.treeData.ui.refresh",
           "when": "view == uiMap",
           "group": "navigation@1"
         },
         {
-          "command": "ap.map.treeDataMapModelsRefresh",
+          "command": "ap.map.treeData.models.refresh",
           "when": "view == modelsMap",
           "group": "navigation@1"
         },
         {
-          "command": "ap.map.treeDataMapTempChatEditRefresh",
+          "command": "ap.map.treeData.tempChatEdit.refresh",
           "when": "view == tempChatEditMap",
           "group": "navigation@1"
         },
         {
-          "command": "ap.map.treeDataMapTempChatPlayRefresh",
-          "when": "view == tempChatPlayMap",
-          "group": "navigation@2"
-        },
-        {
-          "command": "ap.map.treeDataMapPhotoRefresh",
+          "command": "ap.map.treeData.photo.refresh",
           "when": "view == photoMap",
           "group": "navigation@1"
         },
         {
-          "command": "ap.map.treeDataMapPhotoUpload",
+          "command": "ap.map.treeData.photo.upload",
           "when": "view == photoMap",
           "group": "navigation@1"
         }
@@ -642,7 +703,7 @@
         "nodeJsTool.Box3APIType": {
           "type": "string",
           "default": "生产环境",
-          "description": "一般情况下，请勿擅自修改，此功能专为官方设计的，保障VSCode插件开发测试。\n切换后，请使用环境对应的账号登录和测试。",
+          "description": "一般情况下，无需修改。\n切换后，请使用环境对应的账号登录和测试。",
           "enum": [
             "生产环境",
             "预生产环境（staging）",
@@ -650,8 +711,8 @@
           ],
           "enumDescriptions": [
             "生产环境：正式环境，用户在此环境中创作地图。",
-            "预生产环境：官方发版前测试用，不影响用户，为正式生产做准备。",
-            "开发环境：官方在开发过程中测试用，较多漏洞，不影响用户。"
+            "预生产环境：官方技术人员发版前测试用，不影响用户，为正式生产做准备。",
+            "开发环境：官方技术人员在开发过程中测试用，较多漏洞，不影响用户。"
           ]
         },
         "chatjptTool.ShortcutCode": {

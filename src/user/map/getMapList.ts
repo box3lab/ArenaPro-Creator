@@ -229,6 +229,5 @@ export async function selectBox3MapExpandDetail(map: ExtendedQuickPickItem) {
 function refres() {
     vscode.commands.executeCommand(CommandId.map_treeDataMapPhotoRefresh);
     vscode.commands.executeCommand(CommandId.map_treeDataMapModelsRefresh);
-    vscode.commands.executeCommand(CommandId.map_treeDataMapTempChatPlayRefresh);
     vscode.commands.executeCommand(CommandId.map_treeDataMapTempChatEditRefresh);
 }

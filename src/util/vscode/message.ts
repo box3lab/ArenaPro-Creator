@@ -59,6 +59,14 @@ export async function createrProjectNullMsg(): Promise<boolean> {
     return false;
 }
 
+export async function deleteMapDataStorageDataNullMsg(key:string): Promise<boolean> {
+    const select = await vscode.window.showInformationMessage('你确定要删除键：'+key+" 的数据吗？", "确定", "取消");
+    if (select === '确定') {
+        return true;
+    }
+    return false;
+}
+
 export async function loginNullMsg(errorMsg: string): Promise<boolean> {
     const select = await vscode.window.showErrorMessage(errorMsg, "立刻登录", "取消");
     if (select === '立刻登录') {

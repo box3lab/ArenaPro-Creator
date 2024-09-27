@@ -7,11 +7,11 @@ import { PackageConfig } from '@ap/types/config';
 // 动态数据表数据
 export let data: ExtendedQuickPickItem[];
 
-interface DataItem {
+export interface DataItem {
     storageName: string,
     isGroup: boolean,
-    offset?: number,
-    constraint?: {
+    offset: number,
+    constraint: {
         target?: string,
         ascending?: boolean,
         max?: number,
@@ -20,6 +20,8 @@ interface DataItem {
 }
 // 当前数据表配置数据
 export let getDataConfig: DataItem;
+// 当前数据表总长度
+export let getDataCount: number;
 
 interface Item {
     [key: string]: any
@@ -40,9 +42,15 @@ export async function getMapStorageList(prop?: DataItem): Promise<ExtendedQuickP
                 if (mapId) {
                     prop ? getDataConfig = prop : undefined;
                     const requestOptions = {
-                        url: "open/storage/page?mapId=" + mapId + "&storageName=" + getDataConfig.storageName + "&constraint.ascending=" + (getDataConfig.constraint?.ascending ?? "") + "&constraint.max=" + (getDataConfig.constraint?.max ?? "") + "&constraint.min=" + (getDataConfig.constraint?.min ?? "") + "&constraint.target=" + (getDataConfig.constraint?.target ?? "") + "&isGroup=" + getDataConfig.isGroup + "&limit=100&offset=" + (getDataConfig.offset ?? 0),
+                        url: "open/storage/page?mapId=" + mapId +
+                            "&storageName=" + getDataConfig.storageName +
+                            "&constraint.ascending=" + (getDataConfig.constraint?.ascending ?? "") +
+                            "&constraint.max=" + (getDataConfig.constraint?.max ?? "") +
+                            "&constraint.min=" + (getDataConfig.constraint?.min ?? "") +
+                            "&constraint.target=" + (getDataConfig.constraint?.target ?? "") +
+                            "&isGroup=" + getDataConfig.isGroup +
+                            "&limit=100&offset=" + getDataConfig.offset
                     };
-
                     /**
                      * 发送请求并等待响应。
                      */
@@ -56,8 +64,8 @@ export async function getMapStorageList(prop?: DataItem): Promise<ExtendedQuickP
                     }
                     if (!response.data.count) {
                         showErrorMessage(`当前数据空间为空`);
-                        return;
                     }
+                    getDataCount = response.data.count;
                     /**+
                      * 处理响应数据，映射物品到数据项格式，并转义HTML字符以防止XSS攻击。
                      */
@@ -125,4 +133,13 @@ function stringifyIfObject(value: any) {
         return JSON.stringify(value);
     }
     return value;
+}
+
+export function isValidJson(jsonString: string) {
+    try {
+        JSON.parse(jsonString);
+        return true;
+    } catch (e) {
+        return false;
+    }
 }
