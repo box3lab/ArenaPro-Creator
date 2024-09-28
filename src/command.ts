@@ -36,12 +36,15 @@ import { renameModel } from '@ap/user/map/getMapModelList';
 import { auth, apiAndPCType, apiType } from "@ap/util/request";
 import { showInformationMessage, deleteMapDataStorageDataNullMsg, showWarningMessage } from "@ap/util/vscode/message";
 import StorageMapTreeDataProvider from "@ap/util/mapFile/tree/storageMap";
+import AudioMapTreeDataProvider from "@ap/util/mapFile/tree/audioMap";
 import { getDataConfig, getDataCount, getMapStorageList, isValidJson } from "@ap/user/map/getMapStorage";
 import { deleteMapStorageKey, setMapStorageValue, warmDataStorageConfig } from "@ap/user/map/setMapStorage";
+import openInternetAudio from "@ap/webView/audio";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const uiMapTreeDataProvider = new UiMapTreeDataProvider();
 const photoMapTreeDataProvider = new PhotoMapTreeDataProvider();
+const audioMapTreeDataProvider = new AudioMapTreeDataProvider();
 const storageMapTreeDataProvider = new StorageMapTreeDataProvider();
 const tempChatEditMapTreeDataProvider = new TempChatPlayMapTreeDataProvider("edit");
 
@@ -120,6 +123,12 @@ export enum CommandId {
     map_preview_dataStorage_value = "ap.map.preview.dataStorage.value",
     // 刷新Arena数据空间树视图
     map_treeDataMapDataStorageRefresh = "ap.map.treeData.dataStorage.refresh",
+    // 刷新Arena音频树视图
+    map_treeDataMapAudioRefresh = "ap.map.treeData.audio.refresh",
+    // 插入Arena音频路径树处理
+    map_insertCode_audio = "ap.map.insertCode.audio",
+    // 查看Arena音频预览图树处理
+    map_preview_audio = "ap.map.preview.audio",
     // 刷新扩展地图树视图
     map_treeDataMapRefresh = "ap.map.treeData.refresh",
     // 刷新Arena界面树视图
@@ -236,6 +245,9 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         }),
         registerCommand(CommandId.map_treeDataMapTempChatEditRefresh, () => {
             tempChatEditMapTreeDataProvider.refresh();
+        }),
+        registerCommand(CommandId.map_treeDataMapAudioRefresh, () => {
+            audioMapTreeDataProvider.refresh();
         }),
         registerCommand(CommandId.map_treeDataMapDataStorageRefresh, () => {
             getMapStorageList().then(() => {
@@ -410,7 +422,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
             }, CommandId.map_treeDataMapPhotoRefresh);
         }),
         registerCommand(CommandId.map_preview_model, (modal) => {
-            openInternetImage(modal.view);
+            openInternetImage(modal.label, modal.view);
         }),
         registerCommand(CommandId.map_model_view, (modal) => {
             getPackageJson<PackageConfig>('map')
@@ -450,6 +462,9 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         registerCommand(CommandId.map_insertCode_model, (modal) => {
             insertCode("mesh/" + modal.label + ".vb");
         }),
+        registerCommand(CommandId.map_insertCode_audio, (modal) => {
+            insertCode("audio/" + modal.label);
+        }),
         registerCommand(CommandId.map_insertCode_photo, (photo) => {
             insertCode("picture/" + photo.label);
         }),
@@ -479,7 +494,10 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
             insertCode(expandMap.mapId);
         }),
         registerCommand(CommandId.map_preview_photo, (photo) => {
-            openInternetImage(photo.view);
+            openInternetImage(photo.label, photo.view);
+        }),
+        registerCommand(CommandId.map_preview_audio, (audio) => {
+            openInternetAudio(audio.label, audio.view);
         }),
         registerCommand(CommandId.map_copy_url_photo, (photo) => {
             vscode.env.clipboard.writeText(photo.view);
@@ -541,6 +559,8 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
         vscode.window.createTreeView('modelsMap', { treeDataProvider: modelsMapTreeDataProvider }),
         // 注册Arena项目图片树状视图
         vscode.window.createTreeView('photoMap', { treeDataProvider: photoMapTreeDataProvider }),
+        // 注册Arena项目音频树状视图
+        vscode.window.createTreeView('audioMap', { treeDataProvider: audioMapTreeDataProvider }),
         // 注册Arena项目数据库树状视图
         vscode.window.createTreeView('storageMap', { treeDataProvider: storageMapTreeDataProvider }),
         // 注册Arena项目临时聊天频道树状视图

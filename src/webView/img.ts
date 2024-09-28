@@ -2,10 +2,10 @@ import path from "path";
 import { $context } from "@ap/extension";
 import * as vscode from "vscode";
 
-export default function openInternetImage(imageUrl: string) {
+export default function openInternetImage(name: string, imageUrl: string) {
     const panel = vscode.window.createWebviewPanel(
         'arenaPro',
-        'Arena图片资源',
+        name,
         vscode.ViewColumn.Two,
         {
             enableScripts: false,
@@ -26,11 +26,10 @@ function getWebviewContent(imageUrl: string): string {
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <style>
             body { margin: 0; padding: 0; }
-            img { display: block; margin: auto; max-width: 100%; height: auto; }
         </style>
     </head>
     <body>
-        <img src="${imageUrl}">
+    <img style=" position: absolute; top: 0px; right: 0px; bottom: 0px; left: 0px; max-height: 100%; max-width: 100%; margin: auto;" src="${imageUrl}">
     </body>
     </html>
 `;

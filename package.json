@@ -15,7 +15,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.5.6",
+  "version": "0.5.7",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -220,6 +220,23 @@
         "when": "ap.activated"
       },
       {
+        "command": "ap.map.treeData.audio.refresh",
+        "title": "刷新音频列表",
+        "icon": "$(refresh)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.audio",
+        "title": "插入音频路径",
+        "icon": "$(go-to-file)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.preview.audio",
+        "title": "查看音频文件",
+        "when": "ap.activated"
+      },
+      {
         "command": "ap.map.preview.photo",
         "title": "查看图片预览图",
         "when": "ap.activated"
@@ -375,13 +392,19 @@
           "type": "tree",
           "id": "modelsMap",
           "when": "ap.activated",
-          "name": "3D模型"
+          "name": "模型"
         },
         {
           "type": "tree",
           "id": "photoMap",
           "when": "ap.activated",
-          "name": "平面图片"
+          "name": "图片"
+        },
+        {
+          "type": "tree",
+          "id": "audioMap",
+          "when": "ap.activated",
+          "name": "音频"
         },
         {
           "type": "tree",
@@ -415,11 +438,20 @@
     "menus": {
       "view/item/context": [
         {
+          "command": "ap.map.insertCode.audio",
+          "when": "view == audioMap",
+          "group": "inline"
+        },
+        {
+          "command": "ap.map.preview.audio",
+          "when": "view == audioMap",
+          "group": "navigation@1"
+        },
+        {
           "command": "ap.map.treeData.dataStorage.set.data",
           "when": "view == storageMap",
           "group": "inline"
         },
-        
         {
           "command": "ap.map.preview.dataStorage.value",
           "when": "view == storageMap",
@@ -576,11 +608,16 @@
         }
       ],
       "view/title": [
-      {
-        "command": "ap.map.preview.dataStorage.config",
-        "when": "view == storageMap",
-        "group": "config@1"
-      },
+        {
+          "command": "ap.map.treeData.audio.refresh",
+          "when": "view == audioMap",
+          "group": "navigation@1"
+        },
+        {
+          "command": "ap.map.preview.dataStorage.config",
+          "when": "view == storageMap",
+          "group": "config@1"
+        },
         {
           "command": "ap.map.treeData.dataStorage.previous.data",
           "when": "view == storageMap",
