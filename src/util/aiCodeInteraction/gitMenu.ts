@@ -84,9 +84,9 @@ async function postFastChat(gitText: string | void, selectedOption: ExtendedQuic
                     labelChat: selectedOption.label,
                     typeChat: selectedOption.type,
                     text: gitText,
-                    nickname: data.userData.nickname,
-                    avatar: data.userData.avatar,
-                    userId: data.userData.userId,
+                    nickname: data.userData.data?.nickname,
+                    avatar: data.userData.data?.avatar,
+                    userId: data.userData.data?.userId,
                     accountToken: data.auth,
                     userAgnet: data.ua,
                 }

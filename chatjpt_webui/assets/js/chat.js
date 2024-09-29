@@ -1,5 +1,5 @@
 
-function chat(AccountToken, UserAgnet, nickname, avatar, jptlogo, labelChat = '', typeChat = 0, text = '') {
+function chat(Account, UserAgnet, nickname, avatar, jptlogo, labelChat = '', typeChat = 0, text = '') {
     let gptChatNewID;
     let gptChatNew;
     let chatreCode;
@@ -42,7 +42,7 @@ function chat(AccountToken, UserAgnet, nickname, avatar, jptlogo, labelChat = ''
         data: JSON.stringify({ "chat": chatre, "chatType": typeChat ?? 200, "languageType": "TypeScript" }),
         contentType: "application/json",
         headers: {
-            "X-Pgaot-Token": AccountToken,
+            "X-Pgaot-Token": getEncode64(JSON.stringify(Account)),
             "X-Pgaot-Key": UserAgnet
         },
         success: (result) => {
@@ -131,4 +131,8 @@ function scrollTop(isCompulsionTop = false) {
         scroll_to_bottom.scrollTop = scroll_to_bottom.scrollHeight;
     }
 
+}
+
+function getEncode64(str){
+    return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g,function toSolidBytes(match, p1) { return String.fromCharCode('0x' + p1); }));
 }

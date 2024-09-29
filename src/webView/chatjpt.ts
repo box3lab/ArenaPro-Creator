@@ -20,11 +20,11 @@ const DELAY_BEFORE_FORMAT_MS = 10;
 export function userDataToChat() {
     const auth = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.ACCOUNT_TOKEN);
     const ua = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.USER_AGNET);
-    if (auth && ua && userData && userData.data) {
+    if (auth && ua && userData ) {
         return {
             auth,
             ua,
-            userData: userData.data
+            userData: userData
         };
     }
 }
@@ -55,7 +55,7 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
 
                 if (message.type === 'sendChat') {
                     const data = userDataToChat();
-                    if (data) {
+                    if (data ) {
                         let text = '';
                         const editor = vscode.window.activeTextEditor;
                         if (editor) {
@@ -64,10 +64,10 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
                         webviewView.webview.postMessage(
                             {
                                 type: 'userDataToChat',
-                                nickname: data.userData.nickname,
-                                avatar: data.userData.avatar,
-                                userId: data.userData.userId,
-                                accountToken: data.auth,
+                                nickname: data.userData.data?.nickname,
+                                avatar: data.userData.data?.avatar,
+                                userId: data.userData.data?.userId,
+                                userData: data.userData,
                                 userAgnet: data.ua,
                                 text: text,
                             }
@@ -229,17 +229,7 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
                                 src="${webview.asWebviewUri(vscode.Uri.file(path.join(stylePathOnDisk, 'img', 'jpt.svg')))}">
                             <p>Chat吉PT</p>
                         </div>
-                        <p><span class="emoji">👋</span> 嗨！<span class="emoji">🤖</span>我是Chat吉PT，专注于TypeScript与神岛API的教学。  
-                            <span class="emoji">🔍</span> 学习路上，我们同行不孤单，  
-                            <span class="emoji">🌈</span> 互动实践，共探编程深邃奥秘。  
-                            <span class="emoji">🤝</span> 携手挑战，乐享学习无限乐趣。  </p>
-                        <p>🌟 快速开启学习之旅：  </p>
-                        <ul class="instructions">  
-                            <li><span class="emoji">💬</span> 直接提问：在下方输入你的问题，按下回车即可发送给我。</li>  
-                            <li><span class="emoji">🖱️</span> 右键调用：在编辑器中点击鼠标右键，选择菜单内容。</li>  
-                        </ul>  
-                        <p><span class="emoji">💡</span> 愿你在TypeScript的学习征途中，步步高升，收获满满的知识与成就！  
-                            <span class="emoji">🎓</span> 祝你学习旅程充满欢乐与成功！<span class="emoji">🎈</span></p>  
+                        <p><span class="emoji">👋</span> 嗨！<span class="emoji">🤖</span>我是Chat吉PT，专注于TypeScript与神岛API的教学。  </p>
 
                     </div>
                 </div>
@@ -284,7 +274,7 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
         window.addEventListener('message', (event) => {
             if(event.data.type =='userDataToChat'){
                 chat(
-                    event.data.accountToken,
+                    event.data.userData,
                     event.data.userAgnet,
                     event.data.nickname,
                     event.data.avatar,
@@ -296,7 +286,7 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
             }
             if(event.data.type =='postFastChat'){
                 chat(
-                    event.data.accountToken,
+                    event.data.userData,
                     event.data.userAgnet,
                     event.data.nickname,
                     event.data.avatar,

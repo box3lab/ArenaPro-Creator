@@ -2,7 +2,7 @@
 
 ## 插件使用指南
 
-[访问神岛ArenaPro Creator手册](https://www.yuque.com/box3lab/arenapro) 获取更多详情和使用指南。
+[访问神岛ArenaPro Creator手册](https://docs.box3lab.com/arenapro/) 获取更多详情和使用指南。
 
 ### 支持的 IDE 及操作系统
 

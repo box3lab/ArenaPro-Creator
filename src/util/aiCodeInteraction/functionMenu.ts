@@ -67,9 +67,9 @@ export const showBar = async (text: string) => {
                             labelChat: selectedOption.label,
                             typeChat: selectedOption.type,
                             text: text,
-                            nickname: data.userData.nickname,
-                            avatar: data.userData.avatar,
-                            userId: data.userData.userId,
+                            nickname: data.userData.data?.nickname,
+                            avatar: data.userData.data?.avatar,
+                            userId: data.userData.data?.userId,
                             accountToken: data.auth,
                             userAgnet: data.ua,
                         }
