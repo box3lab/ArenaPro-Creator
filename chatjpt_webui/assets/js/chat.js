@@ -36,6 +36,7 @@ function chat(Account, UserAgnet, nickname, avatar, jptlogo, labelChat = '', typ
     </div>
 </div>`);
     scrollTop(true);
+    console.log(Account);
     // 向服务器发送请求，开始对话。
     $.ajax('https://api.box3lab.com/v1/dao3_dialogueplugins', {
         method: 'POST',

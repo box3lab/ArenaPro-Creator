@@ -63,7 +63,7 @@ export async function getMapStorageList(prop?: DataItem): Promise<ExtendedQuickP
                         return;
                     }
                     if (!response.data.count) {
-                        showErrorMessage(`当前数据空间为空`);
+                        showErrorMessage(`当前数据空间为空，可新增数据`);
                     }
                     getDataCount = response.data.count;
                     /**+

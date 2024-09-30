@@ -24,7 +24,7 @@ export function userDataToChat() {
         return {
             auth,
             ua,
-            userData: userData
+            userData
         };
     }
 }

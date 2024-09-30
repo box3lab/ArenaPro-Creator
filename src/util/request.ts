@@ -100,8 +100,9 @@ function setHeader(headers: Record<string, any>) {
     headers["Authorization"] = auth;
     // 设置User-Agent头部，模拟浏览器发送请求，以避免一些服务器对非浏览器请求的限制。
     const ua = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.USER_AGNET);
-    headers["User-Agent"] = ua || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0';
-    headers["X-Dao-Ua"] = ua || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0';
+    headers["User-Agent"] = ua || '';
+    headers["X-Dao-Ua"] = ua || '';
+    
     return headers;
 
 }

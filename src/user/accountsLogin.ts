@@ -1,4 +1,4 @@
-import { Box3Get, setUserAuth, setUserData } from "@ap/util/request";
+import { Box3Get, setUserAuth, setUserData,apiType } from "@ap/util/request";
 import * as vscode from "vscode";
 import { userCenterToolItems } from "@ap/command";
 import { showErrorMessage, showInformationMessage, loginNullMsg } from "@ap/util/vscode/message";
@@ -38,7 +38,7 @@ export async function login(isShowInput: boolean = true) {
          * 检查响应是否成功，如果不成功则返回错误消息。
          */
         if (!response || response.code !== 200) {
-            const errorMsg = isShowInput ? `神岛账号登录失败：${response?.msg}` : `ArenaPro：账号Token已失效，请尝试重新登录`;
+            const errorMsg = isShowInput ? `神岛账号登录失败：${response?.msg}，当前环境：${apiType}` : `ArenaPro：账号Token已失效，请尝试重新登录`;
             setInsConfig(ConfigurationItem.USER_CENTER_TOOL, ConfigurationKey.ACCOUNT_TOKEN, '');
             if (await loginNullMsg(errorMsg)) {
                 openLoginSetting();

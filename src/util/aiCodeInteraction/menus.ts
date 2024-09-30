@@ -44,7 +44,7 @@ export default async function sendCodeToAi(label: string, type: number, auxiliar
                     nickname: data.userData.data?.nickname,
                     avatar: data.userData.data?.avatar,
                     userId: data.userData.data?.userId,
-                    accountToken: data.auth,
+                    userData: data.userData,
                     userAgnet: data.ua,
                 }
             );
