@@ -67,9 +67,18 @@ export async function buildNUpload() {
                 showErrorMessage(arenaErrorMsg.CONFIGURE_TYPESCRIPT_INFORMATION);
                 return;
             }
-            if (arenaProOutputNameConfig && arenaProOutputNameConfig.length > 0) {
+            let serverEntry: string | undefined;
+            let clientEntry: string | undefined;
+            if (arenaProOutputNameConfig && typeof arenaProOutputNameConfig[0] === 'object') {
+                arenaProClientOutputName = "_client_" + arenaProOutputNameConfig[0].name;
+                arenaProServerOutputName = "_server_" + arenaProOutputNameConfig[0].name;
+                serverEntry = arenaProOutputNameConfig[0].serverEntry;
+                clientEntry = arenaProOutputNameConfig[0].clientEntry;
+            } else if (arenaProOutputNameConfig && arenaProOutputNameConfig.length > 0) {
                 arenaProClientOutputName = "_client_" + arenaProOutputNameConfig[0];
                 arenaProServerOutputName = "_server_" + arenaProOutputNameConfig[0];
+                serverEntry = arenaProFileConfig.typescript.server.entry;
+                clientEntry = arenaProFileConfig.typescript.client.entry;
             }
             // 根据配置信息初始化客户端对象，用于后续的上传操作。
             const client = new Client({
@@ -99,19 +108,18 @@ export async function buildNUpload() {
             const scripts = Scripts.createScripts({
                 server: {
                     base: solveIfNotAbsolute(arenaProFileConfig.typescript.server.base, pkgPath ?? ""),
-                    entry: arenaProFileConfig.typescript.server.entry || "App.ts",
+                    entry: serverEntry || "src/App.ts",
                     development: !!arenaProFileConfig.typescript.server.development,
                     webpack: arenaProFileConfig.typescript.server.webpack,
                     output: arenaProServerOutputName || "_server_bundle.js",
                 },
                 client: {
                     base: solveIfNotAbsolute(arenaProFileConfig.typescript.client.base, pkgPath ?? ""),
-                    entry: arenaProFileConfig.typescript.client.entry || "clientApp.ts",
+                    entry: clientEntry || "src/clientApp.ts",
                     development: !!arenaProFileConfig.typescript.client.development,
                     webpack: arenaProFileConfig.typescript.client.webpack,
                     output: arenaProClientOutputName || "_client_bundle.js",
                 },
-                experimental: arenaProFileConfig.experimental || {},
             });
 
             // 安装依赖
@@ -135,7 +143,7 @@ export async function buildNUpload() {
                 [
                     () => scripts.server.pack(
                         path.format({ // change .ts to .js
-                            ...path.parse(path.resolve(serverDist, arenaProFileConfig.typescript.server.entry || "App.js")),
+                            ...path.parse(path.resolve(serverDist, serverEntry || "src/App.ts")),
                             base: void 0,
                             ext: ".js",
                         }),
@@ -143,7 +151,7 @@ export async function buildNUpload() {
                     ),
                     () => scripts.client.pack(
                         path.format({
-                            ...path.parse(path.resolve(clientDist, arenaProFileConfig.typescript.client.entry || "clientApp.js")),
+                            ...path.parse(path.resolve(clientDist, clientEntry || "src/clientApp.ts")),
                             base: void 0,
                             ext: ".js",
                         }),

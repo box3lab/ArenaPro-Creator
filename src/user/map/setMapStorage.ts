@@ -3,7 +3,8 @@ import { Box3Delete, Box3Get, Box3Post, Box3Put, escapeHtml } from "@ap/util/req
 import { showErrorMessage, showInformationMessage, showWarningMessage } from "@ap/util/vscode/message";
 import { updatePackageJson, getPackageJson } from '@ap/util/packageJson';
 import { PackageConfig } from '@ap/types/config';
-import { getDataConfig } from "./getMapStorage";
+import { getDataConfig} from "./getMapStorage";
+import { storageMap } from "@ap/command";
 
 
 export interface ExtendedQuickPickItem extends vscode.QuickPickItem {
@@ -79,7 +80,6 @@ export async function deleteMapStorageKey(prop: {
                      * 发送请求并等待响应。
                      */
                     const response = await Box3Delete(requestOptions);
-                    console.log(requestOptions, response);
                     /**
                      * 检查响应是否成功，如果不成功则返回错误消息。
                      */

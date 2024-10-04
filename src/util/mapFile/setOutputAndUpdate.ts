@@ -12,20 +12,35 @@ export const outputAndUpdateShowBar = async () => {
             showInformationMessage(`输出和上传列表为空，请先配置`);
             return;
         }
-        const selectedOption = await vscode.window.showQuickPick(outputAndUpdateConfig, {
-            title: '选择当前输出和上传的文件名',
+        let outputAndUpdateConfigLiem: vscode.QuickPickItem[] = [];
+        outputAndUpdateConfig.map(item => {
+            if (typeof item === 'object') {
+                outputAndUpdateConfigLiem.push({
+                    label: item.name,
+                    description: item.description,
+                    detail: `serverEntry：${item.serverEntry} —— clintEntry：${item.clientEntry}`
+                });
+            } else {
+                outputAndUpdateConfigLiem.push({
+                    label: item,
+                });
+            }
+        });
+
+        const selectedOption = await vscode.window.showQuickPick(outputAndUpdateConfigLiem, {
+            title: '选择当前输出和上传的文件配置',
             matchOnDescription: true,
             canPickMany: false,
         });
 
         if (selectedOption) {
             if (!selectedOption) { return; }
-            const index = outputAndUpdateConfig.indexOf(selectedOption as never);
-            if (index !== -1) {
-                outputAndUpdateConfig.unshift(outputAndUpdateConfig.splice(index, 1)[0]);
+            const index = findKeywordInArray(outputAndUpdateConfig, selectedOption.label);
+            if (index !== null) {
+                outputAndUpdateConfig.unshift(outputAndUpdateConfig.splice(index, 1)[0] as never);
             }
             updatePackageJson('outputAndUpdate', outputAndUpdateConfig);
-            showInformationMessage(`已选择当前输出和上传的文件名: ${selectedOption}`);
+            showInformationMessage(`已选择当前输出和上传的文件名: ${selectedOption.label}`);
         }
     } catch (error) {
         // 处理可能的用户取消操作或其他异常
@@ -33,3 +48,23 @@ export const outputAndUpdateShowBar = async () => {
     }
 };
 
+
+function findKeywordInArray(arr: any[], keyword: string): number | null {
+    for (let i = 0; i < arr.length; i++) {
+        const item = arr[i];
+
+        // 检查字符串
+        if (typeof item === "string" && item === keyword) {
+            return i;
+        }
+
+        // 检查对象
+        if (typeof item === "object" && item !== null) {
+            if (item.name === keyword) {
+                return i;
+            }
+        }
+    }
+
+    return null;
+}

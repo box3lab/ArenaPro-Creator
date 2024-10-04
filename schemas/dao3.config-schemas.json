@@ -72,17 +72,6 @@
                                 "client"
                             ],
                             "additionalProperties": false
-                        },
-                        "experimental": {
-                            "type": "object",
-                            "description": "实验性配置",
-                            "properties": {
-                                "allowNodeModules": {
-                                    "type": "boolean",
-                                    "default": false,
-                                    "description": "实验性，是否允许导入npm模块包，可能会导致神岛地图崩溃"
-                                }
-                            }
                         }
                     },
                     "required": [
@@ -115,9 +104,48 @@
                 "outputAndUpdate": {
                     "type": "array",
                     "default": [
-                        "bundle.js"
+                        {
+                            "name": "bundle.js",
+                            "serverEntry": "src/App.ts",
+                            "clientEntry": "src/clientApp.ts",
+                            "description": "默认输出文件配置"
+                        }
                     ],
-                    "description": "编译后输出文件和上传到神岛地图中的文件名预设值，默认选择第一位为当前文件名"
+                    "items": {
+                        "oneOf": [
+                            {
+                                "type": "string",
+                                "description": "输出文件名（必须带.js后缀）"
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "description": "输出文件名（必须带.js后缀）"
+                                    },
+                                    "serverEntry": {
+                                        "type": "string",
+                                        "description": "服务端入口文件路径，基于server.base"
+                                    },
+                                    "clientEntry": {
+                                        "type": "string",
+                                        "description": "客户端入口文件路径，基于client.base"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "description": "可选，备注"
+                                    }
+                                },
+                                "required": [
+                                    "name",
+                                    "serverEntry",
+                                    "clientEntry"
+                                ]
+                            }
+                        ]
+                    },
+                    "description": "编译后输出文件和上传到神岛地图中的文件配置预设值，默认选择第一位为当前配置"
                 }
             },
             "required": [

@@ -212,7 +212,6 @@ class Scripts {
                 tempDir: path.resolve(config.server.base, AppConfig.extension.compile.compileDistDir),
                 entry: path.resolve(config.server.base, config.server.entry),
                 output: path.resolve(config.server.base, AppConfig.extension.compile.compileDistDir, config.server.output),
-                experimental: config.experimental,
                 webpack: config.server.webpack,
             }),
             client: new Scripts({
@@ -223,7 +222,6 @@ class Scripts {
                 tempDir: path.resolve(config.client.base, AppConfig.extension.compile.compileDistDir),
                 entry: path.resolve(config.client.base, config.client.entry),
                 output: path.resolve(config.client.base, AppConfig.extension.compile.compileDistDir, config.client.output),
-                experimental: config.experimental,
                 webpack: config.client.webpack,
             }),
         };
@@ -338,12 +336,12 @@ class Scripts {
             },
             resolve: {
                 extensions: [".js"],
-                ...(this.config.experimental?.allowNodeModules ? {
+                ...({
                     modules: [
                         "node_modules",
                         path.resolve(this.config.baseDir, "node_modules"),
                     ]
-                } : {})
+                })
             },
         });
 

@@ -22,7 +22,6 @@ export type PackageScriptsConfig = {
         webpack?: string;
         output: string;
     }
-    experimental?: Partial<PackageConfig["file"]["experimental"]>;
 };
 
 export type ScriptsConfig = {
@@ -57,6 +56,5 @@ export type ScriptsConfig = {
      */
     development?: boolean;
     type: "server" | "client";
-    experimental?: Partial<PackageConfig["file"]["experimental"]>;
     webpack?: string;
 };

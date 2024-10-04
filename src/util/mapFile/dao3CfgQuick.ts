@@ -81,10 +81,13 @@ async function getMapByEditHashAndId(packageJson: Record<string, any>) {
 }
 
 function createsOutputAndUpdateCodeLens(line: vscode.TextLine, output: string | Record<string, any>) {
+    if (typeof output === 'object') {
+        output = output.name;
+    }
     let command1 = {
         title: "$(output) 编译输出文件名：" + output as string,
         command: CommandId.file_outputName,
-        tooltip: '选择输出列表下的指定值，用于指定编译后的文件名。系统会自动加上前缀区分'
+        tooltip: '选择输出列表下的指定值，用于指定编译后的文件名，如有入口配置会优先选择当前入口文件'
     };
     codeLenses.push(new vscode.CodeLens(line.range, command1));
 }

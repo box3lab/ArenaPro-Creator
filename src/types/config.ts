@@ -16,11 +16,8 @@ export type PackageConfig = Record<string, any> & {
                 webpack?: string;
             },
         };
-        "experimental"?: {
-            "allowNodeModules"?: boolean;
-        };
     },
-    "outputAndUpdate"?: string[],
+    "outputAndUpdate"?: string[] | { name: string, serverEntry: string, clientEntry: string, description?: string }[],
     "map": {
         "id": string;
         "editHash": string;

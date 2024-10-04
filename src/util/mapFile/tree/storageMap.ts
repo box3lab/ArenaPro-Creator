@@ -17,6 +17,7 @@ class MapTreeItem extends vscode.TreeItem {
         public label: string,
         public description: string,
         public tooltip: string,
+        public key: string,
         public readonly collapsibleState: vscode.TreeItemCollapsibleState) {
         super(label, collapsibleState);
     }
@@ -57,7 +58,7 @@ export default class StorageMapTreeDataProvider implements vscode.TreeDataProvid
      */
     private buildTree(data: ExtendedQuickPickItem[]): MapTreeItem[] {
         return data.map((item) => {
-            const treeItem = new MapTreeItem(item.label, item.description ?? "", item.detail ?? "", vscode.TreeItemCollapsibleState.None);
+            const treeItem = new MapTreeItem(item.label, item.description ?? "", item.detail ?? "", item.key, vscode.TreeItemCollapsibleState.None);
             return treeItem;
         });
     }

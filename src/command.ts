@@ -47,7 +47,7 @@ const photoMapTreeDataProvider = new PhotoMapTreeDataProvider();
 const audioMapTreeDataProvider = new AudioMapTreeDataProvider();
 const storageMapTreeDataProvider = new StorageMapTreeDataProvider();
 const tempChatEditMapTreeDataProvider = new TempChatPlayMapTreeDataProvider("edit");
-
+export let storageMap: vscode.TreeView<any>;
 /**
  * 命令标识符枚举，用于定义和识别不同的操作命令。
  * 每个命令标识符代表一个特定的操作或功能，通过这些标识符可以触发相应的操作。
@@ -283,13 +283,13 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
                 return;
             }
             let value = await vscode.window.showInputBox({
-                title: '【更新】键：' + ev.label,
+                title: '【更新】键：' + ev.key,
                 prompt: '请输入新值的内容，支持任意类型。',
                 value: ev.tooltip
             });
             if (value && value !== ev.tooltip) {
                 await setMapStorageValue({
-                    key: ev.label,
+                    key: ev.key,
                     value: value
                 });
                 await getMapStorageList();
@@ -327,11 +327,11 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
             if (!warmDataStorageConfig()) {
                 return;
             }
-            if (getDataConfig.offset + 100 >= getDataCount) {
+            if (getDataConfig.offset + 50 >= getDataCount) {
                 showInformationMessage("已到最后页");
                 return;
             }
-            getDataConfig.offset += 100;
+            getDataConfig.offset += 50;
             await getMapStorageList();
             storageMapTreeDataProvider.refresh();
         }),
@@ -343,7 +343,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
                 showInformationMessage("已到最前页");
                 return;
             }
-            getDataConfig.offset -= 100;
+            getDataConfig.offset -= 50;
             getDataConfig.offset = Math.max(0, getDataConfig.offset);
             await getMapStorageList();
             storageMapTreeDataProvider.refresh();
@@ -561,8 +561,6 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
         vscode.window.createTreeView('photoMap', { treeDataProvider: photoMapTreeDataProvider }),
         // 注册Arena项目音频树状视图
         vscode.window.createTreeView('audioMap', { treeDataProvider: audioMapTreeDataProvider }),
-        // 注册Arena项目数据库树状视图
-        vscode.window.createTreeView('storageMap', { treeDataProvider: storageMapTreeDataProvider }),
         // 注册Arena项目临时聊天频道树状视图
         vscode.window.createTreeView('tempChatEditMap', { treeDataProvider: tempChatEditMapTreeDataProvider }),
         // 注册Chat吉PT Web视图。
@@ -576,6 +574,9 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
         // 创建输出频道
         OutputChannel.setOutputChannel("ArenaPro").getInstance().getOutputChannel()
     );
+    // 注册Arena项目数据库树状视图
+    storageMap = vscode.window.createTreeView('storageMap', { treeDataProvider: storageMapTreeDataProvider });
+    context.subscriptions.push(storageMap);
 }
 
 

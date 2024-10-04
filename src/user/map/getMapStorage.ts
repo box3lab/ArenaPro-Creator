@@ -3,6 +3,7 @@ import { Box3Get, Box3Put, escapeHtml } from "@ap/util/request";
 import { showErrorMessage, showInformationMessage } from "@ap/util/vscode/message";
 import { updatePackageJson, getPackageJson } from '@ap/util/packageJson';
 import { PackageConfig } from '@ap/types/config';
+import { storageMap } from "@ap/command";
 
 // 动态数据表数据
 export let data: ExtendedQuickPickItem[];
@@ -26,9 +27,12 @@ export let getDataCount: number;
 interface Item {
     [key: string]: any
 }
+export function setDataCount(n: number) {
+    getDataCount = n;
+}
 
 export interface ExtendedQuickPickItem extends vscode.QuickPickItem {
-
+    key: string;
 }
 /**
  * 异步获取数据空间表分页查询数组。
@@ -49,7 +53,7 @@ export async function getMapStorageList(prop?: DataItem): Promise<ExtendedQuickP
                             "&constraint.min=" + (getDataConfig.constraint?.min ?? "") +
                             "&constraint.target=" + (getDataConfig.constraint?.target ?? "") +
                             "&isGroup=" + getDataConfig.isGroup +
-                            "&limit=100&offset=" + getDataConfig.offset
+                            "&limit=50&offset=" + getDataConfig.offset
                     };
                     /**
                      * 发送请求并等待响应。
@@ -62,15 +66,19 @@ export async function getMapStorageList(prop?: DataItem): Promise<ExtendedQuickP
                         showErrorMessage(`获取地图数据空间失败: ${response.msg}`);
                         return;
                     }
-                    if (!response.data.count) {
-                        showErrorMessage(`当前数据空间为空，可新增数据`);
-                    }
                     getDataCount = response.data.count;
+                    let pageCount = getDataConfig.offset + 1;
+                    storageMap.description = `${getDataConfig.storageName} | 第${pageCount}-${getDataConfig.offset + 50}项 | 共${getDataCount}条`;
+                    if (!response.data.count) {
+                        showInformationMessage(`当前数据空间为空，可新增数据`);
+                    }
+
                     /**+
                      * 处理响应数据，映射物品到数据项格式，并转义HTML字符以防止XSS攻击。
                      */
-                    const dataSource: ExtendedQuickPickItem[] = response.data.rows.map((item: Item) => ({
-                        label: `${item.key}`,
+                    const dataSource: ExtendedQuickPickItem[] = response.data.rows.map((item: Item, index: number) => ({
+                        label: `${pageCount + index} - ${item.key}`,
+                        key: `${item.key}`,
                         description: convertTimestampToDateString(item.updateTime),
                         detail: stringifyIfObject(JSON.parse(item.value).content),
                     }));
