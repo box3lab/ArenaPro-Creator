@@ -40,6 +40,7 @@ import AudioMapTreeDataProvider from "@ap/util/mapFile/tree/audioMap";
 import { getDataConfig, getDataCount, getMapStorageList, isValidJson } from "@ap/user/map/getMapStorage";
 import { deleteMapStorageKey, setMapStorageValue, warmDataStorageConfig } from "@ap/user/map/setMapStorage";
 import openInternetAudio from "@ap/webView/audio";
+import { RGBAColorProvider } from "@ap/util/colorProvider";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const uiMapTreeDataProvider = new UiMapTreeDataProvider();
@@ -541,6 +542,7 @@ export function executeAllCommands(): void {
     vscode.commands.executeCommand('setContext', CommandId.ap_activated, true);
 }
 
+
 /**
  * 注册所有操作。
  * @param context VS Code扩展上下文，用于管理扩展的生命周期和订阅事件。
@@ -566,11 +568,13 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
         // 注册Chat吉PT Web视图。
         vscode.window.registerWebviewViewProvider(ChatjptViewModel.viewType, chatjptConfig, { "webviewOptions": { "retainContextWhenHidden": true } }),
         // 注册Chatjpt函数快速选择功能
-        vscode.languages.registerCodeLensProvider({ scheme: 'file', language: 'typescript' }, new ChatjptFunctionProvider),
+        vscode.languages.registerCodeLensProvider({ scheme: 'file' }, new ChatjptFunctionProvider),
+        // 注册RGB选择颜色快捷功能
+        vscode.languages.registerColorProvider({ scheme: 'file' }, new RGBAColorProvider()),
         // 注册daoCfg快速配置功能
         vscode.languages.registerCodeLensProvider({ scheme: 'file', language: 'json' }, new dao3CfgProvider),
         // 将代码动作提供者注册到VS Code的代码动作系统中。
-        vscode.languages.registerCodeActionsProvider({ scheme: 'file', language: 'typescript' }, new ChatjptCodeActionProvider),
+        vscode.languages.registerCodeActionsProvider({ scheme: 'file' }, new ChatjptCodeActionProvider),
         // 创建输出频道
         OutputChannel.setOutputChannel("ArenaPro").getInstance().getOutputChannel()
     );

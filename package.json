@@ -15,7 +15,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.6.0",
+  "version": "0.6.1",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -851,7 +851,7 @@
       {
         "id": "arenaProHelp",
         "title": "ArenaPro Creator入门教程",
-        "description": "当你见到此界面，即意味ArenaPro Creator插件已启动。\n欢迎使用，祝操作顺畅，享受神岛<->VSCode创作乐趣！",
+        "description": "当你见到此界面，即意味ArenaPro Creator插件已启动。\n欢迎使用，祝操作顺畅，享受神岛<->VSCode创作乐趣！\n[加入QQ插件交流群](https://qm.qq.com/q/IYtBVkEFuS)",
         "steps": [
           {
             "id": "steps_one",
