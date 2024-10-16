@@ -40,7 +40,7 @@ import AudioMapTreeDataProvider from "@ap/util/mapFile/tree/audioMap";
 import { getDataConfig, getDataCount, getMapStorageList, isValidJson } from "@ap/user/map/getMapStorage";
 import { deleteMapStorageKey, setMapStorageValue, warmDataStorageConfig } from "@ap/user/map/setMapStorage";
 import openInternetAudio from "@ap/webView/audio";
-import { RGBAColorProvider } from "@ap/util/colorProvider";
+import { RGBAColorProvider, Vec3ColorProvider } from "@ap/util/colorProvider";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const uiMapTreeDataProvider = new UiMapTreeDataProvider();
@@ -571,6 +571,8 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
         vscode.languages.registerCodeLensProvider({ scheme: 'file' }, new ChatjptFunctionProvider),
         // 注册RGB选择颜色快捷功能
         vscode.languages.registerColorProvider({ scheme: 'file' }, new RGBAColorProvider()),
+        // 注册RGB选择颜色快捷功能
+        vscode.languages.registerColorProvider({ scheme: 'file' }, new Vec3ColorProvider()),
         // 注册daoCfg快速配置功能
         vscode.languages.registerCodeLensProvider({ scheme: 'file', language: 'json' }, new dao3CfgProvider),
         // 将代码动作提供者注册到VS Code的代码动作系统中。
