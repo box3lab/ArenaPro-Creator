@@ -15,17 +15,14 @@ export class RGBAColorProvider implements vscode.DocumentColorProvider {
     public provideDocumentColors(document: vscode.TextDocument): vscode.ProviderResult<vscode.ColorInformation[]> {
         const colorInfos: vscode.ColorInformation[] = []; // 存储颜色信息的数组
         document.getText().split('\n').forEach((line, index) => { // 遍历文档的每一行
-            const colorRegex = /new\s+(?:GameRGBColor|GameRGBAColor)\(([^)]+)\)/g; // 匹配游戏颜色对象的正则表达式
+            const colorRegex = /new\s+(?:GameRGBColor|GameRGBAColor)\(([^)]*)\)/g; // 匹配游戏颜色对象的正则表达式
             let match;
             while ((match = colorRegex.exec(line)) !== null) { // 在当前行中查找所有匹配的颜色对象
                 let arg = match[1].split(','); // 将匹配到的颜色对象的参数分割成数组
-                const red = Number(arg[0]);
-                const green = Number(arg[1]);
-                const blue = Number(arg[2]);
+                const red = Number(arg[0] ?? 0);
+                const green = Number(arg[1] ?? 0);
+                const blue = Number(arg[2] ?? 0);
                 const alpha = arg.length === 4 ? Number(arg[3]) : 1; // 如果有4个参数，则第4个参数为alpha，否则默认为1
-                if (isNaN(red) || isNaN(green) || isNaN(blue) || isNaN(alpha)) { // 忽略无效的颜色值
-                    continue;
-                }
                 const color = new vscode.Color(red, green, blue, alpha); // 创建VSCode颜色对象
                 const range = new vscode.Range(index, match.index, index, match.index + match[0].length); // 创建颜色对象的范围
                 colorInfos.push(new vscode.ColorInformation(range, color)); // 将颜色信息添加到数组中
@@ -42,16 +39,19 @@ export class RGBAColorProvider implements vscode.DocumentColorProvider {
      * @param color vscode.Color - 要呈现的颜色
      * @returns vscode.ProviderResult<vscode.ColorPresentation[]> - 一个表示颜色呈现方式的数组
      */
-    public provideColorPresentations(color: vscode.Color): vscode.ProviderResult<vscode.ColorPresentation[]> {
+    public provideColorPresentations(color: vscode.Color, context: {
+        readonly document: vscode.TextDocument;
+        readonly range: vscode.Range;
+    }): vscode.ProviderResult<vscode.ColorPresentation[]> {
         let red = (color.red).toFixed(2);
         let green = (color.green).toFixed(2);
         let blue = (color.blue).toFixed(2);
         let alpha = (color.alpha).toFixed(2);
         let label;
-        if (color.alpha === 1) {
-            label = `new GameRGBColor(${red},${green},${blue})`;
-        } else {
+        if (context.document.getText(context.range).includes('GameRGBAColor')) {
             label = `new GameRGBAColor(${red},${green},${blue},${alpha})`;
+        } else {
+            label = `new GameRGBColor(${red},${green},${blue})`;
         }
         return [
             {
@@ -85,6 +85,9 @@ export class Vec3ColorProvider implements vscode.DocumentColorProvider {
                 const gMatch = match[0].match(/g:\s*(\d+)/);
                 const bMatch = match[0].match(/b:\s*(\d+)/);
 
+                if (!rMatch || !gMatch || !bMatch) { // 忽略无效的颜色值
+                    continue;
+                }
                 const red = rMatch ? parseInt(rMatch[1], 10) / 255 : 0;
                 const green = gMatch ? parseInt(gMatch[1], 10) / 255 : 0;
                 const blue = bMatch ? parseInt(bMatch[1], 10) / 255 : 0;

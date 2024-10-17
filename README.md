@@ -4,6 +4,8 @@
 
 [访问神岛ArenaPro Creator手册](https://docs.box3lab.com/arenapro/) 获取更多详情和使用指南。
 
+或 加入QQ群聊【ArenaPro Creator】：https://qm.qq.com/q/tvrI6iSl56 （492953731）
+
 ### 支持的 IDE 及操作系统
 
 - Node.js V20.x
