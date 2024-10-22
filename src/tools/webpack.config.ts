@@ -14,7 +14,7 @@ export function getWebpackConfig(
         mode?: "none" | "development" | "production",
         libraryTarget?: "commonjs2" | "module"
     },
-    options: Partial<WebpackConfig> = {}
+    options: Record<string, any> = {}
 ): WebpackConfig {
     return {
         target: "node",

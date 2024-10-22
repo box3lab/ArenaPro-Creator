@@ -78,6 +78,7 @@ export class OutputWrapper {
     }
     public info(msg: string) {
         this.outputChannel.info(this.generate(msg, OutputWrapper.OutputType.INFO));
+        return this;
     }
     public warn(msg: string) {
         this.outputChannel.warn(this.generate(msg, OutputWrapper.OutputType.WARN));

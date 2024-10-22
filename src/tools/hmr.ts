@@ -1,0 +1,186 @@
+import * as vscode from "vscode";
+import { PackageConfig } from "@ap/types/config";
+import { getPackageJson } from "@ap/util/packageJson";
+import { arenaErrorMsg } from "@ap/util/vscode/errorMsg";
+import { showErrorMessage, showProgress } from "@ap/util/vscode/message";
+import { Client } from "./request";
+import { auth } from "@ap/util/request";
+import { FolderReader, Scripts } from "./translate";
+import { ConfigurationItem, ConfigurationKey } from "@ap/util/vscode/setInsConfig";
+import getFilePath from "@ap/util/vscode/getFilePath";
+import { tempPath } from "@ap/util/tempPath";
+import path from "path";
+import { queue } from "@ap/util/data";
+import { OutputChannel, OutputWrapper } from "@ap/util/vscode/output";
+
+function solveIfNotAbsolute(temp: string, base?: string) {
+    if (tempPath) {
+        return path.isAbsolute(temp) ? temp : path.resolve(
+            base ?? tempPath, temp);
+    }
+    return temp;
+}
+
+const hmr: {
+    stop: () => void;
+}[] = [];
+
+export async function startHMR() {
+    showProgress("正在启动HMR服务器", async (progress) => {
+        if (hmr.length > 0) {
+            showErrorMessage("HMR is already running");
+            return;
+        }
+
+        const outputWrapper = new OutputWrapper(OutputChannel.getInstance(), "HMR Runtime");
+
+        const buildPath = getFilePath();
+
+        let arenaProClientOutputName = undefined;
+        let arenaProServerOutputName = undefined;
+        // 分别获取文件和地图的配置信息。
+        const arenaProFileConfig = await getPackageJson<PackageConfig["file"]>("file");
+        const arenaProMapConfig = await getPackageJson<PackageConfig["map"]>("map");
+        const arenaProOutputNameConfig = await getPackageJson<PackageConfig["outputAndUpdate"]>("outputAndUpdate");
+
+        // 校验配置信息是否完整，如果不完整则显示错误消息并终止操作。
+        if (!arenaProFileConfig || !arenaProMapConfig) {
+            showErrorMessage(arenaErrorMsg.PROFILE_AND_MAP_INFORMATION);
+            return;
+        }
+        if (!arenaProFileConfig.typescript) {
+            showErrorMessage(arenaErrorMsg.CONFIGURE_TYPESCRIPT_INFORMATION);
+            return;
+        }
+        let serverEntry: string | undefined;
+        let clientEntry: string | undefined;
+        if (arenaProOutputNameConfig && typeof arenaProOutputNameConfig[0] === 'object') {
+            arenaProClientOutputName = "_client_" + arenaProOutputNameConfig[0].name;
+            arenaProServerOutputName = "_server_" + arenaProOutputNameConfig[0].name;
+            serverEntry = arenaProOutputNameConfig[0].serverEntry;
+            clientEntry = arenaProOutputNameConfig[0].clientEntry;
+        } else if (arenaProOutputNameConfig && arenaProOutputNameConfig.length > 0) {
+            arenaProClientOutputName = "_client_" + arenaProOutputNameConfig[0];
+            arenaProServerOutputName = "_server_" + arenaProOutputNameConfig[0];
+            serverEntry = arenaProFileConfig.typescript.server.entry;
+            clientEntry = arenaProFileConfig.typescript.client.entry;
+        }
+        // 根据配置信息初始化客户端对象，用于后续的上传操作。
+        const client = new Client({
+            token: auth,
+            mapId: arenaProMapConfig.id,
+            dev: false,
+            folderReader: FolderReader.getInstance(),
+            ua: vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.USER_AGNET),
+        });
+
+        const data = buildPath;
+        if (!data) {
+            return;
+        }
+        Scripts.setRootDir(data);
+
+        const pkgPath = getFilePath() || "";
+        if (!pkgPath) {
+            showErrorMessage(arenaErrorMsg.CONFIGURE_PACKAGE_JSON);
+            return;
+        }
+
+        const serverBase = solveIfNotAbsolute(arenaProFileConfig.typescript.server.base, pkgPath ?? "");
+        const clientBase = solveIfNotAbsolute(arenaProFileConfig.typescript.client.base, pkgPath ?? "");
+        const scripts = Scripts.createScripts({
+            server: {
+                base: serverBase,
+                entry: serverEntry || "src/App.ts",
+                development: !!arenaProFileConfig.typescript.server.development,
+                webpack: arenaProFileConfig.typescript.server.webpack,
+                output: arenaProServerOutputName || "_server_bundle.js",
+            },
+            client: {
+                base: clientBase,
+                entry: clientEntry || "src/clientApp.ts",
+                development: !!arenaProFileConfig.typescript.client.development,
+                webpack: arenaProFileConfig.typescript.client.webpack,
+                output: arenaProClientOutputName || "_client_bundle.js",
+            },
+        });
+
+        console.log("Starting HMR");
+
+        progress.report({ message: "校验完成，正在准备启动" });
+
+        const serverWp = await scripts.server.setupHmr(
+            path.resolve(serverBase, serverEntry || "src/App.ts"),
+            path.resolve(serverBase, await scripts.server.getDist(), arenaProServerOutputName || "_server_bundle.js")
+        );
+        const clientWp = await scripts.client.setupHmr(
+            path.resolve(clientBase, clientEntry || "src/clientApp.ts"),
+            path.resolve(clientBase, await scripts.client.getDist(), arenaProClientOutputName || "_client_bundle.js")
+        );
+
+        console.log("Server WP", serverWp);
+        console.log("Client WP", clientWp);
+
+        const upload = queue(async (isServer: boolean) => {
+            return new Promise((resolve) => {
+                showProgress("正在上传", async (progress) => {
+                    const res = await client.updateFile(
+                        isServer ? 0 : 1,
+                        isServer ? serverWp : clientWp,
+                        arenaProServerOutputName,
+                        arenaProClientOutputName
+                    );
+                    resolve(res);
+                });
+            });
+        });
+
+        progress.report({ message: "坐和放宽，我们正在启动HMR服务器" });
+
+        // 启动服务器
+        const serverHmr = await scripts.server.startHmrServer(
+            serverWp,
+            arenaProServerOutputName || "_server_bundle.js",
+            (filePath: string) => {
+                outputWrapper.info("server changed: " + filePath);
+                upload(true).then((result) => {
+                    if (result === true) {
+                        outputWrapper.info("Server updated");
+                    } else {
+                        outputWrapper.error("Server update failed: " + result);
+                    }
+                });
+            }
+        );
+        const clientHmr = await scripts.client.startHmrServer(
+            clientWp,
+            arenaProClientOutputName || "_client_bundle.js",
+            (filePath: string) => {
+                outputWrapper.info("client changed: " + filePath);
+                upload(false).then((result) => {
+                    if (result === true) {
+                        outputWrapper.info("Client updated");
+                    } else {
+                        outputWrapper.error("Client update failed: " + result);
+                    }
+                });
+            }
+        );
+
+        hmr.push(serverHmr, clientHmr);
+    });
+}
+
+export async function stopHMR() {
+    if (hmr.length === 0) {
+        showErrorMessage("HMR is not running");
+    }
+
+    for (const h of hmr) {
+        await h.stop();
+    }
+
+    hmr.length = 0;
+    console.log("HMR stopped");
+}
+

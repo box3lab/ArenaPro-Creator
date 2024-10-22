@@ -11,6 +11,7 @@ import AppConfig from "./config";
 import { spawn } from 'child_process';
 import path from "path";
 import fs from "fs/promises";
+import fssync from "fs";
 
 /**
  * Replace all instances of a keyword in a string with a new string.
@@ -240,6 +241,12 @@ class Scripts {
         );
     }
 
+    async getDist() {
+        const tsconfigPath = path.resolve(this.config.baseDir, "tsconfig.json");
+        const tsconfig = await safeReadJSONC(tsconfigPath);
+        return this.calculateDist(tsconfigPath, tsconfig);
+    }
+
     public async compile(): Promise<string> {
         const tsconfigPath = path.resolve(this.config.baseDir, "tsconfig.json");
 
@@ -372,6 +379,135 @@ class Scripts {
         return await this.webpackProcess();
     }
 
+    public async setupHmr(input: string, output: string): Promise<string> {
+        await FolderReader.getInstance().createDir(this.config.tempDir);
+
+        const isClient = this.config.type === "client";
+        const webpackConfig = {
+            target: "node",
+            mode: "development",
+            entry: input,
+            output: {
+                path: path.parse(output).dir,
+                filename: fileName(output),
+                libraryTarget: isClient? "module" : "commonjs2",
+                chunkFormat: isClient? "module" : "commonjs",
+            },
+            resolve: {
+                extensions: [".ts", ".js"],
+            },
+            module: {
+                rules: [
+                    {
+                        test: /\.ts$/,
+                        use: 'ts-loader',
+                        exclude: /node_modules/,
+                    },
+                ],
+            },
+            optimization: {
+                minimize: false,
+            },
+            ...(isClient ? {
+                experiments: {
+                    outputModule: true,
+                },
+            } : {}),
+            cache: {
+                type: "filesystem",
+                cacheDirectory: path.resolve(this.config.tempDir, ".cache"),
+            },
+            devServer: {
+                contentBase: path.resolve(this.config.baseDir),
+                hot: true,
+            },
+        };
+        
+
+        console.log("Webpack config:", webpackConfig);
+
+        let head: {
+            head: string,
+            tail: (varName: string, value: string) => string,
+        };
+        if (this.config.webpack) {
+            head = this.getLoader(
+                resolveIfNotAbsolue(this.config.webpack, path.parse(getFilePath(BASE_CFG_JSON) || "").dir)
+            );
+        } else {
+            head = { head: "", tail: (_: string, value: string) => (value) };
+        }
+
+        // 写入webpack配置文件
+        await this.config.folderReader.writeFile(
+            path.resolve(this.config.tempDir, "webpack.config.js"),
+            this.configToString(
+                webpackConfig as any,
+                head.head,
+                head.tail
+            )
+        );
+
+        return path.resolve(this.config.tempDir, "webpack.config.js");
+    }
+
+    public async startHmrServer(webpackConfigPath: string, name: string, onUpdated: (file: string) => void) {
+        const outputWrapper = new OutputWrapper(OutputChannel.getInstance(), "HMR Server");
+        OutputChannel.getInstance().show();
+        
+        outputWrapper.info("Checking dependencies...");
+
+        await Scripts.installRequirements();
+
+        outputWrapper
+            .info("Starting HMR Server")
+            .info("Use webpack config path: " + webpackConfigPath)
+            .info("Use spawn args: npx webpack --watch --config " + webpackConfigPath);
+
+        // for some reason, we cannot launch webpack-dev-server
+        // use npx webpack --watch instead
+        // and we watch files ourselves
+
+        const ac = new AbortController();
+        const { signal } = ac;
+
+        const webpackProcess = spawn('npx', ['webpack', '--watch', '--config', webpackConfigPath], { shell: true, cwd: this.config.tempDir, signal });
+        const wpProcessPid = webpackProcess.pid;
+
+        webpackProcess.stdout.on('data', (data) => {
+            outputWrapper.info(data.toString());
+            console.log(`stdout: ${data}`);
+        });
+        webpackProcess.stderr.on('data', (data) => {
+            outputWrapper.error(data.toString());
+            console.error(`stderr: ${data}`);
+        });
+        webpackProcess.on('close', async (code) => {
+            outputWrapper.info(`child process exited with code ${code}`);
+            console.log(`child process exited with code ${code}`);
+
+            ac.abort();
+        });
+
+        const watcher = fssync.watch(this.config.tempDir, { recursive: true, signal });
+        watcher.on('change', (type, filename) => {
+            if (type === "change" && filename === name) {
+                outputWrapper.info(`File changed: ${filename}`);
+                onUpdated(path.resolve(this.config.tempDir, filename));
+            }
+        });
+
+        return {
+            stop: () => {
+                webpackProcess.kill("SIGINT");
+                ac.abort();
+                watcher.close();
+
+                outputWrapper.info("HMR Server stopped.");
+            }
+        };
+    }
+
     getLoader(resolve: string) {
         const alias = {
             "config": "__$0",
@@ -380,7 +516,7 @@ class Scripts {
             "tryRequire": "__$3",
         };
         const deepMerge = `($0,$1,$3)=>{$3.keys($1).forEach($2=>{if($1[$2] instanceof $3 && $2 in $0){$1[$2]=(${alias.deepMerge}).call(null,$0[$2],$1[$2],$3);}});return $3.assign($0||{},$1);};`;
-        const tryRequire = `(()=>{try{return require(${JSON.stringify(resolve.replace(/\\/g, "/"))});}catch(e){return {}};})`;
+        const tryRequire = `(()=>{try{return require(${JSON.stringify(resolve.replace(/\\/g, "/"))});}catch(e){console.error("Cannot load file: " + ${JSON.stringify(resolve.replace(/\\/g, "/"))});return {}};})`;
 
         const loader = [
             `const ${alias.tryRequire} = ${tryRequire};`,
@@ -453,22 +589,22 @@ class Scripts {
         const head = (content || "") + ";\n" + `var ${varName} = `;
         const body = JSON.stringify(config, (_, value) => {
             if (value instanceof RegExp) {
-                return `__REGEXP__${value.toString()}__REGEXP__`;
-            } else if (value instanceof String) {
-                return `__STRING__${value.toString()}__STRING__`;
+                return `__REGEXP__${value.source}__FLAGS__${value.flags}`;
+            } else if (typeof value === 'string') {
+                return `__STRING__${value}__STRING__`;
             }
             return value;
         }, 4);
-
+        
         // 替换标记为字符串和正则表达式的部分
         let finalBody = body
-            .replace(/"__STRING__(.*?)__STRING__"/g, (_, p1) => p1)
-            .replace(/"__REGEXP__(.*?)__REGEXP__"/g, (_, p1) => p1);
+            .replace(/"__STRING__(.*?)__STRING__"/g, (_, p1) => `"${p1}"`)
+            .replace(/"__REGEXP__(.*?)__FLAGS__(.*?)"/g, (_, source, flags) => `new RegExp(${JSON.stringify(source).replace("\\\\", "\\")}, ${JSON.stringify(flags)})`);
         if (handler) {
             finalBody = handler(varName, finalBody);
         }
 
-        return head + (finalBody) + `;\n;module.exports = ${varName};`;
+        return head + (finalBody) + `;\n;module.exports = ${varName};console.log("Webpack config loaded.", ${varName});`;
     }
 }
 

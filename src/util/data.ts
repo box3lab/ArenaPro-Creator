@@ -214,6 +214,70 @@ function nowLog(date: Date): string {
     return date.toISOString().replace('T', ' ').replace('Z', '');
 }
 
+type Task<T> = () => Promise<T>;
+
+function queue<T>(fc: (...args: any[]) => Promise<T>): (...args: any[]) => Promise<T> {
+    let lastTask: Promise<any> = Promise.resolve();
+    let taskQueue: Task<T>[] = [];
+    let currentTask: Promise<T> | null = null;
+    let pendingResolves: ((value: T) => void)[] = [];
+    let pendingRejects: ((reason?: any) => void)[] = [];
+    let isTaskRunning = false;
+
+    return () => {
+        return new Promise<T>((resolve, reject) => {
+            if (isTaskRunning) {
+                resolve(Promise.resolve() as unknown as T);
+                return;
+            }
+
+            const task: Task<T> = () => {
+                return new Promise<T>((taskResolve, taskReject) => {
+                    try {
+                        const result = fc();
+                        taskResolve(result);
+                    } catch (error) {
+                        taskReject(error);
+                    }
+                });
+            };
+
+            taskQueue.push(task);
+            pendingResolves.push(resolve);
+            pendingRejects.push(reject);
+
+            const runNextTask = () => {
+                if (taskQueue.length === 0) {
+                    currentTask = null;
+                    isTaskRunning = false;
+                    return;
+                }
+
+                const nextTask = taskQueue.shift()!;
+                currentTask = nextTask().then(result => {
+                    pendingResolves.forEach(res => res(result));
+                    pendingResolves = [];
+                    return result;
+                }).catch(error => {
+                    pendingRejects.forEach(rej => rej(error));
+                    pendingRejects = [];
+                    throw error;
+                }).finally(runNextTask);
+            };
+
+            if (!currentTask) {
+                isTaskRunning = true;
+                runNextTask();
+            }
+        });
+    };
+}
+
+export {
+    queue,
+    Task
+};
+
 export {
     Logger,
     insertString,

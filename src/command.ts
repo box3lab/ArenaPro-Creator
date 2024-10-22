@@ -41,6 +41,7 @@ import { getDataConfig, getDataCount, getMapStorageList, isValidJson } from "@ap
 import { deleteMapStorageKey, setMapStorageValue, warmDataStorageConfig } from "@ap/user/map/setMapStorage";
 import openInternetAudio from "@ap/webView/audio";
 import { RGBAColorProvider, Vec3ColorProvider } from "@ap/util/colorProvider";
+import { startHMR, stopHMR } from "./tools/hmr";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const uiMapTreeDataProvider = new UiMapTreeDataProvider();
@@ -93,6 +94,10 @@ export enum CommandId {
     file_openArena = "ap.file.openArena",
     // 激活并显示Arena资源管理器
     file_workbench = "workbench.view.extension.arenaExplorer",
+    // webpack hmr
+    file_startHMR = "ap.file.startHMR",
+    // stop webpack hmr
+    file_stopHMR = "ap.file.stopHMR",
     // ──── 地图查看工具 ───────────────────────────────────────────
     // 显示该地图项目创作端
     map_showMap = "ap.map.showMap",
@@ -519,6 +524,8 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         registerCommand(CommandId.file_openArena, () => {
             vscode.commands.executeCommand(CommandId.file_workbench);
         }),
+        registerCommand(CommandId.file_startHMR, startHMR),
+        registerCommand(CommandId.file_stopHMR, stopHMR),
 
         // 注册聊天机器人相关命令。
         registerCommand(CommandId.chatjpt_history, chatjptLogView),
