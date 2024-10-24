@@ -28,4 +28,8 @@ export enum arenaErrorMsg {
 
     THE_CURRENT_PROJECT_DOES_NOT_HAVE_GIT_AND_THE_DIFF_LOG_CANNOT_BE_OBTAINED = '[10014]当前项目暂无Git，无法获取相关信息',
 
+    THE_MODULE_HOT_SWAP_SERVER_IS_ALREADY_RUNNING = '[10015]模块热替换服务器已在运行',
+
+    
+    THE_MODULE_HOT_SWAP_SERVER_IS_NOT_STARTED = '[10016]模块热替换服务器未启动',
 }  

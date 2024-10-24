@@ -15,7 +15,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.6.3",
+  "version": "0.6.4",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -60,13 +60,7 @@
       },
       {
         "command": "ap.file.startHMR",
-        "title": "启动HMR",
-        "category": "ArenaPro",
-        "when": "ap.activated"
-      },
-      {
-        "command": "ap.file.stopHMR",
-        "title": "停止HMR",
+        "title": "启动模块热替换[HMR]服务器",
         "category": "ArenaPro",
         "when": "ap.activated"
       },

@@ -164,7 +164,7 @@ class Scripts {
             const required = Array.isArray(name) ? name : [name];
             console.log("Installing", required.join(", "), "in", rootDir);
             output.info(`Installing ${required.join(", ")} in ${rootDir}`);
-            const npmProcess = spawn('npm', ['install', '-D', ...required], { cwd: rootDir, shell: true });
+            const npmProcess = spawn('npm', ['--registry=https://mirrors.cloud.tencent.com/npm/', 'install', '-D', ...required], { cwd: rootDir, shell: true });
 
             npmProcess.stdout.on('data', (data) => {
                 output.info(data.toString());
@@ -385,13 +385,13 @@ class Scripts {
         const isClient = this.config.type === "client";
         const webpackConfig = {
             target: "node",
-            mode: "development",
+            mode: "production",
             entry: input,
             output: {
                 path: path.parse(output).dir,
                 filename: fileName(output),
-                libraryTarget: isClient? "module" : "commonjs2",
-                chunkFormat: isClient? "module" : "commonjs",
+                libraryTarget: isClient ? "module" : "commonjs2",
+                chunkFormat: isClient ? "module" : "commonjs",
             },
             resolve: {
                 extensions: [".ts", ".js"],
@@ -406,7 +406,7 @@ class Scripts {
                 ],
             },
             optimization: {
-                minimize: false,
+                minimize: !this.config.development,
             },
             ...(isClient ? {
                 experiments: {
@@ -422,7 +422,6 @@ class Scripts {
                 hot: true,
             },
         };
-        
 
         console.log("Webpack config:", webpackConfig);
 
@@ -451,16 +450,16 @@ class Scripts {
         return path.resolve(this.config.tempDir, "webpack.config.js");
     }
 
-    public async startHmrServer(webpackConfigPath: string, name: string, onUpdated: (file: string) => void) {
-        const outputWrapper = new OutputWrapper(OutputChannel.getInstance(), "HMR Server");
+    public async startHmrServer(type: string, webpackConfigPath: string, name: string, onUpdated: (file: string) => void) {
+        const outputWrapper = new OutputWrapper(OutputChannel.getInstance(), "HMR " + type);
         OutputChannel.getInstance().show();
-        
+
         outputWrapper.info("Checking dependencies...");
 
         await Scripts.installRequirements();
 
         outputWrapper
-            .info("Starting HMR Server")
+            .info("Starting HMR " + type)
             .info("Use webpack config path: " + webpackConfigPath)
             .info("Use spawn args: npx webpack --watch --config " + webpackConfigPath);
 
@@ -474,9 +473,13 @@ class Scripts {
         const webpackProcess = spawn('npx', ['webpack', '--watch', '--config', webpackConfigPath], { shell: true, cwd: this.config.tempDir, signal });
         const wpProcessPid = webpackProcess.pid;
 
-        webpackProcess.stdout.on('data', (data) => {
-            outputWrapper.info(data.toString());
+        webpackProcess.stdout.on('data', async (data) => {
+            const dataStr = data.toString();
+            outputWrapper.info(dataStr);
             console.log(`stdout: ${data}`);
+            if (dataStr.includes(name) && dataStr.startsWith('asset')) {
+                onUpdated(path.resolve(await this.getDist(), fileName(this.config.output)));
+            }
         });
         webpackProcess.stderr.on('data', (data) => {
             outputWrapper.error(data.toString());
@@ -489,21 +492,20 @@ class Scripts {
             ac.abort();
         });
 
-        const watcher = fssync.watch(this.config.tempDir, { recursive: true, signal });
-        watcher.on('change', (type, filename) => {
-            if (type === "change" && filename === name) {
-                outputWrapper.info(`File changed: ${filename}`);
-                onUpdated(path.resolve(this.config.tempDir, filename));
-            }
-        });
+        // const watcher = fssync.watch(this.config.tempDir, { recursive: true, signal });
+        // watcher.on('change', (type, filename) => {
+        //     if (type === "change" && String(filename).endsWith(name)) {
+        //         outputWrapper.info(`File changed: ${filename}`);
+        //         onUpdated(path.resolve(this.config.tempDir, String(filename)));
+        //     }
+        // });
 
         return {
             stop: () => {
                 webpackProcess.kill("SIGINT");
                 ac.abort();
-                watcher.close();
-
-                outputWrapper.info("HMR Server stopped.");
+                //watcher.close();
+                outputWrapper.info("HMR " + type + " stopped.");
             }
         };
     }
@@ -595,7 +597,7 @@ class Scripts {
             }
             return value;
         }, 4);
-        
+
         // 替换标记为字符串和正则表达式的部分
         let finalBody = body
             .replace(/"__STRING__(.*?)__STRING__"/g, (_, p1) => `"${p1}"`)

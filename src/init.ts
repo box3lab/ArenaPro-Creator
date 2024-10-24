@@ -34,7 +34,8 @@ export class CreateStatusBar {
             vscode.StatusBarAlignment.Left,
             0
         );
-        this.buildToolObj.text = '$(arena-build-icon) 构建Ts';
+        this.buildToolObj.text = '$(arena-build-icon) 完整构建Ts->Js';
+        this.buildToolObj.tooltip = "完整构建当前Arena-Ts项目，并转换成Arena-Js项目。";
         this.buildToolObj.command = command.CommandId.file_buildNUpload;
         this.buildToolObj.show();
         return this.buildToolObj;

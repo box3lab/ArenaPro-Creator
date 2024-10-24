@@ -12,6 +12,7 @@ import { tempPath } from "@ap/util/tempPath";
 import path from "path";
 import { queue } from "@ap/util/data";
 import { OutputChannel, OutputWrapper } from "@ap/util/vscode/output";
+import { read, ReadMode } from "@ap/util/fs";
 
 function solveIfNotAbsolute(temp: string, base?: string) {
     if (tempPath) {
@@ -28,7 +29,7 @@ const hmr: {
 export async function startHMR() {
     showProgress("正在启动HMR服务器", async (progress) => {
         if (hmr.length > 0) {
-            showErrorMessage("HMR is already running");
+            showErrorMessage(arenaErrorMsg.THE_MODULE_HOT_SWAP_SERVER_IS_ALREADY_RUNNING);
             return;
         }
 
@@ -121,31 +122,35 @@ export async function startHMR() {
         console.log("Server WP", serverWp);
         console.log("Client WP", clientWp);
 
-        const upload = queue(async (isServer: boolean) => {
-            return new Promise((resolve) => {
-                showProgress("正在上传", async (progress) => {
-                    const res = await client.updateFile(
-                        isServer ? 0 : 1,
-                        isServer ? serverWp : clientWp,
-                        arenaProServerOutputName,
-                        arenaProClientOutputName
-                    );
-                    resolve(res);
-                });
+        const upload = async (isServer: boolean, filePath: string) => {
+            return new Promise(async (resolve) => {
+                const { READ } = ReadMode;
+                const contents = await read(filePath, { mode: READ, raw: true });
+                if (!contents) {
+                    return;
+                }
+                const res = await client.updateFile(
+                    isServer ? 0 : 1,
+                    contents,
+                    arenaProServerOutputName,
+                    arenaProClientOutputName
+                );
+                resolve(res);
             });
-        });
+        };
 
-        progress.report({ message: "坐和放宽，我们正在启动HMR服务器" });
+        progress.report({ message: "坐和放宽，正在启动模块热替换服务器..." });
 
         // 启动服务器
         const serverHmr = await scripts.server.startHmrServer(
+            'Server',
             serverWp,
             arenaProServerOutputName || "_server_bundle.js",
             (filePath: string) => {
-                outputWrapper.info("server changed: " + filePath);
-                upload(true).then((result) => {
+                outputWrapper.info("Server changed: " + filePath);
+                upload(true, filePath).then((result) => {
                     if (result === true) {
-                        outputWrapper.info("Server updated");
+                        outputWrapper.info("Server updated！");
                     } else {
                         outputWrapper.error("Server update failed: " + result);
                     }
@@ -153,13 +158,14 @@ export async function startHMR() {
             }
         );
         const clientHmr = await scripts.client.startHmrServer(
+            'Client',
             clientWp,
             arenaProClientOutputName || "_client_bundle.js",
             (filePath: string) => {
-                outputWrapper.info("client changed: " + filePath);
-                upload(false).then((result) => {
+                outputWrapper.info("Client changed: " + filePath);
+                upload(false, filePath).then((result) => {
                     if (result === true) {
-                        outputWrapper.info("Client updated");
+                        outputWrapper.info("Client updated！");
                     } else {
                         outputWrapper.error("Client update failed: " + result);
                     }
@@ -173,7 +179,7 @@ export async function startHMR() {
 
 export async function stopHMR() {
     if (hmr.length === 0) {
-        showErrorMessage("HMR is not running");
+        showErrorMessage(arenaErrorMsg.THE_MODULE_HOT_SWAP_SERVER_IS_NOT_STARTED);
     }
 
     for (const h of hmr) {
@@ -181,6 +187,6 @@ export async function stopHMR() {
     }
 
     hmr.length = 0;
-    console.log("HMR stopped");
+    console.log("模块热替换已停止");
 }
 

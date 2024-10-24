@@ -6,6 +6,7 @@ import { CreateStatusBar } from "@ap/init";
 import { CommandId } from "@ap/command";
 import { read, ReadMode } from "../fs";
 import { BASE_CFG_JSON } from "../packageJson";
+import { buildMsg } from "@ap/tools/compile";
 /**
  * 异步获取文件路径。
  * 
@@ -70,8 +71,8 @@ export async function setFilePath(editor: vscode.TextEditor) {
                 }
                 vscode.commands.executeCommand('setContext', CommandId.ap_activated, true);
                 // 更新构建工具提示文本，包括Arena-Ts构建图标和当前工作区文件夹的名称。
-                if (CreateStatusBar.buildToolObj.tooltip !== "构建Arena-Ts项目中，请等待...") {
-                    CreateStatusBar.buildToolObj.text = '$(arena-build-icon) 构建Ts（' + folder.name + '）';
+                if (CreateStatusBar.buildToolObj.tooltip !== buildMsg) {
+                    CreateStatusBar.buildToolObj.text = '$(arena-build-icon) 完整构建Ts->Js（' + folder.name + '）';
                 }
                 CreateStatusBar.buildToolObj.show();
                 CreateStatusBar.userCenterToolObj.show();

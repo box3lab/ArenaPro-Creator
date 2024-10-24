@@ -23,13 +23,14 @@ function solveIfNotAbsolute(temp: string, base?: string) {
     }
     return temp;
 }
+export const buildMsg = "正在完整把Arena-Ts项目构建成Arena-Js项目中，请等待...（再次点击可显示日志）";
 /**
  * 构建并上传代码。
  * 此函数负责协调整个构建和上传过程，包括读取配置、准备脚本、打包代码和上传打包后的文件。
  * 它使用了进度条来反馈过程中的状态。
  */
 export async function buildNUpload() {
-    if (CreateStatusBar.buildToolObj.tooltip === "构建Arena-Ts项目中，请等待...") {
+    if (CreateStatusBar.buildToolObj.tooltip === buildMsg) {
         OutputChannel.getInstance().show();
         return;
     }
@@ -37,15 +38,15 @@ export async function buildNUpload() {
     if (!tempPath) {
         return;
     }
-    CreateStatusBar.buildToolObj.text = '$(loading~spin) Arena-Ts构建中...';
-    CreateStatusBar.buildToolObj.tooltip = "构建Arena-Ts项目中，请等待...";
+    CreateStatusBar.buildToolObj.text = '$(loading~spin) Arena-Js项目构建中...';
+    CreateStatusBar.buildToolObj.tooltip = buildMsg;
     const outputWrapper = new OutputWrapper(
         OutputChannel.getInstance()
     );
     outputWrapper.info("Start building and uploading task.");
 
     // 显示一个进度条，用于指示构建和上传的总体进度。
-    showProgress("构建Arena-Ts项目", async (progress) => {
+    showProgress("构建Arena-Js项目", async (progress) => {
         try {
             // 记录开始时间，用于计算整个过程的耗时。
             const time = Date.now();
@@ -214,6 +215,6 @@ export async function buildNUpload() {
 }
 
 export function stopCompileBuildToolObj() {
-    CreateStatusBar.buildToolObj.text = '$(arena-build-icon) 构建Ts';
-    CreateStatusBar.buildToolObj.tooltip = "";
+    CreateStatusBar.buildToolObj.text = '$(arena-build-icon) 完整构建Ts->Js';
+    CreateStatusBar.buildToolObj.tooltip = "完整构建当前Arena-Ts项目，并转换成Arena-Js项目。";
 }

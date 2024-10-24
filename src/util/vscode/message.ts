@@ -59,8 +59,8 @@ export async function createrProjectNullMsg(): Promise<boolean> {
     return false;
 }
 
-export async function deleteMapDataStorageDataNullMsg(key:string): Promise<boolean> {
-    const select = await vscode.window.showInformationMessage('你确定要删除键：'+key+" 的数据吗？", "确定", "取消");
+export async function deleteMapDataStorageDataNullMsg(key: string): Promise<boolean> {
+    const select = await vscode.window.showInformationMessage('你确定要删除键：' + key + " 的数据吗？", "确定", "取消");
     if (select === '确定') {
         return true;
     }
@@ -70,6 +70,16 @@ export async function deleteMapDataStorageDataNullMsg(key:string): Promise<boole
 export async function loginNullMsg(errorMsg: string): Promise<boolean> {
     const select = await vscode.window.showErrorMessage(errorMsg, "立刻登录", "取消");
     if (select === '立刻登录') {
+        return true;
+    }
+    return false;
+}
+
+
+
+export async function startHMRNullMsg(): Promise<boolean> {
+    const select = await vscode.window.showInformationMessage("[Alpha]确定开启模块热替换（HMR）吗？开启后将实时构建项目并上传至Arena脚本编辑器中。", "开启", "取消");
+    if (select === '开启') {
         return true;
     }
     return false;

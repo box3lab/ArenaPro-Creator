@@ -77,6 +77,9 @@ export class OutputWrapper {
         return msg?.toString().replace(/\x1b\[[0-9;]*m/g, '')?.split('\n').map((line) => `${prefix} ${line}`).join('\n');
     }
     public info(msg: string) {
+        if (msg.includes("ERROR")) {
+            OutputChannel.getInstance().show();
+        }
         this.outputChannel.info(this.generate(msg, OutputWrapper.OutputType.INFO));
         return this;
     }

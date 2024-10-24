@@ -34,7 +34,7 @@ import { getPackageJson } from '@ap/util/packageJson';
 import { PackageConfig } from '@ap/types/config';
 import { renameModel } from '@ap/user/map/getMapModelList';
 import { auth, apiAndPCType, apiType } from "@ap/util/request";
-import { showInformationMessage, deleteMapDataStorageDataNullMsg, showWarningMessage } from "@ap/util/vscode/message";
+import { showInformationMessage, deleteMapDataStorageDataNullMsg, showWarningMessage, startHMRNullMsg } from "@ap/util/vscode/message";
 import StorageMapTreeDataProvider from "@ap/util/mapFile/tree/storageMap";
 import AudioMapTreeDataProvider from "@ap/util/mapFile/tree/audioMap";
 import { getDataConfig, getDataCount, getMapStorageList, isValidJson } from "@ap/user/map/getMapStorage";
@@ -524,8 +524,15 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         registerCommand(CommandId.file_openArena, () => {
             vscode.commands.executeCommand(CommandId.file_workbench);
         }),
-        registerCommand(CommandId.file_startHMR, startHMR),
-        registerCommand(CommandId.file_stopHMR, stopHMR),
+        registerCommand(CommandId.file_startHMR, async () => {
+            if (!await startHMRNullMsg()) {
+                return;
+            }
+            startHMR();
+            OutputChannel.getInstance().show();
+        }),
+
+        // registerCommand(CommandId.file_stopHMR, stopHMR),
 
         // 注册聊天机器人相关命令。
         registerCommand(CommandId.chatjpt_history, chatjptLogView),
