@@ -28,6 +28,10 @@ export class ChatjptFunctionProvider implements vscode.CodeLensProvider {
             return [];
         }
         const symbols = await vscode.commands.executeCommand<vscode.DocumentSymbol[]>('vscode.executeDocumentSymbolProvider', document.uri);
+
+        if (!Array.isArray(symbols)) {
+            return [];
+        }
         codeLenses = [];
         findSymbol(symbols);
         return codeLenses;

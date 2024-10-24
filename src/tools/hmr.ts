@@ -26,16 +26,27 @@ const hmr: {
     stop: () => void;
 }[] = [];
 
+const workspacePathArr: string[] = [];
 export async function startHMR() {
+    const buildPath = getFilePath();
+    const data = buildPath;
+    if (!data) {
+        showErrorMessage(arenaErrorMsg.OPEN_WORKSPACE);
+        return;
+    }
+    if (workspacePathArr.includes(data)) {
+        showErrorMessage(arenaErrorMsg.THE_MODULE_HOT_SWAP_SERVER_IS_ALREADY_RUNNING);
+        return;
+    }
+    workspacePathArr.push(data);
     showProgress("正在启动HMR服务器", async (progress) => {
         if (hmr.length > 0) {
-            showErrorMessage(arenaErrorMsg.THE_MODULE_HOT_SWAP_SERVER_IS_ALREADY_RUNNING);
-            return;
+            stopHMR();
         }
 
+        Scripts.setRootDir(data);
         const outputWrapper = new OutputWrapper(OutputChannel.getInstance(), "HMR Runtime");
 
-        const buildPath = getFilePath();
 
         let arenaProClientOutputName = undefined;
         let arenaProServerOutputName = undefined;
@@ -75,11 +86,7 @@ export async function startHMR() {
             ua: vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.USER_AGNET),
         });
 
-        const data = buildPath;
-        if (!data) {
-            return;
-        }
-        Scripts.setRootDir(data);
+
 
         const pkgPath = getFilePath() || "";
         if (!pkgPath) {

@@ -36,6 +36,7 @@ export async function buildNUpload() {
     }
     const buildPath = getFilePath();
     if (!tempPath) {
+        showErrorMessage(arenaErrorMsg.OPEN_WORKSPACE);
         return;
     }
     CreateStatusBar.buildToolObj.text = '$(loading~spin) Arena-Js项目构建中...';
