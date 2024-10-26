@@ -471,8 +471,6 @@ class Scripts {
         const { signal } = ac;
 
         const webpackProcess = spawn('npx', ['webpack', '--watch', '--config', webpackConfigPath], { shell: true, cwd: this.config.tempDir, signal });
-        const wpProcessPid = webpackProcess.pid;
-
         webpackProcess.stdout.on('data', async (data) => {
             const dataStr = data.toString();
             outputWrapper.info(dataStr);
@@ -488,7 +486,6 @@ class Scripts {
         webpackProcess.on('close', async (code) => {
             outputWrapper.info(`child process exited with code ${code}`);
             console.log(`child process exited with code ${code}`);
-
             ac.abort();
         });
 
@@ -501,11 +498,18 @@ class Scripts {
         // });
 
         return {
-            stop: () => {
-                webpackProcess.kill("SIGINT");
-                ac.abort();
-                //watcher.close();
-                outputWrapper.info("HMR " + type + " stopped.");
+            stop(): boolean {
+                webpackProcess.stdout.destroy();
+                webpackProcess.stderr.destroy();
+                webpackProcess.stdout.emit('close');
+                webpackProcess.stdout.emit('close');
+                const isKill = webpackProcess.kill();
+                webpackProcess.stdin.write('HMRBoom!');
+                webpackProcess.stdin.write('HMRBoom!!');
+                webpackProcess.stdin.destroy();
+                webpackProcess.stdin.write('HMRBoom!!!');
+
+                return isKill;
             }
         };
     }

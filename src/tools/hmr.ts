@@ -1,8 +1,8 @@
 import * as vscode from "vscode";
 import { PackageConfig } from "@ap/types/config";
-import { getPackageJson } from "@ap/util/packageJson";
+import { BASE_CFG_JSON, getPackageJson } from "@ap/util/packageJson";
 import { arenaErrorMsg } from "@ap/util/vscode/errorMsg";
-import { showErrorMessage, showProgress } from "@ap/util/vscode/message";
+import { showErrorMessage, showProgress, showInformationMessage } from "@ap/util/vscode/message";
 import { Client } from "./request";
 import { auth } from "@ap/util/request";
 import { FolderReader, Scripts } from "./translate";
@@ -10,7 +10,7 @@ import { ConfigurationItem, ConfigurationKey } from "@ap/util/vscode/setInsConfi
 import getFilePath from "@ap/util/vscode/getFilePath";
 import { tempPath } from "@ap/util/tempPath";
 import path from "path";
-import { queue } from "@ap/util/data";
+import { queue, sleep } from "@ap/util/data";
 import { OutputChannel, OutputWrapper } from "@ap/util/vscode/output";
 import { read, ReadMode } from "@ap/util/fs";
 
@@ -21,33 +21,23 @@ function solveIfNotAbsolute(temp: string, base?: string) {
     }
     return temp;
 }
-
-const hmr: {
-    stop: () => void;
-}[] = [];
-
-const workspacePathArr: string[] = [];
+interface hmrObj {
+    stop: () => boolean;
+};
+const hmr: Record<string, [hmrObj | null, hmrObj | null]> = {};
 export async function startHMR() {
     const buildPath = getFilePath();
-    const data = buildPath;
-    if (!data) {
+    if (!buildPath) {
         showErrorMessage(arenaErrorMsg.OPEN_WORKSPACE);
         return;
     }
-    if (workspacePathArr.includes(data)) {
+    if (hmr[buildPath]) {
         showErrorMessage(arenaErrorMsg.THE_MODULE_HOT_SWAP_SERVER_IS_ALREADY_RUNNING);
         return;
     }
-    workspacePathArr.push(data);
     showProgress("正在启动HMR服务器", async (progress) => {
-        if (hmr.length > 0) {
-            stopHMR();
-        }
-
-        Scripts.setRootDir(data);
+        Scripts.setRootDir(buildPath);
         const outputWrapper = new OutputWrapper(OutputChannel.getInstance(), "HMR Runtime");
-
-
         let arenaProClientOutputName = undefined;
         let arenaProServerOutputName = undefined;
         // 分别获取文件和地图的配置信息。
@@ -115,7 +105,7 @@ export async function startHMR() {
 
         console.log("Starting HMR");
 
-        progress.report({ message: "校验完成，正在准备启动" });
+        progress.report({ message: "校验完成，正在准备启动..." });
 
         const serverWp = await scripts.server.setupHmr(
             path.resolve(serverBase, serverEntry || "src/App.ts"),
@@ -146,7 +136,7 @@ export async function startHMR() {
             });
         };
 
-        progress.report({ message: "坐和放宽，正在启动模块热替换服务器..." });
+        progress.report({ message: "坐和放宽，正在启动..." });
 
         // 启动服务器
         const serverHmr = await scripts.server.startHmrServer(
@@ -179,21 +169,69 @@ export async function startHMR() {
                 });
             }
         );
-
-        hmr.push(serverHmr, clientHmr);
+        hmr[buildPath] = [serverHmr, clientHmr];
     });
 }
 
-export async function stopHMR() {
-    if (hmr.length === 0) {
+export async function stopHMR(): Promise<boolean> {
+
+    const buildPath = getFilePath();
+    if (!buildPath) {
+        showInformationMessage(arenaErrorMsg.OPEN_WORKSPACE);
+        return false;
+    }
+    const pkgPath = path.parse(getFilePath(BASE_CFG_JSON) || "").dir;
+    if (!pkgPath) {
+        showErrorMessage(arenaErrorMsg.CONFIGURE_PACKAGE_JSON);
+        return false;
+    }
+    if (!hmr[buildPath]) {
         showErrorMessage(arenaErrorMsg.THE_MODULE_HOT_SWAP_SERVER_IS_NOT_STARTED);
+        return false;
     }
 
-    for (const h of hmr) {
-        await h.stop();
+    hmr[buildPath].forEach(async h => {
+        h?.stop();
+    });
+    delete hmr[buildPath];
+    const arenaProFileConfig = await getPackageJson<PackageConfig["file"]>("file");
+    if (arenaProFileConfig) {
+        await processFile(arenaProFileConfig.typescript.server.base, arenaProFileConfig.typescript.server.entry || "src/App.ts", pkgPath);
+        await processFile(arenaProFileConfig.typescript.client.base, arenaProFileConfig.typescript.client.entry || "src/clientApp.ts", pkgPath);
     }
+    return true;
 
-    hmr.length = 0;
-    console.log("模块热替换已停止");
 }
 
+
+
+
+export async function stopHMRAll() {
+    Object.entries(hmr).find(([buildPath, hmrItem]) => {
+        hmrItem.forEach(h => {
+            h?.stop();
+        });
+        delete hmr[buildPath];
+    });
+}
+
+
+
+async function processFile(basePath: string, entry: string, pkgPath?: string) {
+    try {
+        const filePath = path.resolve(solveIfNotAbsolute(basePath, pkgPath ?? ""), entry);
+        const document = await vscode.workspace.openTextDocument(filePath);
+        const insertText = 'console.log("ArenaPro HMR 刷新中，不会影响任何文件，请稍等....");\n';
+        const edit = new vscode.WorkspaceEdit();
+        edit.insert(document.uri, new vscode.Position(0, 0), insertText);
+        await vscode.workspace.applyEdit(edit);
+        await document.save();
+        const rangeToDelete = new vscode.Range(new vscode.Position(0, 0), new vscode.Position(1, 0));
+        const edit2 = new vscode.WorkspaceEdit();
+        edit2.delete(document.uri, rangeToDelete);
+        await vscode.workspace.applyEdit(edit2);
+        await document.save();
+    } catch (error) {
+        console.error(`处理文件时发生错误: ${error}`);
+    }
+}

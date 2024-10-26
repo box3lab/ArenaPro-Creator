@@ -27,4 +27,6 @@ export async function activate(context: vscode.ExtensionContext) {
  * 扩展停用函数。
  * 当扩展被停用时，VS Code 会调用此函数。此函数通常用于清理资源。
  */
-export function deactivate() { }
+export function deactivate() {
+    vscode.commands.executeCommand(command.CommandId.file_stopHMRAll);
+}

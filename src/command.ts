@@ -41,7 +41,7 @@ import { getDataConfig, getDataCount, getMapStorageList, isValidJson } from "@ap
 import { deleteMapStorageKey, setMapStorageValue, warmDataStorageConfig } from "@ap/user/map/setMapStorage";
 import openInternetAudio from "@ap/webView/audio";
 import { RGBAColorProvider, Vec3ColorProvider } from "@ap/util/colorProvider";
-import { startHMR, stopHMR } from "./tools/hmr";
+import { startHMR, stopHMR, stopHMRAll } from "@ap/tools/hmr";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const uiMapTreeDataProvider = new UiMapTreeDataProvider();
@@ -94,10 +94,15 @@ export enum CommandId {
     file_openArena = "ap.file.openArena",
     // 激活并显示Arena资源管理器
     file_workbench = "workbench.view.extension.arenaExplorer",
-    // webpack hmr
-    file_startHMR = "ap.file.startHMR",
-    // stop webpack hmr
-    file_stopHMR = "ap.file.stopHMR",
+    // 开启webpack hmr
+    file_startHMR = "ap.file.hmr.start",
+    // 停止webpack hmr
+    file_stopHMR = "ap.file.hmr.stop",
+    // 重启webpack hmr
+    file_reHMR = "ap.file.hmr.reStart",
+    // 停止全部webpack hmr
+    file_stopHMRAll = "ap.file.hmr.stopAll",
+    
     // ──── 地图查看工具 ───────────────────────────────────────────
     // 显示该地图项目创作端
     map_showMap = "ap.map.showMap",
@@ -532,7 +537,19 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
             OutputChannel.getInstance().show();
         }),
 
-        // registerCommand(CommandId.file_stopHMR, stopHMR),
+        registerCommand(CommandId.file_stopHMR, stopHMR),
+        registerCommand(CommandId.file_stopHMRAll, stopHMRAll),
+        
+        registerCommand(CommandId.file_reHMR, () => {
+            stopHMR().then(async (b) => {
+                if (!b) {
+                    if (!await startHMRNullMsg()) {
+                        return;
+                    }
+                }
+                startHMR();
+            });
+        }),
 
         // 注册聊天机器人相关命令。
         registerCommand(CommandId.chatjpt_history, chatjptLogView),
