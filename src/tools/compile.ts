@@ -86,7 +86,6 @@ export async function buildNUpload() {
             const client = new Client({
                 token: auth,
                 mapId: arenaProMapConfig.id,
-                dev: false,
                 folderReader: FolderReader.getInstance(),
                 ua: vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.USER_AGNET),
             });
@@ -219,3 +218,35 @@ export function stopCompileBuildToolObj() {
     CreateStatusBar.buildToolObj.text = '$(arena-build-icon) 完整构建Ts->Js';
     CreateStatusBar.buildToolObj.tooltip = "完整构建当前Arena-Ts项目，并转换成Arena-Js项目。";
 }
+
+export async function upLoadJsFile(isServer: boolean, filePath: string, fileName: string) {
+    return new Promise(async (resolve) => {
+        const { READ } = ReadMode;
+        const contents = await read(filePath, { mode: READ, raw: true });
+        if (!contents) {
+            return;
+        }
+        const arenaProMapConfig = await getPackageJson<PackageConfig["map"]>("map");
+        // 校验配置信息是否完整，如果不完整则显示错误消息并终止操作。
+        if (!arenaProMapConfig) {
+            showErrorMessage(arenaErrorMsg.PROFILE_AND_MAP_INFORMATION);
+            return;
+        }
+        // 根据配置信息初始化客户端对象，用于后续的上传操作。
+        const client = new Client({
+            token: auth,
+            mapId: arenaProMapConfig.id,
+            folderReader: FolderReader.getInstance(),
+            ua: vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.USER_AGNET),
+        });
+
+
+        const res = await client.updateFile(
+            isServer ? 0 : 1,
+            contents,
+            fileName,
+            fileName
+        );
+        resolve(res);
+    });
+};

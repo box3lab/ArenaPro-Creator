@@ -11,7 +11,6 @@ import { PackageConfig } from "src/types/config";
 type ClientConfig = {
     token: string;
     mapId: string;
-    dev: boolean;
     folderReader: FolderReader;
     ua?: string;
 };

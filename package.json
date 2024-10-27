@@ -294,6 +294,13 @@
         "when": "ap.activated"
       },
       {
+        "command": "ap.file.upLoad",
+        "title": "上传js文件",
+        "category": "ArenaPro",
+        "icon": "$(cloud-upload)",
+        "when": "ap.activated"
+      },
+      {
         "command": "ap.file.openArena",
         "title": "显示Arena资源管理器",
         "category": "ArenaPro",
@@ -551,6 +558,11 @@
           "command": "ap.file.checkDts",
           "when": "resourceFilename == GameAPI.d.ts || resourceFilename == ClientAPI.d.ts && ap.activated",
           "group": "cosy2@1"
+        },
+        {
+          "command": "ap.file.upLoad",
+          "when": " resourceFilename != webpack.config.js && editorLangId == javascript || resourceDirname == '/*/dist' && ap.activated",
+          "group": "cosy2@1"
         }
       ],
       "scm/title": [
@@ -730,8 +742,13 @@
         "key": "alt+a",
         "mac": "option+a",
         "when": "ap.activated"
+      }, {
+        "command": "ap.file.upLoad",
+        "key": "alt+x",
+        "mac": "option+x",
+        "when": "resourceFilename != webpack.config.js && editorLangId == javascript || resourceDirname == '/*/dist' && ap.activated"
       }
-    ],
+    ],   
     "configuration": {
       "properties": {
         "userCenterTool.UserAgnet": {

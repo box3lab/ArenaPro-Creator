@@ -42,6 +42,7 @@ import { deleteMapStorageKey, setMapStorageValue, warmDataStorageConfig } from "
 import openInternetAudio from "@ap/webView/audio";
 import { RGBAColorProvider, Vec3ColorProvider } from "@ap/util/colorProvider";
 import { startHMR, stopHMR, stopHMRAll } from "@ap/tools/hmr";
+import { upLoadJsFileType } from "@ap/util/mapFile/upLoadJsFileType";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const uiMapTreeDataProvider = new UiMapTreeDataProvider();
@@ -102,7 +103,9 @@ export enum CommandId {
     file_reHMR = "ap.file.hmr.reStart",
     // 停止全部webpack hmr
     file_stopHMRAll = "ap.file.hmr.stopAll",
-    
+    // 上传js文件至神岛编辑器
+    file_upLoad = "ap.file.upLoad",
+
     // ──── 地图查看工具 ───────────────────────────────────────────
     // 显示该地图项目创作端
     map_showMap = "ap.map.showMap",
@@ -498,6 +501,9 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
                 }
             }
         }),
+
+
+        registerCommand(CommandId.file_upLoad, upLoadJsFileType),
         registerCommand(CommandId.map_insertCode_tempChat, (tempChat) => {
             insertCode(tempChat.label);
         }),
@@ -539,7 +545,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
 
         registerCommand(CommandId.file_stopHMR, stopHMR),
         registerCommand(CommandId.file_stopHMRAll, stopHMRAll),
-        
+
         registerCommand(CommandId.file_reHMR, () => {
             stopHMR().then(async (b) => {
                 if (!b) {

@@ -71,7 +71,6 @@ export async function startHMR() {
         const client = new Client({
             token: auth,
             mapId: arenaProMapConfig.id,
-            dev: false,
             folderReader: FolderReader.getInstance(),
             ua: vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.USER_AGNET),
         });
@@ -218,7 +217,6 @@ export async function stopHMRAll() {
 
 
 async function processFile(basePath: string, entry: string, pkgPath?: string) {
-    try {
         const filePath = path.resolve(solveIfNotAbsolute(basePath, pkgPath ?? ""), entry);
         const document = await vscode.workspace.openTextDocument(filePath);
         const insertText = 'console.log("ArenaPro HMR 刷新中，不会影响任何文件，请稍等....");\n';
@@ -231,7 +229,4 @@ async function processFile(basePath: string, entry: string, pkgPath?: string) {
         edit2.delete(document.uri, rangeToDelete);
         await vscode.workspace.applyEdit(edit2);
         await document.save();
-    } catch (error) {
-        console.error(`处理文件时发生错误: ${error}`);
-    }
 }
