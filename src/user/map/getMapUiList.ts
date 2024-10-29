@@ -24,7 +24,7 @@ export async function getBox3MapUiList(): Promise<Record<string, any> | undefine
                     const requestOptions2 = {
                         url: "https://static.dao3.fun/block/" + response.data.uiTree,
                     };
-                    const response2 = await get<Record<string, any>>(requestOptions2);
+                    const response2 = await get<Record<string, any>>(requestOptions2, "地图2D界面");
                     if (!response2) {
                         showErrorMessage(`获取地图UI数据失败`);
                         return;
@@ -32,7 +32,7 @@ export async function getBox3MapUiList(): Promise<Record<string, any> | undefine
                     const requestOptions3 = {
                         url: "engine/default-screen-id?mapId=" + mapId + "&mode=edit",
                     };
-                    const response3 = await Box3Get(requestOptions3);
+                    const response3 = await Box3Get(requestOptions3, "地图2D界面");
                     if (response3.data) {
                         response2[response3.data].default_ui = true;
                     }

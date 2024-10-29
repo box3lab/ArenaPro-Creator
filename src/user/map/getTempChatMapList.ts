@@ -33,7 +33,7 @@ export async function getBox3MapTempChatList(mode: "edit" | "play"): Promise<Ext
                     /**
                      * 发送请求并等待响应。
                      */
-                    const response = await Box3Get(requestOptions);
+                    const response = await Box3Get(requestOptions, "地图临时聊天房间");
                     /**
                      * 检查响应是否成功，如果不成功则返回错误消息。
                      */
@@ -62,7 +62,7 @@ export default async function selectBox3MapTempChatDetail(modal: ExtendedQuickPi
         /**
          * 发送请求并等待响应。
          */
-        const response = await Box3Get(requestOptions);
+        const response = await Box3Get(requestOptions, "地图临时聊天房间玩家");
         /**
          * 检查响应是否成功，如果不成功则返回错误消息。
          */

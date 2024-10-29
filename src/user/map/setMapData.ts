@@ -40,7 +40,7 @@ export async function setBox3MapPhoto(data: Record<string, any>): Promise<undefi
                         }
                     };
                     // 发送请求并等待响应。
-                    const response = await Box3Post(requestOptions);
+                    const response = await Box3Post(requestOptions, "同步图片至地图");
                     // 检查响应是否成功，如果不成功则返回错误消息。
                     if (!response || response.code !== 200) {
                         showErrorMessage(`同步图片到资源失败: ${response.msg}`);

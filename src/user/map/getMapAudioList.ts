@@ -31,7 +31,7 @@ export async function getMapAudioList(): Promise<ExtendedQuickPickItem[] | undef
                     const requestOptions2 = {
                         url: "https://static.dao3.fun/block/" + response.data.audioAssets,
                     };
-                    const response2 = await get<Record<string, any>>(requestOptions2);
+                    const response2 = await get<Record<string, any>>(requestOptions2, "地图音频");
                     if (!response2) {
                         showErrorMessage(`获取地图音频数据失败`);
                         return;

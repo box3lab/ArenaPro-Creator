@@ -2,7 +2,8 @@ import * as vscode from "vscode";
 import { login, logout } from "@ap/user/accountsLogin";
 import { setAPIType } from "@ap/util/request";
 import { setFilePath } from '@ap/util/vscode/getFilePath';
-
+import path from "path";
+import { showWarningMessage } from "@ap/util/vscode/message";
 export function onAllEvents(context: vscode.ExtensionContext): void {
 
     //监听设置文件配置变化
@@ -26,6 +27,13 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
         }
     }));
 
+    // 监听当前活动的文本编辑器保存时
+    context.subscriptions.push(vscode.workspace.onDidSaveTextDocument((document: vscode.TextDocument) => {
+        const fileName = path.basename(document.uri.fsPath);
+        if (fileName === 'GameAPI.d.ts' || fileName === 'ClientAPI.d.ts') {
+            showWarningMessage("请勿手动修改" + fileName + "，因为插件会自动检测更新功能，发现差异将自动覆盖本地文件。");
+        };
+    }));
 
 
     // //监听文本编辑器的选择变化。

@@ -24,7 +24,7 @@ async function getBox3CommentList(): Promise<ExtendedQuickPickItem[]> {
     // 使用Box3Get发送请求获取评论列表
     const response = await Box3Get({
         url: "msg/comment?offset=0&limit=100",
-    });
+    }, "账号评论");
 
     // 检查响应是否成功，如果不成功则显示错误并返回空数组
     if (!response || response.code !== 200) {
@@ -65,7 +65,7 @@ async function replyBox3CommentList(comment: string, contentId: number, replyTo:
             "contentType": contentType,
             "replyTo": replyTo
         }
-    });
+    }, "账号评论回复");
 
     // 检查响应是否成功，如果不成功则显示错误并返回false
     if (!response || response.code !== 200) {

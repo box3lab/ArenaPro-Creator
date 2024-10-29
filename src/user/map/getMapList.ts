@@ -66,7 +66,7 @@ export async function getBox3MapList(): Promise<ExtendedQuickPickItem[]> {
     /**
      * 发送请求并等待响应。
      */
-    const response = await Box3Post(requestOptions);
+    const response = await Box3Post(requestOptions, "扩展地图");
     /**
      * 检查响应是否成功，如果不成功则返回错误消息。
      */

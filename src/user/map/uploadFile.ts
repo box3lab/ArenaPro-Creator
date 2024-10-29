@@ -65,7 +65,7 @@ async function uploadFile(fileUri: vscode.Uri, callback: Function): Promise<void
             }
         };
         // 发送文件上传请求
-        const response = await Box3Post(requestOptions);
+        const response = await Box3Post(requestOptions, "文件上传");
         // 如果响应异常或状态码不是 200，显示错误消息
         if (!response || response.code !== 200) {
             vscode.window.showErrorMessage(`文件上传失败: ${response.msg}`);
@@ -77,7 +77,7 @@ async function uploadFile(fileUri: vscode.Uri, callback: Function): Promise<void
         formData.append('file', new Blob([JSON.stringify({ "hash": response.data })], { type: "application/json" }), "blob");
         requestOptions['data'] = formData;
         // 发送文件上传请求
-        const response2 = await Box3Post(requestOptions);
+        const response2 = await Box3Post(requestOptions, "文件上传");
         response2['name'] = fileUri.path.split('/').pop();
         response2['size'] = await getFileSize(fileUri.fsPath);
         response2['hash'] = response2.data;

@@ -32,7 +32,7 @@ async function getBox3PlayMap(): Promise<ExtendedQuickPickItem[] | undefined> {
     // 使用id获取地图详细信息。
     const response = await Box3Get({
         url: "content/detail/" + arenaProMapConfig.id,
-    });
+    }, "游玩地图数据");
 
     // 如果响应不成功，显示错误消息并返回null。
     if (!response || response.code !== 200) {

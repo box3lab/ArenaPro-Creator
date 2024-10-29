@@ -1,4 +1,4 @@
-import { Box3Get, setUserAuth, setUserData,apiType } from "@ap/util/request";
+import { Box3Get, setUserAuth, setUserData, apiType } from "@ap/util/request";
 import * as vscode from "vscode";
 import { userCenterToolItems } from "@ap/command";
 import { showErrorMessage, showInformationMessage, loginNullMsg } from "@ap/util/vscode/message";
@@ -33,7 +33,7 @@ export async function login(isShowInput: boolean = true) {
         /**
          * 发送请求并等待响应。
          */
-        const response = await Box3Get(requestOptions);
+        const response = await Box3Get(requestOptions, "账号授权");
         /**
          * 检查响应是否成功，如果不成功则返回错误消息。
          */
@@ -46,9 +46,9 @@ export async function login(isShowInput: boolean = true) {
             return;
         }
         setUserData(response as UserDataRootObject);
-        if (isShowInput) {
-            showInformationMessage(`神岛账号登录成功：${response.data.nickname}(${response.data.userId})`);
-        }
+
+        showInformationMessage(`ArenaPro：神岛账号登录成功：${response.data.nickname}(${response.data.userId})`);
+
         updateUIWithResponse(response);
         return true;
     } catch (error) {

@@ -102,7 +102,7 @@ function setHeader(headers: Record<string, any>) {
     const ua = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.USER_AGNET);
     headers["User-Agent"] = ua || '';
     headers["X-Dao-Ua"] = ua || '';
-    
+
     return headers;
 
 }
@@ -119,9 +119,9 @@ export async function Box3Post(prop: {
     url: string,
     data?: any,
     headers?: Record<string, any>
-}): Promise<Record<string, any>> {
+}, tip?: string): Promise<Record<string, any>> {
     let data;
-    await showProgress("ArenaPro：请求数据中，请稍后...", async (progress) => {
+    await showProgress("ArenaPro：" + (tip ? "[" + tip + "] " : "") + "请求数据中，请稍后...", async (progress) => {
         prop.headers = setHeader(prop.headers ?? {});
         data = (await axios.post(prodUrl + prop.url, prop.data, { headers: prop.headers, maxContentLength: Infinity })).data;
     });
@@ -140,9 +140,9 @@ export async function Box3Post(prop: {
 export async function Box3Get(prop: {
     url: string,
     headers?: Record<string, any>
-}): Promise<Record<string, any>> {
+}, tip?: string): Promise<Record<string, any>> {
     let data;
-    await showProgress("ArenaPro：请求数据中，请稍后...", async (progress) => {
+    await showProgress("ArenaPro：" + (tip ? "[" + tip + "] " : "") + "请求数据中，请稍后...", async (progress) => {
         prop.headers = setHeader(prop.headers ?? {});
         data = (await axios.get(prodUrl + prop.url, { headers: prop.headers, maxContentLength: Infinity })).data;
     });
@@ -164,9 +164,9 @@ export async function Box3Put(prop: {
     url: string,
     data?: any,
     headers?: Record<string, any>
-}): Promise<Record<string, any>> {
+}, tip?: string): Promise<Record<string, any>> {
     let data;
-    await showProgress("ArenaPro：请求数据中，请稍后...", async (progress) => {
+    await showProgress("ArenaPro：" + (tip ? "[" + tip + "] " : "") + "请求数据中，请稍后...", async (progress) => {
         prop.headers = setHeader(prop.headers ?? {});
         data = (await axios.put(prodUrl + prop.url, prop.data, { headers: prop.headers, maxContentLength: Infinity })).data;
     });
@@ -188,9 +188,9 @@ export async function Box3Delete(prop: {
     url: string,
     data?: any,
     headers?: Record<string, any>
-}): Promise<Record<string, any>> {
+}, tip?: string): Promise<Record<string, any>> {
     let data;
-    await showProgress("ArenaPro：请求数据中，请稍后...", async (progress) => {
+    await showProgress("ArenaPro：" + (tip ? "[" + tip + "] " : "") + "请求数据中，请稍后...", async (progress) => {
         prop.headers = setHeader(prop.headers ?? {});
         data = (await axios.delete(prodUrl + prop.url, { data: prop.data, headers: prop.headers, maxContentLength: Infinity })).data;
     });
@@ -212,9 +212,9 @@ export async function Box3Delete(prop: {
 export async function get<T>(prop: {
     url: string,
     headers?: Record<string, any>
-}): Promise<T | undefined> {
+}, tip?: string): Promise<T | undefined> {
     let data;
-    await showProgress("ArenaPro：请求数据中，请稍后...", async (progress) => {
+    await showProgress("ArenaPro：" + (tip ? "[" + tip + "] " : "") + "请求数据中，请稍后...", async (progress) => {
         prop.headers = setHeader(prop.headers ?? {});
         data = (await axios.get(prop.url, { headers: prop.headers })).data;
     });

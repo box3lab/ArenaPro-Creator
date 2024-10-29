@@ -3,7 +3,7 @@ import { Box3Delete, Box3Get, Box3Post, Box3Put, escapeHtml } from "@ap/util/req
 import { showErrorMessage, showInformationMessage, showWarningMessage } from "@ap/util/vscode/message";
 import { updatePackageJson, getPackageJson } from '@ap/util/packageJson';
 import { PackageConfig } from '@ap/types/config';
-import { getDataConfig} from "./getMapStorage";
+import { getDataConfig } from "./getMapStorage";
 import { storageMap } from "@ap/command";
 
 
@@ -40,7 +40,7 @@ export async function setMapStorageValue(prop: {
                     /**
                      * 发送请求并等待响应。
                      */
-                    const response = await Box3Post(requestOptions);
+                    const response = await Box3Post(requestOptions, "地图数据空间设置值");
                     /**
                      * 检查响应是否成功，如果不成功则返回错误消息。
                      */
@@ -79,7 +79,7 @@ export async function deleteMapStorageKey(prop: {
                     /**
                      * 发送请求并等待响应。
                      */
-                    const response = await Box3Delete(requestOptions);
+                    const response = await Box3Delete(requestOptions, "地图数据空间删除键值对");
                     /**
                      * 检查响应是否成功，如果不成功则返回错误消息。
                      */

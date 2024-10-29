@@ -58,7 +58,7 @@ export async function getMapStorageList(prop?: DataItem): Promise<ExtendedQuickP
                     /**
                      * 发送请求并等待响应。
                      */
-                    const response = await Box3Get(requestOptions);
+                    const response = await Box3Get(requestOptions, "地图数据空间");
                     /**
                      * 检查响应是否成功，如果不成功则返回错误消息。
                      */
@@ -109,7 +109,7 @@ export async function getMapStorage(prop: {
                     /**
                      * 发送请求并等待响应。
                      */
-                    const response = await Box3Get(requestOptions);
+                    const response = await Box3Get(requestOptions, "地图数据空间值");
                     /**
                      * 检查响应是否成功，如果不成功则返回错误消息。
                      */

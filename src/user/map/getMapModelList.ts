@@ -42,7 +42,7 @@ export async function getBox3MapModelList(): Promise<ExtendedQuickPickItem[] | u
                     /**
                      * 发送请求并等待响应。
                      */
-                    const response = await Box3Get(requestOptions);
+                    const response = await Box3Get(requestOptions, "地图模型");
                     /**
                      * 检查响应是否成功，如果不成功则返回错误消息。
                      */
@@ -86,7 +86,7 @@ export async function renameModel(packageJsonPath: string, modal: ExtendedQuickP
                 };
 
                 // 发送请求并等待响应
-                const response = await Box3Put(requestOptions);
+                const response = await Box3Put(requestOptions, "地图模型重命名");
 
                 // 检查响应是否成功
                 if (!response || response.code !== 200) {

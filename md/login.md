@@ -24,6 +24,8 @@
   
 > 获取当前浏览器**userAgent**方式：[https://passer-by.com/browser/](https://passer-by.com/browser/) ，找到用户代理。  
   
+![获取userAgent](https://static.codemao.cn/pickduck/r1MiBddxkg.gif?hash=FnDE12EtzYOF85UdIFU2tGZrPr-B)  
+
 ![获取userAgent](https://cdn.nlark.com/yuque/0/2024/png/25479567/1724577772643-47012a29-76f5-4bd4-a9f7-b13a4985a8f5.png)  
   
 接下来，复制所有文本并粘贴到插件中。  
@@ -32,8 +34,10 @@
   
 ## 第二步：输入神岛账户Token  
   
-> 获取**账户Token**方式：[https://code-api-pc.dao3.fun/auth/user](https://code-api-pc.dao3.fun/auth/user) ，直接复制所有JSON文本或仅复制token一项。  
-  
+> 获取**账户Token**方式：[https://code-api-pc.dao3.fun/auth/user](https://code-api-pc.dao3.fun/auth/user) ，直接复制所有JSON文本或仅复制token一项。 
+
+![获取Token](https://static.codemao.cn/pickduck/Hkyxvu_ekg.gif?hash=FmIsFcjEF_1YO2HVd4xDNFZDT3pl)  
+
 已登录状态下，界面如下：  
   
 ![获取Token](https://cdn.nlark.com/yuque/0/2024/png/25479567/1724566166701-cdc136fd-2a14-480d-8763-55f2630bc37e.png)  

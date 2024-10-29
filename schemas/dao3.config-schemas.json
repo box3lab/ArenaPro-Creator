@@ -4,7 +4,7 @@
     "type": "object",
     "properties": {
         "ArenaPro": {
-            "description": "ArenaPro Creator插件项目配置\n配置说明：https://www.yuque.com/box3lab/arenapro/sy893f7o2uddd2f4",
+            "description": "ArenaPro Creator插件项目配置\n配置说明：https://docs.box3lab.com/arenapro/dao3Cfg/attribute.html",
             "properties": {
                 "file": {
                     "type": "object",
@@ -20,7 +20,7 @@
                                     "properties": {
                                         "base": {
                                             "type": "string",
-                                            "description": "基目录路径"
+                                            "description": "基目录路径，如非特殊需要建议不要更改"
                                         },
                                         "entry": {
                                             "type": "string",
@@ -46,7 +46,7 @@
                                     "properties": {
                                         "base": {
                                             "type": "string",
-                                            "description": "基目录路径"
+                                            "description": "基目录路径，如非特殊需要建议不要更改"
                                         },
                                         "entry": {
                                             "type": "string",
@@ -131,10 +131,6 @@
                                     "clientEntry": {
                                         "type": "string",
                                         "description": "客户端入口文件路径，基于client.base"
-                                    },
-                                    "description": {
-                                        "type": "string",
-                                        "description": "可选，备注"
                                     }
                                 },
                                 "required": [
