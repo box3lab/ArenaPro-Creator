@@ -49,7 +49,7 @@ export function highlightCodeLinesFunction(range: vscode.Range) {
     if (editor) {
         editor.selection = new vscode.Selection(new vscode.Position(range.start.line, 0), new vscode.Position(range.end.line, 9999));
         editor.revealRange(range, vscode.TextEditorRevealType.InCenterIfOutsideViewport);
-        showBar(editor.document.getText(range));
+        showBar(editor.document.getText(editor.selection));
     }
 }
 

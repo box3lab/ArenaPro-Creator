@@ -4,7 +4,7 @@ import fs from "fs/promises";
 import * as jsonc from "jsonc-parser";
 import path from "path";
 
-const chatjptViewSleepMs = 200;
+const chatjptViewSleepMs = 500;
 function sleep(ms: number): Promise<void> {
     return new Promise(resolve => setTimeout(resolve, ms));
 }
