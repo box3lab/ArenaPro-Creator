@@ -31,7 +31,7 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
     context.subscriptions.push(vscode.workspace.onDidSaveTextDocument((document: vscode.TextDocument) => {
         const fileName = path.basename(document.uri.fsPath);
         if (fileName === 'GameAPI.d.ts' || fileName === 'ClientAPI.d.ts') {
-            showWarningMessage("请勿手动修改" + fileName + "，因为插件会自动检测更新功能，发现差异将自动覆盖本地文件。");
+            showWarningMessage("请勿手动修改" + fileName + "，因插件具有自动检测更新机制，发现差异将拉取云端文件并覆盖本地文件。");
         };
     }));
 

@@ -39,7 +39,6 @@ export default function getFilePath(name?: string): string | null {
     }
 }
 
-
 /**
  * 设置文件路径。
  * 根据当前编辑器中的文件，确定文件所属的工作区文件夹，并据此设置临时路径。
@@ -72,7 +71,7 @@ export async function setFilePath(editor: vscode.TextEditor) {
                 vscode.commands.executeCommand('setContext', CommandId.ap_activated, true);
                 // 更新构建工具提示文本，包括Arena-Ts构建图标和当前工作区文件夹的名称。
                 if (CreateStatusBar.buildToolObj.tooltip !== buildMsg) {
-                    CreateStatusBar.buildToolObj.text = '$(arena-build-icon) 完整构建Ts->Js（' + folder.name + '）';
+                    CreateStatusBar.buildToolObj.text = '$(arena-build-icon) 完整构建项目（' + folder.name + '）';
                 }
                 CreateStatusBar.buildToolObj.show();
                 CreateStatusBar.userCenterToolObj.show();

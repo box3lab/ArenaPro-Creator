@@ -15,7 +15,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.6.6",
+  "version": "0.6.7",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -742,13 +742,14 @@
         "key": "alt+a",
         "mac": "option+a",
         "when": "ap.activated"
-      }, {
+      },
+      {
         "command": "ap.file.upLoad",
         "key": "alt+x",
         "mac": "option+x",
         "when": "resourceFilename != webpack.config.js && editorLangId == javascript || resourceDirname == '/*/dist' && ap.activated"
       }
-    ],   
+    ],
     "configuration": {
       "properties": {
         "userCenterTool.UserAgnet": {
@@ -775,7 +776,7 @@
         "nodeJsTool.Box3APIType": {
           "type": "string",
           "default": "生产环境",
-          "description": "一般情况下，无需修改。\n切换后，请使用环境对应的账号登录和测试。",
+          "description": "神岛引擎环境：一般情况下，无需修改。\n切换后，请使用环境对应的账号登录和测试。",
           "enum": [
             "生产环境",
             "预生产环境（staging）",
@@ -880,6 +881,49 @@
           "/dao3.config.json"
         ],
         "url": "./schemas/dao3.config-schemas.json"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "arena-debugger",
+        "label": "Arena Debugger",
+        "runtime": "node",
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "type": "object",
+            "properties": {
+              "browserType": {
+                "type": "string",
+                "default": "chrome",
+                "enum": [
+                  "chrome",
+                  "msedge"
+                ],
+                "description": "Arena-Js脚本调试所用的浏览器"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "browserType"
+            ]
+          }
+        },
+        "configurationSnippets": [
+          {
+            "label": "Arena：debugger",
+            "description": "设置神岛编辑器脚本调试配置",
+            "body": {
+              "type": "arena-debugger",
+              "name": "Arena Debugger",
+              "request": "launch",
+              "browserType": "chrome"
+            }
+          }
+        ]
       }
     ],
     "walkthroughs": [

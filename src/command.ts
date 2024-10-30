@@ -43,6 +43,7 @@ import openInternetAudio from "@ap/webView/audio";
 import { RGBAColorProvider, Vec3ColorProvider } from "@ap/util/colorProvider";
 import { startHMR, stopHMR, stopHMRAll } from "@ap/tools/hmr";
 import { upLoadJsFileType } from "@ap/util/mapFile/upLoadJsFileType";
+import { ArenaDebugConfigProvider } from "@ap/util/debug/config";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const uiMapTreeDataProvider = new UiMapTreeDataProvider();
@@ -615,7 +616,9 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
         // 将代码动作提供者注册到VS Code的代码动作系统中。
         vscode.languages.registerCodeActionsProvider({ scheme: 'file' }, new ChatjptCodeActionProvider),
         // 创建输出频道
-        OutputChannel.setOutputChannel("ArenaPro").getInstance().getOutputChannel()
+        OutputChannel.setOutputChannel("ArenaPro").getInstance().getOutputChannel(),
+        // 注册Arena地图调试配置提供者
+        vscode.debug.registerDebugConfigurationProvider('arena-debugger', new ArenaDebugConfigProvider()),
     );
     // 注册Arena项目数据库树状视图
     storageMap = vscode.window.createTreeView('storageMap', { treeDataProvider: storageMapTreeDataProvider });
