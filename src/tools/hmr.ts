@@ -13,6 +13,7 @@ import path from "path";
 import { queue, sleep } from "@ap/util/data";
 import { OutputChannel, OutputWrapper } from "@ap/util/vscode/output";
 import { read, ReadMode } from "@ap/util/fs";
+import { getPathAndFileName2Config } from "@ap/util/vscode/getPathAndFileName2Config";
 
 function solveIfNotAbsolute(temp: string, base?: string) {
     if (tempPath) {
@@ -38,13 +39,10 @@ export async function startHMR() {
     showProgress("正在启动HMR服务器", async (progress) => {
         Scripts.setRootDir(buildPath);
         const outputWrapper = new OutputWrapper(OutputChannel.getInstance(), "HMR Runtime");
-        let arenaProClientOutputName = undefined;
-        let arenaProServerOutputName = undefined;
+
         // 分别获取文件和地图的配置信息。
         const arenaProFileConfig = await getPackageJson<PackageConfig["file"]>("file");
         const arenaProMapConfig = await getPackageJson<PackageConfig["map"]>("map");
-        const arenaProOutputNameConfig = await getPackageJson<PackageConfig["outputAndUpdate"]>("outputAndUpdate");
-
         // 校验配置信息是否完整，如果不完整则显示错误消息并终止操作。
         if (!arenaProFileConfig || !arenaProMapConfig) {
             showErrorMessage(arenaErrorMsg.PROFILE_AND_MAP_INFORMATION);
@@ -54,19 +52,7 @@ export async function startHMR() {
             showErrorMessage(arenaErrorMsg.CONFIGURE_TYPESCRIPT_INFORMATION);
             return;
         }
-        let serverEntry: string | undefined;
-        let clientEntry: string | undefined;
-        if (arenaProOutputNameConfig && typeof arenaProOutputNameConfig[0] === 'object') {
-            arenaProClientOutputName = "_client_" + arenaProOutputNameConfig[0].name;
-            arenaProServerOutputName = "_server_" + arenaProOutputNameConfig[0].name;
-            serverEntry = arenaProOutputNameConfig[0].serverEntry;
-            clientEntry = arenaProOutputNameConfig[0].clientEntry;
-        } else if (arenaProOutputNameConfig && arenaProOutputNameConfig.length > 0) {
-            arenaProClientOutputName = "_client_" + arenaProOutputNameConfig[0];
-            arenaProServerOutputName = "_server_" + arenaProOutputNameConfig[0];
-            serverEntry = arenaProFileConfig.typescript.server.entry;
-            clientEntry = arenaProFileConfig.typescript.client.entry;
-        }
+
         // 根据配置信息初始化客户端对象，用于后续的上传操作。
         const client = new Client({
             token: auth,
@@ -76,29 +62,21 @@ export async function startHMR() {
         });
 
 
-
-        const pkgPath = getFilePath() || "";
-        if (!pkgPath) {
-            showErrorMessage(arenaErrorMsg.CONFIGURE_PACKAGE_JSON);
-            return;
-        }
-
-        const serverBase = solveIfNotAbsolute(arenaProFileConfig.typescript.server.base, pkgPath ?? "");
-        const clientBase = solveIfNotAbsolute(arenaProFileConfig.typescript.client.base, pkgPath ?? "");
+        const pathAndFileName2Config = await getPathAndFileName2Config(false);
         const scripts = Scripts.createScripts({
             server: {
-                base: serverBase,
-                entry: serverEntry || "src/App.ts",
+                base: pathAndFileName2Config?.server.base || "",
+                entry: pathAndFileName2Config?.server.path || "src/App.ts",
                 development: !!arenaProFileConfig.typescript.server.development,
                 webpack: arenaProFileConfig.typescript.server.webpack,
-                output: arenaProServerOutputName || "_server_bundle.js",
+                output: pathAndFileName2Config?.server.fileName || "_server_bundle.js",
             },
             client: {
-                base: clientBase,
-                entry: clientEntry || "src/clientApp.ts",
+                base: pathAndFileName2Config?.client.base || "",
+                entry: pathAndFileName2Config?.client.path || "src/clientApp.ts",
                 development: !!arenaProFileConfig.typescript.client.development,
                 webpack: arenaProFileConfig.typescript.client.webpack,
-                output: arenaProClientOutputName || "_client_bundle.js",
+                output: pathAndFileName2Config?.client.fileName || "_client_bundle.js",
             },
         });
 
@@ -107,12 +85,12 @@ export async function startHMR() {
         progress.report({ message: "校验完成，正在准备启动..." });
 
         const serverWp = await scripts.server.setupHmr(
-            path.resolve(serverBase, serverEntry || "src/App.ts"),
-            path.resolve(serverBase, await scripts.server.getDist(), arenaProServerOutputName || "_server_bundle.js")
+            path.resolve(pathAndFileName2Config?.server.base || "", pathAndFileName2Config?.server.path || "src/App.ts"),
+            path.resolve(pathAndFileName2Config?.server.base || "", await scripts.server.getDist(), pathAndFileName2Config?.server.fileName || "_server_bundle.js")
         );
         const clientWp = await scripts.client.setupHmr(
-            path.resolve(clientBase, clientEntry || "src/clientApp.ts"),
-            path.resolve(clientBase, await scripts.client.getDist(), arenaProClientOutputName || "_client_bundle.js")
+            path.resolve(pathAndFileName2Config?.client.base || "", pathAndFileName2Config?.client.path || "src/clientApp.ts"),
+            path.resolve(pathAndFileName2Config?.client.base || "", await scripts.client.getDist(), pathAndFileName2Config?.client.fileName || "_client_bundle.js")
         );
 
         console.log("Server WP", serverWp);
@@ -128,8 +106,8 @@ export async function startHMR() {
                 const res = await client.updateFile(
                     isServer ? 0 : 1,
                     contents,
-                    arenaProServerOutputName,
-                    arenaProClientOutputName
+                    pathAndFileName2Config?.server.fileName,
+                    pathAndFileName2Config?.client.fileName
                 );
                 resolve(res);
             });
@@ -141,7 +119,7 @@ export async function startHMR() {
         const serverHmr = await scripts.server.startHmrServer(
             'Server',
             serverWp,
-            arenaProServerOutputName || "_server_bundle.js",
+            pathAndFileName2Config?.server.fileName || "_server_bundle.js",
             (filePath: string) => {
                 outputWrapper.info("Server changed: " + filePath);
                 upload(true, filePath).then((result) => {
@@ -156,7 +134,7 @@ export async function startHMR() {
         const clientHmr = await scripts.client.startHmrServer(
             'Client',
             clientWp,
-            arenaProClientOutputName || "_client_bundle.js",
+            pathAndFileName2Config?.client.fileName || "_client_bundle.js",
             (filePath: string) => {
                 outputWrapper.info("Client changed: " + filePath);
                 upload(false, filePath).then((result) => {
@@ -217,16 +195,16 @@ export async function stopHMRAll() {
 
 
 async function processFile(basePath: string, entry: string, pkgPath?: string) {
-        const filePath = path.resolve(solveIfNotAbsolute(basePath, pkgPath ?? ""), entry);
-        const document = await vscode.workspace.openTextDocument(filePath);
-        const insertText = 'console.log("ArenaPro HMR 刷新中，不会影响任何文件，请稍等....");\n';
-        const edit = new vscode.WorkspaceEdit();
-        edit.insert(document.uri, new vscode.Position(0, 0), insertText);
-        await vscode.workspace.applyEdit(edit);
-        await document.save();
-        const rangeToDelete = new vscode.Range(new vscode.Position(0, 0), new vscode.Position(1, 0));
-        const edit2 = new vscode.WorkspaceEdit();
-        edit2.delete(document.uri, rangeToDelete);
-        await vscode.workspace.applyEdit(edit2);
-        await document.save();
+    const filePath = path.resolve(solveIfNotAbsolute(basePath, pkgPath ?? ""), entry);
+    const document = await vscode.workspace.openTextDocument(filePath);
+    const insertText = 'console.log("ArenaPro HMR 刷新中，不会影响任何文件，请稍等....");\n';
+    const edit = new vscode.WorkspaceEdit();
+    edit.insert(document.uri, new vscode.Position(0, 0), insertText);
+    await vscode.workspace.applyEdit(edit);
+    await document.save();
+    const rangeToDelete = new vscode.Range(new vscode.Position(0, 0), new vscode.Position(1, 0));
+    const edit2 = new vscode.WorkspaceEdit();
+    edit2.delete(document.uri, rangeToDelete);
+    await vscode.workspace.applyEdit(edit2);
+    await document.save();
 }

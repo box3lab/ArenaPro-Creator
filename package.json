@@ -924,6 +924,52 @@
             }
           }
         ]
+      },
+      {
+        "type": "arenapro-server-debugger",
+        "label": "ArenaPro Server Debugger",
+        "runtime": "node",
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "configurationAttributes": {
+          "launch": {}
+        },
+        "configurationSnippets": [
+          {
+            "label": "ArenaPro：Server debugger",
+            "description": "本地服务端捆绑文件调试配置",
+            "body": {
+              "type": "arenapro-server-debugger",
+              "name": "ArenaPro Server Debugger",
+              "request": "launch"
+            }
+          }
+        ]
+      },
+      {
+        "type": "arenapro-client-debugger",
+        "label": "ArenaPro Client Debugger",
+        "runtime": "node",
+        "languages": [
+          "typescript",
+          "javascript"
+        ],
+        "configurationAttributes": {
+          "launch": {}
+        },
+        "configurationSnippets": [
+          {
+            "label": "ArenaPro：Client debugger",
+            "description": "本地客户端捆绑文件调试配置",
+            "body": {
+              "type": "arenapro-client-debugger",
+              "name": "ArenaPro Client Debugger",
+              "request": "launch"
+            }
+          }
+        ]
       }
     ],
     "walkthroughs": [
