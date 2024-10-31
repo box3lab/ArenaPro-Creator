@@ -98,7 +98,7 @@ export class ArenaProDebugConfigProvider implements vscode.DebugConfigurationPro
         getPathAndFileName2Config().then(async (e) => {
             const pathAndFileName2Config = e;
             const newConfig = Object.keys(config).reduce((acc, key) => {
-                if (key !== 'type' && key !== 'name' && key !== 'request' && key !== 'program') {
+                if (key !== 'type' && key !== 'name' && key !== 'request' && key !== 'program' && key !== 'sourceMap' && key !== 'outFiles') {
                     acc[key] = config[key];
                 }
                 return acc;
@@ -109,14 +109,17 @@ export class ArenaProDebugConfigProvider implements vscode.DebugConfigurationPro
                 type: "node",
                 name: "ArenaPro " + this.type + " Node.js Debugger",
                 request: "launch",
-                program: this.type === "Server" ? path.resolve(pathAndFileName2Config?.server.base || "", await getDist(pathAndFileName2Config?.server.base || ""), pathAndFileName2Config?.server.fileName || "_server_bundle.js") : path.resolve(pathAndFileName2Config?.client.base || "", await getDist(pathAndFileName2Config?.client.base || ""), pathAndFileName2Config?.client.fileName || "_client_bundle.js"),
+                sourceMap: true,
+                sourceMapPathOverrides: {
+                    "webpack:///*": this.type === "Server" ? path.resolve(pathAndFileName2Config?.server.base || "", "**/*.js") : path.resolve(pathAndFileName2Config?.client.base || "", "**/*.js")
+                },
+                outFiles: [this.type === "Server" ? path.resolve(pathAndFileName2Config?.server.base || "", "**/*.js") : path.resolve(pathAndFileName2Config?.client.base || "", "**/*.js")],
+                program: this.type === "Server" ? path.resolve(pathAndFileName2Config?.server.base || "", pathAndFileName2Config?.server.path || "") : path.resolve(pathAndFileName2Config?.client.base || "", pathAndFileName2Config?.client.path || ""),
                 ...newConfig
             };
 
-            if (obj.runtimeArgs) {
-                obj.runtimeArgs.push("--experimental-default-type=" + (this.type !== "Server" ? "module" : "commonjs"));
-            } else {
-                obj.runtimeArgs = ["--experimental-default-type=" + (this.type !== "Server" ? "module" : "commonjs")];
+            if (!obj.runtimeArgs) {
+                obj.runtimeArgs = ["--experimental-default-type=module"];
             }
 
 
