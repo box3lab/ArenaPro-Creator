@@ -21,7 +21,8 @@ export type PackageScriptsConfig = {
         development: boolean;
         webpack?: string;
         output: string;
-    }
+    },
+    jsUpdate?: boolean;
 };
 
 export type ScriptsConfig = {
@@ -57,4 +58,5 @@ export type ScriptsConfig = {
     development?: boolean;
     type: "server" | "client";
     webpack?: string;
+    jsUpdate?: boolean;
 };

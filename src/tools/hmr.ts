@@ -70,7 +70,7 @@ export async function startHMR() {
                 development: !!arenaProFileConfig.typescript.server.development,
                 webpack: arenaProFileConfig.typescript.server.webpack,
                 output: pathAndFileName2Config?.server.fileName || "_server_bundle.js",
-            },
+            }, 
             client: {
                 base: pathAndFileName2Config?.client.base || "",
                 entry: pathAndFileName2Config?.client.path || "src/clientApp.ts",
@@ -78,6 +78,7 @@ export async function startHMR() {
                 webpack: arenaProFileConfig.typescript.client.webpack,
                 output: pathAndFileName2Config?.client.fileName || "_client_bundle.js",
             },
+            jsUpdate: arenaProFileConfig.typescript.jsUpdate,
         });
 
         console.log("Starting HMR");

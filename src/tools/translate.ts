@@ -214,6 +214,7 @@ class Scripts {
                 entry: path.resolve(config.server.base, config.server.entry),
                 output: path.resolve(config.server.base, AppConfig.extension.compile.compileDistDir, config.server.output),
                 webpack: config.server.webpack,
+                jsUpdate: config.jsUpdate,
             }),
             client: new Scripts({
                 type: "client",
@@ -224,6 +225,7 @@ class Scripts {
                 entry: path.resolve(config.client.base, config.client.entry),
                 output: path.resolve(config.client.base, AppConfig.extension.compile.compileDistDir, config.client.output),
                 webpack: config.client.webpack,
+                jsUpdate: config.jsUpdate,
             }),
         };
     }
@@ -323,6 +325,7 @@ class Scripts {
             mode: "production",
             ...(isClient ? { libraryTarget: "module" } : {})
         }, {
+            devtool: 'nosources-source-map',
             optimization: {
                 minimize: !this.config.development,
             },
@@ -384,6 +387,7 @@ class Scripts {
 
         const isClient = this.config.type === "client";
         const webpackConfig = {
+            devtool: 'nosources-source-map',
             target: "node",
             mode: "production",
             entry: input,
@@ -475,8 +479,13 @@ class Scripts {
             const dataStr = data.toString();
             outputWrapper.info(dataStr);
             console.log(`stdout: ${data}`);
-            if (dataStr.includes(name) && dataStr.startsWith('asset')) {
-                onUpdated(path.resolve(await this.getDist(), fileName(this.config.output)));
+            console.log(this.config.jsUpdate,"sssssssssssssss");
+            if (this.config.jsUpdate === undefined || this.config.jsUpdate === true) {
+                if (dataStr.includes(name) && dataStr.startsWith('asset')) {
+                    onUpdated(path.resolve(await this.getDist(), fileName(this.config.output)));
+                }
+            } else {
+                outputWrapper.info("The script will not be uploaded to the map temporarily!");
             }
         });
         webpackProcess.stderr.on('data', (data) => {

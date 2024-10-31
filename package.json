@@ -952,7 +952,23 @@
           "javascript"
         ],
         "configurationAttributes": {
-          "launch": {}
+          "launch": {
+            "type": "object",
+            "properties": {
+              "sourceMapPathOverrides": {
+                "type": "object",
+                "default": {
+                  "webpack:///./*": "${workspaceFolder}/server/dist/*",
+                  "webpack:///../*": "${workspaceFolder}/server/*"
+                },
+                "description": "源路径从 sourceMap 到这些源在磁盘上的位置的映射"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "sourceMapPathOverrides"
+            ]
+          }
         },
         "configurationSnippets": [
           {
@@ -961,7 +977,11 @@
             "body": {
               "type": "arenapro-server-debugger",
               "name": "ArenaPro Server Debugger",
-              "request": "launch"
+              "request": "launch",
+              "sourceMapPathOverrides": {
+                "webpack:///./*": "^\"\\${workspaceFolder}/server/dist/*\"",
+                "webpack:///../*": "^\"\\${workspaceFolder}/server/*\""
+              }
             }
           }
         ]
@@ -975,7 +995,23 @@
           "javascript"
         ],
         "configurationAttributes": {
-          "launch": {}
+          "launch": {
+            "type": "object",
+            "properties": {
+              "sourceMapPathOverrides": {
+                "type": "object",
+                "default": {
+                  "webpack:///./*": "${workspaceFolder}/client/dist/*",
+                  "webpack:///../*": "${workspaceFolder}/client/*"
+                },
+                "description": "源路径从 sourceMap 到这些源在磁盘上的位置的映射"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "sourceMapPathOverrides"
+            ]
+          }
         },
         "configurationSnippets": [
           {
@@ -984,7 +1020,11 @@
             "body": {
               "type": "arenapro-client-debugger",
               "name": "ArenaPro Client Debugger",
-              "request": "launch"
+              "request": "launch",
+              "sourceMapPathOverrides": {
+                "webpack:///./*": "^\"\\${workspaceFolder}/client/dist/*\"",
+                "webpack:///../*": "^\"\\${workspaceFolder}/client/*\""
+              }
             }
           }
         ]
@@ -1069,14 +1109,6 @@
             "completionEvents": [
               "onLink:https://docs.box3lab.com/arenapro/guide/HelloWorld/one.html"
             ]
-          },
-          {
-            "id": "steps_eight",
-            "title": "项目Debug模式",
-            "description": "启用debug模式后，编译的JavaScript代码将保持未压缩与未加密状态，从而极大便利了程序的调试过程，确保流畅无阻。",
-            "media": {
-              "markdown": "md/deBug.md"
-            }
           }
         ]
       }

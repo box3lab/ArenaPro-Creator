@@ -82,7 +82,11 @@ export class ArenaProDebugConfigProvider implements vscode.DebugConfigurationPro
         return [{
             type: "arenapro-" + this.type.toLowerCase() + "-debugger",
             name: "ArenaPro " + this.type + " Debugger",
-            request: "launch"
+            request: "launch",
+            sourceMapPathOverrides: {
+                "webpack:///./*": "${workspaceFolder}/" + this.type.toLowerCase() + "/dist/*",
+                "webpack:///../*": "${workspaceFolder}/" + this.type.toLowerCase() + "/*"
+            }
         }];
     }
 
@@ -110,19 +114,16 @@ export class ArenaProDebugConfigProvider implements vscode.DebugConfigurationPro
                 name: "ArenaPro " + this.type + " Node.js Debugger",
                 request: "launch",
                 sourceMap: true,
-                sourceMapPathOverrides: {
-                    "webpack:///*": this.type === "Server" ? path.resolve(pathAndFileName2Config?.server.base || "", "**/*.js") : path.resolve(pathAndFileName2Config?.client.base || "", "**/*.js")
-                },
                 outFiles: [this.type === "Server" ? path.resolve(pathAndFileName2Config?.server.base || "", "**/*.js") : path.resolve(pathAndFileName2Config?.client.base || "", "**/*.js")],
-                program: this.type === "Server" ? path.resolve(pathAndFileName2Config?.server.base || "", pathAndFileName2Config?.server.path || "") : path.resolve(pathAndFileName2Config?.client.base || "", pathAndFileName2Config?.client.path || ""),
+                program: this.type === "Server" ? path.resolve(pathAndFileName2Config?.server.base || "", await getDist(pathAndFileName2Config?.server.base || ""), pathAndFileName2Config?.server.fileName || "_server_bundle.js") : path.resolve(pathAndFileName2Config?.client.base || "", await getDist(pathAndFileName2Config?.client.base || ""), pathAndFileName2Config?.client.fileName || "_client_bundle.js"),
                 ...newConfig
             };
 
             if (!obj.runtimeArgs) {
-                obj.runtimeArgs = ["--experimental-default-type=module"];
+                obj.runtimeArgs = ["--experimental-default-type=" + (this.type !== "Server" ? "module" : "commonjs")];
             }
 
-
+            console.log(obj);
             // 启动调试会话，使用解析得到的URL
             vscode.debug.startDebugging(undefined, obj);
         });
@@ -154,7 +155,7 @@ export async function fastDebugger(e: { fsPath: string, path: string }) {
         program: e.fsPath,
     };
     if (fileExt === ".js") {
-        obj.runtimeArgs = ["--experimental-default-type=module"];
+        obj.runtimeArgs = ["--experimental-default-type=" + (!fileName.includes("_server") ? "module" : "commonjs")];
     }
 
     vscode.debug.startDebugging(undefined, obj);

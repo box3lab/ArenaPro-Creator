@@ -15,6 +15,7 @@ export type PackageConfig = Record<string, any> & {
                 development?: boolean;
                 webpack?: string;
             },
+            "jsUpdate"?: boolean
         };
     },
     "outputAndUpdate"?: string[] | { name: string, serverEntry: string, clientEntry: string, description?: string }[],

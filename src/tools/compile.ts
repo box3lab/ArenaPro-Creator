@@ -163,16 +163,22 @@ export async function buildNUpload() {
                 return;
             }
 
+            if (arenaProFileConfig.typescript.jsUpdate === false) {
+                showInformationMessage("构建完成! 暂不上传至地图。用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
+                outputWrapper.success("Finish building task.");
+                stopCompileBuildToolObj();
+                return;
+            }
             // 检查打包结果是否存在，如果不存在则显示错误消息。
             if (!auth) {
                 stopCompileBuildToolObj();
-                showInformationMessage("打包成功，上传前请先登录神岛账号。用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
+                showInformationMessage("构建成功，上传前请先登录神岛账号。用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
                 return;
             }
 
             if (!arenaProMapConfig.id || !arenaProMapConfig.editHash) {
                 stopCompileBuildToolObj();
-                showInformationMessage("打包成功，地图信息暂未配置，无法上传至地图。用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
+                showInformationMessage("构建成功，地图信息暂未配置，无法上传至地图。用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
                 return;
             }
 

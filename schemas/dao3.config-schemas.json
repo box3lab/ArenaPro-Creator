@@ -20,7 +20,7 @@
                                     "properties": {
                                         "base": {
                                             "type": "string",
-                                            "description": "基目录路径，如非特殊需要建议不要更改"
+                                            "description": "基目录路径，如非特殊需要无需更改"
                                         },
                                         "entry": {
                                             "type": "string",
@@ -29,7 +29,7 @@
                                         "development": {
                                             "type": "boolean",
                                             "default": false,
-                                            "description": "是否开启webpack打包开发者模式，开启后将不压缩和混淆代码"
+                                            "description": "是否开启webpack打包开发者模式？开启后将不压缩不混淆代码。"
                                         },
                                         "webpack": {
                                             "type": "string",
@@ -46,7 +46,7 @@
                                     "properties": {
                                         "base": {
                                             "type": "string",
-                                            "description": "基目录路径，如非特殊需要建议不要更改"
+                                            "description": "基目录路径，如非特殊需要无需更改"
                                         },
                                         "entry": {
                                             "type": "string",
@@ -55,7 +55,7 @@
                                         "development": {
                                             "type": "boolean",
                                             "default": false,
-                                            "description": "是否开启webpack打包开发者模式，开启后将不压缩和混淆代码"
+                                            "description": "是否开启webpack打包开发者模式？开启后将不压缩不混淆代码。"
                                         },
                                         "webpack": {
                                             "type": "string",
@@ -65,6 +65,11 @@
                                     "required": [
                                         "base"
                                     ]
+                                },
+                                "jsUpdate": {
+                                    "type": "boolean",
+                                    "description": "是否编译脚本后自动上传至地图？关闭后只编译不上传。",
+                                    "default": true
                                 }
                             },
                             "required": [
