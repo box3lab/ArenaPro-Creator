@@ -125,7 +125,8 @@ export async function buildNUpload() {
 
             // 报告进度，表示正在打包阶段。
             progress.report({ message: "正在打包" });
-
+            const serverExt = path.extname(pathAndFileName2Config?.server.path || "");
+            const clientExt = path.extname(pathAndFileName2Config?.client.path || "");
             // 打包服务器和客户端的代码，根据配置决定是否并行打包。
             let paths: [string, string] = await parallel<[string, string], string>(
                 [
@@ -133,7 +134,7 @@ export async function buildNUpload() {
                         path.format({ // change .ts to .js
                             ...path.parse(path.resolve(serverDist, pathAndFileName2Config?.server.path || "src/App.ts")),
                             base: void 0,
-                            ext: ".js",
+                            ext: serverExt === ".ts" ? ".js" : serverExt,
                         }),
                         path.resolve(serverDist, pathAndFileName2Config?.server.fileName || AppConfig.extension.compile.typescript.outputBundle.server),
                     ),
@@ -141,7 +142,7 @@ export async function buildNUpload() {
                         path.format({
                             ...path.parse(path.resolve(clientDist, pathAndFileName2Config?.client.path || "src/clientApp.ts")),
                             base: void 0,
-                            ext: ".js",
+                            ext: clientExt === ".ts" ? ".js" : clientExt,
                         }),
                         path.resolve(clientDist, pathAndFileName2Config?.client.fileName || AppConfig.extension.compile.typescript.outputBundle.client),
                     )

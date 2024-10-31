@@ -43,7 +43,7 @@ import openInternetAudio from "@ap/webView/audio";
 import { RGBAColorProvider, Vec3ColorProvider } from "@ap/util/colorProvider";
 import { startHMR, stopHMR, stopHMRAll } from "@ap/tools/hmr";
 import { upLoadJsFileType } from "@ap/util/mapFile/upLoadJsFileType";
-import { ArenaDebugConfigProvider, ArenaProDebugConfigProvider } from "@ap/util/debug/config";
+import { ArenaDebugConfigProvider, ArenaProDebugConfigProvider, fastDebugger } from "@ap/util/debug/config";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const uiMapTreeDataProvider = new UiMapTreeDataProvider();
@@ -106,6 +106,8 @@ export enum CommandId {
     file_stopHMRAll = "ap.file.hmr.stopAll",
     // 上传js文件至神岛编辑器
     file_upLoad = "ap.file.upLoad",
+    // 快速Debugger js文件
+    file_debugger = "ap.file.debugger",
 
     // ──── 地图查看工具 ───────────────────────────────────────────
     // 显示该地图项目创作端
@@ -505,6 +507,8 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
 
 
         registerCommand(CommandId.file_upLoad, upLoadJsFileType),
+        registerCommand(CommandId.file_debugger, fastDebugger),
+
         registerCommand(CommandId.map_insertCode_tempChat, (tempChat) => {
             insertCode(tempChat.label);
         }),

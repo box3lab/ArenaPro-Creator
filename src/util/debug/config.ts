@@ -105,16 +105,54 @@ export class ArenaProDebugConfigProvider implements vscode.DebugConfigurationPro
             }, {} as Record<string, any>);
 
             await sleep(500);
-            // 启动调试会话，使用解析得到的URL
-            vscode.debug.startDebugging(undefined, {
-                "type": "node",
-                "name": "ArenaPro " + this.type + " Node.js Debugger",
-                "request": "launch",
-                "program": this.type === "Server" ? path.resolve(pathAndFileName2Config?.server.base || "", await getDist(pathAndFileName2Config?.server.base || ""), pathAndFileName2Config?.server.fileName || "_server_bundle.js") : path.resolve(pathAndFileName2Config?.client.base || "", await getDist(pathAndFileName2Config?.client.base || ""), pathAndFileName2Config?.client.fileName || "_client_bundle.js"),
+            const obj: any = {
+                type: "node",
+                name: "ArenaPro " + this.type + " Node.js Debugger",
+                request: "launch",
+                program: this.type === "Server" ? path.resolve(pathAndFileName2Config?.server.base || "", await getDist(pathAndFileName2Config?.server.base || ""), pathAndFileName2Config?.server.fileName || "_server_bundle.js") : path.resolve(pathAndFileName2Config?.client.base || "", await getDist(pathAndFileName2Config?.client.base || ""), pathAndFileName2Config?.client.fileName || "_client_bundle.js"),
                 ...newConfig
-            });
+            };
+
+            if (obj.runtimeArgs) {
+                obj.runtimeArgs.push("--experimental-default-type=" + (this.type !== "Server" ? "module" : "commonjs"));
+            } else {
+                obj.runtimeArgs = ["--experimental-default-type=" + (this.type !== "Server" ? "module" : "commonjs")];
+            }
+
+
+            // 启动调试会话，使用解析得到的URL
+            vscode.debug.startDebugging(undefined, obj);
         });
+
         // 返回解析后的配置
         return config;
     }
+}
+
+
+export async function fastDebugger(e: { fsPath: string, path: string }) {
+    if (!e) {
+        const editor = vscode.window.activeTextEditor;
+        if (editor) {
+            const document = editor.document;
+            e = {
+                fsPath: document.uri.fsPath, path: document.uri.path
+            };
+        } else {
+            return;
+        }
+    }
+    const fileName = path.basename(e.fsPath);
+    const fileExt = path.extname(e.fsPath);
+    const obj: any = {
+        type: "node",
+        name: "ArenaPro " + fileName + " Node.js Debugger",
+        request: "launch",
+        program: e.fsPath,
+    };
+    if (fileExt === ".js") {
+        obj.runtimeArgs = ["--experimental-default-type=module"];
+    }
+
+    vscode.debug.startDebugging(undefined, obj);
 }

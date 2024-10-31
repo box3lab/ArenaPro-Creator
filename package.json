@@ -15,7 +15,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.6.7",
+  "version": "0.7.0",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -301,6 +301,13 @@
         "when": "ap.activated"
       },
       {
+        "command": "ap.file.debugger",
+        "title": "快速Debugger",
+        "category": "ArenaPro",
+        "icon": "$(debug-alt)",
+        "when": "ap.activated"
+      },
+      {
         "command": "ap.file.openArena",
         "title": "显示Arena资源管理器",
         "category": "ArenaPro",
@@ -561,8 +568,13 @@
         },
         {
           "command": "ap.file.upLoad",
-          "when": " resourceFilename != webpack.config.js && editorLangId == javascript || resourceDirname == '/*/dist' && ap.activated",
+          "when": " resourceFilename != webpack.config.js && editorLangId == javascript  && ap.activated",
           "group": "cosy2@1"
+        },
+        {
+          "command": "ap.file.debugger",
+          "when": " resourceFilename != webpack.config.js && editorLangId == javascript  && ap.activated",
+          "group": "cosy2@2"
         }
       ],
       "scm/title": [
@@ -747,7 +759,13 @@
         "command": "ap.file.upLoad",
         "key": "alt+x",
         "mac": "option+x",
-        "when": "resourceFilename != webpack.config.js && editorLangId == javascript || resourceDirname == '/*/dist' && ap.activated"
+        "when": "resourceFilename != webpack.config.js && editorLangId == javascript && ap.activated"
+      },
+      {
+        "command": "ap.file.debugger",
+        "key": "alt+d",
+        "mac": "option+d",
+        "when": "resourceFilename != webpack.config.js && editorLangId == javascript && ap.activated"
       }
     ],
     "configuration": {
