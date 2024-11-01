@@ -75,7 +75,8 @@ export enum CommandId {
     // 账户系统评论
     userCenterTool_sysComment = "ap.userCenterTool.sysComment",
     // 神岛API文档
-    userCenterTool_help = "ap.userCenterTool.help",
+    userCenterTool_api_help = "ap.userCenterTool.api.help",
+    userCenterTool_arenaPro_Help = "ap.userCenterTool.arenaPro.help",
     // 打开神岛用户设置界面
     userCenterTool_setting = "ap.setting.userCenterTool",
 
@@ -240,9 +241,13 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         registerCommand(CommandId.userCenterTool_accountsLogin, login),
         registerCommand(CommandId.userCenterTool_setting, openLoginSetting),
 
-        // 注册帮助命令，打开在线文档。
-        registerCommand(CommandId.userCenterTool_help, () => {
+        // 注册帮助命令，打开API在线文档。
+        registerCommand(CommandId.userCenterTool_api_help, () => {
             vscode.env.openExternal(vscode.Uri.parse('https://docs.box3lab.com/api/'));
+        }),
+        // 注册帮助命令，打开插件帮助文档。
+        registerCommand(CommandId.userCenterTool_arenaPro_Help, () => {
+            vscode.env.openExternal(vscode.Uri.parse('https://docs.box3lab.com/arenapro/'));
         }),
 
         // 注册地图相关命令。
@@ -668,7 +673,11 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
     },
     {
         label: "$(notebook) 神岛API文档",
-        command: CommandId.userCenterTool_help
+        command: CommandId.userCenterTool_api_help
+    },
+    {
+        label: "$(notebook) 插件帮助文档",
+        command: CommandId.userCenterTool_arenaPro_Help
     },
     {
         label: "$(log-out) 退出登录",

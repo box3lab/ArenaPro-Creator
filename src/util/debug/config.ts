@@ -48,7 +48,7 @@ export class ArenaDebugConfigProvider implements vscode.DebugConfigurationProvid
                         "name": "Arena Browser",
                         "request": "launch",
                         "type": config.browserType ?? "chrome",
-                        "url": `${apiAndPCType[apiType].pc}edit/${packageJson.editHash}?token=${auth}&vscodeDebugger=true`
+                        "url": `${apiAndPCType[apiType].pc}edit/${packageJson.editHash}?token=${auth}&apDebugger=true`
                     });
 
                 } else {
