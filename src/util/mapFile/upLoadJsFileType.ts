@@ -15,20 +15,29 @@ export async function upLoadJsFileType(e: { fsPath: string, path: string }) {
             return;
         }
     }
-    const fileName = path.basename(e.fsPath);
-    let isServerFile: boolean | undefined = await determineFileType(fileName, e.path);
+    const fileName = path.parse(e.fsPath).name;
+    const fileExt = path.extname(e.fsPath);
+    let isServerFile: boolean | undefined = await determineFileType(fileName + ".js", e.path);
     if (isServerFile === undefined) {
         return;
     }
-    upLoadJsFile(isServerFile, e.fsPath, fileName).then(result => {
+    if (isServerFile === true && fileExt === '.mjs') {
+        showInformationMessage("当前js文件为 ESM 模块，无法上传至服务端，请使用 CJS 模块上传");
+        return;
+    }
+    if (isServerFile === false && fileExt === '.cjs') {
+        showInformationMessage("当前js文件为 CJS 模块，无法上传至客户端，请使用 ESM 模块上传");
+        return;
+    }
+    upLoadJsFile(isServerFile, e.fsPath, fileName + ".js").then(result => {
         if (result instanceof Error) {
             showInformationMessage(result.message);
         } else if (result) {
-            showInformationMessage(fileName + " 文件上传成功（" + (isServerFile ? "服务端" : "客户端") + "）");
+            showInformationMessage(fileName + ".js 文件上传成功（" + (isServerFile ? "服务端" : "客户端") + "）");
         }
     }).catch(error => {
         console.error('Error uploading file:', error);
-        showErrorMessage(fileName + " 文件上传失败（" + (isServerFile ? "服务端" : "客户端") + "）");
+        showErrorMessage(fileName + ".js 文件上传失败（" + (isServerFile ? "服务端" : "客户端") + "）");
     });
 }
 

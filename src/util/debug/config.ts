@@ -155,8 +155,9 @@ export async function fastDebugger(e: { fsPath: string, path: string }) {
         program: e.fsPath,
     };
     if (fileExt === ".js") {
-        obj.runtimeArgs = ["--experimental-default-type=" + (!fileName.includes("_server") ? "module" : "commonjs")];
+        obj.runtimeArgs = ["--experimental-default-type=module"];
+    } else {
+        obj.runtimeArgs = ["--experimental-default-type=" + (fileExt === ".mjs" ? "module" : "commonjs")];
     }
-
     vscode.debug.startDebugging(undefined, obj);
 }
