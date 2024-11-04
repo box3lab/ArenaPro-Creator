@@ -29,7 +29,7 @@
                                         "development": {
                                             "type": "boolean",
                                             "default": false,
-                                            "description": "是否开启webpack打包开发者模式？开启后将不压缩不混淆代码。"
+                                            "description": "是否开启webpack打包开发者模式？开启后将不压缩不混淆代码。优先级比 file.typescript.developmentAll 低"
                                         },
                                         "webpack": {
                                             "type": "string",
@@ -55,7 +55,7 @@
                                         "development": {
                                             "type": "boolean",
                                             "default": false,
-                                            "description": "是否开启webpack打包开发者模式？开启后将不压缩不混淆代码。"
+                                            "description": "是否开启webpack打包开发者模式？开启后将不压缩不混淆代码。优先级比 file.typescript.developmentAll 低"
                                         },
                                         "webpack": {
                                             "type": "string",
@@ -70,6 +70,18 @@
                                     "type": "boolean",
                                     "description": "是否编译脚本后自动上传至地图？关闭后只编译不上传。",
                                     "default": true
+                                },
+                                "developmentAll": {
+                                    "default": true,
+                                    "description": "是否开启webpack打包开发者模式？开启后客户端和服务端将不压缩不混淆代码。",
+                                    "oneOf": [
+                                        {
+                                            "type": "null"
+                                        },
+                                        {
+                                            "type": "boolean"
+                                        }
+                                    ]
                                 }
                             },
                             "required": [

@@ -14,6 +14,7 @@ import { queue, sleep } from "@ap/util/data";
 import { OutputChannel, OutputWrapper } from "@ap/util/vscode/output";
 import { read, ReadMode } from "@ap/util/fs";
 import { getPathAndFileName2Config } from "@ap/util/vscode/getPathAndFileName2Config";
+import { isDevelopment } from "./isDevelopment";
 
 function solveIfNotAbsolute(temp: string, base?: string) {
     if (tempPath) {
@@ -67,14 +68,14 @@ export async function startHMR() {
             server: {
                 base: pathAndFileName2Config?.server.base || "",
                 entry: pathAndFileName2Config?.server.path || "src/App.ts",
-                development: !!arenaProFileConfig.typescript.server.development,
+                development: !!isDevelopment(true, arenaProFileConfig),
                 webpack: arenaProFileConfig.typescript.server.webpack,
                 output: pathAndFileName2Config?.server.fileName || "_server_bundle.js",
-            }, 
+            },
             client: {
                 base: pathAndFileName2Config?.client.base || "",
                 entry: pathAndFileName2Config?.client.path || "src/clientApp.ts",
-                development: !!arenaProFileConfig.typescript.client.development,
+                development: !!isDevelopment(false, arenaProFileConfig),
                 webpack: arenaProFileConfig.typescript.client.webpack,
                 output: pathAndFileName2Config?.client.fileName || "_client_bundle.js",
             },
@@ -172,11 +173,11 @@ export async function stopHMR(): Promise<boolean> {
         h?.stop();
     });
     delete hmr[buildPath];
-    const arenaProFileConfig = await getPackageJson<PackageConfig["file"]>("file");
-    if (arenaProFileConfig) {
-        await processFile(arenaProFileConfig.typescript.server.base, arenaProFileConfig.typescript.server.entry || "src/App.ts", pkgPath);
-        await processFile(arenaProFileConfig.typescript.client.base, arenaProFileConfig.typescript.client.entry || "src/clientApp.ts", pkgPath);
-    }
+    // const arenaProFileConfig = await getPackageJson<PackageConfig["file"]>("file");
+    // if (arenaProFileConfig) {
+    //     await processFile(arenaProFileConfig.typescript.server.base, arenaProFileConfig.typescript.server.entry || "src/App.ts", pkgPath);
+    //     await processFile(arenaProFileConfig.typescript.client.base, arenaProFileConfig.typescript.client.entry || "src/clientApp.ts", pkgPath);
+    // }
     return true;
 
 }

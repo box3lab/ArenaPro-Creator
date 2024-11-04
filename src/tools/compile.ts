@@ -16,6 +16,7 @@ import { ConfigurationItem, ConfigurationKey } from "@ap/util/vscode/setInsConfi
 import path from "path";
 import { CreateStatusBar } from "@ap/init";
 import { getPathAndFileName2Config } from "../util/vscode/getPathAndFileName2Config";
+import { isDevelopment } from "./isDevelopment";
 
 function solveIfNotAbsolute(temp: string, base?: string) {
     if (tempPath) {
@@ -97,14 +98,14 @@ export async function buildNUpload() {
                 server: {
                     base: pathAndFileName2Config?.server.base ?? "",
                     entry: pathAndFileName2Config?.server.path || "src/App.ts",
-                    development: !!arenaProFileConfig.typescript.server.development,
+                    development: !!isDevelopment(true, arenaProFileConfig),
                     webpack: arenaProFileConfig.typescript.server.webpack,
                     output: pathAndFileName2Config?.server.fileName || "_server_bundle.js",
                 },
                 client: {
                     base: pathAndFileName2Config?.client.base ?? "",
                     entry: pathAndFileName2Config?.client.path || "src/clientApp.ts",
-                    development: !!arenaProFileConfig.typescript.client.development,
+                    development: !!isDevelopment(false, arenaProFileConfig),
                     webpack: arenaProFileConfig.typescript.client.webpack,
                     output: pathAndFileName2Config?.client.fileName || "_client_bundle.js",
                 },

@@ -15,6 +15,7 @@ export type PackageConfig = Record<string, any> & {
                 development?: boolean;
                 webpack?: string;
             },
+            "developmentAll"?: boolean | null,
             "jsUpdate"?: boolean
         };
     },
