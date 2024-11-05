@@ -457,10 +457,12 @@ class Scripts {
     public async startHmrServer(type: string, webpackConfigPath: string, name: string, onUpdated: (file: string) => void) {
         const outputWrapper = new OutputWrapper(OutputChannel.getInstance(), "HMR " + type);
         OutputChannel.getInstance().show();
-
+        const logDir = path.resolve(this.config.baseDir, ".log");
         outputWrapper.info("Checking dependencies...");
 
         await Scripts.installRequirements();
+
+        await this.config.folderReader.createDir(logDir);
 
         outputWrapper
             .info("Starting HMR " + type)
@@ -475,11 +477,17 @@ class Scripts {
         const { signal } = ac;
 
         const webpackProcess = spawn('npx', ['webpack', '--watch', '--config', webpackConfigPath], { shell: true, cwd: this.config.tempDir, signal });
+
         webpackProcess.stdout.on('data', async (data) => {
             const dataStr = data.toString();
             outputWrapper.info(dataStr);
+            if (dataStr.includes("ERROR")) {
+                const logFile = path.resolve(logDir, Date.now() + "_hmr_typescript.log");
+                const logger = new Logger("Webpack-Ts Compiler", logFile);
+                logger.error(dataStr.replace(/\x1b\[[0-9;]*m/g, ''));
+                tscErrorMsg(logFile);
+            }
             console.log(`stdout: ${data}`);
-            console.log(this.config.jsUpdate,"sssssssssssssss");
             if (this.config.jsUpdate === undefined || this.config.jsUpdate === true) {
                 if (dataStr.includes(name) && dataStr.startsWith('asset')) {
                     onUpdated(path.resolve(await this.getDist(), fileName(this.config.output)));
