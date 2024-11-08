@@ -59,7 +59,7 @@ export async function startHMR() {
             token: auth,
             mapId: arenaProMapConfig.id,
             folderReader: FolderReader.getInstance(),
-            ua: vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.USER_AGNET),
+            ua: vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get<string>(ConfigurationKey.USER_AGNET),
         });
 
 

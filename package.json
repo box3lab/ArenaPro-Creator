@@ -15,7 +15,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.7.3",
+  "version": "0.7.4",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -144,6 +144,23 @@
         "command": "ap.map.treeData.dataStorage.new.data",
         "title": "新增键值对",
         "icon": "$(add)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.download.npm.package",
+        "title": "安装依赖包",
+        "icon": "$(cloud-download)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.npm.package.refresh",
+        "title": "刷新依赖包列表",
+        "icon": "$(refresh)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.preview.npm.package",
+        "title": "查看依赖包介绍",
         "when": "ap.activated"
       },
       {
@@ -449,6 +466,12 @@
           "id": "expandMap",
           "when": "ap.activated",
           "name": "扩展地图"
+        },
+        {
+          "type": "tree",
+          "id": "dao3funNPMPackage",
+          "when": "ap.activated",
+          "name": "神岛npm包"
         }
       ],
       "chatjpt": [
@@ -543,6 +566,16 @@
           "command": "ap.map.insertCode.tempChat",
           "when": " view == tempChatEditMap",
           "group": "inline"
+        },
+        {
+          "command": "ap.map.download.npm.package",
+          "when": " view == dao3funNPMPackage",
+          "group": "inline"
+        },
+        {
+          "command": "ap.map.preview.npm.package",
+          "when": "view == dao3funNPMPackage",
+          "group": "navigation@1"
         },
         {
           "command": "ap.map.insertCode.expandMap",
@@ -653,6 +686,11 @@
         {
           "command": "ap.map.treeData.audio.refresh",
           "when": "view == audioMap",
+          "group": "navigation@1"
+        },
+        {
+          "command": "ap.map.npm.package.refresh",
+          "when": "view == dao3funNPMPackage",
           "group": "navigation@1"
         },
         {
@@ -784,6 +822,11 @@
           "type": "boolean",
           "default": false,
           "description": "是否使用系统浏览器打开创作端？"
+        },
+        "nodeJsTool.EnableHmrTsErrorPopupLogging": {
+          "type": "boolean",
+          "default": true,
+          "description": "HMR运行时遇到Ts脚本报错，是否常驻弹框提醒并写入日志？"
         },
         "nodeJsTool.InstallScript": {
           "type": "string",

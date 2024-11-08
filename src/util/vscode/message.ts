@@ -51,6 +51,16 @@ export async function createrProjectInfoMsg(): Promise<boolean> {
     return false;
 }
 
+
+
+export async function downloadNPMPackageInfoMsg(name: string): Promise<boolean> {
+    const select = await vscode.window.showInformationMessage('你确定要安装npm包吗？（' + name + '）当前根目录：' + getFilePath(), "安装", "取消");
+    if (select === '安装') {
+        return true;
+    }
+    return false;
+}
+
 export async function createrProjectNullMsg(): Promise<boolean> {
     const select = await vscode.window.showInformationMessage('你还没有配置新建Ts项目命令，暂无法创建。', "配置", "取消");
     if (select === '配置') {

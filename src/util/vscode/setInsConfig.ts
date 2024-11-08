@@ -7,11 +7,12 @@ export enum ConfigurationItem {
 }
 
 export enum ConfigurationKey {
-    ACCOUNT_TOKEN = 'AccountToken', 
+    ACCOUNT_TOKEN = 'AccountToken',
     USER_AGNET = 'UserAgnet',
     OPEN_MAP = 'OpenMap',
     INSTALL_SCRIPT = 'InstallScript',
     BOX3_API_TYPE = 'Box3APIType',
+    ENABLE_HMR_TS_ERROR_POPUP_LOGGING = 'EnableHmrTsErrorPopupLogging',
     CHATJPT_SHORTCUT_CODE = 'ShortcutCode',
     CHATJPT_SHORTCUT_CODE_FUNCTION = 'ShortcutCodeFunction',
     CHATJPT_SHORTCUT_CODE_ANY_FUNCTION = 'ShortcutCodeAnyFunction',

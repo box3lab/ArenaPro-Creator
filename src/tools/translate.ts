@@ -7,11 +7,12 @@ import { OutputChannel, OutputWrapper } from "@ap/util/vscode/output";
 import { BASE_CFG_JSON } from "@ap/util/packageJson";
 import getFilePath from "@ap/util/vscode/getFilePath";
 import AppConfig from "./config";
-
+import * as vscode from "vscode";
 import { spawn } from 'child_process';
 import path from "path";
 import fs from "fs/promises";
 import fssync from "fs";
+import { ConfigurationItem, ConfigurationKey } from "@ap/util/vscode/setInsConfig";
 
 /**
  * Replace all instances of a keyword in a string with a new string.
@@ -481,11 +482,13 @@ class Scripts {
         webpackProcess.stdout.on('data', async (data) => {
             const dataStr = data.toString();
             outputWrapper.info(dataStr);
-            if (dataStr.includes("ERROR")) {
-                const logFile = path.resolve(logDir, Date.now() + "_hmr_typescript.log");
-                const logger = new Logger("Webpack-Ts Compiler", logFile);
-                logger.error(dataStr.replace(/\x1b\[[0-9;]*m/g, ''));
-                tscErrorMsg(logFile);
+            if (vscode.workspace.getConfiguration(ConfigurationItem.NODEJS_TOOL).get<boolean>(ConfigurationKey.ENABLE_HMR_TS_ERROR_POPUP_LOGGING)) {
+                if (dataStr.includes("ERROR")) {
+                    const logFile = path.resolve(logDir, Date.now() + "_hmr_typescript.log");
+                    const logger = new Logger("Webpack-Ts Compiler", logFile);
+                    logger.error(dataStr.replace(/\x1b\[[0-9;]*m/g, ''));
+                    tscErrorMsg(logFile);
+                }
             }
             console.log(`stdout: ${data}`);
             if (this.config.jsUpdate === undefined || this.config.jsUpdate === true) {

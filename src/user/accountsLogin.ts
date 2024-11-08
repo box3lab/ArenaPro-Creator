@@ -19,7 +19,7 @@ const requestOptions = {
  */
 export async function login(isShowInput: boolean = true) {
     try {
-        const accountToken = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.ACCOUNT_TOKEN) as string;
+        const accountToken = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get<string>(ConfigurationKey.ACCOUNT_TOKEN);
         if (!accountToken) {
             return;
         }

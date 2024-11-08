@@ -44,6 +44,8 @@ import { RGBAColorProvider, Vec3ColorProvider } from "@ap/util/colorProvider";
 import { startHMR, stopHMR, stopHMRAll } from "@ap/tools/hmr";
 import { upLoadJsFileType } from "@ap/util/mapFile/upLoadJsFileType";
 import { ArenaDebugConfigProvider, ArenaProDebugConfigProvider, fastDebugger } from "@ap/util/debug/config";
+import Dao3funNPMPackageTreeDataProvider from "@ap/util/mapFile/tree/dao3funNPMPackage";
+import downloadNPMPackage from "@ap/util/downloadNPMPackage";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const uiMapTreeDataProvider = new UiMapTreeDataProvider();
@@ -51,6 +53,8 @@ const photoMapTreeDataProvider = new PhotoMapTreeDataProvider();
 const audioMapTreeDataProvider = new AudioMapTreeDataProvider();
 const storageMapTreeDataProvider = new StorageMapTreeDataProvider();
 const tempChatEditMapTreeDataProvider = new TempChatPlayMapTreeDataProvider("edit");
+const dao3funNPMPackageTreeDataProvider = new Dao3funNPMPackageTreeDataProvider();
+
 export let storageMap: vscode.TreeView<any>;
 /**
  * 命令标识符枚举，用于定义和识别不同的操作命令。
@@ -189,6 +193,13 @@ export enum CommandId {
     map_insertCode_expandMap = "ap.map.insertCode.expandMap",
     // 查看Arena扩展地图创作端树处理
     map_expandMap_view = "ap.map.expandMap.view",
+    // 下载神岛npm包树处理
+    map_download_npm_package = "ap.map.download.npm.package",
+    // 查看神岛npm包树处理
+    map_preview_npm_package = "ap.map.preview.npm.package",
+    // 刷新神岛npm包树处理
+    map_npm_package_refresh = "ap.map.npm.package.refresh",
+
     // 复制Arena扩展地图游玩端直链树处理
     map_copy_url_expandMap_play = "ap.map.copy.url.expandMap.play",
     // ──── Chat吉PT AI工具 ───────────────────────────────────────────
@@ -271,6 +282,10 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         registerCommand(CommandId.map_treeDataMapAudioRefresh, () => {
             audioMapTreeDataProvider.refresh();
         }),
+        registerCommand(CommandId.map_npm_package_refresh, () => {
+            dao3funNPMPackageTreeDataProvider.refresh();
+        }),
+
         registerCommand(CommandId.map_treeDataMapDataStorageRefresh, () => {
             getMapStorageList().then(() => {
                 storageMapTreeDataProvider.refresh();
@@ -520,6 +535,12 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         registerCommand(CommandId.map_insertCode_expandMap, (expandMap) => {
             insertCode(expandMap.mapId);
         }),
+        registerCommand(CommandId.map_download_npm_package, (pkg) => {
+            downloadNPMPackage(pkg.label, pkg.view);
+        }),
+        registerCommand(CommandId.map_preview_npm_package, (pkg) => {
+            vscode.env.openExternal(vscode.Uri.parse(pkg.view));
+        }),
         registerCommand(CommandId.map_preview_photo, (photo) => {
             openInternetImage(photo.label, photo.view);
         }),
@@ -612,6 +633,9 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
         vscode.window.createTreeView('audioMap', { treeDataProvider: audioMapTreeDataProvider }),
         // 注册Arena项目临时聊天频道树状视图
         vscode.window.createTreeView('tempChatEditMap', { treeDataProvider: tempChatEditMapTreeDataProvider }),
+        // 注册Arena项目神岛npm包树状视图
+        vscode.window.createTreeView('dao3funNPMPackage', { treeDataProvider: dao3funNPMPackageTreeDataProvider }),
+
         // 注册Chat吉PT Web视图。
         vscode.window.registerWebviewViewProvider(ChatjptViewModel.viewType, chatjptConfig, { "webviewOptions": { "retainContextWhenHidden": true } }),
         // 注册Chatjpt函数快速选择功能

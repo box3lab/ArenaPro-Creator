@@ -74,7 +74,7 @@ export async function buildNUpload() {
                 token: auth,
                 mapId: arenaProMapConfig.id,
                 folderReader: FolderReader.getInstance(),
-                ua: vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.USER_AGNET),
+                ua: vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get<string>(ConfigurationKey.USER_AGNET),
             });
 
             // 根据配置信息初始化脚本对象，用于代码的打包。
@@ -232,7 +232,7 @@ export async function upLoadJsFile(isServer: boolean, filePath: string, fileName
             token: auth,
             mapId: arenaProMapConfig.id,
             folderReader: FolderReader.getInstance(),
-            ua: vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.USER_AGNET),
+            ua: vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get<string>(ConfigurationKey.USER_AGNET),
         });
 
 
