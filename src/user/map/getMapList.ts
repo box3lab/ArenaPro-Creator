@@ -4,7 +4,7 @@ import { showErrorMessage, showInformationMessage } from "@ap/util/vscode/messag
 import { auth } from "@ap/util/request";
 import { updatePackageJson } from '@ap/util/packageJson';
 import { arenaErrorMsg } from "@ap/util/vscode/errorMsg";
-import { CommandId } from "@ap/command";
+import { CommandId, expandMap } from "@ap/command";
 import insertCode from "@ap/util/vscode/insertCode";
 import getFilePath from "@ap/util/vscode/getFilePath";
 
@@ -89,6 +89,7 @@ export async function getBox3MapList(): Promise<ExtendedQuickPickItem[]> {
         reason: item.reason,
     }));
     mapLish = dataSource;
+    expandMap.description = `共${dataSource.length}项`;
     return mapLish;
 
 }

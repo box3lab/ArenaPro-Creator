@@ -1,6 +1,7 @@
 import { escapeHtml, get } from "@ap/util/request";
 import * as vscode from "vscode";
 import { showErrorMessage, showInformationMessage } from "@ap/util/vscode/message";
+import { dao3funNPMPackage } from "@ap/command";
 
 /**
  * 物品接口，扩展了共享的物品属性，添加了描述和ID。
@@ -54,6 +55,7 @@ export async function getNPMPackageModelList(q: string): Promise<ExtendedQuickPi
         view: item.links.npm,
         scope: item.scope
     }));
+    dao3funNPMPackage.description = `共${dataSource.length}项`;
     return dataSource;
 }
 

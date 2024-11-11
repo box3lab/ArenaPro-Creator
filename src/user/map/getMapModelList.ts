@@ -4,7 +4,7 @@ import { showErrorMessage, showInformationMessage } from "@ap/util/vscode/messag
 import { auth } from "@ap/util/request";
 import { updatePackageJson, getPackageJson } from '@ap/util/packageJson';
 import { arenaErrorMsg } from "@ap/util/vscode/errorMsg";
-import { CommandId } from "@ap/command";
+import { CommandId, modelsMap } from "@ap/command";
 import insertCode from "@ap/util/vscode/insertCode";
 import { PackageConfig } from '@ap/types/config';
 import openInternetImage from '@ap/webView/img';
@@ -59,6 +59,7 @@ export async function getBox3MapModelList(): Promise<ExtendedQuickPickItem[] | u
                         detail: `${escapeHtml(item.modelDescription)}`,
                         view: item.modelPreviewUrl
                     }));
+                    modelsMap.description = `共${dataSource.length}项`;
                     return dataSource;
                 }
             }

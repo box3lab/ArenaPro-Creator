@@ -15,7 +15,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.7.4",
+  "version": "0.7.5",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -191,12 +191,6 @@
         "command": "ap.map.treeData.tempChatEdit.refresh",
         "title": "刷新临时频道列表",
         "icon": "$(refresh)",
-        "when": "ap.activated"
-      },
-      {
-        "command": "ap.map.treeData.photo.upload",
-        "title": "上传图片",
-        "icon": "$(cloud-upload)",
         "when": "ap.activated"
       },
       {
@@ -770,11 +764,6 @@
         },
         {
           "command": "ap.map.treeData.photo.refresh",
-          "when": "view == photoMap",
-          "group": "navigation@1"
-        },
-        {
-          "command": "ap.map.treeData.photo.upload",
           "when": "view == photoMap",
           "group": "navigation@1"
         }

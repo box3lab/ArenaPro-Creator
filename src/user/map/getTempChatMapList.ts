@@ -4,7 +4,7 @@ import { showErrorMessage, showInformationMessage } from "@ap/util/vscode/messag
 import { auth } from "@ap/util/request";
 import { updatePackageJson, getPackageJson } from '@ap/util/packageJson';
 import { arenaErrorMsg } from "@ap/util/vscode/errorMsg";
-import { CommandId } from "@ap/command";
+import { CommandId, tempChatEditMap } from "@ap/command";
 import insertCode from "@ap/util/vscode/insertCode";
 import { PackageConfig } from '@ap/types/config';
 import openInternetImage from '@ap/webView/img';
@@ -47,6 +47,7 @@ export async function getBox3MapTempChatList(mode: "edit" | "play"): Promise<Ext
                     const dataSource: ExtendedQuickPickItem[] = response.data.map((item: string) => ({
                         label: item,
                     }));
+                    tempChatEditMap.description = `共${dataSource.length}项`;
                     return dataSource;
                 }
             }

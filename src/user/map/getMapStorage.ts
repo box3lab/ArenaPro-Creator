@@ -68,7 +68,7 @@ export async function getMapStorageList(prop?: DataItem): Promise<ExtendedQuickP
                     }
                     getDataCount = response.data.count;
                     let pageCount = getDataConfig.offset + 1;
-                    storageMap.description = `${getDataConfig.storageName} | 第${pageCount}-${getDataConfig.offset + 50}项 | 共${getDataCount}条`;
+                    storageMap.description = `${getDataConfig.storageName} | 第${pageCount}-${getDataConfig.offset + 50}项 | 共${getDataCount}项`;
                     if (!response.data.count) {
                         showInformationMessage(`当前数据空间为空，可新增数据`);
                     }

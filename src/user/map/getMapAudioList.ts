@@ -6,6 +6,7 @@ import { updatePackageJson, getPackageJson } from '@ap/util/packageJson';
 import { PackageConfig } from '@ap/types/config';
 import { getGroupProject } from "./getGroupProject";
 import { convertTimestampToDateString } from "./getMapStorage";
+import { audioMap } from "@ap/command";
 
 
 export interface ExtendedQuickPickItem extends vscode.QuickPickItem {
@@ -43,11 +44,12 @@ export async function getMapAudioList(): Promise<ExtendedQuickPickItem[] | undef
                     Object.entries(response2).reverse().forEach(([key, value]) => {
                         dataSource.push({
                             label: extractAudioFileName(key),
-                            description: value.size ? (value.size / 100000).toFixed(2).toString() + "MB" : "",
-                            detail: value.contentId ? convertTimestampToDateString(value.contentId) : "初始音频",
+                            description: value.size >= 1000000 ? ((value.size / 1000000).toFixed(2).toString() + "MB") : value.size ? ((value.size / 1000).toFixed(2).toString() + "KB") : "",
+                            detail: convertTimestampToDateString(value.updateAt),
                             view: "https://static.dao3.fun/block/" + value.hash
                         });
                     });
+                    audioMap.description = `共${dataSource.length}项`;
                     return dataSource;
                 }
             }

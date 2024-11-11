@@ -55,7 +55,8 @@ const storageMapTreeDataProvider = new StorageMapTreeDataProvider();
 const tempChatEditMapTreeDataProvider = new TempChatPlayMapTreeDataProvider("edit");
 const dao3funNPMPackageTreeDataProvider = new Dao3funNPMPackageTreeDataProvider();
 
-export let storageMap: vscode.TreeView<any>;
+export let storageMap: vscode.TreeView<any>, expandMap: vscode.TreeView<any>, uiMap: vscode.TreeView<any>, modelsMap: vscode.TreeView<any>, photoMap: vscode.TreeView<any>, audioMap: vscode.TreeView<any>, tempChatEditMap: vscode.TreeView<any>, dao3funNPMPackage: vscode.TreeView<any>;
+
 /**
  * 命令标识符枚举，用于定义和识别不同的操作命令。
  * 每个命令标识符代表一个特定的操作或功能，通过这些标识符可以触发相应的操作。
@@ -621,21 +622,6 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
     setChatjptConfig(chatjptConfig);
 
     context.subscriptions.push(
-        // 注册扩展地图树状视图
-        vscode.window.createTreeView('expandMap', { treeDataProvider: mapTreeDataProvider }),
-        // 注册Arena项目UI界面树状视图
-        vscode.window.createTreeView('uiMap', { treeDataProvider: uiMapTreeDataProvider }),
-        // 注册Arena项目模型树状视图
-        vscode.window.createTreeView('modelsMap', { treeDataProvider: modelsMapTreeDataProvider }),
-        // 注册Arena项目图片树状视图
-        vscode.window.createTreeView('photoMap', { treeDataProvider: photoMapTreeDataProvider }),
-        // 注册Arena项目音频树状视图
-        vscode.window.createTreeView('audioMap', { treeDataProvider: audioMapTreeDataProvider }),
-        // 注册Arena项目临时聊天频道树状视图
-        vscode.window.createTreeView('tempChatEditMap', { treeDataProvider: tempChatEditMapTreeDataProvider }),
-        // 注册Arena项目神岛npm包树状视图
-        vscode.window.createTreeView('dao3funNPMPackage', { treeDataProvider: dao3funNPMPackageTreeDataProvider }),
-
         // 注册Chat吉PT Web视图。
         vscode.window.registerWebviewViewProvider(ChatjptViewModel.viewType, chatjptConfig, { "webviewOptions": { "retainContextWhenHidden": true } }),
         // 注册Chatjpt函数快速选择功能
@@ -657,7 +643,21 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
     );
     // 注册Arena项目数据库树状视图
     storageMap = vscode.window.createTreeView('storageMap', { treeDataProvider: storageMapTreeDataProvider });
-    context.subscriptions.push(storageMap);
+    // 注册扩展地图树状视图
+    expandMap = vscode.window.createTreeView('expandMap', { treeDataProvider: mapTreeDataProvider });
+    // 注册Arena项目UI界面树状视图
+    uiMap = vscode.window.createTreeView('uiMap', { treeDataProvider: uiMapTreeDataProvider });
+    // 注册Arena项目模型树状视图
+    modelsMap = vscode.window.createTreeView('modelsMap', { treeDataProvider: modelsMapTreeDataProvider });
+    // 注册Arena项目图片树状视图
+    photoMap = vscode.window.createTreeView('photoMap', { treeDataProvider: photoMapTreeDataProvider });
+    // 注册Arena项目音频树状视图
+    audioMap = vscode.window.createTreeView('audioMap', { treeDataProvider: audioMapTreeDataProvider });
+    // 注册Arena项目临时聊天频道树状视图
+    tempChatEditMap = vscode.window.createTreeView('tempChatEditMap', { treeDataProvider: tempChatEditMapTreeDataProvider });
+    // 注册Arena项目神岛npm包树状视图
+    dao3funNPMPackage = vscode.window.createTreeView('dao3funNPMPackage', { treeDataProvider: dao3funNPMPackageTreeDataProvider });
+    context.subscriptions.push(storageMap, expandMap, uiMap, modelsMap, photoMap, audioMap, tempChatEditMap, dao3funNPMPackage);
 }
 
 
