@@ -154,10 +154,14 @@ export async function fastDebugger(e: { fsPath: string, path: string }) {
         request: "launch",
         program: e.fsPath,
     };
-    if (fileExt === ".js") {
+    if (fileExt === ".js" || fileExt === ".mjs" || fileExt === ".ts" || fileExt === ".mts") {
         obj.runtimeArgs = ["--experimental-default-type=module"];
     } else {
-        obj.runtimeArgs = ["--experimental-default-type=" + (fileExt === ".mjs" ? "module" : "commonjs")];
+        obj.runtimeArgs = ["--experimental-default-type=commonjs"];
+    }
+
+    if (fileExt === ".ts" || fileExt === ".cts" || fileExt === ".mts") {
+        obj.runtimeArgs.push("--experimental-strip-types");
     }
     vscode.debug.startDebugging(undefined, obj);
 }

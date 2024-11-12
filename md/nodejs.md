@@ -1,5 +1,5 @@
 
-**注意**：经过测试，V20.x版本能正常运行项目，建议优先安装。  
+**注意**：经过测试，V20.x LTS及之后的LTS版本能正常运行项目，建议优先安装。 
   
 ### 1. 下载Node.js安装包  
   
@@ -31,13 +31,20 @@ Node.js默认安装目录为 `"C:\Program Files\nodejs\"`，**请保持默认路
   
 ![选择安装模式](https://cdn.nlark.com/yuque/0/2024/png/25479567/1720954698906-1b036455-b708-49e2-bcc8-76bf0935a44b.png)  
   
-### 6. 开始安装  
+### 6. 格外的扩展项
+
+不需打勾，直接点击**next（下一步）**： 
+  
+![准备安装](https://static.codemao.cn/pickduck/HyXVe4lGyx.png?hash=FtqwLs437vYthIfsXa7SnkvsLTE4)  
+
+
+### 7. 开始安装  
   
 点击**Install（安装）**开始安装Node.js。你也可以点击**Back（返回）**来修改先前的配置：  
   
 ![开始安装](https://cdn.nlark.com/yuque/0/2024/png/25479567/1720954720783-9b1e1f8e-d19c-4b3a-8b95-6e3bf2865502.png)  
   
-### 7. 完成安装  
+### 8. 完成安装  
   
 点击**Finish（完成）**按钮退出安装向导：  
   

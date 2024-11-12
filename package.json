@@ -15,7 +15,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.7.5",
+  "version": "0.7.6",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -600,7 +600,7 @@
         },
         {
           "command": "ap.file.debugger",
-          "when": " resourceFilename != webpack.config.js && editorLangId == javascript  && ap.activated",
+          "when": " resourceFilename != webpack.config.js && (editorLangId == javascript || editorLangId == typescript)  && ap.activated",
           "group": "cosy2@2"
         }
       ],
@@ -792,7 +792,7 @@
         "command": "ap.file.debugger",
         "key": "alt+d",
         "mac": "option+d",
-        "when": "resourceFilename != webpack.config.js && editorLangId == javascript && ap.activated"
+        "when": "resourceFilename != webpack.config.js && (editorLangId == javascript || editorLangId == typescript) && ap.activated"
       }
     ],
     "configuration": {
