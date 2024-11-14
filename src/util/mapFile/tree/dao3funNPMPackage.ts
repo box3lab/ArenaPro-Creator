@@ -14,7 +14,7 @@ class MapTreeItem extends vscode.TreeItem {
     constructor(
         public readonly label: string,
         public readonly description: string,
-        public readonly tooltip: string,
+        public readonly tooltip: vscode.MarkdownString,
         public readonly collapsibleState: vscode.TreeItemCollapsibleState,
         public readonly view: string,
         public readonly command?: vscode.Command
@@ -72,7 +72,7 @@ export default class Dao3funNPMPackageTreeDataProvider implements vscode.TreeDat
         return data
             .filter((item) => item.scope === 'dao3fun')
             .map((item) => {
-                const treeItem = new MapTreeItem(item.label, String(item.description), item.detail ?? '', vscode.TreeItemCollapsibleState.None, item.view);
+                const treeItem = new MapTreeItem(item.label, String(item.description), new vscode.MarkdownString(item.detail), vscode.TreeItemCollapsibleState.None, item.view);
                 return treeItem;
             });
     }
