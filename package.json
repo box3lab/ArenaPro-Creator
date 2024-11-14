@@ -769,6 +769,12 @@
         }
       ]
     },
+    "snippets": [
+      {
+        "language": "typescript",
+        "path": "./snippets/dao3-typescript.json"
+      }
+    ],
     "keybindings": [
       {
         "command": "ap.file.buildNUpload",
