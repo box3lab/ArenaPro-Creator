@@ -346,7 +346,7 @@ class Scripts {
                 cacheDirectory: path.resolve(this.config.tempDir, ".cache"),
             },
             resolve: {
-                extensions: ['.js', '.mjs', '.cjs', '.mts', '.cts'],
+                extensions: ['.js', '.mjs', '.cjs'],
                 ...({
                     modules: [
                         "node_modules",
@@ -399,7 +399,7 @@ class Scripts {
                 chunkFormat: isClient ? "module" : "commonjs",
             },
             resolve: {
-                extensions: ['.ts', '.js', '.mjs', '.cjs', '.mts', '.cts'],
+                extensions: ['.js', '.mjs', '.cjs'],
             },
             module: {
                 rules: [
