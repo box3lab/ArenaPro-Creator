@@ -1,4 +1,4 @@
-# 神岛Arena编辑器 —— 重塑开发，共创未来
+# 神岛Arena编辑器专业版 —— 重塑开发，共创未来
 
 ## 插件使用指南
 
@@ -8,9 +8,9 @@
 
 ### 支持的 IDE 及操作系统
 
-- Node.js V20.x
-- Windows 10/11 / macOS / Linux
-- Visual Studio Code 1.90.0 or later
+- Node.js V20 or later（LTS）
+- Windows 64位10/11 / macOS / Linux
+- Visual Studio Code 1.90 or later
 
 ## 高效游戏开发，从VSCode启航
 

@@ -772,7 +772,7 @@
     "snippets": [
       {
         "language": "typescript",
-        "path": "./snippets/dao3-typescript.json"
+        "path": "./snippets/dao3.typescript-snippets.json"
       }
     ],
     "keybindings": [
