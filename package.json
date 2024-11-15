@@ -15,7 +15,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.7.6",
+  "version": "0.7.7",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -769,12 +769,6 @@
         }
       ]
     },
-    "snippets": [
-      {
-        "language": "typescript",
-        "path": "./snippets/dao3.typescript-snippets.json"
-      }
-    ],
     "keybindings": [
       {
         "command": "ap.file.buildNUpload",

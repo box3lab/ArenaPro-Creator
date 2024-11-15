@@ -2,9 +2,11 @@ import * as vscode from "vscode";
 import * as command from "@ap/command";
 import { setLogin } from "@ap/util/request";
 import checkDts from "@ap/util/mapFile/checkDts";
+import checkSnippets from "@ap/util/vscode/checkSnippets";
 //初始化模块。
 export function init(context: vscode.ExtensionContext) {
     checkDts(false);
+    checkSnippets();
     CreateStatusBar.init(context);
     setLogin();
 }

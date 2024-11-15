@@ -30,7 +30,7 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
     // 监听当前活动的文本编辑器保存时
     context.subscriptions.push(vscode.workspace.onDidSaveTextDocument((document: vscode.TextDocument) => {
         const fileName = path.basename(document.uri.fsPath);
-        if (fileName === 'GameAPI.d.ts' || fileName === 'ClientAPI.d.ts') {
+        if (fileName === 'GameAPI.d.ts' || fileName === 'ClientAPI.d.ts' || fileName === 'dao3-ap.code-snippets') {
             showWarningMessage("请勿手动修改" + fileName + "，因插件具有自动检测更新机制，发现差异将拉取云端文件并覆盖本地文件。");
         };
     }));
