@@ -24,7 +24,7 @@ import TempChatPlayMapTreeDataProvider from "@ap/util/mapFile/tree/tempChatPlayM
 import ModelsMapTreeDataProvider from "@ap/util/mapFile/tree/modelsMap";
 import UiMapTreeDataProvider from "@ap/util/mapFile/tree/uiMap";
 import PhotoMapTreeDataProvider from "@ap/util/mapFile/tree/photoMap";
-import selectBox3MapTempChatDetail from "@ap/user/map/getTempChatMapList";
+import selectBox3MapTempChatDetail from "@ap/user/map/getMapTempChatList";
 import insertCode from "@ap/util/vscode/insertCode";
 import openAndWriteTextDocument from "@ap/util/vscode/openAndWriteTextDocument";
 import openInternetImage from '@ap/webView/img';
@@ -46,16 +46,44 @@ import { upLoadJsFileType } from "@ap/util/mapFile/upLoadJsFileType";
 import { ArenaDebugConfigProvider, ArenaProDebugConfigProvider, fastDebugger } from "@ap/util/debug/config";
 import Dao3funNPMPackageTreeDataProvider from "@ap/util/mapFile/tree/dao3funNPMPackage";
 import downloadNPMPackage from "@ap/util/downloadNPMPackage";
+import ProductMapTreeDataProvider from "@ap/util/mapFile/tree/productMap";
+import PlayerSkinMapTreeDataProvider from "@ap/util/mapFile/tree/playerSkinMap";
+import VoxelMapTreeDataProvider from "@ap/util/mapFile/tree/voxelMap";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const uiMapTreeDataProvider = new UiMapTreeDataProvider();
 const photoMapTreeDataProvider = new PhotoMapTreeDataProvider();
 const audioMapTreeDataProvider = new AudioMapTreeDataProvider();
 const storageMapTreeDataProvider = new StorageMapTreeDataProvider();
-const tempChatEditMapTreeDataProvider = new TempChatPlayMapTreeDataProvider("edit");
+const tempChatEditMapTreeDataProvider = new TempChatPlayMapTreeDataProvider();
 const dao3funNPMPackageTreeDataProvider = new Dao3funNPMPackageTreeDataProvider();
+const productMapTreeDataProvider = new ProductMapTreeDataProvider();
+const playerSkinMapTreeDataProvider = new PlayerSkinMapTreeDataProvider();
+const voxelMapTreeDataProvider = new VoxelMapTreeDataProvider();
 
-export let storageMap: vscode.TreeView<any>, expandMap: vscode.TreeView<any>, uiMap: vscode.TreeView<any>, modelsMap: vscode.TreeView<any>, photoMap: vscode.TreeView<any>, audioMap: vscode.TreeView<any>, tempChatEditMap: vscode.TreeView<any>, dao3funNPMPackage: vscode.TreeView<any>;
+export let voxelMap: vscode.TreeView<any>, storageMap: vscode.TreeView<any>, expandMap: vscode.TreeView<any>, uiMap: vscode.TreeView<any>, modelsMap: vscode.TreeView<any>, photoMap: vscode.TreeView<any>, audioMap: vscode.TreeView<any>, tempChatEditMap: vscode.TreeView<any>, dao3funNPMPackage: vscode.TreeView<any>, productMap: vscode.TreeView<any>, playerSkinMap: vscode.TreeView<any>;
+
+const bodyParts = [
+    "hips",
+    "torso",
+    "neck",
+    "head",
+    "leftShoulder",
+    "leftUpperArm",
+    "leftLowerArm",
+    "leftHand",
+    "leftUpperLeg",
+    "leftLowerLeg",
+    "leftFoot",
+    "rightShoulder",
+    "rightUpperArm",
+    "rightLowerArm",
+    "rightHand",
+    "rightUpperLeg",
+    "rightLowerLeg",
+    "rightFoot"
+];
+
 
 /**
  * 命令标识符枚举，用于定义和识别不同的操作命令。
@@ -160,6 +188,10 @@ export enum CommandId {
     map_treeDataMapModelsRefresh = "ap.map.treeData.models.refresh",
     // 刷新Arena图片树视图
     map_treeDataMapPhotoRefresh = "ap.map.treeData.photo.refresh",
+    // 刷新Arena商城树视图
+    map_treeDataMapProductRefresh = "ap.map.treeData.product.refresh",
+    // 刷新Arena玩家皮肤树视图
+    map_treeDataMapPlayerSkinRefresh = "ap.map.treeData.playerSkin.refresh",
     // 刷新Arena图片临时聊天频道视图
     map_treeDataMapTempChatEditRefresh = "ap.map.treeData.tempChatEdit.refresh",
     // Arena图片上传处理
@@ -176,6 +208,8 @@ export enum CommandId {
     map_preview_model = "ap.map.preview.model",
     // 查看Arena模型文件树处理
     map_model_view = "ap.map.model.view",
+    // 查看Arena玩家皮肤模型文件
+    map_model_playerSkin_view = "ap.map.model.playerSkin.view",
     // 重命名Arena模型文件树处理
     map_model_rename = "ap.map.model.rename",
     // 插入Arena图片路径树处理
@@ -191,7 +225,19 @@ export enum CommandId {
     // 插入Arena临时频道ID树处理
     map_insertCode_tempChat = "ap.map.insertCode.tempChat",
     // 插入Arena扩展地图ID树处理
-    map_insertCode_expandMap = "ap.map.insertCode.expandMap",
+    map_insertCode_expandMap = "ap.map.insertCode.expand",
+    // 插入Arena玩家皮肤ID树处理
+    map_insertCode_playerSkin = "ap.map.insertCode.playerSkin",
+    // 插入Arena清除玩家皮肤树处理
+    map_insertCode_playerSkin_trash = "ap.map.insertCode.playerSkin.trash",
+    // 插入Arena玩家皮肤套装树处理
+    map_insertCode_playerSkin_all = "ap.map.insertCode.playerSkin.all",
+    // 插入Arena方块名称转ID树处理
+    map_insertCode_voxel_nameToId = "ap.map.insertCode.voxel.nameToId",
+    // 插入Arena方块ID转名称树处理
+    map_insertCode_voxel_idToName = "ap.map.insertCode.voxel.idToName",
+    // 插入Arena方块名树处理
+    map_insertCode_voxel = "ap.map.insertCode.voxel",
     // 查看Arena扩展地图创作端树处理
     map_expandMap_view = "ap.map.expandMap.view",
     // 下载神岛npm包树处理
@@ -200,6 +246,16 @@ export enum CommandId {
     map_preview_npm_package = "ap.map.preview.npm.package",
     // 刷新神岛npm包树处理
     map_npm_package_refresh = "ap.map.npm.package.refresh",
+    // 查看Arena地图商城创作端树处理
+    map_preview_product = "ap.map.preview.product",
+    // 查看Arena地图玩家皮肤创作端树处理
+    map_preview_playerSkin = "ap.map.preview.playerSkin",
+    // 插入Arena地图商城ID创作端树处理
+    map_insertCode_productMap = "ap.map.insertCode.product",
+    // 插入Arena地图商城ID完整路径创作端树处理
+    map_insertCode_productMapFullPath = "ap.map.insertCode.productFullPath",
+    // 搜索Arena方块资源创作端树处理
+    map_treeDataMapVoxelSearch = "ap.map.treeData.voxel.search",
 
     // 复制Arena扩展地图游玩端直链树处理
     map_copy_url_expandMap_play = "ap.map.copy.url.expandMap.play",
@@ -283,10 +339,17 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         registerCommand(CommandId.map_treeDataMapAudioRefresh, () => {
             audioMapTreeDataProvider.refresh();
         }),
-        registerCommand(CommandId.map_npm_package_refresh, () => {
-            dao3funNPMPackageTreeDataProvider.refresh();
+        registerCommand(CommandId.map_treeDataMapProductRefresh, () => {
+            productMapTreeDataProvider.refresh();
         }),
-
+        registerCommand(CommandId.map_treeDataMapPlayerSkinRefresh, () => {
+            playerSkinMapTreeDataProvider.refresh();
+        }),
+        registerCommand(CommandId.map_treeDataMapVoxelSearch, () => {
+            voxelMapTreeDataProvider.dataBySearchShowBar();
+        }),
+        
+        //map_treeDataMapVoxelSearch
         registerCommand(CommandId.map_treeDataMapDataStorageRefresh, () => {
             getMapStorageList().then(() => {
                 storageMapTreeDataProvider.refresh();
@@ -472,7 +535,16 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
                     }
                 });
         }),
-
+        registerCommand(CommandId.map_model_playerSkin_view, (modal) => {
+            getPackageJson<PackageConfig>('map')
+                .then(async (packageJson) => {
+                    if (packageJson && auth) {
+                        vscode.env.openExternal(vscode.Uri.parse('https://voxa.dao3.fun/?parentType=engine&editType=1&token=' + auth + '&modelId=' + modal.modelId + '&mapId=' + packageJson.id));
+                    } else {
+                        showInformationMessage("请先登录账号或链接地图");
+                    }
+                });
+        }),
         registerCommand(CommandId.map_treeDataMapDataStorageConfig, () => {
             openAndWriteTextDocument({
                 language: "json",
@@ -505,6 +577,30 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         }),
         registerCommand(CommandId.map_insertCode_photo, (photo) => {
             insertCode("picture/" + photo.label);
+        }),
+        registerCommand(CommandId.map_insertCode_productMap, (product) => {
+            insertCode(product.productId);
+        }),
+        registerCommand(CommandId.map_insertCode_playerSkin, (playerSkin) => {
+            insertCode(playerSkin.label);
+        }),
+        registerCommand(CommandId.map_insertCode_playerSkin_trash, () => {
+            insertCode(`entity.player.clearSkin();`);
+        }),
+        registerCommand(CommandId.map_insertCode_playerSkin_all, (playerSkin) => {
+            insertCode(`entity.player.setSkinByName('${playerSkin.label}');`);
+        }),
+        registerCommand(CommandId.map_insertCode_voxel, (voxle) => {
+            insertCode(voxle.label);
+        }),
+        registerCommand(CommandId.map_insertCode_voxel_nameToId, (voxle) => {
+            insertCode(`voxels.id('${voxle.label}')`);
+        }),
+        registerCommand(CommandId.map_insertCode_voxel_idToName, (voxle) => {
+            insertCode(`voxels.name(${voxle.description})`);
+        }),
+        registerCommand(CommandId.map_insertCode_productMapFullPath, (product) => {
+            insertCode(`entity.player.openMarketplace([${product.productId}]);`);
         }),
         registerCommand(CommandId.map_insertCode_uiFullPath, (ui) => {
             if (typeof ui.type !== "string" || ui.type !== "UiScreen") {
@@ -544,6 +640,12 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         }),
         registerCommand(CommandId.map_preview_photo, (photo) => {
             openInternetImage(photo.label, photo.view);
+        }),
+        registerCommand(CommandId.map_preview_product, (product) => {
+            openInternetImage(product.label, product.view);
+        }),
+        registerCommand(CommandId.map_preview_playerSkin, (playerSkin) => {
+            openInternetImage(playerSkin.label, playerSkin.view);
         }),
         registerCommand(CommandId.map_preview_audio, (audio) => {
             openInternetAudio(audio.label, audio.view);
@@ -603,6 +705,13 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         registerCommand(CommandId.chatjpt_fastFunction, highlightCodeLinesFunction),
         registerCommand(CommandId.chatjpt_quickFix, (text, fix) => { sendCodeToAi(fix, 90, text); })
     );
+
+    // 设置玩家皮肤快捷设置按钮
+    bodyParts.forEach(part => {
+        context.subscriptions.push(registerCommand(CommandId.map_insertCode_playerSkin + `.${part}`, (playerSkin) => {
+            insertCode(`entity.player.skin.${part} = '${playerSkin.label}';`);
+        }));
+    });
 }
 
 // 通过此函数执行所有已注册的命令。
@@ -657,7 +766,16 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
     tempChatEditMap = vscode.window.createTreeView('tempChatEditMap', { treeDataProvider: tempChatEditMapTreeDataProvider });
     // 注册Arena项目神岛npm包树状视图
     dao3funNPMPackage = vscode.window.createTreeView('dao3funNPMPackage', { treeDataProvider: dao3funNPMPackageTreeDataProvider });
-    context.subscriptions.push(storageMap, expandMap, uiMap, modelsMap, photoMap, audioMap, tempChatEditMap, dao3funNPMPackage);
+    // 注册Arena项目商城树状视图
+    productMap = vscode.window.createTreeView('productMap', { treeDataProvider: productMapTreeDataProvider });
+    // 注册Arena项目玩家皮肤树状视图
+    playerSkinMap = vscode.window.createTreeView('playerSkinMap', { treeDataProvider: playerSkinMapTreeDataProvider });
+    // 注册Arena项目方块速查表树状视图
+    voxelMap = vscode.window.createTreeView('voxelMap', { treeDataProvider: voxelMapTreeDataProvider });
+
+    context.subscriptions.push(storageMap, expandMap, uiMap, modelsMap, photoMap, audioMap, tempChatEditMap, dao3funNPMPackage, productMap, playerSkinMap, voxelMap);
+
+
 }
 
 

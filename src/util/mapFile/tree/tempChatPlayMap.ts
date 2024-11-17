@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { getBox3MapTempChatList, ExtendedQuickPickItem } from "@ap/user/map/getTempChatMapList";
+import { getBox3MapTempChatList, ExtendedQuickPickItem } from "@ap/user/map/getMapTempChatList";
 import { CommandId } from "@ap/command";
 /**
  * 表示 Visual Studio Code 中地图树视图的一个项目。
@@ -29,10 +29,6 @@ class MapTreeItem extends vscode.TreeItem {
  * 实现 vscode.TreeDataProvider 接口以提供 getTreeItem、getChildren 和 refresh 功能。
  */
 export default class TempChatPlayMapTreeDataProvider implements vscode.TreeDataProvider<MapTreeItem> {
-    mode: "play" | "edit";
-    constructor(mode: "play" | "edit") {
-        this.mode = mode;
-    }
     // 用于信号树数据已更改的 EventEmitter。
     private _onDidChangeTreeData: vscode.EventEmitter<MapTreeItem | undefined> = new vscode.EventEmitter<MapTreeItem | undefined>();
 
@@ -56,7 +52,7 @@ export default class TempChatPlayMapTreeDataProvider implements vscode.TreeDataP
      */
     async getChildren(element?: MapTreeItem | undefined): Promise<MapTreeItem[]> {
         if (!element) {
-            const data = await getBox3MapTempChatList(this.mode);
+            const data = await getBox3MapTempChatList();
             if (data) {
                 // 如果没有提供元素，则从地图列表构建树结构。
                 const mapData = this.buildTree(data);

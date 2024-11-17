@@ -11,7 +11,7 @@ interface Item {
     description: string;
     author: {
         name: string
-    };
+    } | null;
     links: {
         npm: string
     },
@@ -50,7 +50,7 @@ export async function getNPMPackageModelList(q: string): Promise<ExtendedQuickPi
      */
     const dataSource: ExtendedQuickPickItem[] = response.map((item: Item) => ({
         label: `${item.name}`,
-        description: "v" + item.version + " | " + escapeHtml(item.author.name),
+        description: "v" + item.version + " | " + escapeHtml(item.author?.name || '暂无'),
         detail: `${escapeHtml(item.description)}`,
         view: item.links.npm,
         scope: item.scope

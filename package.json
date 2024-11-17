@@ -15,7 +15,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.7.7",
+  "version": "0.7.8",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -194,6 +194,24 @@
         "when": "ap.activated"
       },
       {
+        "command": "ap.map.treeData.product.refresh",
+        "title": "刷新商城资源列表",
+        "icon": "$(refresh)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeData.playerSkin.refresh",
+        "title": "刷新玩家皮肤资源列表",
+        "icon": "$(refresh)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeData.voxel.search",
+        "title": "搜索方块",
+        "icon": "$(search)",
+        "when": "ap.activated"
+      },
+      {
         "command": "ap.map.insertCode.model",
         "title": "插入模型路径",
         "icon": "$(go-to-file)",
@@ -206,6 +224,39 @@
         "when": "ap.activated"
       },
       {
+        "command": "ap.map.insertCode.product",
+        "title": "插入商品ID",
+        "icon": "$(go-to-file)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.playerSkin",
+        "title": "插入皮肤名称",
+        "icon": "$(go-to-file)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.productFullPath",
+        "title": "插入单个商品完整路径",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.voxel",
+        "title": "插入方块名称",
+        "icon": "$(go-to-file)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.voxel.nameToId",
+        "title": "方块名称转换方块ID",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.voxel.idToName",
+        "title": "方块ID转换方块名称",
+        "when": "ap.activated"
+      },
+      {
         "command": "ap.map.preview.model",
         "title": "查看模型预览图",
         "when": "ap.activated"
@@ -213,6 +264,127 @@
       {
         "command": "ap.map.model.view",
         "title": "查看模型文件",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.model.playerSkin.view",
+        "title": "查看模型文件",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.preview.product",
+        "title": "查看商品预览图",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.playerSkin.trash",
+        "title": "清除玩家皮肤",
+        "icon": "$(trash)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.preview.playerSkin",
+        "title": "查看玩家皮肤预览图",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.preview.product",
+        "title": "查看商品预览图",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.playerSkin.all",
+        "title": "设置全身套装",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.playerSkin.hips",
+        "title": "设置臀部",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.playerSkin.torso",
+        "title": "设置驱干",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.playerSkin.neck",
+        "title": "设置颈部",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.playerSkin.head",
+        "title": "设置头部",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.playerSkin.leftShoulder",
+        "title": "设置左肩",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.playerSkin.leftUpperArm",
+        "title": "设置左上臂",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.playerSkin.leftLowerArm",
+        "title": "设置左下臂",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.playerSkin.leftHand",
+        "title": "设置左手",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.playerSkin.leftUpperLeg",
+        "title": "设置左上腿",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.playerSkin.leftLowerLeg",
+        "title": "设置左下腿",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.playerSkin.leftFoot",
+        "title": "设置左脚",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.playerSkin.rightShoulder",
+        "title": "设置右肩膀",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.playerSkin.rightUpperArm",
+        "title": "设置右上臂",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.playerSkin.rightLowerArm",
+        "title": "设置右下臂",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.playerSkin.rightHand",
+        "title": "设置右手",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.playerSkin.rightUpperLeg",
+        "title": "设置右上腿",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.playerSkin.rightLowerLeg",
+        "title": "设置右下腿",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.insertCode.playerSkin.rightFoot",
+        "title": "设置右脚",
         "when": "ap.activated"
       },
       {
@@ -243,7 +415,7 @@
         "when": "ap.activated"
       },
       {
-        "command": "ap.map.insertCode.expandMap",
+        "command": "ap.map.insertCode.expand",
         "title": "插入扩展地图ID",
         "icon": "$(go-to-file)",
         "when": "ap.activated"
@@ -433,6 +605,12 @@
         },
         {
           "type": "tree",
+          "id": "voxelMap",
+          "when": "ap.activated",
+          "name": "方块速查表"
+        },
+        {
+          "type": "tree",
           "id": "modelsMap",
           "when": "ap.activated",
           "name": "模型"
@@ -457,9 +635,21 @@
         },
         {
           "type": "tree",
+          "id": "playerSkinMap",
+          "when": "ap.activated",
+          "name": "玩家皮肤"
+        },
+        {
+          "type": "tree",
           "id": "expandMap",
           "when": "ap.activated",
           "name": "扩展地图"
+        },
+        {
+          "type": "tree",
+          "id": "productMap",
+          "when": "ap.activated",
+          "name": "商城"
         },
         {
           "type": "tree",
@@ -572,9 +762,149 @@
           "group": "navigation@1"
         },
         {
-          "command": "ap.map.insertCode.expandMap",
+          "command": "ap.map.insertCode.expand",
           "when": "view == expandMap",
           "group": "inline"
+        },
+        {
+          "command": "ap.map.insertCode.voxel.nameToId",
+          "when": "view == voxelMap",
+          "group": "navigation@1"
+        },
+        {
+          "command": "ap.map.insertCode.voxel.idToName",
+          "when": "view == voxelMap",
+          "group": "navigation@2"
+        },
+        {
+          "command": "ap.map.insertCode.voxel",
+          "when": "view == voxelMap",
+          "group": "inline"
+        },
+        {
+          "command": "ap.map.insertCode.playerSkin",
+          "when": "view == playerSkinMap",
+          "group": "inline"
+        },
+        {
+          "command": "ap.map.insertCode.product",
+          "when": "view == productMap",
+          "group": "inline"
+        },
+        {
+          "command": "ap.map.preview.product",
+          "when": "view == productMap",
+          "group": "navigation@2"
+        },
+        {
+          "command": "ap.map.model.playerSkin.view",
+          "when": "view == playerSkinMap",
+          "group": "navigation@2"
+        },
+        {
+          "command": "ap.map.preview.playerSkin",
+          "when": "view == playerSkinMap",
+          "group": "navigation@1"
+        },
+        {
+          "command": "ap.map.insertCode.playerSkin.all",
+          "when": "view == playerSkinMap",
+          "group": "skin@0"
+        },
+        {
+          "command": "ap.map.insertCode.playerSkin.hips",
+          "when": "view == playerSkinMap",
+          "group": "skin@1"
+        },
+        {
+          "command": "ap.map.insertCode.playerSkin.torso",
+          "when": "view == playerSkinMap",
+          "group": "skin@2"
+        },
+        {
+          "command": "ap.map.insertCode.playerSkin.neck",
+          "when": "view == playerSkinMap",
+          "group": "skin@3"
+        },
+        {
+          "command": "ap.map.insertCode.playerSkin.head",
+          "when": "view == playerSkinMap",
+          "group": "skin@4"
+        },
+        {
+          "command": "ap.map.insertCode.playerSkin.leftShoulder",
+          "when": "view == playerSkinMap",
+          "group": "skin@5"
+        },
+        {
+          "command": "ap.map.insertCode.playerSkin.leftUpperArm",
+          "when": "view == playerSkinMap",
+          "group": "skin@6"
+        },
+        {
+          "command": "ap.map.insertCode.playerSkin.leftLowerArm",
+          "when": "view == playerSkinMap",
+          "group": "skin@7"
+        },
+        {
+          "command": "ap.map.insertCode.playerSkin.leftHand",
+          "when": "view == playerSkinMap",
+          "group": "skin@8"
+        },
+        {
+          "command": "ap.map.insertCode.playerSkin.leftUpperLeg",
+          "when": "view == playerSkinMap",
+          "group": "skin@9"
+        },
+        {
+          "command": "ap.map.insertCode.playerSkin.leftLowerLeg",
+          "when": "view == playerSkinMap",
+          "group": "skin@10"
+        },
+        {
+          "command": "ap.map.insertCode.playerSkin.leftFoot",
+          "when": "view == playerSkinMap",
+          "group": "skin@1"
+        },
+        {
+          "command": "ap.map.insertCode.playerSkin.rightShoulder",
+          "when": "view == playerSkinMap",
+          "group": "skin@11"
+        },
+        {
+          "command": "ap.map.insertCode.playerSkin.rightUpperArm",
+          "when": "view == playerSkinMap",
+          "group": "skin@12"
+        },
+        {
+          "command": "ap.map.insertCode.playerSkin.rightLowerArm",
+          "when": "view == playerSkinMap",
+          "group": "skin@13"
+        },
+        {
+          "command": "ap.map.insertCode.playerSkin.rightHand",
+          "when": "view == playerSkinMap",
+          "group": "skin@14"
+        },
+        {
+          "command": "ap.map.insertCode.playerSkin.rightUpperLeg",
+          "when": "view == playerSkinMap",
+          "group": "skin@15"
+        },
+        {
+          "command": "ap.map.insertCode.playerSkin.rightLowerLeg",
+          "when": "view == playerSkinMap",
+          "group": "skin@16"
+        },
+        {
+          "command": "ap.map.insertCode.playerSkin.rightFoot",
+          "when": "view == playerSkinMap",
+          "group": "skin@17"
+        },
+        {
+          "command": "ap.map.insertCode.productFullPath",
+          "when": "view == productMap",
+          "group": "navigation@1"
         },
         {
           "command": "ap.map.expandMap.view",
@@ -745,6 +1075,26 @@
         {
           "command": "ap.map.treeData.refresh",
           "when": "view == expandMap",
+          "group": "navigation@1"
+        },
+        {
+          "command": "ap.map.insertCode.playerSkin.trash",
+          "when": "view == playerSkinMap",
+          "group": "navigation@1"
+        },
+        {
+          "command": "ap.map.treeData.playerSkin.refresh",
+          "when": "view == playerSkinMap",
+          "group": "navigation@2"
+        },
+        {
+          "command": "ap.map.treeData.product.refresh",
+          "when": "view == productMap",
+          "group": "navigation@1"
+        },
+        {
+          "command": "ap.map.treeData.voxel.search",
+          "when": "view == voxelMap",
           "group": "navigation@1"
         },
         {
@@ -1078,7 +1428,7 @@
           {
             "id": "steps_two",
             "title": "准备工作",
-            "description": "在继续之前，请确认你的电脑已安装Node.js V20.x版本。若已安装，请跳过此步骤。\n如已安装，请在标题旁打勾确认。\n[下载NodeJs](https://nodejs.cn/en)",
+            "description": "在继续之前，请确认你的电脑已安装Node.js V20或以上的（LTS）版本。若已安装，请跳过此步骤。\n如已安装，请在标题旁打勾确认。\n[下载NodeJs](https://nodejs.cn/en)",
             "media": {
               "markdown": "md/nodejs.md"
             },

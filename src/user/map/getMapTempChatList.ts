@@ -21,14 +21,14 @@ export interface ExtendedQuickPickItem extends vscode.QuickPickItem {
  * 异步获取扩展地图列表数组。
  * @returns 返回承诺，解析为数据项数组。
  */
-export async function getBox3MapTempChatList(mode: "edit" | "play"): Promise<ExtendedQuickPickItem[] | undefined> {
+export async function getBox3MapTempChatList(): Promise<ExtendedQuickPickItem[] | undefined> {
     return getPackageJson<PackageConfig>('map')
         .then(async (packageJson) => {
             if (packageJson) {
                 const mapId = packageJson.id;
                 if (mapId) {
                     const requestOptions = {
-                        url: "engine/chat/temp/ids?mode=" + mode + "&mapId=" + mapId,
+                        url: "engine/chat/temp/ids?mode=edit&mapId=" + mapId,
                     };
                     /**
                      * 发送请求并等待响应。
