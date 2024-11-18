@@ -88,10 +88,20 @@ export async function loginNullMsg(errorMsg: string): Promise<boolean> {
 
 
 export async function startHMRNullMsg(): Promise<boolean> {
-    const select = await vscode.window.showInformationMessage("确定开启模块热替换（HMR）吗？开启后将实时构建项目并上传至Arena脚本编辑器中。", "开启", "取消");
+    const select = await vscode.window.showInformationMessage("确定开启模块热替换服务器吗？开启后将实时构建项目并上传至Arena脚本编辑器中。", "开启", "取消");
     if (select === '开启') {
         return true;
     }
     return false;
 }
 
+export async function stopHMRNullMsg(): Promise<boolean | null> {
+    const select = await vscode.window.showInformationMessage("请选择需要操作模块热替换服务器的模式", "关闭服务", "重启");
+    if (select === '关闭服务') {
+        return true;
+    }
+    if (select === '重启') {
+        return false;
+    }
+    return null;
+}

@@ -56,7 +56,7 @@ async function writeTo(filePath: string, content: Record<string, any>): Promise<
  * 已包装键
  */
 async function loadPackageJson(): Promise<null | PackageConfig> {
-    let filePath: string | null;
+    let filePath: string | undefined;
     let fileContent: Record<string, any> | Error;
 
     filePath = getFilePath();

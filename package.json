@@ -1111,8 +1111,8 @@
     "keybindings": [
       {
         "command": "ap.map.treeData.voxel.search",
-        "key": "alt+x",
-        "mac": "option+x",
+        "key": "alt+b",
+        "mac": "option+b",
         "when": "ap.activated"
       },
       {

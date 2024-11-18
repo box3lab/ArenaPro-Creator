@@ -14,9 +14,9 @@ import { buildMsg } from "@ap/tools/compile";
  * 如果传入了名称，则返回包含名称的路径。
  * 
  * @param name 可选参数，用于指定要获取的文件或目录的名称。
- * @returns 返回一个Promise，解析为字符串类型的文件路径或null。
+ * @returns 返回一个Promise，解析为字符串类型的文件路径或undefined。
  */
-export default function getFilePath(name?: string): string | null {
+export default function getFilePath(name?: string): string | undefined {
     // 检查是否存在临时路径
     if (tempPath && tempPath.length > 1) {
         // 如果没有传入名称，直接返回临时路径
@@ -33,8 +33,8 @@ export default function getFilePath(name?: string): string | null {
             setActivated(true);
             return workspaceFolders[0].uri.fsPath;
         } else {
-            setTempPath(null);
-            return null;
+            setTempPath(undefined);
+            return undefined;
         }
     }
 }
@@ -63,6 +63,7 @@ export async function setFilePath(editor: vscode.TextEditor) {
                     await read(path.join(folder.uri.fsPath, BASE_CFG_JSON), { mode: ReadMode.READ });
                 } catch (error) {
                     CreateStatusBar.buildToolObj.hide();
+                    CreateStatusBar.buildHMRToolObj.hide();
                     CreateStatusBar.userCenterToolObj.hide();
                     setActivated(false);
                     vscode.commands.executeCommand('setContext', CommandId.ap_activated, false);
@@ -74,6 +75,7 @@ export async function setFilePath(editor: vscode.TextEditor) {
                     CreateStatusBar.buildToolObj.text = '$(arena-build-icon) 完整构建项目（' + folder.name + '）';
                 }
                 CreateStatusBar.buildToolObj.show();
+                CreateStatusBar.buildHMRToolObj.show();
                 CreateStatusBar.userCenterToolObj.show();
                 setActivated(true);
                 // 找到对应的工作区文件夹后，中断循环。

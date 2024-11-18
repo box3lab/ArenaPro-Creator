@@ -34,7 +34,7 @@ import { getPackageJson } from '@ap/util/packageJson';
 import { PackageConfig } from '@ap/types/config';
 import { renameModel } from '@ap/user/map/getMapModelList';
 import { auth, apiAndPCType, apiType } from "@ap/util/request";
-import { showInformationMessage, deleteMapDataStorageDataNullMsg, showWarningMessage, startHMRNullMsg } from "@ap/util/vscode/message";
+import { showInformationMessage, deleteMapDataStorageDataNullMsg, showWarningMessage, startHMRNullMsg, stopHMRNullMsg } from "@ap/util/vscode/message";
 import StorageMapTreeDataProvider from "@ap/util/mapFile/tree/storageMap";
 import AudioMapTreeDataProvider from "@ap/util/mapFile/tree/audioMap";
 import { getDataConfig, getDataCount, getMapStorageList, isValidJson } from "@ap/user/map/getMapStorage";
@@ -346,7 +346,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         registerCommand(CommandId.map_treeDataMapVoxelSearch, () => {
             voxelMapTreeDataProvider.dataBySearchShowBar();
         }),
-        
+
         //map_treeDataMapVoxelSearch
         registerCommand(CommandId.map_treeDataMapDataStorageRefresh, () => {
             getMapStorageList().then(() => {
@@ -668,7 +668,15 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
             vscode.commands.executeCommand(CommandId.file_workbench);
         }),
 
-        registerCommand(CommandId.file_stopHMR, stopHMR),
+        registerCommand(CommandId.file_stopHMR, async (type) => {
+            const isStop = await stopHMRNullMsg();
+            if (isStop === null) { return; }
+            if (isStop) {
+                stopHMR();
+            } else {
+                vscode.commands.executeCommand(CommandId.file_reHMR);
+            }
+        }),
         registerCommand(CommandId.file_stopHMRAll, stopHMRAll),
 
         registerCommand(CommandId.file_reHMR, () => {
@@ -811,17 +819,6 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
         command: CommandId.map_treeDataMapVoxelSearch
     },
     {
-        label: "------热模块替换------",
-    },
-    {
-        label: "$(sync) 开启/重启HMR服务器",
-        command: CommandId.file_reHMR
-    },
-    {
-        label: "$(sync-ignored) 关闭HMR服务器",
-        command: CommandId.file_stopHMR
-    },
-    {
         label: "------帮助文档------",
     },
     {
@@ -841,6 +838,10 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
     },
     {
         label: "$(settings-gear) Chat吉PT",
+        command: CommandId.chatjpt_setting
+    },
+    {
+        label: "$(settings-gear) 命令快捷键",
         command: CommandId.chatjpt_setting
     },
 ];

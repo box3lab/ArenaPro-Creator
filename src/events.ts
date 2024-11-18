@@ -4,6 +4,7 @@ import { setAPIType } from "@ap/util/request";
 import { setFilePath } from '@ap/util/vscode/getFilePath';
 import path from "path";
 import { showWarningMessage } from "@ap/util/vscode/message";
+import { setHMRToolStatus } from "./tools/hmr";
 export function onAllEvents(context: vscode.ExtensionContext): void {
 
     //监听设置文件配置变化
@@ -23,7 +24,9 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
     context.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(event => {
         // 当有编辑器被更变时，更新文件路径
         if (event) {
-            setFilePath(event);
+            setFilePath(event).then(() => {
+                setHMRToolStatus();
+            });
         }
     }));
 

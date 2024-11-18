@@ -15,6 +15,8 @@ import { OutputChannel, OutputWrapper } from "@ap/util/vscode/output";
 import { read, ReadMode } from "@ap/util/fs";
 import { getPathAndFileName2Config } from "@ap/util/vscode/getPathAndFileName2Config";
 import { isDevelopment } from "./isDevelopment";
+import { CreateStatusBar } from "@ap/init";
+import { CommandId } from "@ap/command";
 
 function solveIfNotAbsolute(temp: string, base?: string) {
     if (tempPath) {
@@ -149,6 +151,7 @@ export async function startHMR() {
             }
         );
         hmr[buildPath] = [serverHmr, clientHmr];
+        setHMRToolStatus(buildPath);
     });
 }
 
@@ -175,6 +178,7 @@ export async function stopHMR(isMsg: boolean = true): Promise<boolean> {
         h?.stop();
     });
     delete hmr[buildPath];
+    setHMRToolStatus(buildPath);
     // const arenaProFileConfig = await getPackageJson<PackageConfig["file"]>("file");
     // if (arenaProFileConfig) {
     //     await processFile(arenaProFileConfig.typescript.server.base, arenaProFileConfig.typescript.server.entry || "src/App.ts", pkgPath);
@@ -184,6 +188,23 @@ export async function stopHMR(isMsg: boolean = true): Promise<boolean> {
 
 }
 
+
+export function setHMRToolStatus(buildPath?: string) {
+    if (!buildPath) {
+        buildPath = getFilePath();
+    }
+    if (buildPath && hmr[buildPath]) {
+        CreateStatusBar.buildHMRToolObj.color = CreateStatusBar.STATUS_SUCCESS_COLOR;
+        CreateStatusBar.buildHMRToolObj.command = CommandId.file_stopHMR;
+    } else {
+        CreateStatusBar.buildHMRToolObj.color = CreateStatusBar.STATUS_BAR_COLOR;
+        CreateStatusBar.buildHMRToolObj.command = {
+            title: "重启/停止HMR服务器",
+            command: CommandId.file_reHMR,
+            arguments: ['toolbar']
+        };
+    }
+}
 
 
 
