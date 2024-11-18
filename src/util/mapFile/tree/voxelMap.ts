@@ -84,23 +84,26 @@ export default class VoxelMapTreeDataProvider implements vscode.TreeDataProvider
     private buildTree2(value: Record<string, (string | number)[]>): MapTreeItem[] {
         const data: MapTreeItem[] = [];
         Object.entries(value).forEach(([key, value]) => {
-            data.push(new MapTreeItem(key, vscode.TreeItemCollapsibleState.None, value[0].toString(), value[3] ? value[3].toString() : value[2].toString() || ''));
-            dataBySearch.push(
-                {
-                    label: key,
-                    description: value[0].toString(),
-                    detail: value[3] ? value[3].toString() : value[2].toString() || '',
-                }
-            );
+            data.push(new MapTreeItem(key, vscode.TreeItemCollapsibleState.None, value[0].toString(), value.length > 3 ? String(value[3]) : value.length > 2 ? String(value[2]) : ''));
+            addSearchData(key, value);
         });
         return data;
     }
 
     async dataBySearchShowBar() {
+        if (dataBySearch.length < 1) {
+            Object.entries(voxelType).forEach(([key, value]) => {
+                Object.entries(value).forEach(([key, value]) => {
+                    addSearchData(key, value);
+                });
+            });
+        }
         const selectedOption = await vscode.window.showQuickPick(dataBySearch, {
             title: '方块速查表',
             matchOnDescription: true,
             canPickMany: false,
+            placeHolder: '输入要查询的方块名称或ID',
+            ignoreFocusOut: true,
         });
 
         if (selectedOption) {
@@ -145,4 +148,15 @@ export default class VoxelMapTreeDataProvider implements vscode.TreeDataProvider
     refresh(): void {
         this._onDidChangeTreeData.fire(undefined);
     }
+}
+
+
+function addSearchData(label: string, value: (string | number)[]) {
+    const description = String(value[0]);
+    const detail = value.length > 3 ? String(value[3]) : value.length > 2 ? String(value[2]) : '';
+    dataBySearch.push({
+        label,
+        description,
+        detail,
+    });
 }

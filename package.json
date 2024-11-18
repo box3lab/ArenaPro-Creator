@@ -272,11 +272,6 @@
         "when": "ap.activated"
       },
       {
-        "command": "ap.map.preview.product",
-        "title": "查看商品预览图",
-        "when": "ap.activated"
-      },
-      {
         "command": "ap.map.insertCode.playerSkin.trash",
         "title": "清除玩家皮肤",
         "icon": "$(trash)",
@@ -1120,6 +1115,12 @@
       ]
     },
     "keybindings": [
+      {
+        "command": "ap.map.treeData.voxel.search",
+        "key": "alt+x",
+        "mac": "option+x",
+        "when": "ap.activated"
+      },
       {
         "command": "ap.file.buildNUpload",
         "key": "alt+q",
