@@ -59,12 +59,6 @@
         "when": "ap.activated"
       },
       {
-        "command": "ap.file.hmr.start",
-        "title": "启动并加载配置",
-        "category": "ArenaPro/HMR",
-        "when": "ap.activated"
-      },
-      {
         "command": "ap.file.hmr.stop",
         "title": "停止服务器",
         "category": "ArenaPro/HMR",
@@ -72,7 +66,7 @@
       },
       {
         "command": "ap.file.hmr.reStart",
-        "title": "重启并加载配置",
+        "title": "开启/重启并加载配置",
         "category": "ArenaPro/HMR",
         "when": "ap.activated"
       },

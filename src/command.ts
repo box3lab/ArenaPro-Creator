@@ -130,8 +130,6 @@ export enum CommandId {
     file_openArena = "ap.file.openArena",
     // 激活并显示Arena资源管理器
     file_workbench = "workbench.view.extension.arenaExplorer",
-    // 开启webpack hmr
-    file_startHMR = "ap.file.hmr.start",
     // 停止webpack hmr
     file_stopHMR = "ap.file.hmr.stop",
     // 重启webpack hmr
@@ -669,25 +667,19 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         registerCommand(CommandId.file_openArena, () => {
             vscode.commands.executeCommand(CommandId.file_workbench);
         }),
-        registerCommand(CommandId.file_startHMR, async () => {
-            if (!await startHMRNullMsg()) {
-                return;
-            }
-            startHMR();
-            OutputChannel.getInstance().show();
-        }),
 
         registerCommand(CommandId.file_stopHMR, stopHMR),
         registerCommand(CommandId.file_stopHMRAll, stopHMRAll),
 
         registerCommand(CommandId.file_reHMR, () => {
-            stopHMR().then(async (b) => {
+            stopHMR(false).then(async (b) => {
                 if (!b) {
                     if (!await startHMRNullMsg()) {
                         return;
                     }
                 }
                 startHMR();
+                OutputChannel.getInstance().show();
             });
         }),
 
@@ -800,6 +792,10 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
         command: CommandId.userCenterTool_accountsLogin
     },
     {
+        label: "$(log-out) 退出登录",
+        command: CommandId.userCenterTool_accountsLogout
+    },
+    {
         label: "------快捷功能------",
     },
     {
@@ -811,7 +807,22 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
         command: CommandId.userCenterTool_sysComment
     },
     {
-        label: "------其他功能------",
+        label: "$(notebook) 方块速查表",
+        command: CommandId.map_treeDataMapVoxelSearch
+    },
+    {
+        label: "------热模块替换------",
+    },
+    {
+        label: "$(sync) 开启/重启HMR服务器",
+        command: CommandId.file_reHMR
+    },
+    {
+        label: "$(sync-ignored) 关闭HMR服务器",
+        command: CommandId.file_stopHMR
+    },
+    {
+        label: "------帮助文档------",
     },
     {
         label: "$(notebook) 神岛API文档",
@@ -820,10 +831,6 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
     {
         label: "$(notebook) 插件帮助文档",
         command: CommandId.userCenterTool_arenaPro_Help
-    },
-    {
-        label: "$(log-out) 退出登录",
-        command: CommandId.userCenterTool_accountsLogout
     },
     {
         label: "------插件配置------",

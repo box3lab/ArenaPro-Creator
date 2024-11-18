@@ -152,7 +152,7 @@ export async function startHMR() {
     });
 }
 
-export async function stopHMR(): Promise<boolean> {
+export async function stopHMR(isMsg: boolean = true): Promise<boolean> {
 
     const buildPath = getFilePath();
     if (!buildPath) {
@@ -165,7 +165,9 @@ export async function stopHMR(): Promise<boolean> {
         return false;
     }
     if (!hmr[buildPath]) {
-        showErrorMessage(arenaErrorMsg.THE_MODULE_HOT_SWAP_SERVER_IS_NOT_STARTED);
+        if (isMsg) {
+            showErrorMessage(arenaErrorMsg.THE_MODULE_HOT_SWAP_SERVER_IS_NOT_STARTED);
+        }
         return false;
     }
 
