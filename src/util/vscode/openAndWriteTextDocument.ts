@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import getFilePath from "@ap/util/vscode/getFilePath";
 // 命令执行函数
 export default function openAndWriteTextDocument(option: { language: string, content: string, viewColumn: vscode.ViewColumn }) {
     // 创建一个新文件
@@ -11,5 +12,15 @@ export default function openAndWriteTextDocument(option: { language: string, con
             });
             vscode.commands.executeCommand("editor.action.formatDocument");
         });
+    });
+}
+
+export function openFileDocument(path: string) {
+    const filePath = getFilePath();
+    if (!filePath) { return; }
+    // 创建一个新文件
+    vscode.workspace.openTextDocument(vscode.Uri.file(filePath + path)).then(doc => {
+        // 显示新创建的文档
+        vscode.window.showTextDocument(doc);
     });
 }

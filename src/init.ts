@@ -31,7 +31,10 @@ export class CreateStatusBar {
 
     static buildHMRToolObj_reStartText = "开启当前项目热模块替换（HMR）服务器，实时编译Arena-Ts项目并同步至神岛编辑器中。\n\n---\n[启动HMR服务器](command:ap.file.hmr.reStart) —— 读取`webpack`及`dao3config`文件配置并启动HMR服务器。";
 
-    static buildHMRToolObj_stopText = "[打开HMR输出日志](command:ap.file.openOutputLog)\n\n[重启HMR服务器](command:ap.file.hmr.reStart) —— 重新读取`webpack`及`dao3config`文件配置并重启HMR服务器。\n\n[关闭HMR服务器](command:ap.file.hmr.stop) —— 彻底关闭HMR服务器，不再进行实时编译。";
+    static buildHMRToolObj_stopText = "[打开HMR输出日志](command:ap.file.outputLog)\n\n[重启HMR服务器](command:ap.file.hmr.reStart) —— 重新读取`webpack`及`dao3config`文件配置并重启HMR服务器。\n\n[关闭HMR服务器](command:ap.file.hmr.stop) —— 彻底关闭HMR服务器，不再进行实时编译。";
+
+    static buildToolObj_text = "完整构建当前Arena-Ts项目，并转换成Arena-Js项目并同步神岛编辑器中。\n\n---\n[打开编译输出日志](command:ap.file.outputLog)\n\n[打开dao3.config.json](command:ap.file.dao3config.open) —— 查看/修改影响编译相关的属性。\n\n[选择需编译文件信息](command:ap.file.outputName) —— 快捷选择上传入口文件及输出名称。";
+
     /**
      * 初始化状态栏项
      * @param context VS Code扩展上下文，用于管理状态栏项的生命周期
@@ -75,7 +78,9 @@ export class CreateStatusBar {
         // 创建状态栏项并设置其属性
         const toolObj = this.createStatusBarItem(vscode.StatusBarAlignment.Left, 0);
         toolObj.text = '$(arena-build-icon) 完整构建项目';
-        toolObj.tooltip = "完整构建当前Arena-Ts项目，并转换成Arena-Js项目并同步神岛编辑器中。";
+        const toip = new vscode.MarkdownString(this.buildToolObj_text);
+        toip.isTrusted = true;
+        toolObj.tooltip = toip;
         toolObj.command = command.CommandId.file_buildNUpload;
         toolObj.show();
         return toolObj;
@@ -92,7 +97,6 @@ export class CreateStatusBar {
         toip.isTrusted = true;
         toolObj.text = '$(arena-build-icon) HMR';
         toolObj.tooltip = toip;
-        // toolObj.command = command.CommandId.file_reHMR;
         toolObj.color = this.STATUS_BAR_COLOR;
         toolObj.show();
         return toolObj;

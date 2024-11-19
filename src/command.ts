@@ -26,7 +26,7 @@ import UiMapTreeDataProvider from "@ap/util/mapFile/tree/uiMap";
 import PhotoMapTreeDataProvider from "@ap/util/mapFile/tree/photoMap";
 import selectBox3MapTempChatDetail from "@ap/user/map/getMapTempChatList";
 import insertCode from "@ap/util/vscode/insertCode";
-import openAndWriteTextDocument from "@ap/util/vscode/openAndWriteTextDocument";
+import openAndWriteTextDocument, { openFileDocument } from "@ap/util/vscode/openAndWriteTextDocument";
 import openInternetImage from '@ap/webView/img';
 import openFileSelected from "@ap/user/map/uploadFile";
 import { setBox3MapPhoto } from "@ap/user/map/setMapData";
@@ -141,7 +141,9 @@ export enum CommandId {
     // 快速Debugger js文件
     file_debugger = "ap.file.debugger",
     // 打开ArenaPro输出日志
-    file_openOutputLog = "ap.file.openOutputLog",
+    file_openOutputLog = "ap.file.outputLog",
+    // 打开dao3.config.json
+    file_dao3config_open = "ap.file.dao3config.open",
 
     // ──── 地图查看工具 ───────────────────────────────────────────
     // 显示该地图项目创作端
@@ -676,7 +678,9 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         registerCommand(CommandId.file_openOutputLog, () => {
             OutputChannel.getInstance().show();
         }),
-
+        registerCommand(CommandId.file_dao3config_open, async () => {
+            openFileDocument("/dao3.config.json");
+        }),
         registerCommand(CommandId.file_reHMR, () => {
             stopHMR(false).then(async (b) => {
                 startHMR();

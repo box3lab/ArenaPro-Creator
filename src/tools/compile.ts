@@ -25,7 +25,7 @@ function solveIfNotAbsolute(temp: string, base?: string) {
     }
     return temp;
 }
-export const buildMsg = "正在把Arena-Ts项目构建成Arena-Js项目中，请等待...（再次点击可显示日志）";
+export const buildMsg = "Arena-Ts项目正在构建成Arena-Js项目中，请等待...";
 /**
  * 构建并上传代码。
  * 此函数负责协调整个构建和上传过程，包括读取配置、准备脚本、打包代码和上传打包后的文件。
@@ -211,7 +211,9 @@ export async function buildNUpload() {
 
 export function stopCompileBuildToolObj() {
     CreateStatusBar.buildToolObj.text = '$(arena-build-icon) 完整构建项目';
-    CreateStatusBar.buildToolObj.tooltip = "完整构建当前Arena-Ts项目，并转换成Arena-Js项目并同步神岛编辑器中。";
+    const toip = new vscode.MarkdownString(CreateStatusBar.buildToolObj_text);
+    toip.isTrusted = true;
+    CreateStatusBar.buildToolObj.tooltip = toip;
 }
 
 export async function upLoadJsFile(isServer: boolean, filePath: string, fileName: string) {

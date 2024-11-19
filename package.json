@@ -33,8 +33,14 @@
     "title": "神岛ArenaPro编辑器",
     "commands": [
       {
-        "command": "ap.file.openOutputLog",
+        "command": "ap.file.outputLog",
         "title": "打开输出日志",
+        "category": "ArenaPro",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.file.dao3config.open",
+        "title": "打开当前项目下dao3.config文件",
         "category": "ArenaPro",
         "when": "ap.activated"
       },
