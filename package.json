@@ -33,6 +33,12 @@
     "title": "神岛ArenaPro编辑器",
     "commands": [
       {
+        "command": "ap.file.openOutputLog",
+        "title": "打开输出日志",
+        "category": "ArenaPro",
+        "when": "ap.activated"
+      },
+      {
         "command": "ap.setting.userCenterTool",
         "title": "打开用户设置界面"
       },

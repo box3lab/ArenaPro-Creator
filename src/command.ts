@@ -140,6 +140,8 @@ export enum CommandId {
     file_upLoad = "ap.file.upLoad",
     // 快速Debugger js文件
     file_debugger = "ap.file.debugger",
+    // 打开ArenaPro输出日志
+    file_openOutputLog = "ap.file.openOutputLog",
 
     // ──── 地图查看工具 ───────────────────────────────────────────
     // 显示该地图项目创作端
@@ -668,24 +670,15 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
             vscode.commands.executeCommand(CommandId.file_workbench);
         }),
 
-        registerCommand(CommandId.file_stopHMR, async (type) => {
-            const isStop = await stopHMRNullMsg();
-            if (isStop === null) { return; }
-            if (isStop) {
-                stopHMR();
-            } else {
-                vscode.commands.executeCommand(CommandId.file_reHMR);
-            }
-        }),
+        registerCommand(CommandId.file_stopHMR, stopHMR),
         registerCommand(CommandId.file_stopHMRAll, stopHMRAll),
+
+        registerCommand(CommandId.file_openOutputLog, () => {
+            OutputChannel.getInstance().show();
+        }),
 
         registerCommand(CommandId.file_reHMR, () => {
             stopHMR(false).then(async (b) => {
-                if (!b) {
-                    if (!await startHMRNullMsg()) {
-                        return;
-                    }
-                }
                 startHMR();
                 OutputChannel.getInstance().show();
             });
@@ -838,10 +831,6 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
     },
     {
         label: "$(settings-gear) Chat吉PT",
-        command: CommandId.chatjpt_setting
-    },
-    {
-        label: "$(settings-gear) 命令快捷键",
         command: CommandId.chatjpt_setting
     },
 ];

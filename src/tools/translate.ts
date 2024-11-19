@@ -455,7 +455,7 @@ class Scripts {
         return path.resolve(this.config.tempDir, "webpack.config.js");
     }
 
-    public async startHmrServer(type: string, webpackConfigPath: string, name: string, onUpdated: (file: string) => void) {
+    public async startHmrServer(type: string, webpackConfigPath: string, name: string, onUpdated: (file: string) => void, onClose: (code: number | null) => void) {
         const outputWrapper = new OutputWrapper(OutputChannel.getInstance(), "HMR " + type);
         OutputChannel.getInstance().show();
         const logDir = path.resolve(this.config.baseDir, ".log");
@@ -506,6 +506,7 @@ class Scripts {
         webpackProcess.on('close', async (code) => {
             outputWrapper.info(`child process exited with code ${code}`);
             console.log(`child process exited with code ${code}`);
+            onClose(code);
             ac.abort();
         });
 
@@ -518,6 +519,7 @@ class Scripts {
         // });
 
         return {
+            pid: webpackProcess.pid,
             stop(): boolean {
                 webpackProcess.stdout.destroy();
                 webpackProcess.stderr.destroy();

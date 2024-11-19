@@ -80,10 +80,12 @@ function updateUIWithResponse(response?: Record<string, any>): void {
     if (response) {
         // 如果response存在，则设置用户中心工具的颜色为成功状态的颜色，并更新标签为用户的昵称和用户ID。
         CreateStatusBar.userCenterToolObj.color = CreateStatusBar.STATUS_SUCCESS_COLOR;
+        CreateStatusBar.userCenterToolObj.tooltip = `你好，${response.data.nickname}(${response.data.userId})`;
         userCenterToolItems[0].label = `$(accounts-view-bar-icon) 账号：${response.data.nickname}(${response.data.userId})`;
     } else {
         // 如果response不存在，则设置用户中心工具的颜色为默认状态的颜色，并更新标签为授权提示信息。
         CreateStatusBar.userCenterToolObj.color = CreateStatusBar.STATUS_BAR_COLOR;
+        CreateStatusBar.userCenterToolObj.tooltip = ``;
         userCenterToolItems[0].label = `$(accounts-view-bar-icon) 登录神岛账号`;
     }
 }

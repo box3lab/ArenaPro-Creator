@@ -20,6 +20,8 @@ export class CreateStatusBar {
     static STATUS_BAR_COLOR = "#ff8100";
     // 成功状态的颜色
     static STATUS_SUCCESS_COLOR = "#00ff00";
+    // 警告状态的颜色
+    static STATUS_WARN_COLOR = "#FF0022";
     // 用户中心工具的状态栏项对象
     static userCenterToolObj: vscode.StatusBarItem;
     // 构建工具的状态栏项对象
@@ -27,6 +29,9 @@ export class CreateStatusBar {
     // 构建HMR工具的状态栏项对象
     static buildHMRToolObj: vscode.StatusBarItem;
 
+    static buildHMRToolObj_reStartText = "开启当前项目热模块替换（HMR）服务器，实时编译Arena-Ts项目并同步至神岛编辑器中。\n\n---\n[启动HMR服务器](command:ap.file.hmr.reStart) —— 读取`webpack`及`dao3config`文件配置并启动HMR服务器。";
+
+    static buildHMRToolObj_stopText = "[打开HMR输出日志](command:ap.file.openOutputLog)\n\n[重启HMR服务器](command:ap.file.hmr.reStart) —— 重新读取`webpack`及`dao3config`文件配置并重启HMR服务器。\n\n[关闭HMR服务器](command:ap.file.hmr.stop) —— 彻底关闭HMR服务器，不再进行实时编译。";
     /**
      * 初始化状态栏项
      * @param context VS Code扩展上下文，用于管理状态栏项的生命周期
@@ -83,9 +88,11 @@ export class CreateStatusBar {
     private static createHMRBuildTool() {
         // 创建状态栏项并设置其属性
         const toolObj = this.createStatusBarItem(vscode.StatusBarAlignment.Left, 1);
-        toolObj.text = '$(arena-build-icon) HMR服务器';
-        toolObj.tooltip = "开启/关闭当前项目的HMR服务，实时编译Arena-Ts项目并同步至神岛编辑器中。";
-        toolObj.command = command.CommandId.file_reHMR;
+        const toip = new vscode.MarkdownString(this.buildHMRToolObj_reStartText);
+        toip.isTrusted = true;
+        toolObj.text = '$(arena-build-icon) HMR';
+        toolObj.tooltip = toip;
+        // toolObj.command = command.CommandId.file_reHMR;
         toolObj.color = this.STATUS_BAR_COLOR;
         toolObj.show();
         return toolObj;
