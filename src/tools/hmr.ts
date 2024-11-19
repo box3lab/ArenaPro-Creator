@@ -72,14 +72,14 @@ export async function startHMR() {
         const pathAndFileName2Config = await getPathAndFileName2Config(false);
         const scripts = Scripts.createScripts({
             server: {
-                base: pathAndFileName2Config?.server.base || "",
+                base: pathAndFileName2Config?.server.base || "./server",
                 entry: pathAndFileName2Config?.server.path || "src/App.ts",
                 development: !!isDevelopment(true, arenaProFileConfig),
                 webpack: arenaProFileConfig.typescript.server.webpack,
                 output: pathAndFileName2Config?.server.fileName || "_server_bundle.js",
             },
             client: {
-                base: pathAndFileName2Config?.client.base || "",
+                base: pathAndFileName2Config?.client.base || "./client",
                 entry: pathAndFileName2Config?.client.path || "src/clientApp.ts",
                 development: !!isDevelopment(false, arenaProFileConfig),
                 webpack: arenaProFileConfig.typescript.client.webpack,
@@ -93,12 +93,12 @@ export async function startHMR() {
         progress.report({ message: "校验完成，正在准备启动..." });
 
         const serverWp = await scripts.server.setupHmr(
-            path.resolve(pathAndFileName2Config?.server.base || "", pathAndFileName2Config?.server.path || "src/App.ts"),
-            path.resolve(pathAndFileName2Config?.server.base || "", await scripts.server.getDist(), pathAndFileName2Config?.server.fileName || "_server_bundle.js")
+            path.resolve(pathAndFileName2Config?.server.base || "./server", pathAndFileName2Config?.server.path || "src/App.ts"),
+            path.resolve(pathAndFileName2Config?.server.base || "./server", await scripts.server.getDist(), pathAndFileName2Config?.server.fileName || "_server_bundle.js")
         );
         const clientWp = await scripts.client.setupHmr(
-            path.resolve(pathAndFileName2Config?.client.base || "", pathAndFileName2Config?.client.path || "src/clientApp.ts"),
-            path.resolve(pathAndFileName2Config?.client.base || "", await scripts.client.getDist(), pathAndFileName2Config?.client.fileName || "_client_bundle.js")
+            path.resolve(pathAndFileName2Config?.client.base || "./client", pathAndFileName2Config?.client.path || "src/clientApp.ts"),
+            path.resolve(pathAndFileName2Config?.client.base || "./client", await scripts.client.getDist(), pathAndFileName2Config?.client.fileName || "_client_bundle.js")
         );
 
         console.log("Server WP", serverWp);

@@ -114,8 +114,8 @@ export class ArenaProDebugConfigProvider implements vscode.DebugConfigurationPro
                 name: "ArenaPro " + this.type + " Node.js Debugger",
                 request: "launch",
                 sourceMap: true,
-                outFiles: [this.type === "Server" ? path.resolve(pathAndFileName2Config?.server.base || "", "**/*.js") : path.resolve(pathAndFileName2Config?.client.base || "", "**/*.js")],
-                program: this.type === "Server" ? path.resolve(pathAndFileName2Config?.server.base || "", await getDist(pathAndFileName2Config?.server.base || ""), pathAndFileName2Config?.server.fileName || "_server_bundle.js") : path.resolve(pathAndFileName2Config?.client.base || "", await getDist(pathAndFileName2Config?.client.base || ""), pathAndFileName2Config?.client.fileName || "_client_bundle.js"),
+                outFiles: [this.type === "Server" ? path.resolve(pathAndFileName2Config?.server.base || "./server", "**/*.js") : path.resolve(pathAndFileName2Config?.client.base || "./client", "**/*.js")],
+                program: this.type === "Server" ? path.resolve(pathAndFileName2Config?.server.base || "./server", await getDist(pathAndFileName2Config?.server.base || "./server"), pathAndFileName2Config?.server.fileName || "_server_bundle.js") : path.resolve(pathAndFileName2Config?.client.base || "./client", await getDist(pathAndFileName2Config?.client.base || "./client"), pathAndFileName2Config?.client.fileName || "_client_bundle.js"),
                 ...newConfig
             };
 

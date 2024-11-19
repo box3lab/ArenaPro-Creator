@@ -18,53 +18,31 @@
                                     "type": "object",
                                     "description": "神岛服务端脚本配置",
                                     "properties": {
-                                        "base": {
-                                            "type": "string",
-                                            "description": "基目录路径，如非特殊需要无需更改"
-                                        },
                                         "entry": {
                                             "type": "string",
-                                            "description": "编译用的入口文件，用于指定打包所需文件"
+                                            "description": "server文件夹为基目录，寻找入口文件的相对路径，用于指定打包所需文件，例如：src/App.ts"
                                         },
                                         "development": {
                                             "type": "boolean",
                                             "default": false,
                                             "description": "是否开启webpack打包开发者模式？开启后将不压缩不混淆代码。优先级比 file.typescript.developmentAll 低"
-                                        },
-                                        "webpack": {
-                                            "type": "string",
-                                            "description": "自定义webpack配置文件路径"
                                         }
-                                    },
-                                    "required": [
-                                        "base"
-                                    ]
+                                    }
                                 },
                                 "client": {
                                     "type": "object",
                                     "description": "神岛客户端脚本配置",
                                     "properties": {
-                                        "base": {
-                                            "type": "string",
-                                            "description": "基目录路径，如非特殊需要无需更改"
-                                        },
                                         "entry": {
                                             "type": "string",
-                                            "description": "编译用的入口文件，用于指定打包所需文件"
+                                            "description": "client文件夹为基目录，寻找入口文件的相对路径，用于指定打包所需文件，例如：src/clientApp.ts"
                                         },
                                         "development": {
                                             "type": "boolean",
                                             "default": false,
                                             "description": "是否开启webpack打包开发者模式？开启后将不压缩不混淆代码。优先级比 file.typescript.developmentAll 低"
-                                        },
-                                        "webpack": {
-                                            "type": "string",
-                                            "description": "自定义webpack配置文件路径"
                                         }
-                                    },
-                                    "required": [
-                                        "base"
-                                    ]
+                                    }
                                 },
                                 "jsUpdate": {
                                     "type": "boolean",
@@ -143,11 +121,11 @@
                                     },
                                     "serverEntry": {
                                         "type": "string",
-                                        "description": "服务端入口文件路径，基于server.base"
+                                        "description": "server文件夹为基目录，服务端入口文件相对路径，例如：src/App.ts"
                                     },
                                     "clientEntry": {
                                         "type": "string",
-                                        "description": "客户端入口文件路径，基于client.base"
+                                        "description": "client文件夹为基目录，客户端入口文件相对路径，例如：src/clientApp.ts"
                                     }
                                 },
                                 "required": [

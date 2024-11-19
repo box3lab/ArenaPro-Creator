@@ -96,14 +96,14 @@ export async function buildNUpload() {
             // path.resolve(basePath, "webpack.config.js")
             const scripts = Scripts.createScripts({
                 server: {
-                    base: pathAndFileName2Config?.server.base ?? "",
+                    base: pathAndFileName2Config?.server.base ?? "./server",
                     entry: pathAndFileName2Config?.server.path || "src/App.ts",
                     development: !!isDevelopment(true, arenaProFileConfig),
                     webpack: arenaProFileConfig.typescript.server.webpack,
                     output: pathAndFileName2Config?.server.fileName || "_server_bundle.js",
                 },
                 client: {
-                    base: pathAndFileName2Config?.client.base ?? "",
+                    base: pathAndFileName2Config?.client.base ?? "./client",
                     entry: pathAndFileName2Config?.client.path || "src/clientApp.ts",
                     development: !!isDevelopment(false, arenaProFileConfig),
                     webpack: arenaProFileConfig.typescript.client.webpack,

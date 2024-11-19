@@ -51,8 +51,8 @@ export async function getPathAndFileName2Config(dao3CfgByDir?: boolean) {
         serverEntry = arenaProFileConfig.typescript.server.entry;
         clientEntry = arenaProFileConfig.typescript.client.entry;
     }
-    const serverBase = solveIfNotAbsolute(arenaProFileConfig.typescript.server.base, pkgPath ?? "");
-    const clientBase = solveIfNotAbsolute(arenaProFileConfig.typescript.client.base, pkgPath ?? "");
+    const serverBase = solveIfNotAbsolute(arenaProFileConfig.typescript.server.base || "./server", pkgPath ?? "");
+    const clientBase = solveIfNotAbsolute(arenaProFileConfig.typescript.client.base || "./client", pkgPath ?? "");
 
     return {
         server: {
