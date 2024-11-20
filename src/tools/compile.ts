@@ -99,14 +99,14 @@ export async function buildNUpload() {
                     base: pathAndFileName2Config?.server.base ?? "./server",
                     entry: pathAndFileName2Config?.server.path || "src/App.ts",
                     development: !!isDevelopment(true, arenaProFileConfig),
-                    webpack: arenaProFileConfig.typescript.server.webpack,
+                    webpack: arenaProFileConfig.typescript.server.webpack || "./server/webpack.config.js",
                     output: pathAndFileName2Config?.server.fileName || "_server_bundle.js",
                 },
                 client: {
                     base: pathAndFileName2Config?.client.base ?? "./client",
                     entry: pathAndFileName2Config?.client.path || "src/clientApp.ts",
                     development: !!isDevelopment(false, arenaProFileConfig),
-                    webpack: arenaProFileConfig.typescript.client.webpack,
+                    webpack: arenaProFileConfig.typescript.client.webpack || "./client/webpack.config.js",
                     output: pathAndFileName2Config?.client.fileName || "_client_bundle.js",
                 },
             });
