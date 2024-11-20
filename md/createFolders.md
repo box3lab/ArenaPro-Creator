@@ -37,41 +37,35 @@
 
 ![安装成功的截图](https://cdn.nlark.com/yuque/0/2024/png/25479567/1723017909976-08e363dd-baab-4b1d-8f1d-63f5eb10be85.png)
 
-**警告**：如遇到其他问题，请参考[创建时Arena-Ts报错解决方案](https://www.yuque.com/box3lab/arenapro/taqydolbwx3hbzto)。
+**警告**：如遇到其他问题，请参考[创建时Arena-Ts报错解决方案](https://docs.box3lab.com/arenapro/bestPractices/nodejsTest.html)。
 
 此刻，Arena-Ts项目已成功创建。
 
 ```plain
 myArenaProject
-├── dao3.config.json       			--岛项目配置文件
-├── package.json				   	--node项目配置文件
-├── package-lock.json			 	--node项目包信息文件
-├── .gitignore			       		--Git忽略特定信息文件
-├── /node_modules/				 	--node项目包文件夹
-├── /shares/						--共享脚本文件夹
-├── /server/						--服务端脚本
-|   ├── tsconfig.json      			--ts配置文件
-|   ├── webpack.config.js   		--webpack配置文件
-|   ├── /.log/             			--打包构建日志
-|   ├── /dist/             			--打包构建文件夹
-|   ├── /src/              			--源代码文件夹
-|   |   └── App.ts			   	    --程序入口
-|   │   └── /Component/    			--组件类文件夹
-│   │       ├── Definition.ts       --组件父类
-│   │       └── Implement.ts		--组件实现
-│   └── /types/					   	--类型提示文件夹
-│       ├── GameEntity.d.ts         -- GameEntity类型自定义
-│       ├── GamePlayer.d.ts         -- GamePlayer类型自定义
-│       └── GameAPI.d.ts            --类型提示
-└── /client/						--客户端脚本
-    ├── tsconfig.json      			--ts配置文件
-    ├── webpack.config.js   		--webpack配置文件
-    ├── /.log/             			--打包构建日志
-    ├── /dist/             			--打包构建文件夹
-    ├── /src/              			--源代码文件夹
-    |   └── clientApp.ts   			--程序入口
-    └── /types/            			--类型提示文件夹
-        └── ClientAPI.d.ts          --类型提示
+├── dao3.config.json
+├── package.json
+├── .gitignore
+├── /.vscode/
+|   ├── launch.json
+│   └── dao3-ap.code-snippets
+├── /shares/
+├── /server/
+|   ├── tsconfig.json
+|   ├── webpack.config.js
+|   ├── /src/
+│   │   └── App.ts
+│   └── /types/
+│       ├── GameAPI.d.ts
+│       ├── GamePlayer.d.ts
+│       └── GameEntity.d.ts
+└── /client/
+    ├── tsconfig.json
+    ├── webpack.config.js
+    ├── /src/
+    |   └── index.ts
+    └── /types/
+        └── ClientAPI.d.ts
 ```
 
 
@@ -90,6 +84,10 @@ myArenaProject
 >dao3.config.json
 >
 >.gitignore
+>
+>dao3-ap.code-snippets
+>
+>webpack.config.js
 
 
 >⚠️重要提示：以下文件严禁修改/移动，因为内置了自动检测更新机制，任何自定义更改都可能导致数据丢失。
@@ -99,3 +97,5 @@ myArenaProject
 >GameAPI.d.ts
 >
 >ClientAPI.d.ts
+>
+>dao3-ap.code-snippets

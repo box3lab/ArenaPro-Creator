@@ -15,7 +15,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.7.9",
+  "version": "0.8.0",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -41,6 +41,42 @@
       {
         "command": "ap.file.dao3config.open",
         "title": "打开当前项目下dao3.config文件",
+        "category": "ArenaPro",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.file.dao3config.open.server",
+        "title": "打开当前项目下服务端入口文件",
+        "category": "ArenaPro",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.file.dao3config.open.client",
+        "title": "打开当前项目下客户端入口文件",
+        "category": "ArenaPro",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.file.webpackconfig.open.client",
+        "title": "打开当前项目下客户端webpack配置文件",
+        "category": "ArenaPro",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.file.webpackconfig.open.server",
+        "title": "打开当前项目下服务端webpack配置文件",
+        "category": "ArenaPro",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.file.tsconfig.open.server",
+        "title": "打开当前项目下服务端typescript配置文件",
+        "category": "ArenaPro",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.file.tsconfig.open.client",
+        "title": "打开当前项目下客户端typescript配置文件",
         "category": "ArenaPro",
         "when": "ap.activated"
       },

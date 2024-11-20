@@ -16,6 +16,7 @@ export async function activate(context: vscode.ExtensionContext) {
     command.registerAllActions(context);
     events.onAllEvents(context);
     init.init(context);
+    
 }
 
 

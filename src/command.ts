@@ -49,6 +49,7 @@ import downloadNPMPackage from "@ap/util/downloadNPMPackage";
 import ProductMapTreeDataProvider from "@ap/util/mapFile/tree/productMap";
 import PlayerSkinMapTreeDataProvider from "@ap/util/mapFile/tree/playerSkinMap";
 import VoxelMapTreeDataProvider from "@ap/util/mapFile/tree/voxelMap";
+import { getPathAndFileName2Config } from "@ap/util/vscode/getPathAndFileName2Config";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const uiMapTreeDataProvider = new UiMapTreeDataProvider();
@@ -144,7 +145,18 @@ export enum CommandId {
     file_openOutputLog = "ap.file.outputLog",
     // 打开dao3.config.json
     file_dao3config_open = "ap.file.dao3config.open",
-
+    // 打开dao3.config.json 服务端入口文件
+    file_dao3config_open_server = "ap.file.dao3config.open.server",
+    // 打开dao3.config.json 客户端文件
+    file_dao3config_open_client = "ap.file.dao3config.open.client",
+    // 打开webpackconfig客户端文件
+    file_webpackconfig_open_client = "ap.file.webpackconfig.open.client",
+    // 打开webpackconfig服务端文件
+    file_webpackconfig_open_server = "ap.file.webpackconfig.open.server",
+    // 打开tsconfig客户端文件
+    file_tsconfig_open_client = "ap.file.tsconfig.open.client",
+    // 打开tsconfig服务端文件
+    file_tsconfig_open_server = "ap.file.tsconfig.open.server",
     // ──── 地图查看工具 ───────────────────────────────────────────
     // 显示该地图项目创作端
     map_showMap = "ap.map.showMap",
@@ -678,8 +690,34 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         registerCommand(CommandId.file_openOutputLog, () => {
             OutputChannel.getInstance().show();
         }),
-        registerCommand(CommandId.file_dao3config_open, async () => {
+        registerCommand(CommandId.file_dao3config_open, () => {
             openFileDocument("/dao3.config.json");
+        }),
+        registerCommand(CommandId.file_dao3config_open_server, () => {
+            getPathAndFileName2Config().then(async (e) => {
+                if (e?.server.path) {
+                    openFileDocument("/server/" + e?.server.path);
+                }
+            });
+        }),
+        registerCommand(CommandId.file_webpackconfig_open_client, () => {
+            openFileDocument("/client/webpack.config.js");
+        }),
+        registerCommand(CommandId.file_webpackconfig_open_server, () => {
+            openFileDocument("/server/webpack.config.js");
+        }),
+        registerCommand(CommandId.file_tsconfig_open_server, () => {
+            openFileDocument("/server/tsconfig.json");
+        }),
+        registerCommand(CommandId.file_tsconfig_open_client, () => {
+            openFileDocument("/client/tsconfig.json");
+        }),
+        registerCommand(CommandId.file_dao3config_open_client, () => {
+            getPathAndFileName2Config().then(async (e) => {
+                if (e?.server.path) {
+                    openFileDocument("/client/" + e?.client.path);
+                }
+            });
         }),
         registerCommand(CommandId.file_reHMR, () => {
             stopHMR(false).then(async (b) => {

@@ -33,7 +33,7 @@ export class CreateStatusBar {
 
     static buildHMRToolObj_stopText = "[打开HMR输出日志](command:ap.file.outputLog)\n\n[重启HMR服务器](command:ap.file.hmr.reStart) —— 重新读取`webpack`及`dao3config`文件配置并重启HMR服务器。\n\n[关闭HMR服务器](command:ap.file.hmr.stop) —— 彻底关闭HMR服务器，不再进行实时编译。";
 
-    static buildToolObj_text = "完整构建当前Arena-Ts项目，并转换成Arena-Js项目并同步神岛编辑器中。\n\n---\n[打开编译输出日志](command:ap.file.outputLog)\n\n[打开dao3.config.json](command:ap.file.dao3config.open) —— 查看/修改影响编译相关的属性。\n\n[选择需编译文件信息](command:ap.file.outputName) —— 快捷选择上传入口文件及输出名称。";
+    static buildToolObj_text = "完整构建当前Arena-Ts项目，并转换成Arena-Js项目并同步神岛编辑器中。\n\n---\n[配置链接地图信息](command:ap.file.mapTool) —— 快速配置编译后文件需要上传的地图。\n\n[选择需编译文件信息](command:ap.file.outputName) —— 快捷选择需编译的入口文件及输出名称。\n\n---\n[打开`服务端`ts配置](command:ap.file.tsconfig.open.server) —— [打开`客户端`ts配置](command:ap.file.tsconfig.open.client)\n\n[打开`服务端`wp配置](command:ap.file.webpackconfig.open.server) —— [打开`客户端`wp配置](command:ap.file.webpackconfig.open.client)\n\n[打开`服务端`入口文件](command:ap.file.dao3config.open.server) —— [打开`客户端`入口文件](command:ap.file.dao3config.open.client)";
 
     /**
      * 初始化状态栏项

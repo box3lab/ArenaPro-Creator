@@ -1,4 +1,11 @@
 ### 更新日志
+#### V0.8.0
+1. 🔧 **完整编译**：优化完整编译提示，可一键打开双端下的ts，wp配置及入口文件及配置地图ID。
+2. 🔄 **优化dao3Cfg配置提示**：`file.typescript.[端].base`属性及`file.typescript.[端].webpack`属性已废弃，将在未来版本中删除该属性相关逻辑。请尽快改成默认值：
+    - **base**：`./server` `./client`
+    - **webpack**：`./server/webpack.config.js` `./client/webpack.config.js`
+`服务端`脚本统一指向为`server`文件夹，`客户端`脚本统一指向为`client`文件夹。
+
 #### V0.7.9
 1. 🚀 **方块速查表快捷键**：按下 `Alt+B` 键，可以一键查询方块速查表。
 2. 🔧 **热更新**：优化HMR服务器状态提示，新增进程PID，更直观查看HMR服务器状态。

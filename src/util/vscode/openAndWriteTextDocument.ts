@@ -1,5 +1,7 @@
 import * as vscode from 'vscode';
 import getFilePath from "@ap/util/vscode/getFilePath";
+import { showErrorMessage } from './message';
+import { arenaErrorMsg } from './errorMsg';
 // 命令执行函数
 export default function openAndWriteTextDocument(option: { language: string, content: string, viewColumn: vscode.ViewColumn }) {
     // 创建一个新文件
@@ -17,7 +19,10 @@ export default function openAndWriteTextDocument(option: { language: string, con
 
 export function openFileDocument(path: string) {
     const filePath = getFilePath();
-    if (!filePath) { return; }
+    if (!filePath) {
+        showErrorMessage(arenaErrorMsg.OPEN_WORKSPACE);
+        return;
+    }
     // 创建一个新文件
     vscode.workspace.openTextDocument(vscode.Uri.file(filePath + path)).then(doc => {
         // 显示新创建的文档
