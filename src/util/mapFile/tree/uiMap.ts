@@ -9,12 +9,12 @@ interface Node {
 }
 // 定义一个枚举类型 nodeImg，用于集中管理节点图像的文件名
 const nodeImg: Node = {
-    "screen": "screen.svg",
-    "input": "input.svg",
-    "image": "image.svg",
-    "scrollBox": "scrollBox.svg",
-    "text": "text.svg",
-    "box": "box.svg",
+    "screen": "uiScreen.svg",
+    "input": "uiInput.svg",
+    "image": "uiImage.svg",
+    "scrollBox": "uiScrollBox.svg",
+    "text": "uiText.svg",
+    "box": "uiBox.svg",
 };
 
 const uiNodeType: Node = {

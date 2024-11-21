@@ -1,6 +1,8 @@
 import * as vscode from "vscode";
 import { getPlayerSkinMapList, ExtendedQuickPickItem } from "@ap/user/map/getMapPlayerSkinList";
 import { CommandId } from "@ap/command";
+import { $context } from "@ap/extension";
+import path from "path";
 /**
  * 表示 Visual Studio Code 中地图树视图的一个项目。
  * 继承 vscode.TreeItem 并添加特定于应用程序的属性，如 children。
@@ -18,6 +20,7 @@ class MapTreeItem extends vscode.TreeItem {
         public readonly collapsibleState: vscode.TreeItemCollapsibleState,
         public readonly view: string,
         public readonly modelId: string,
+        public readonly iconPath: vscode.Uri,
         public readonly command?: vscode.Command
     ) {
         super(label, collapsibleState);
@@ -71,7 +74,14 @@ export default class PlayerSkinMapTreeDataProvider implements vscode.TreeDataPro
      */
     private buildTree(data: ExtendedQuickPickItem[]): MapTreeItem[] {
         return data.map((item) => {
-            const treeItem = new MapTreeItem(item.label.trim(), String(item.modelId), String(item.description), vscode.TreeItemCollapsibleState.None, item.view, item.modelId);
+            const treeItem = new MapTreeItem(item.label.trim(),
+                String(item.modelId),
+                String(item.description),
+                vscode.TreeItemCollapsibleState.None,
+                item.view,
+                item.modelId,
+                vscode.Uri.file(path.join($context.extensionPath, 'image', 'playerSkin.svg'))
+            );
             return treeItem;
         });
     }

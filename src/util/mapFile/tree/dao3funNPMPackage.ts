@@ -1,6 +1,8 @@
 import * as vscode from "vscode";
 import { CommandId } from "@ap/command";
 import { ExtendedQuickPickItem, getNPMPackageModelList } from "@ap/user/map/getNPMPackageList";
+import path from "path";
+import { $context } from "@ap/extension";
 /**
  * 表示 Visual Studio Code 中地图树视图的一个项目。
  * 继承 vscode.TreeItem 并添加特定于应用程序的属性，如 children。
@@ -17,6 +19,7 @@ class MapTreeItem extends vscode.TreeItem {
         public readonly tooltip: vscode.MarkdownString,
         public readonly collapsibleState: vscode.TreeItemCollapsibleState,
         public readonly view: string,
+        public readonly iconPath: vscode.Uri,
         public readonly command?: vscode.Command
     ) {
         super(label, collapsibleState);
@@ -72,7 +75,13 @@ export default class Dao3funNPMPackageTreeDataProvider implements vscode.TreeDat
         return data
             .filter((item) => item.scope === 'dao3fun')
             .map((item) => {
-                const treeItem = new MapTreeItem(item.label, String(item.description), new vscode.MarkdownString(item.detail), vscode.TreeItemCollapsibleState.None, item.view);
+                const treeItem = new MapTreeItem(item.label,
+                    String(item.description),
+                    new vscode.MarkdownString(item.detail),
+                    vscode.TreeItemCollapsibleState.None,
+                    item.view,
+                    vscode.Uri.file(path.join($context.extensionPath, 'image', 'box.svg'))
+                );
                 return treeItem;
             });
     }

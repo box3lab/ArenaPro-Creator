@@ -1,6 +1,8 @@
 import * as vscode from "vscode";
 import { ExtendedQuickPickItem, getMapAudioList } from "@ap/user/map/getMapAudioList";
 import { CommandId } from "@ap/command";
+import { $context } from "@ap/extension";
+import path from "path";
 /**
  * 表示 Visual Studio Code 中地图树视图的一个项目。
  * 继承 vscode.TreeItem 并添加特定于应用程序的属性，如 children。
@@ -17,6 +19,7 @@ class MapTreeItem extends vscode.TreeItem {
         public readonly tooltip: string,
         public readonly collapsibleState: vscode.TreeItemCollapsibleState,
         public readonly view: string,
+        public readonly iconPath: vscode.Uri,
         public readonly command?: vscode.Command
     ) {
         super(label, collapsibleState);
@@ -70,7 +73,13 @@ export default class AudioMapTreeDataProvider implements vscode.TreeDataProvider
      */
     private buildTree(data: ExtendedQuickPickItem[]): MapTreeItem[] {
         return data.map((item) => {
-            const treeItem = new MapTreeItem(item.label, item.description ?? '', item.detail ?? '', vscode.TreeItemCollapsibleState.None, item.view);
+            const treeItem = new MapTreeItem(item.label,
+                item.description ?? '',
+                item.detail ?? '',
+                vscode.TreeItemCollapsibleState.None,
+                item.view,
+                vscode.Uri.file(path.join($context.extensionPath, 'image', 'audio.svg'))
+            );
             return treeItem;
         });
     }

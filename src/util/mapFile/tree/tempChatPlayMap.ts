@@ -1,6 +1,8 @@
 import * as vscode from "vscode";
 import { getBox3MapTempChatList, ExtendedQuickPickItem } from "@ap/user/map/getMapTempChatList";
 import { CommandId } from "@ap/command";
+import path from "path";
+import { $context } from "@ap/extension";
 /**
  * 表示 Visual Studio Code 中地图树视图的一个项目。
  * 继承 vscode.TreeItem 并添加特定于应用程序的属性，如 children。
@@ -18,6 +20,7 @@ class MapTreeItem extends vscode.TreeItem {
     constructor(
         public readonly label: string,
         public readonly collapsibleState: vscode.TreeItemCollapsibleState,
+        public readonly iconPath: vscode.Uri,
         public readonly command?: vscode.Command
     ) {
         super(label, collapsibleState);
@@ -71,12 +74,15 @@ export default class TempChatPlayMapTreeDataProvider implements vscode.TreeDataP
      */
     private buildTree(data: ExtendedQuickPickItem[]): MapTreeItem[] {
         return data.map((item) => {
-            const treeItem = new MapTreeItem(item.label, vscode.TreeItemCollapsibleState.None,
+            const treeItem = new MapTreeItem(item.label, 
+                vscode.TreeItemCollapsibleState.None,
+                vscode.Uri.file(path.join($context.extensionPath, 'image', 'chatPlay.svg')),
                 {
                     title: "临时频道处理",
                     command: CommandId.map_selectBox3MapTempChatDetail,
                     arguments: [item]
                 }
+                
             );
             return treeItem;
         });
