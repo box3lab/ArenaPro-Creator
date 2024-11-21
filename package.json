@@ -15,7 +15,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.8.1",
+  "version": "0.8.2",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -221,6 +221,18 @@
         "command": "ap.map.treeData.models.refresh",
         "title": "刷新模型资源列表",
         "icon": "$(refresh)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeData.models.previous.data",
+        "title": "上一页",
+        "icon": "$(chevron-left)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeData.models.next.data",
+        "title": "下一页",
+        "icon": "$(chevron-right)",
         "when": "ap.activated"
       },
       {
@@ -1142,7 +1154,17 @@
         {
           "command": "ap.map.treeData.models.refresh",
           "when": "view == modelsMap",
+          "group": "navigation@3"
+        },
+        {
+          "command": "ap.map.treeData.models.previous.data",
+          "when": "view == modelsMap",
           "group": "navigation@1"
+        },
+        {
+          "command": "ap.map.treeData.models.next.data",
+          "when": "view == modelsMap",
+          "group": "navigation@2"
         },
         {
           "command": "ap.map.treeData.tempChatEdit.refresh",

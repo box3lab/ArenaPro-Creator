@@ -32,7 +32,7 @@ import openFileSelected from "@ap/user/map/uploadFile";
 import { setBox3MapPhoto } from "@ap/user/map/setMapData";
 import { getPackageJson } from '@ap/util/packageJson';
 import { PackageConfig } from '@ap/types/config';
-import { renameModel } from '@ap/user/map/getMapModelList';
+import { getBox3MapModelList, getModelConfig, getModelCount, renameModel } from '@ap/user/map/getMapModelList';
 import { auth, apiAndPCType, apiType } from "@ap/util/request";
 import { showInformationMessage, deleteMapDataStorageDataNullMsg, showWarningMessage, startHMRNullMsg, stopHMRNullMsg } from "@ap/util/vscode/message";
 import StorageMapTreeDataProvider from "@ap/util/mapFile/tree/storageMap";
@@ -174,6 +174,10 @@ export enum CommandId {
     map_treeDataMapDataStorageNext = "ap.map.treeData.dataStorage.next.data",
     // 数据空间数据上一页
     map_treeDataMapDataStoragePrevious = "ap.map.treeData.dataStorage.previous.data",
+    // 模型数据下一页
+    map_treeDataMapDataModelsNext = "ap.map.treeData.models.next.data",
+    // 模型数据上一页
+    map_treeDataMapDataModelsPrevious = "ap.map.treeData.models.previous.data",
     // 约束数据空间目标值
     map_treeDataMapDataStorageTarget = "ap.map.treeData.dataStorage.constraint.target",
     // 数据空间升序
@@ -442,7 +446,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
             if (!warmDataStorageConfig()) {
                 return;
             }
-            if (getDataConfig.offset + 50 >= getDataCount) {
+            if (getDataCount - (getDataConfig.offset + 50) <= 0) {
                 showInformationMessage("已到最后页");
                 return;
             }
@@ -462,6 +466,25 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
             getDataConfig.offset = Math.max(0, getDataConfig.offset);
             await getMapStorageList();
             storageMapTreeDataProvider.refresh();
+        }),
+        registerCommand(CommandId.map_treeDataMapDataModelsNext, async () => {
+            if (getModelCount - (getModelConfig.offset + 50) <= 0) {
+                showInformationMessage("已到最后页");
+                return;
+            }
+            getModelConfig.offset += 50;
+            await getBox3MapModelList();
+            modelsMapTreeDataProvider.refresh();
+        }),
+        registerCommand(CommandId.map_treeDataMapDataModelsPrevious, async () => {
+            if (getModelConfig.offset <= 0) {
+                showInformationMessage("已到最前页");
+                return;
+            }
+            getModelConfig.offset -= 50;
+            getModelConfig.offset = Math.max(0, getModelConfig.offset);
+            await getBox3MapModelList();
+            modelsMapTreeDataProvider.refresh();
         }),
         registerCommand(CommandId.map_treeDataMapDataStorageAscending, async () => {
             if (!warmDataStorageConfig()) {

@@ -8,11 +8,13 @@ import { CommandId, modelsMap } from "@ap/command";
 import insertCode from "@ap/util/vscode/insertCode";
 import { PackageConfig } from '@ap/types/config';
 import openInternetImage from '@ap/webView/img';
+import { off } from "process";
 
 /**
  * 物品接口，扩展了共享的物品属性，添加了描述和ID。
  */
 interface Item {
+    animated: any;
     modelName: string;
     describe: string;
     modelId: number;
@@ -21,10 +23,17 @@ interface Item {
 }
 
 export interface ExtendedQuickPickItem extends vscode.QuickPickItem {
+    animated: boolean;
     view: string;
 }
 
+// 当前模型总数
+export let getModelCount: number;
 
+// 当前模型配置数据
+export let getModelConfig = {
+    offset: 0
+};
 
 /**
  * 异步获取扩展地图列表数组。
@@ -37,7 +46,7 @@ export async function getBox3MapModelList(): Promise<ExtendedQuickPickItem[] | u
                 const mapId = packageJson.id;
                 if (mapId) {
                     const requestOptions = {
-                        url: "engine/models?modelType=2&mapId=" + mapId + "&containerMode=edit&limit=100&orderBy=2",
+                        url: "engine/models?modelType=2&mapId=" + mapId + "&containerMode=edit&limit=50&orderBy=2&offset=" + getModelConfig.offset,
                     };
                     /**
                      * 发送请求并等待响应。
@@ -57,9 +66,12 @@ export async function getBox3MapModelList(): Promise<ExtendedQuickPickItem[] | u
                         label: `${escapeHtml(item.modelName)}`,
                         description: item.modelId.toString(),
                         detail: `${escapeHtml(item.modelDescription)}`,
-                        view: item.modelPreviewUrl
+                        view: item.modelPreviewUrl,
+                        animated:item.animated
                     }));
-                    modelsMap.description = `共${dataSource.length}项`;
+                    getModelCount = response.data.count;
+                    let pageCount = getModelConfig.offset + 1;
+                    modelsMap.description = `第${pageCount}-${getModelConfig.offset + 50}项 | 共${getModelCount}项`;
                     return dataSource;
                 }
             }
