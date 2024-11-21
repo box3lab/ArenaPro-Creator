@@ -1,7 +1,7 @@
 
 import { showErrorMessage } from "@ap/util/vscode/message";
 import getFilePath from "@ap/util/vscode/getFilePath";
-import { initializeConfig, PackageConfig } from '@ap/types/config';
+import {  PackageConfig } from '@ap/types/config';
 import { read, ReadMode, writeFile } from "./fs";
 import { parseJSON, tryRun } from "./data";
 
@@ -64,11 +64,7 @@ async function loadPackageJson(): Promise<null | PackageConfig> {
     fileContent = await readJsonFile(path.join(filePath, BASE_CFG_JSON));
 
     const fileJson = fileContent as Record<string, any>;
-    if (!fileJson[BASE_KEY]) {
-        fileJson[BASE_KEY] = initializeConfig;
-    }
     return {
-        ...initializeConfig,
         ...fileJson[BASE_KEY]
     };
 }

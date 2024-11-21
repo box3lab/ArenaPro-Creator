@@ -236,6 +236,21 @@
         "when": "ap.activated"
       },
       {
+        "command": "ap.map.treeData.models.orderBy.0",
+        "title": "按创建时间倒序",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeData.models.orderBy.1",
+        "title": "按名称排序",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeData.models.orderBy.2",
+        "title": "按修改时间倒序",
+        "when": "ap.activated"
+      },
+      {
         "command": "ap.map.treeData.photo.refresh",
         "title": "刷新图片资源列表",
         "icon": "$(refresh)",
@@ -1165,6 +1180,21 @@
           "command": "ap.map.treeData.models.next.data",
           "when": "view == modelsMap",
           "group": "navigation@2"
+        },
+        {
+          "command": "ap.map.treeData.models.orderBy.0",
+          "when": "view == modelsMap",
+          "group": "orderBy@1"
+        },
+        {
+          "command": "ap.map.treeData.models.orderBy.1",
+          "when": "view == modelsMap",
+          "group": "orderBy@2"
+        },
+        {
+          "command": "ap.map.treeData.models.orderBy.2",
+          "when": "view == modelsMap",
+          "group": "orderBy@3"
         },
         {
           "command": "ap.map.treeData.tempChatEdit.refresh",

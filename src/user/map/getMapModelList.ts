@@ -32,7 +32,8 @@ export let getModelCount: number;
 
 // 当前模型配置数据
 export let getModelConfig = {
-    offset: 0
+    offset: 0,
+    orderBy: 2
 };
 
 /**
@@ -46,8 +47,9 @@ export async function getBox3MapModelList(): Promise<ExtendedQuickPickItem[] | u
                 const mapId = packageJson.id;
                 if (mapId) {
                     const requestOptions = {
-                        url: "engine/models?modelType=2&mapId=" + mapId + "&containerMode=edit&limit=50&orderBy=2&offset=" + getModelConfig.offset,
+                        url: "models/v2?modelType=2&creativeMode=1&mapId=" + mapId + "&limit=50&orderBy=" + getModelConfig.orderBy + "&containerMode=edit&offset=" + getModelConfig.offset,
                     };
+
                     /**
                      * 发送请求并等待响应。
                      */
@@ -67,7 +69,7 @@ export async function getBox3MapModelList(): Promise<ExtendedQuickPickItem[] | u
                         description: item.modelId.toString(),
                         detail: `${escapeHtml(item.modelDescription)}`,
                         view: item.modelPreviewUrl,
-                        animated:item.animated
+                        animated: item.animated
                     }));
                     getModelCount = response.data.count;
                     let pageCount = getModelConfig.offset + 1;

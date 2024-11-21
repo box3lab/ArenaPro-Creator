@@ -120,3 +120,60 @@ export class Vec3ColorProvider implements vscode.DocumentColorProvider {
         ];
     }
 }
+
+
+/**
+ * 实现VSCode文档颜色提供者的类【XMLColor】
+ * 该类用于在文档中提供和呈现颜色信息
+ */
+export class XMLColorColorProvider implements vscode.DocumentColorProvider {
+
+    /**
+     * 提供文档中的颜色信息
+     * 该方法遍历文档的每一行，查找符合特定正则表达式的游戏颜色对象，并将其转换为VSCode的颜色信息对象
+     * 
+     * @param document vscode.TextDocument - 要分析的颜色的文本文档
+     * @returns vscode.ProviderResult<vscode.ColorInformation[]> - 一个表示文档中颜色信息的数组
+     */
+    public provideDocumentColors(document: vscode.TextDocument): vscode.ProviderResult<vscode.ColorInformation[]> {
+        const colorInfos: vscode.ColorInformation[] = []; // 存储颜色信息的数组
+        document.getText().split('\n').forEach((line, index) => { // 遍历文档的每一行
+            const colorRegex = /color="(#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})|)"/g; // 匹配游戏颜色对象的正则表达式
+            let match;
+            while ((match = colorRegex.exec(line)) !== null) { // 在当前行中查找所有匹配的颜色对象
+                const color = new vscode.Color(
+                    parseInt(match[1].slice(0, 2) ?? "#0", 16) / 255,
+                    parseInt(match[1].slice(2, 4) ?? "00", 16) / 255,
+                    parseInt(match[1].slice(4, 6) ?? "00", 16) / 255,
+                    1
+                );
+                const range = new vscode.Range(index, match.index, index, match.index + match[0].length); // 创建颜色对象的范围
+                colorInfos.push(new vscode.ColorInformation(range, color)); // 将颜色信息添加到数组中
+            }
+        });
+
+        return colorInfos;
+    }
+
+    /**
+     * 提供颜色的呈现方式
+     * 该方法接收一个VSCode颜色对象，将其转换为游戏颜色对象的字符串，并返回一个颜色呈现对象的数组
+     * 
+     * @param color vscode.Color - 要呈现的颜色
+     * @returns vscode.ProviderResult<vscode.ColorPresentation[]> - 一个表示颜色呈现方式的数组
+     */
+    public provideColorPresentations(color: vscode.Color): vscode.ProviderResult<vscode.ColorPresentation[]> {
+        const red = Math.round(color.red * 255).toString(16).padStart(2, '0');
+        const green = Math.round(color.green * 255).toString(16).padStart(2, '0');
+        const blue = Math.round(color.blue * 255).toString(16).padStart(2, '0');
+        // const alpha = Math.round(color.alpha * 255).toString(16).padStart(2, '0');
+
+        // 返回带有透明度的十六进制颜色字符串
+        const label = `color="#${red}${green}${blue}"`;
+        return [
+            {
+                label,
+            },
+        ];
+    }
+}

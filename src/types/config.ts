@@ -4,14 +4,14 @@ export type PackageConfig = Record<string, any> & {
     "file": {
         "typescript": {
             "server": {
-                base: string;
-                entry?: string;
+                base?: string;
+                entry: string;
                 development?: boolean;
                 webpack?: string;
             },
             "client": {
-                base: string;
-                entry?: string;
+                base?: string;
+                entry: string;
                 development?: boolean;
                 webpack?: string;
             },
@@ -27,28 +27,28 @@ export type PackageConfig = Record<string, any> & {
     };
 };
 
-/**
- * 初始化配置对象。
- * 
- * 此对象用于配置项目的文件组织结构和一些关键标识信息。
- */
-export const initializeConfig: PackageConfig = {
-    "file": {
-        "typescript": {
-            "server": {
-                base: "./server"
-            },
-            "client": {
-                base: "./client"
-            }
-        },
-    },
-    "map": {
-        "id": "",
-        "editHash": "",
-        "playHash": ""
-    }
-};
+// /**
+//  * 初始化配置对象。
+//  * 
+//  * 此对象用于配置项目的文件组织结构和一些关键标识信息。
+//  */
+// export const initializeConfig: PackageConfig = {
+//     "file": {
+//         "typescript": {
+//             "server": {
+//                 entry: "./server"
+//             },
+//             "client": {
+//                 entry: "./client"
+//             }
+//         },
+//     },
+//     "map": {
+//         "id": "",
+//         "editHash": "",
+//         "playHash": ""
+//     }
+// };
 export type UserPackageConfig = DeepPartial<PackageConfig>;
 
 

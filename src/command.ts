@@ -40,7 +40,7 @@ import AudioMapTreeDataProvider from "@ap/util/mapFile/tree/audioMap";
 import { getDataConfig, getDataCount, getMapStorageList, isValidJson } from "@ap/user/map/getMapStorage";
 import { deleteMapStorageKey, setMapStorageValue, warmDataStorageConfig } from "@ap/user/map/setMapStorage";
 import openInternetAudio from "@ap/webView/audio";
-import { RGBAColorProvider, Vec3ColorProvider } from "@ap/util/colorProvider";
+import { RGBAColorProvider, Vec3ColorProvider, XMLColorColorProvider } from "@ap/util/colorProvider";
 import { startHMR, stopHMR, stopHMRAll } from "@ap/tools/hmr";
 import { upLoadJsFileType } from "@ap/util/mapFile/upLoadJsFileType";
 import { ArenaDebugConfigProvider, ArenaProDebugConfigProvider, fastDebugger } from "@ap/util/debug/config";
@@ -184,6 +184,12 @@ export enum CommandId {
     map_treeDataMapDataStorageAscending = "ap.map.treeData.dataStorage.constraint.ascending",
     // 数据空间降序
     map_treeDataMapDataStorageDescending = "ap.map.treeData.dataStorage.constraint.descending",
+    // 模型按创建时间倒序
+    map_treeDataMapDataModelsOrderBy0 = "ap.map.treeData.models.orderBy.0",
+    // 模型按名称排序
+    map_treeDataMapDataModelsOrderBy1 = "ap.map.treeData.models.orderBy.1",
+    // 模型按修改时间倒序
+    map_treeDataMapDataModelsOrderBy2 = "ap.map.treeData.models.orderBy.2",
     // 数据空间数值区间设置
     map_treeDataMapDataStorageRange = "ap.map.treeData.dataStorage.constraint.range",
     // 查看数据空间配置
@@ -466,6 +472,33 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
             getDataConfig.offset = Math.max(0, getDataConfig.offset);
             await getMapStorageList();
             storageMapTreeDataProvider.refresh();
+        }),
+        registerCommand(CommandId.map_treeDataMapDataModelsOrderBy0, async () => {
+            if (getModelConfig.orderBy === 0) {
+                showInformationMessage("当前模型已经是按创建时间倒序。");
+                return;
+            }
+            getModelConfig.orderBy = 0;
+            await getBox3MapModelList();
+            modelsMapTreeDataProvider.refresh();
+        }),
+        registerCommand(CommandId.map_treeDataMapDataModelsOrderBy1, async () => {
+            if (getModelConfig.orderBy === 1) {
+                showInformationMessage("当前模型已经是按名称排序。");
+                return;
+            }
+            getModelConfig.orderBy = 1;
+            await getBox3MapModelList();
+            modelsMapTreeDataProvider.refresh();
+        }),
+        registerCommand(CommandId.map_treeDataMapDataModelsOrderBy2, async () => {
+            if (getModelConfig.orderBy === 2) {
+                showInformationMessage("当前模型已经是按修改时间倒序。");
+                return;
+            }
+            getModelConfig.orderBy = 2;
+            await getBox3MapModelList();
+            modelsMapTreeDataProvider.refresh();
         }),
         registerCommand(CommandId.map_treeDataMapDataModelsNext, async () => {
             if (getModelCount - (getModelConfig.offset + 50) <= 0) {
@@ -797,6 +830,8 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
         vscode.languages.registerColorProvider({ scheme: 'file' }, new RGBAColorProvider()),
         // 注册RGB选择颜色快捷功能
         vscode.languages.registerColorProvider({ scheme: 'file' }, new Vec3ColorProvider()),
+        // 注册RGB选择颜色快捷功能
+        vscode.languages.registerColorProvider({ scheme: 'file' }, new XMLColorColorProvider()),
         // 注册daoCfg快速配置功能
         vscode.languages.registerCodeLensProvider({ scheme: 'file', language: 'json' }, new dao3CfgProvider),
         // 将代码动作提供者注册到VS Code的代码动作系统中。
