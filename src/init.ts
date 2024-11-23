@@ -77,7 +77,7 @@ export class CreateStatusBar {
     private static createBuildTool() {
         // 创建状态栏项并设置其属性
         const toolObj = this.createStatusBarItem(vscode.StatusBarAlignment.Left, 0);
-        toolObj.text = '$(arena-build-icon) 完整构建项目';
+        toolObj.text = '$(arena-up-icon) 完整构建项目';
         const toip = new vscode.MarkdownString(this.buildToolObj_text);
         toip.isTrusted = true;
         toolObj.tooltip = toip;
@@ -95,7 +95,7 @@ export class CreateStatusBar {
         const toolObj = this.createStatusBarItem(vscode.StatusBarAlignment.Left, 1);
         const toip = new vscode.MarkdownString(this.buildHMRToolObj_reStartText);
         toip.isTrusted = true;
-        toolObj.text = '$(arena-build-icon) HMR';
+        toolObj.text = '$(arena-flash-icon) HMR';
         toolObj.tooltip = toip;
         toolObj.color = this.STATUS_BAR_COLOR;
         toolObj.show();

@@ -1,7 +1,7 @@
 import { PackageScriptsConfig, ScriptsConfig } from "@ap/types/translate";
 import { areFoldersOverlapping, fileName, forEachFile, isFileExists } from "@ap/util/fs";
 import { getWebpackConfig } from "./webpack.config";
-import { isAllInstalledInNpm, Logger, resolveIfNotAbsolue, safeReadJSONC } from "@ap/util/data";
+import { isAllInstalledInNpm, Logger, resolveIfNotAbsolue, safeReadJSONC, sleep } from "@ap/util/data";
 import { showErrorMessage, showProgress, tscErrorMsg } from "@ap/util/vscode/message";
 import { OutputChannel, OutputWrapper } from "@ap/util/vscode/output";
 import { BASE_CFG_JSON } from "@ap/util/packageJson";
@@ -13,6 +13,7 @@ import path from "path";
 import fs from "fs/promises";
 import fssync from "fs";
 import { ConfigurationItem, ConfigurationKey } from "@ap/util/vscode/setInsConfig";
+import { CreateStatusBar } from "@ap/init";
 
 /**
  * Replace all instances of a keyword in a string with a new string.
@@ -455,7 +456,7 @@ class Scripts {
         return path.resolve(this.config.tempDir, "webpack.config.js");
     }
 
-    public async startHmrServer(type: string, webpackConfigPath: string, name: string, onUpdated: (file: string) => void, onClose: (code: number | null) => void) {
+    public async startHmrServer(type: string, webpackConfigPath: string, name: string, onUpdated: (file: string) => Promise<void>, onClose: (code: number | null) => void) {
         const outputWrapper = new OutputWrapper(OutputChannel.getInstance(), "HMR " + type);
         OutputChannel.getInstance().show();
         const logDir = path.resolve(this.config.baseDir, ".log");
@@ -464,7 +465,7 @@ class Scripts {
         await Scripts.installRequirements();
 
         await this.config.folderReader.createDir(logDir);
-
+        const isEnableHmrTsErrorPopupLogging = vscode.workspace.getConfiguration(ConfigurationItem.NODEJS_TOOL).get<boolean>(ConfigurationKey.ENABLE_HMR_TS_ERROR_POPUP_LOGGING);
         outputWrapper
             .info("Starting HMR " + type)
             .info("Use webpack config path: " + webpackConfigPath)
@@ -480,9 +481,10 @@ class Scripts {
         const webpackProcess = spawn('npx', ['webpack', '--watch', '--config', webpackConfigPath], { shell: true, cwd: this.config.tempDir, signal });
 
         webpackProcess.stdout.on('data', async (data) => {
+            CreateStatusBar.buildHMRToolObj.text = '$(loading~spin) HMR 处理中...';
             const dataStr = data.toString();
             outputWrapper.info(dataStr);
-            if (vscode.workspace.getConfiguration(ConfigurationItem.NODEJS_TOOL).get<boolean>(ConfigurationKey.ENABLE_HMR_TS_ERROR_POPUP_LOGGING)) {
+            if (isEnableHmrTsErrorPopupLogging) {
                 if (dataStr.includes("ERROR")) {
                     const logFile = path.resolve(logDir, Date.now() + "_hmr_typescript.log");
                     const logger = new Logger("Webpack-Ts Compiler", logFile);
@@ -493,11 +495,12 @@ class Scripts {
             console.log(`stdout: ${data}`);
             if (this.config.jsUpdate === undefined || this.config.jsUpdate === true) {
                 if (dataStr.includes(name) && dataStr.startsWith('asset')) {
-                    onUpdated(path.resolve(await this.getDist(), fileName(this.config.output)));
+                    await onUpdated(path.resolve(await this.getDist(), fileName(this.config.output)));
                 }
             } else {
                 outputWrapper.info("The script will not be uploaded to the map temporarily!");
             }
+            CreateStatusBar.buildHMRToolObj.text = '$(arena-flash-icon) HMR';
         });
         webpackProcess.stderr.on('data', (data) => {
             outputWrapper.error(data.toString());

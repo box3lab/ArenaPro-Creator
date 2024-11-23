@@ -16,6 +16,10 @@ export const apiAndPCType = {
         api: "https://staging-code-api-pc.dao3.fun/",
         pc: "https://staging.dao3.fun/"
     },
+    "灰度环境（preprod）": {
+        api: "https://preprod-code-api-pc.dao3.fun/",
+        pc: "https://preprod.dao3.fun/"
+    },
     "开发环境（development）": {
         api: "https://development-code-api-pc.dao3.fun/",
         pc: "https://development.dao3.fun/"

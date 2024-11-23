@@ -128,15 +128,15 @@ export async function startHMR() {
             'Server',
             serverWp,
             pathAndFileName2Config?.server.fileName || "_server_bundle.js",
-            (filePath: string) => {
+            async (filePath: string): Promise<void> => {
                 outputWrapper.info("Server changed: " + filePath);
-                upload(true, filePath).then((result) => {
-                    if (result === true) {
-                        outputWrapper.info("Server updated！");
-                    } else {
-                        outputWrapper.error("Server update failed: " + result);
-                    }
-                });
+                const result = await upload(true, filePath);
+                if (result === true) {
+                    outputWrapper.info("Server updated！");
+                } else {
+                    outputWrapper.error("Server update failed: " + result);
+                    OutputChannel.getInstance().show();
+                }
             },
             (code: number | null) => {
                 if (hmr[buildPath]) {
@@ -149,15 +149,15 @@ export async function startHMR() {
             'Client',
             clientWp,
             pathAndFileName2Config?.client.fileName || "_client_bundle.js",
-            (filePath: string) => {
+            async (filePath: string): Promise<void> => {
                 outputWrapper.info("Client changed: " + filePath);
-                upload(false, filePath).then((result) => {
-                    if (result === true) {
-                        outputWrapper.info("Client updated！");
-                    } else {
-                        outputWrapper.error("Client update failed: " + result);
-                    }
-                });
+                const result = await upload(false, filePath);
+                if (result === true) {
+                    outputWrapper.info("Client updated！");
+                } else {
+                    outputWrapper.error("Client update failed: " + result);
+                    OutputChannel.getInstance().show();
+                }
             },
             (code: number | null) => {
                 if (hmr[buildPath]) {
@@ -215,6 +215,7 @@ export function setHMRToolStatus(buildPath?: string) {
         buildPath = getFilePath();
     }
     if (!buildPath || !hmr || !hmr[buildPath]) {
+        CreateStatusBar.buildHMRToolObj.backgroundColor = undefined;
         CreateStatusBar.buildHMRToolObj.color = CreateStatusBar.STATUS_BAR_COLOR;
         const toip = new vscode.MarkdownString(CreateStatusBar.buildHMRToolObj_reStartText);
         setTooltip(toip);
@@ -223,8 +224,10 @@ export function setHMRToolStatus(buildPath?: string) {
     const hmrItem = hmr[buildPath];
     if (hmrItem) {
         if (hmrItem[0]?.pid && hmrItem[1]?.pid) {
+            CreateStatusBar.buildHMRToolObj.backgroundColor = undefined;
             CreateStatusBar.buildHMRToolObj.color = CreateStatusBar.STATUS_SUCCESS_COLOR;
         } else {
+            CreateStatusBar.buildHMRToolObj.backgroundColor = new vscode.ThemeColor('statusBarItem.errorBackground');
             CreateStatusBar.buildHMRToolObj.color = CreateStatusBar.STATUS_WARN_COLOR;
         }
         const toip = new vscode.MarkdownString(`服务端进程PID：${hmrItem[0]?.pid || "已关闭"}\n\n客户端进程PID：${hmrItem[1]?.pid || "已关闭"}\n\n---\n` + CreateStatusBar.buildHMRToolObj_stopText);

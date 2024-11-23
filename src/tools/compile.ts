@@ -210,7 +210,7 @@ export async function buildNUpload() {
 }
 
 export function stopCompileBuildToolObj() {
-    CreateStatusBar.buildToolObj.text = '$(arena-build-icon) 完整构建项目';
+    CreateStatusBar.buildToolObj.text = '$(arena-up-icon) 完整构建项目';
     const toip = new vscode.MarkdownString(CreateStatusBar.buildToolObj_text);
     toip.isTrusted = true;
     CreateStatusBar.buildToolObj.tooltip = toip;

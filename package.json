@@ -1275,12 +1275,8 @@
           "enum": [
             "生产环境",
             "预生产环境（staging）",
+            "灰度环境（preprod）",
             "开发环境（development）"
-          ],
-          "enumDescriptions": [
-            "生产环境：正式环境，用户在此环境中创作地图。",
-            "预生产环境：官方技术人员发版前测试用，不影响用户，为正式生产做准备。",
-            "开发环境：官方技术人员在开发过程中测试用，较多漏洞，不影响用户。"
           ]
         },
         "chatjptTool.ShortcutCode": {
@@ -1344,28 +1340,42 @@
       "arena-icon": {
         "description": "arena-icon",
         "default": {
-          "fontPath": "image/arena.woff",
+          "fontPath": "image/arenapro.woff",
           "fontCharacter": "\\E900"
         }
       },
-      "arena-build-icon": {
-        "description": "arena-build-icon",
+      "arena-flash-icon": {
+        "description": "arena-flash-icon",
         "default": {
-          "fontPath": "image/arena.woff",
-          "fontCharacter": "\\E903"
+          "fontPath": "image/arenapro.woff",
+          "fontCharacter": "\\E906"
+        }
+      },
+      "arena-pack-icon": {
+        "description": "arena-pack-icon",
+        "default": {
+          "fontPath": "image/arenapro.woff",
+          "fontCharacter": "\\E907"
+        }
+      },
+      "arena-up-icon": {
+        "description": "arena-up-icon",
+        "default": {
+          "fontPath": "image/arenapro.woff",
+          "fontCharacter": "\\E908"
         }
       },
       "arena-chatjpt-icon": {
         "description": "arena-chatjpt-icon",
         "default": {
-          "fontPath": "image/arena.woff",
+          "fontPath": "image/arenapro.woff",
           "fontCharacter": "\\E904"
         }
       },
       "arena-down-icon": {
         "description": "arena-down-icon",
         "default": {
-          "fontPath": "image/arena.woff",
+          "fontPath": "image/arenapro.woff",
           "fontCharacter": "\\E902"
         }
       }
