@@ -2,7 +2,7 @@ import { BASE_CFG_JSON, getPackageJson } from "@ap/util/packageJson";
 import { Client } from "./request";
 import { auth } from "@ap/util/request";
 import { FolderReader, Scripts } from "./translate";
-import { showErrorMessage, showInformationMessage, showProgress } from "@ap/util/vscode/message";
+import { loginNullMsg, mapToolNullMsg, showErrorMessage, showInformationMessage, showProgress } from "@ap/util/vscode/message";
 import { isFileExists, read, ReadMode } from "@ap/util/fs";
 import { tempPath } from "@ap/util/tempPath";
 import { parallel } from "@ap/util/data";
@@ -25,7 +25,7 @@ function solveIfNotAbsolute(temp: string, base?: string) {
     }
     return temp;
 }
-export const buildMsg = "Arena-Ts项目正在构建成Arena-Js项目中，请等待...";
+export const buildMsg = "坐和放宽，项目正编译打包成捆绑文件并上传至神岛地图中...";
 /**
  * 构建并上传代码。
  * 此函数负责协调整个构建和上传过程，包括读取配置、准备脚本、打包代码和上传打包后的文件。
@@ -41,7 +41,7 @@ export async function buildNUpload() {
         showErrorMessage(arenaErrorMsg.OPEN_WORKSPACE);
         return;
     }
-    CreateStatusBar.buildToolObj.text = '$(loading~spin) Arena-Js项目构建中...';
+    CreateStatusBar.buildToolObj.text = '$(loading~spin) 项目构建中...';
     CreateStatusBar.buildToolObj.tooltip = buildMsg;
     const outputWrapper = new OutputWrapper(
         OutputChannel.getInstance()
@@ -173,13 +173,13 @@ export async function buildNUpload() {
             // 检查打包结果是否存在，如果不存在则显示错误消息。
             if (!auth) {
                 stopCompileBuildToolObj();
-                showInformationMessage("构建成功，上传前请先登录神岛账号。用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
+                loginNullMsg("构建成功，上传前请先登录神岛账号。用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
                 return;
             }
 
             if (!arenaProMapConfig.id || !arenaProMapConfig.editHash) {
                 stopCompileBuildToolObj();
-                showInformationMessage("构建成功，地图信息暂未配置，无法上传至地图。用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
+                mapToolNullMsg("构建成功，上传前请先配置地图信息。用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
                 return;
             }
 

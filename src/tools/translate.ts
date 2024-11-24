@@ -481,7 +481,7 @@ class Scripts {
         const webpackProcess = spawn('npx', ['webpack', '--watch', '--config', webpackConfigPath], { shell: true, cwd: this.config.tempDir, signal });
 
         webpackProcess.stdout.on('data', async (data) => {
-            CreateStatusBar.buildHMRToolObj.text = '$(loading~spin) HMR 处理中...';
+            CreateStatusBar.buildHMRToolObj.text = '$(loading~spin) HMR ' + type + '处理中...';
             const dataStr = data.toString();
             outputWrapper.info(dataStr);
             if (isEnableHmrTsErrorPopupLogging) {

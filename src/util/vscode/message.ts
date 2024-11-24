@@ -1,6 +1,7 @@
 
 import * as vscode from "vscode";
 import getFilePath from "../vscode/getFilePath";
+import { CommandId } from "@ap/command";
 /**
  * 根据错误类型显示不同的错误信息
  * @param error 错误对象
@@ -78,7 +79,7 @@ export async function deleteMapDataStorageDataNullMsg(key: string): Promise<bool
 }
 
 export async function loginNullMsg(errorMsg: string): Promise<boolean> {
-    const select = await vscode.window.showErrorMessage(errorMsg, "立刻登录", "取消");
+    const select = await vscode.window.showInformationMessage(errorMsg, "立刻登录", "取消");
     if (select === '立刻登录') {
         return true;
     }
@@ -87,21 +88,11 @@ export async function loginNullMsg(errorMsg: string): Promise<boolean> {
 
 
 
-export async function startHMRNullMsg(): Promise<boolean> {
-    const select = await vscode.window.showInformationMessage("确定开启模块热替换服务器吗？开启后将实时构建项目并上传至Arena脚本编辑器中。", "开启", "取消");
-    if (select === '开启') {
+export async function mapToolNullMsg(errorMsg: string): Promise<boolean> {
+    const select = await vscode.window.showInformationMessage(errorMsg, "链接地图", "取消");
+    if (select === '链接地图') {
+        vscode.commands.executeCommand(CommandId.file_mapTool);
         return true;
     }
     return false;
-}
-
-export async function stopHMRNullMsg(): Promise<boolean | null> {
-    const select = await vscode.window.showInformationMessage("请选择需要操作模块热替换服务器的模式", "关闭服务", "重启");
-    if (select === '关闭服务') {
-        return true;
-    }
-    if (select === '重启') {
-        return false;
-    }
-    return null;
 }
