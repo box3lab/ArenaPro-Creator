@@ -29,11 +29,11 @@ export class CreateStatusBar {
     // 构建HMR工具的状态栏项对象
     static buildHMRToolObj: vscode.StatusBarItem;
 
-    static buildHMRToolObj_reStartText = "开启当前项目热模块替换（HMR）服务器，实时编译Arena-Ts项目并同步至神岛编辑器中。\n\n---\n[启动HMR服务器](command:ap.file.hmr.reStart) —— 读取`webpack`及`dao3config`文件配置并启动HMR服务器。";
+    static buildHMRToolObj_reStartText = "开启当前项目热模块替换（HMR）服务器，实时编译Arena-Ts项目并同步至神岛编辑器中。\n\n---\n[$(debug-alt) 启动](command:ap.file.hmr.reStart) —— 读取`webpack`及`dao3config`文件配置并启动HMR服务器。";
 
-    static buildHMRToolObj_stopText = "[打开HMR输出日志](command:ap.file.outputLog)\n\n[重启HMR服务器](command:ap.file.hmr.reStart) —— 重新读取`webpack`及`dao3config`文件配置并重启HMR服务器。\n\n[关闭HMR服务器](command:ap.file.hmr.stop) —— 彻底关闭HMR服务器，不再进行实时编译。";
+    static buildHMRToolObj_stopText = "[$(debug-console) 日志](command:ap.file.outputLog)\n\n[$(debug-restart) 重启](command:ap.file.hmr.reStart) —— 重新读取`webpack`及`dao3config`文件配置并重启HMR服务器。\n\n[$(debug-disconnect) 关闭](command:ap.file.hmr.stop) —— 彻底关闭HMR服务器，不再进行实时编译。";
 
-    static buildToolObj_text = "完整构建当前Arena-Ts项目，并转换成Arena-Js项目并同步神岛编辑器中。\n\n---\n[配置链接地图信息](command:ap.file.mapTool) —— 快速配置编译后文件需要上传的地图。\n\n[选择需编译文件信息](command:ap.file.outputName) —— 快捷选择需编译的入口文件及输出名称。\n\n---\n[打开`服务端`ts配置](command:ap.file.tsconfig.open.server) —— [打开`客户端`ts配置](command:ap.file.tsconfig.open.client)\n\n[打开`服务端`wp配置](command:ap.file.webpackconfig.open.server) —— [打开`客户端`wp配置](command:ap.file.webpackconfig.open.client)\n\n[打开`服务端`入口文件](command:ap.file.dao3config.open.server) —— [打开`客户端`入口文件](command:ap.file.dao3config.open.client)";
+    static buildToolObj_text = "完整构建当前Arena-Ts项目，并转换成Arena-Js项目并同步神岛编辑器中。\n\n---\n[$(extensions-editor-label-icon) 配置链接地图信息](command:ap.file.mapTool) —— 快速配置编译后文件需要上传的地图。\n\n[$(output) 选择需编译文件信息](command:ap.file.outputName) —— 快捷选择需编译的入口文件及输出名称。\n\n---\n[打开`服务端`ts配置](command:ap.file.tsconfig.open.server) —— [打开`客户端`ts配置](command:ap.file.tsconfig.open.client)\n\n[打开`服务端`wp配置](command:ap.file.webpackconfig.open.server) —— [打开`客户端`wp配置](command:ap.file.webpackconfig.open.client)\n\n[打开`服务端`入口文件](command:ap.file.dao3config.open.server) —— [打开`客户端`入口文件](command:ap.file.dao3config.open.client)";
 
     /**
      * 初始化状态栏项
@@ -78,7 +78,7 @@ export class CreateStatusBar {
         // 创建状态栏项并设置其属性
         const toolObj = this.createStatusBarItem(vscode.StatusBarAlignment.Left, 0);
         toolObj.text = '$(arena-up-icon) 完整构建项目';
-        const toip = new vscode.MarkdownString(this.buildToolObj_text);
+        const toip = new vscode.MarkdownString(this.buildToolObj_text, true);
         toip.isTrusted = true;
         toolObj.tooltip = toip;
         toolObj.command = command.CommandId.file_buildNUpload;
@@ -93,7 +93,7 @@ export class CreateStatusBar {
     private static createHMRBuildTool() {
         // 创建状态栏项并设置其属性
         const toolObj = this.createStatusBarItem(vscode.StatusBarAlignment.Left, 1);
-        const toip = new vscode.MarkdownString(this.buildHMRToolObj_reStartText);
+        const toip = new vscode.MarkdownString(this.buildHMRToolObj_reStartText, true);
         toip.isTrusted = true;
         toolObj.text = '$(arena-flash-icon) HMR';
         toolObj.tooltip = toip;

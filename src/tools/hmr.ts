@@ -217,7 +217,7 @@ export function setHMRToolStatus(buildPath?: string) {
     if (!buildPath || !hmr || !hmr[buildPath]) {
         CreateStatusBar.buildHMRToolObj.backgroundColor = undefined;
         CreateStatusBar.buildHMRToolObj.color = CreateStatusBar.STATUS_BAR_COLOR;
-        const toip = new vscode.MarkdownString(CreateStatusBar.buildHMRToolObj_reStartText);
+        const toip = new vscode.MarkdownString(CreateStatusBar.buildHMRToolObj_reStartText, true);
         setTooltip(toip);
         return;
     }
@@ -230,7 +230,7 @@ export function setHMRToolStatus(buildPath?: string) {
             CreateStatusBar.buildHMRToolObj.backgroundColor = new vscode.ThemeColor('statusBarItem.errorBackground');
             CreateStatusBar.buildHMRToolObj.color = CreateStatusBar.STATUS_WARN_COLOR;
         }
-        const toip = new vscode.MarkdownString(`服务端进程PID：${hmrItem[0]?.pid || "已关闭"}\n\n客户端进程PID：${hmrItem[1]?.pid || "已关闭"}\n\n---\n` + CreateStatusBar.buildHMRToolObj_stopText);
+        const toip = new vscode.MarkdownString(`服务端进程PID：${hmrItem[0]?.pid || "已关闭"}\n\n客户端进程PID：${hmrItem[1]?.pid || "已关闭"}\n\n---\n` + CreateStatusBar.buildHMRToolObj_stopText, true);
         setTooltip(toip);
     }
 }
