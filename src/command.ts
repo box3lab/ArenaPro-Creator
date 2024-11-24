@@ -372,7 +372,9 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         registerCommand(CommandId.map_treeDataMapVoxelSearch, () => {
             voxelMapTreeDataProvider.dataBySearchShowBar();
         }),
-
+        registerCommand(CommandId.map_npm_package_refresh, () => {
+            dao3funNPMPackageTreeDataProvider.refresh();
+        }),
         //map_treeDataMapVoxelSearch
         registerCommand(CommandId.map_treeDataMapDataStorageRefresh, () => {
             getMapStorageList().then(() => {
