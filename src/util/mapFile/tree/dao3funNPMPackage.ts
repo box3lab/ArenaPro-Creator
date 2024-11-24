@@ -19,7 +19,7 @@ class MapTreeItem extends vscode.TreeItem {
         public readonly tooltip: vscode.MarkdownString,
         public readonly collapsibleState: vscode.TreeItemCollapsibleState,
         public readonly view: string,
-        public readonly iconPath: vscode.Uri,
+        public readonly iconPath: { light: vscode.Uri; dark: vscode.Uri; },
         public readonly command?: vscode.Command
     ) {
         super(label, collapsibleState);
@@ -80,7 +80,10 @@ export default class Dao3funNPMPackageTreeDataProvider implements vscode.TreeDat
                     new vscode.MarkdownString(item.detail),
                     vscode.TreeItemCollapsibleState.None,
                     item.view,
-                    vscode.Uri.file(path.join($context.extensionPath, 'image', 'box.svg'))
+                    {
+                        light: vscode.Uri.file(path.join($context.extensionPath, 'image', 'box-light.svg')),
+                        dark: vscode.Uri.file(path.join($context.extensionPath, 'image', 'box-dark.svg'))
+                    }
                 );
                 return treeItem;
             });

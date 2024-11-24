@@ -19,7 +19,7 @@ class MapTreeItem extends vscode.TreeItem {
         public readonly tooltip: string,
         public readonly collapsibleState: vscode.TreeItemCollapsibleState,
         public readonly view: string,
-        public readonly iconPath: vscode.Uri,
+        public readonly iconPath: { light: vscode.Uri; dark: vscode.Uri; },
         public readonly command?: vscode.Command
     ) {
         super(label, collapsibleState);
@@ -78,7 +78,10 @@ export default class AudioMapTreeDataProvider implements vscode.TreeDataProvider
                 item.detail ?? '',
                 vscode.TreeItemCollapsibleState.None,
                 item.view,
-                vscode.Uri.file(path.join($context.extensionPath, 'image', 'audio.svg'))
+                {
+                    light: vscode.Uri.file(path.join($context.extensionPath, 'image', 'audio-light.svg')),
+                    dark: vscode.Uri.file(path.join($context.extensionPath, 'image', 'audio-dark.svg'))
+                }
             );
             return treeItem;
         });

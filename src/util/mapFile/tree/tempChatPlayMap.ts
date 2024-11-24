@@ -20,7 +20,7 @@ class MapTreeItem extends vscode.TreeItem {
     constructor(
         public readonly label: string,
         public readonly collapsibleState: vscode.TreeItemCollapsibleState,
-        public readonly iconPath: vscode.Uri,
+        public readonly iconPath: { light: vscode.Uri; dark: vscode.Uri; },
         public readonly command?: vscode.Command
     ) {
         super(label, collapsibleState);
@@ -76,7 +76,10 @@ export default class TempChatPlayMapTreeDataProvider implements vscode.TreeDataP
         return data.map((item) => {
             const treeItem = new MapTreeItem(item.label, 
                 vscode.TreeItemCollapsibleState.None,
-                vscode.Uri.file(path.join($context.extensionPath, 'image', 'chatPlay.svg')),
+                {
+                    light: vscode.Uri.file(path.join($context.extensionPath, 'image', 'chatPlay-light.svg')),
+                    dark: vscode.Uri.file(path.join($context.extensionPath, 'image', 'chatPlay-dark.svg'))
+                },
                 {
                     title: "临时频道处理",
                     command: CommandId.map_selectBox3MapTempChatDetail,

@@ -8,13 +8,22 @@ interface Node {
     [key: string]: string;
 }
 // 定义一个枚举类型 nodeImg，用于集中管理节点图像的文件名
-const nodeImg: Node = {
-    "screen": "uiScreen.svg",
-    "input": "uiInput.svg",
-    "image": "uiImage.svg",
-    "scrollBox": "uiScrollBox.svg",
-    "text": "uiText.svg",
-    "box": "uiBox.svg",
+const nodeImg_dark: Node = {
+    "screen": "uiScreen-dark.svg",
+    "input": "uiInput-dark.svg",
+    "image": "uiImage-dark.svg",
+    "scrollBox": "uiScrollBox-dark.svg",
+    "text": "uiText-dark.svg",
+    "box": "uiBox-dark.svg",
+};
+
+const nodeImg_light: Node = {
+    "screen": "uiScreen-light.svg",
+    "input": "uiInput-light.svg",
+    "image": "uiImage-light.svg",
+    "scrollBox": "uiScrollBox-light.svg",
+    "text": "uiText-light.svg",
+    "box": "uiBox-light.svg",
 };
 
 const uiNodeType: Node = {
@@ -43,7 +52,7 @@ class MapTreeItem extends vscode.TreeItem {
         public readonly description: string,
         public readonly parentId: string,
         public readonly id: string,
-        public readonly iconPath: vscode.Uri,
+        public readonly iconPath: { light: vscode.Uri; dark: vscode.Uri; },
     ) {
         super(label, collapsibleState);
     }
@@ -109,7 +118,11 @@ export default class UiMapTreeDataProvider implements vscode.TreeDataProvider<Ma
                 uiID.default_ui ? "【默认】" : "",
                 uiID.parentId,
                 uiID.id,
-                vscode.Uri.file(path.join($context.extensionPath, 'image', nodeImg[uiID.value.type]))
+                {
+                    light: vscode.Uri.file(path.join($context.extensionPath, 'image', nodeImg_light[uiID.value.type])),
+                    dark: vscode.Uri.file(path.join($context.extensionPath, 'image', nodeImg_dark[uiID.value.type]))
+                }
+
             );
             if (uiID.childrenIds && uiID.childrenIds.length >= 1) {
                 treeItem.children = this.buildTree2(data, uiID.childrenIds);
@@ -133,7 +146,10 @@ export default class UiMapTreeDataProvider implements vscode.TreeDataProvider<Ma
                 "",
                 uiID.parentId,
                 uiID.id,
-                vscode.Uri.file(path.join($context.extensionPath, 'image', nodeImg[uiID.value.data.type]))
+                {
+                    light: vscode.Uri.file(path.join($context.extensionPath, 'image', nodeImg_light[uiID.value.data.type])),
+                    dark: vscode.Uri.file(path.join($context.extensionPath, 'image', nodeImg_dark[uiID.value.data.type]))
+                }
             );
             if (uiID.childrenIds && uiID.childrenIds.length >= 1) {
                 treeItem.children = this.buildTree2(data, uiID.childrenIds);

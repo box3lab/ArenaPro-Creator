@@ -89,7 +89,8 @@ export default class ProductMapTreeDataProvider implements vscode.TreeDataProvid
                 vscode.TreeItemCollapsibleState.None,
                 item.view,
                 item.productId,
-                item.published ? vscode.Uri.file(path.join($context.extensionPath, 'image', nodeImg[1])) : undefined
+                item.published ? 
+                vscode.Uri.file(path.join($context.extensionPath, 'image', nodeImg[1])) : undefined
             );
             return treeItem;
         });

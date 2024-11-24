@@ -19,7 +19,7 @@ class MapTreeItem extends vscode.TreeItem {
         public readonly tooltip: string,
         public readonly collapsibleState: vscode.TreeItemCollapsibleState,
         public readonly view: string,
-        public readonly iconPath?: vscode.Uri,
+        public readonly iconPath?: { light: vscode.Uri; dark: vscode.Uri; },
         public readonly command?: vscode.Command
     ) {
         super(label, collapsibleState);
@@ -79,7 +79,11 @@ export default class ModelsMapTreeDataProvider implements vscode.TreeDataProvide
                 item.detail ?? '',
                 vscode.TreeItemCollapsibleState.None,
                 item.view,
-                item.animated ? vscode.Uri.file(path.join($context.extensionPath, 'image', 'animated.svg')) : undefined
+                item.animated ?
+                    {
+                        light: vscode.Uri.file(path.join($context.extensionPath, 'image', 'animated-light.svg')),
+                        dark: vscode.Uri.file(path.join($context.extensionPath, 'image', 'animated-dark.svg'))
+                    } : undefined
             );
             return treeItem;
         });

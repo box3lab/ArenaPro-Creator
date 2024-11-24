@@ -20,7 +20,7 @@ class MapTreeItem extends vscode.TreeItem {
         public readonly collapsibleState: vscode.TreeItemCollapsibleState,
         public readonly view: string,
         public readonly modelId: string,
-        public readonly iconPath: vscode.Uri,
+        public readonly iconPath: { light: vscode.Uri; dark: vscode.Uri; },
         public readonly command?: vscode.Command
     ) {
         super(label, collapsibleState);
@@ -80,7 +80,10 @@ export default class PlayerSkinMapTreeDataProvider implements vscode.TreeDataPro
                 vscode.TreeItemCollapsibleState.None,
                 item.view,
                 item.modelId,
-                vscode.Uri.file(path.join($context.extensionPath, 'image', 'playerSkin.svg'))
+                {
+                    light: vscode.Uri.file(path.join($context.extensionPath, 'image', 'playerSkin-light.svg')),
+                    dark: vscode.Uri.file(path.join($context.extensionPath, 'image', 'playerSkin-dark.svg'))
+                }
             );
             return treeItem;
         });
