@@ -13,22 +13,27 @@ export async function selectNPMPackagePath() {
         detail: string
     }
     let pathItems: ExtendedQuickPickItem[] = [];
+
+    function createPathItem(label: string, base: string, configPath: string, distPath: string): ExtendedQuickPickItem {
+        const jsPath = path.relative(cwd, path.posix.normalize(path.resolve(distPath, replaceExtension(configPath, "js")))).replace(/\\/g, '/');
+        const dtsPath = path.relative(cwd, path.resolve(distPath, replaceExtension(configPath, "d.ts"))).replace(/\\/g, '/');
+        const filePath = path.relative(cwd, path.resolve(distPath, path.dirname(configPath))).replace(/\\/g, '/');
+        return {
+            label,
+            detail: jsPath,
+            dts: dtsPath,
+            file: [filePath]
+        };
+    }
+
     const pathAndFileName2Config = await getPathAndFileName2Config();
     if (pathAndFileName2Config) {
         let distPath = await getDist(pathAndFileName2Config.server.base);
-        pathItems.push({
-            label: "服务端",
-            detail: path.relative(cwd, path.posix.normalize(path.resolve(distPath, replaceExtension(pathAndFileName2Config.server.path, "js")))).replace(/\\/g, '/'),
-            dts: path.relative(cwd, path.resolve(distPath, replaceExtension(pathAndFileName2Config.server.path, "d.ts"))).replace(/\\/g, '/'),
-            file: [path.relative(cwd, path.resolve(distPath, path.dirname(pathAndFileName2Config.server.path))).replace(/\\/g, '/')]
-        });
+        pathItems.push(createPathItem("服务端", pathAndFileName2Config.server.base, pathAndFileName2Config.server.path, distPath));
+
         let distPath2 = await getDist(pathAndFileName2Config.client.base);
-        pathItems.push({
-            label: "客户端",
-            detail: path.relative(cwd, path.posix.normalize(path.resolve(distPath2, replaceExtension(pathAndFileName2Config.client.path, "js")))).replace(/\\/g, '/'),
-            dts: path.relative(cwd, path.resolve(distPath2, replaceExtension(pathAndFileName2Config.client.path, "d.ts"))).replace(/\\/g, '/'),
-            file: [path.relative(cwd, path.resolve(distPath2, path.dirname(pathAndFileName2Config.client.path))).replace(/\\/g, '/')]
-        });
+        pathItems.push(createPathItem("客户端", pathAndFileName2Config.client.base, pathAndFileName2Config.client.path, distPath2));
+
         pathItems.push({
             label: "服务端和客户端",
             detail: "server/dist/shares/sharesApp.js",
@@ -39,8 +44,8 @@ export async function selectNPMPackagePath() {
                 "server/dist/shares"
             ]
         });
-
     }
+
 
     const selectedOption = await vscode.window.showQuickPick(pathItems, {
         title: '配置神岛npm包的用途及入口路径',
