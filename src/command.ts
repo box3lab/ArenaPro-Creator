@@ -50,6 +50,7 @@ import ProductMapTreeDataProvider from "@ap/util/mapFile/tree/productMap";
 import PlayerSkinMapTreeDataProvider from "@ap/util/mapFile/tree/playerSkinMap";
 import VoxelMapTreeDataProvider from "@ap/util/mapFile/tree/voxelMap";
 import { getPathAndFileName2Config } from "@ap/util/vscode/getPathAndFileName2Config";
+import { selectNPMPackagePath } from "@ap/util/vscode/setPackage";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const uiMapTreeDataProvider = new UiMapTreeDataProvider();
@@ -157,6 +158,9 @@ export enum CommandId {
     file_tsconfig_open_client = "ap.file.tsconfig.open.client",
     // 打开tsconfig服务端文件
     file_tsconfig_open_server = "ap.file.tsconfig.open.server",
+    // 设置神岛npm包的路径
+    file_npm_package_path = "ap.file.npm.package.path",
+
     // ──── 地图查看工具 ───────────────────────────────────────────
     // 显示该地图项目创作端
     map_showMap = "ap.map.showMap",
@@ -345,6 +349,8 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         // 注册地图相关命令。
         registerCommand(CommandId.map_showMap, box3MapView),
         registerCommand(CommandId.map_playData, selectBox3PlayMap),
+        registerCommand(CommandId.file_npm_package_path, selectNPMPackagePath),
+        
         registerCommand(CommandId.map_treeDataMapRefresh, () => {
             mapTreeDataProvider.refresh();
         }),

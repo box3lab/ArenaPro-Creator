@@ -14,7 +14,7 @@ import fs from "fs/promises";
 import fssync from "fs";
 import { ConfigurationItem, ConfigurationKey } from "@ap/util/vscode/setInsConfig";
 import { CreateStatusBar } from "@ap/init";
-
+import { spawnSync } from 'child_process';
 /**
  * Replace all instances of a keyword in a string with a new string.
  * @param content The content to search and replace in.
@@ -477,8 +477,8 @@ class Scripts {
 
         const ac = new AbortController();
         const { signal } = ac;
-
-        const webpackProcess = spawn('npx', ['webpack', '--watch', '--config', webpackConfigPath], { shell: true, cwd: this.config.tempDir, signal });
+        const tempDir = this.config.tempDir;
+        const webpackProcess = spawn('npx', ['webpack', '--watch', '--config', webpackConfigPath], { shell: true, cwd: tempDir, signal });
 
         webpackProcess.stdout.on('data', async (data) => {
             CreateStatusBar.buildHMRToolObj.text = '$(loading~spin) HMR ' + type + '处理中...';
@@ -524,17 +524,25 @@ class Scripts {
         return {
             pid: webpackProcess.pid,
             stop(): boolean {
-                webpackProcess.stdout.destroy();
-                webpackProcess.stderr.destroy();
-                webpackProcess.stdout.emit('close');
-                webpackProcess.stdout.emit('close');
-                const isKill = webpackProcess.kill();
-                webpackProcess.stdin.write('HMRBoom!');
-                webpackProcess.stdin.write('HMRBoom!!');
-                webpackProcess.stdin.destroy();
-                webpackProcess.stdin.write('HMRBoom!!!');
-
-                return isKill;
+                //@ts-ignore
+                const pkgSet = spawnSync(process.platform === "win32" ? "taskkill /pid " + webpackProcess.pid + " -t -f" : "kill -9 " + webpackProcess.pid, {
+                    stdio: "ignore",
+                    shell: true,
+                    cwd: tempDir
+                });
+                if (pkgSet.error || pkgSet.status !== 0) {
+                    webpackProcess.stdout.destroy();
+                    webpackProcess.stderr.destroy();
+                    webpackProcess.stdout.emit('close');
+                    webpackProcess.stdout.emit('close');
+                    webpackProcess.kill();
+                    webpackProcess.stdin.write('HMRBoom!');
+                    webpackProcess.stdin.write('HMRBoom!!');
+                    webpackProcess.stdin.destroy();
+                    webpackProcess.stdin.write('HMRBoom!!!');
+                    process.exit(1);
+                }
+                return true;
             }
         };
     }

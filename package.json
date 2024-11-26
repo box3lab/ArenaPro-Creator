@@ -555,6 +555,13 @@
         "when": "ap.activated"
       },
       {
+        "command": "ap.file.npm.package.path",
+        "title": "神岛npm包设置",
+        "category": "ArenaPro",
+        "icon": "$(settings-gear)",
+        "when": "ap.activated"
+      },
+      {
         "command": "ap.file.openArena",
         "title": "显示Arena资源管理器",
         "category": "ArenaPro",
@@ -983,6 +990,11 @@
       ],
       "editor/title/run": [
         {
+          "command": "ap.file.npm.package.path",
+          "when": "resourceFilename == package.json && ap.activated",
+          "group": "cosy2@1"
+        },
+        {
           "command": "ap.file.checkDts",
           "when": "resourceFilename == GameAPI.d.ts || resourceFilename == ClientAPI.d.ts && ap.activated",
           "group": "cosy2@1"
@@ -1011,62 +1023,62 @@
           "group": "2_cosy",
           "submenu": "chatjpt-menus",
           "title": "Chat吉PT",
-          "when": "editorLangId == typescript && ap.activated"
+          "when": "(editorLangId == javascript || editorLangId == typescript)  && ap.activated"
         }
       ],
       "chatjpt-menus": [
         {
           "command": "ap.chatjpt.code.debug",
           "title": "纠错Debug",
-          "when": "editorLangId == typescript && ap.activated ",
+          "when": "(editorLangId == javascript || editorLangId == typescript)  && ap.activated ",
           "group": "cosy2@1"
         },
         {
           "command": "ap.chatjpt.code.optimization",
           "title": "优化重构",
-          "when": "editorLangId == typescript && ap.activated ",
+          "when": "(editorLangId == javascript || editorLangId == typescript)  && ap.activated ",
           "group": "cosy2@2"
         },
         {
           "command": "ap.chatjpt.code.explainDetail",
           "title": "详细解释",
-          "when": "editorLangId == 'typescript' && ap.activated ",
+          "when": "(editorLangId == javascript || editorLangId == typescript)  && ap.activated ",
           "group": "cosy2@3"
         },
         {
           "command": "ap.chatjpt.code.commentGeneration",
           "title": "注释生成",
-          "when": "editorLangId == 'typescript' && ap.activated ",
+          "when": "(editorLangId == javascript || editorLangId == typescript)  && ap.activated ",
           "group": "cosy2@4"
         },
         {
           "command": "ap.chatjpt.code.naturalLanguageGenerates",
           "title": "自然语言生成",
-          "when": "editorLangId == 'typescript' && ap.activated ",
+          "when": "(editorLangId == javascript || editorLangId == typescript)  && ap.activated ",
           "group": "cosy2@5"
         },
         {
           "command": "ap.chatjpt.code.APIdetailedExplanationsAndExamples",
           "title": "API详细解释和示例",
-          "when": "editorLangId == 'typescript' && ap.activated ",
+          "when": "(editorLangId == javascript || editorLangId == typescript)  && ap.activated ",
           "group": "cosy2@6"
         },
         {
           "command": "ap.chatjpt.code.generateInspirationAndCreativity",
           "title": "衍生更多灵感和创意",
-          "when": "editorLangId == 'typescript' && ap.activated ",
+          "when": "(editorLangId == javascript || editorLangId == typescript)  && ap.activated ",
           "group": "cosy2@7"
         },
         {
           "command": "ap.chatjpt.code.splitKnowledge",
           "title": "拆分知识点并命题",
-          "when": "editorLangId == 'typescript' && ap.activated ",
+          "when": "(editorLangId == javascript || editorLangId == typescript)  && ap.activated ",
           "group": "cosy2@8"
         },
         {
           "command": "ap.chatjpt.code.longFunctionSplit",
           "title": "长函数拆分",
-          "when": "editorLangId == 'typescript' && ap.activated ",
+          "when": "(editorLangId == javascript || editorLangId == typescript)  && ap.activated ",
           "group": "cosy2@100"
         }
       ],
