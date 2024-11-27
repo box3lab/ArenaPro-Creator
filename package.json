@@ -30,7 +30,6 @@
   ],
   "main": "./dist/extension.js",
   "contributes": {
-    "title": "神岛ArenaPro编辑器",
     "commands": [
       {
         "command": "ap.file.outputLog",
