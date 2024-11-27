@@ -7,6 +7,7 @@ export type PackageScriptsConfig = {
          * 绝对路径
          */
         base: string;
+        npmPackages: "server" | "client" | undefined;
         entry: string;
         development: boolean;
         webpack?: string;
@@ -17,6 +18,7 @@ export type PackageScriptsConfig = {
          * 绝对路径
          */
         base: string;
+        npmPackages: "server" | "client" | undefined;
         entry: string;
         development: boolean;
         webpack?: string;
@@ -35,6 +37,10 @@ export type ScriptsConfig = {
      * 临时目录
      */
     tempDir: string;
+    /**
+     * 是否为当前端的npm包
+     */
+    npmPackages: "server" | "client" | undefined;
     /**
      * 输出目录，打包后的js目录
      * @deprecated

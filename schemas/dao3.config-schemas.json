@@ -103,6 +103,14 @@
                         "editHash"
                     ]
                 },
+                "npmPackage": {
+                    "type": "string",
+                    "enum": [
+                        "server",
+                        "client"
+                    ],
+                    "description": "当前项目是否为神岛组件库（npm包）？如是需写指定端名，会停止构建另一端以加快速度。反之需删除该属性。"
+                },
                 "outputAndUpdate": {
                     "type": "array",
                     "default": [

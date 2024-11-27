@@ -166,7 +166,7 @@ class Scripts {
             const required = Array.isArray(name) ? name : [name];
             console.log("Installing", required.join(", "), "in", rootDir);
             output.info(`Installing ${required.join(", ")} in ${rootDir}`);
-            const npmProcess = spawn('npm', ['--registry=https://mirrors.cloud.tencent.com/npm/', 'install', '-D', ...required], { cwd: rootDir, shell: true });
+            const npmProcess = spawn('npm', ['--registry=https://mirrors.cloud.tencent.com/npm/', 'install', '-D', '--save-dev', ...required], { cwd: rootDir, shell: true });
 
             npmProcess.stdout.on('data', (data) => {
                 output.info(data.toString());
@@ -211,6 +211,7 @@ class Scripts {
                 type: "server",
                 folderReader,
                 development: config.server.development,
+                npmPackages: config.server.npmPackages,
                 baseDir: config.server.base,
                 tempDir: path.resolve(config.server.base, AppConfig.extension.compile.compileDistDir),
                 entry: path.resolve(config.server.base, config.server.entry),
@@ -222,6 +223,7 @@ class Scripts {
                 type: "client",
                 folderReader,
                 development: config.client.development,
+                npmPackages: config.client.npmPackages,
                 baseDir: config.client.base,
                 tempDir: path.resolve(config.client.base, AppConfig.extension.compile.compileDistDir),
                 entry: path.resolve(config.client.base, config.client.entry),
@@ -252,6 +254,9 @@ class Scripts {
     }
 
     public async compile(): Promise<string> {
+        if (this.config.npmPackages && this.config.npmPackages !== this.config.type) {
+            return '';
+        }
         const tsconfigPath = path.resolve(this.config.baseDir, "tsconfig.json");
 
         const tsconfig = await safeReadJSONC(tsconfigPath);
@@ -318,6 +323,9 @@ class Scripts {
      * @returns 打包后的文件路径
      */
     public async pack(input: string, output: string): Promise<string> {
+        if (this.config.npmPackages && this.config.npmPackages !== this.config.type) {
+            return '';
+        }
         // webpack打包
         const isClient = this.config.type === "client";
         const webpackConfig = getWebpackConfig({
@@ -385,6 +393,9 @@ class Scripts {
     }
 
     public async setupHmr(input: string, output: string): Promise<string> {
+        if (this.config.npmPackages && this.config.npmPackages !== this.config.type) {
+            return '';
+        }
         await FolderReader.getInstance().createDir(this.config.tempDir);
 
         const isClient = this.config.type === "client";
@@ -428,7 +439,7 @@ class Scripts {
                 hot: true,
             },
         };
-
+        console.log("Webpack path:", path.resolve(this.config.tempDir, "webpack.config.js"));
         console.log("Webpack config:", webpackConfig);
 
         let head: {
@@ -452,14 +463,25 @@ class Scripts {
                 head.tail
             )
         );
-
         return path.resolve(this.config.tempDir, "webpack.config.js");
     }
 
-    public async startHmrServer(type: string, webpackConfigPath: string, name: string, onUpdated: (file: string) => Promise<void>, onClose: (code: number | null) => void) {
-        const outputWrapper = new OutputWrapper(OutputChannel.getInstance(), "HMR " + type);
+    public async startHmrServer(webpackConfigPath: string, name: string, onUpdated: (file: string) => Promise<void>, onClose: (code: number | null) => void) {
+        if (this.config.npmPackages && this.config.npmPackages !== this.config.type) {
+            return {
+                pid: undefined,
+                stop(): boolean {
+                    return true;
+                },
+                isPackage: true
+            };
+        }
+        const outputWrapper = new OutputWrapper(OutputChannel.getInstance(), "HMR " + this.config.type);
         OutputChannel.getInstance().show();
         const logDir = path.resolve(this.config.baseDir, ".log");
+        if (this.config.npmPackages) {
+            outputWrapper.warn("当前项目是" + this.config.npmPackages + "组件库（npm包），最终上传npmjs前需要完整编译一次项目。");
+        }
         outputWrapper.info("Checking dependencies...");
 
         await Scripts.installRequirements();
@@ -467,7 +489,7 @@ class Scripts {
         await this.config.folderReader.createDir(logDir);
         const isEnableHmrTsErrorPopupLogging = vscode.workspace.getConfiguration(ConfigurationItem.NODEJS_TOOL).get<boolean>(ConfigurationKey.ENABLE_HMR_TS_ERROR_POPUP_LOGGING);
         outputWrapper
-            .info("Starting HMR " + type)
+            .info("Starting HMR " + this.config.type)
             .info("Use webpack config path: " + webpackConfigPath)
             .info("Use spawn args: npx webpack --watch --config " + webpackConfigPath);
 
@@ -481,7 +503,7 @@ class Scripts {
         const webpackProcess = spawn('npx', ['webpack', '--watch', '--config', webpackConfigPath], { shell: true, cwd: tempDir, signal });
 
         webpackProcess.stdout.on('data', async (data) => {
-            CreateStatusBar.buildHMRToolObj.text = '$(loading~spin) HMR ' + type + '处理中...';
+            CreateStatusBar.buildHMRToolObj.text = '$(loading~spin) HMR ' + this.config.type + '处理中...';
             const dataStr = data.toString();
             outputWrapper.info(dataStr);
             if (isEnableHmrTsErrorPopupLogging) {
@@ -522,7 +544,7 @@ class Scripts {
         // });
 
         return {
-            pid: webpackProcess.pid,
+            pid: webpackProcess.pid || 0,
             stop(): boolean {
                 //@ts-ignore
                 const pkgSet = spawnSync(process.platform === "win32" ? "taskkill /pid " + webpackProcess.pid + " -t -f" : "kill -9 " + webpackProcess.pid, {

@@ -1,6 +1,7 @@
 import { DeepPartial } from "./util";
 
 export type PackageConfig = Record<string, any> & {
+    "npmPackage"?: "server" | "client",
     "file": {
         "typescript": {
             "server": {

@@ -28,6 +28,7 @@ function solveIfNotAbsolute(temp: string, base?: string) {
 interface hmrObj {
     pid: number | undefined;
     stop: () => boolean;
+    isPackage?: boolean;
 };
 const hmr: Record<string, [hmrObj, hmrObj] | null> = {};
 export async function startHMR() {
@@ -47,6 +48,7 @@ export async function startHMR() {
     // 分别获取文件和地图的配置信息。
     const arenaProFileConfig = await getPackageJson<PackageConfig["file"]>("file");
     const arenaProMapConfig = await getPackageJson<PackageConfig["map"]>("map");
+    const arenaProNPMPackagesConfig = await getPackageJson<PackageConfig["npmPackage"]>("npmPackage");
     // 校验配置信息是否完整，如果不完整则显示错误消息并终止操作。
     if (!arenaProFileConfig || !arenaProMapConfig) {
         showErrorMessage(arenaErrorMsg.PROFILE_AND_MAP_INFORMATION);
@@ -72,6 +74,7 @@ export async function startHMR() {
         const pathAndFileName2Config = await getPathAndFileName2Config(false);
         const scripts = Scripts.createScripts({
             server: {
+                npmPackages: arenaProNPMPackagesConfig || undefined,
                 base: pathAndFileName2Config?.server.base || "./server",
                 entry: pathAndFileName2Config?.server.path || "src/App.ts",
                 development: !!isDevelopment(true, arenaProFileConfig),
@@ -79,6 +82,7 @@ export async function startHMR() {
                 output: pathAndFileName2Config?.server.fileName || "_server_bundle.js",
             },
             client: {
+                npmPackages: arenaProNPMPackagesConfig || undefined,
                 base: pathAndFileName2Config?.client.base || "./client",
                 entry: pathAndFileName2Config?.client.path || "src/clientApp.ts",
                 development: !!isDevelopment(false, arenaProFileConfig),
@@ -87,7 +91,6 @@ export async function startHMR() {
             },
             jsUpdate: arenaProFileConfig.typescript.jsUpdate,
         });
-
         console.log("Starting HMR");
 
         progress.report({ message: "校验完成，正在准备启动..." });
@@ -101,8 +104,6 @@ export async function startHMR() {
             path.resolve(pathAndFileName2Config?.client.base || "./client", await scripts.client.getDist(), pathAndFileName2Config?.client.fileName || "_client_bundle.js")
         );
 
-        console.log("Server WP", serverWp);
-        console.log("Client WP", clientWp);
 
         const upload = async (isServer: boolean, filePath: string) => {
             return new Promise(async (resolve) => {
@@ -115,7 +116,8 @@ export async function startHMR() {
                     isServer ? 0 : 1,
                     contents,
                     pathAndFileName2Config?.server.fileName,
-                    pathAndFileName2Config?.client.fileName
+                    pathAndFileName2Config?.client.fileName,
+                    arenaProNPMPackagesConfig
                 );
                 resolve(res);
             });
@@ -125,7 +127,6 @@ export async function startHMR() {
 
         // 启动服务器
         const serverHmr = await scripts.server.startHmrServer(
-            'Server',
             serverWp,
             pathAndFileName2Config?.server.fileName || "_server_bundle.js",
             async (filePath: string): Promise<void> => {
@@ -139,14 +140,13 @@ export async function startHMR() {
                 }
             },
             (code: number | null) => {
-                if (hmr[buildPath]) {
+                if (hmr[buildPath] && hmr[buildPath][0]) {
                     hmr[buildPath][0].pid = undefined;
                 }
                 setHMRToolStatus(buildPath);
             }
         );
         const clientHmr = await scripts.client.startHmrServer(
-            'Client',
             clientWp,
             pathAndFileName2Config?.client.fileName || "_client_bundle.js",
             async (filePath: string): Promise<void> => {
@@ -160,7 +160,7 @@ export async function startHMR() {
                 }
             },
             (code: number | null) => {
-                if (hmr[buildPath]) {
+                if (hmr[buildPath] && hmr[buildPath][1]) {
                     hmr[buildPath][1].pid = undefined;
                 }
                 setHMRToolStatus(buildPath);
@@ -195,13 +195,7 @@ export async function stopHMR(isMsg: boolean = true): Promise<boolean> {
     });
     delete hmr[buildPath];
     setHMRToolStatus(buildPath);
-    // const arenaProFileConfig = await getPackageJson<PackageConfig["file"]>("file");
-    // if (arenaProFileConfig) {
-    //     await processFile(arenaProFileConfig.typescript.server.base, arenaProFileConfig.typescript.server.entry || "src/App.ts", pkgPath);
-    //     await processFile(arenaProFileConfig.typescript.client.base, arenaProFileConfig.typescript.client.entry || "src/clientApp.ts", pkgPath);
-    // }
     return true;
-
 }
 
 
@@ -210,31 +204,81 @@ function setTooltip(toip: vscode.MarkdownString) {
     CreateStatusBar.buildHMRToolObj.tooltip = toip;
 }
 
+/**
+ * 设置HMR工具的状态
+ * @param buildPath 可选参数，指定构建路径
+ */
 export function setHMRToolStatus(buildPath?: string) {
-    if (!buildPath) {
-        buildPath = getFilePath();
-    }
-    if (!buildPath || !hmr || !hmr[buildPath]) {
-        CreateStatusBar.buildHMRToolObj.backgroundColor = undefined;
-        CreateStatusBar.buildHMRToolObj.color = CreateStatusBar.STATUS_BAR_COLOR;
-        const toip = new vscode.MarkdownString(CreateStatusBar.buildHMRToolObj_reStartText, true);
-        setTooltip(toip);
-        return;
-    }
-    const hmrItem = hmr[buildPath];
-    if (hmrItem) {
-        if (hmrItem[0]?.pid && hmrItem[1]?.pid) {
-            CreateStatusBar.buildHMRToolObj.backgroundColor = undefined;
-            CreateStatusBar.buildHMRToolObj.color = CreateStatusBar.STATUS_SUCCESS_COLOR;
-        } else {
-            CreateStatusBar.buildHMRToolObj.backgroundColor = new vscode.ThemeColor('statusBarItem.errorBackground');
-            CreateStatusBar.buildHMRToolObj.color = CreateStatusBar.STATUS_WARN_COLOR;
+    try {
+        // 如果未提供构建路径，则获取默认文件路径
+        if (!buildPath) {
+            buildPath = getFilePath();
         }
-        const toip = new vscode.MarkdownString(`服务端进程PID：${hmrItem[0]?.pid || "已关闭"}\n\n客户端进程PID：${hmrItem[1]?.pid || "已关闭"}\n\n---\n` + CreateStatusBar.buildHMRToolObj_stopText, true);
-        setTooltip(toip);
+
+        // 如果构建路径为空，hmr对象不存在，hmr对象为空，或指定构建路径的HMR信息不存在，则重置状态栏
+        if (!buildPath || !hmr || Object.keys(hmr).length === 0 || !hmr[buildPath]) {
+            resetStatusBar();
+            return;
+        }
+
+        // 获取指定构建路径的HMR项
+        const hmrItem = hmr[buildPath];
+        if (hmrItem) {
+            // 创建并设置工具提示
+            const toip = createTooltip(hmrItem);
+            setTooltip(toip);
+        }
+    } catch (error) {
+        // 捕获异常并重置状态栏
+        console.error('Error in setHMRToolStatus:', error);
+        resetStatusBar();
     }
 }
 
+/**
+ * 重置状态栏的显示
+ */
+function resetStatusBar() {
+    // 重置状态栏项目的背景色和前景色
+    CreateStatusBar.buildHMRToolObj.backgroundColor = undefined;
+    CreateStatusBar.buildHMRToolObj.color = CreateStatusBar.STATUS_BAR_COLOR;
+    // 创建并设置重新启动提示的Markdown字符串
+    const toip = new vscode.MarkdownString(CreateStatusBar.buildHMRToolObj_reStartText, true);
+    setTooltip(toip);
+}
+
+/**
+ * 根据HMR项创建工具提示
+ * @param hmrItem HMR项，包含服务端和客户端进程信息
+ * @returns 返回格式化的Markdown字符串
+ */
+function createTooltip(hmrItem: [any, any]): vscode.MarkdownString {
+    let backgroundColor: vscode.ThemeColor | undefined;
+    let color: string;
+
+    // 根据服务端和客户端进程状态设置背景色和前景色
+    if (hmrItem[0]?.pid && hmrItem[1]?.pid) {
+        backgroundColor = undefined;
+        color = CreateStatusBar.STATUS_SUCCESS_COLOR;
+    } else if ((hmrItem[0]?.isPackage || hmrItem[1]?.isPackage) && (hmrItem[0]?.pid || hmrItem[1]?.pid)) {
+        backgroundColor = undefined;
+        color = CreateStatusBar.STATUS_SUCCESS_COLOR;
+    } else {
+        backgroundColor = new vscode.ThemeColor('statusBarItem.errorBackground');
+        color = CreateStatusBar.STATUS_WARN_COLOR;
+    }
+
+    // 更新状态栏项目的背景色和前景色
+    CreateStatusBar.buildHMRToolObj.backgroundColor = backgroundColor;
+    CreateStatusBar.buildHMRToolObj.color = color;
+
+    // 构建并返回包含服务端和客户端进程信息的Markdown字符串
+    return new vscode.MarkdownString(
+        `服务端进程PID：${hmrItem[0]?.pid || "已关闭/未启动"}\n\n客户端进程PID：${hmrItem[1]?.pid || "已关闭/未启动"}\n\n---\n` +
+        CreateStatusBar.buildHMRToolObj_stopText,
+        true
+    );
+}
 
 
 export async function stopHMRAll() {
@@ -244,21 +288,4 @@ export async function stopHMRAll() {
         });
         delete hmr[buildPath];
     });
-}
-
-
-
-async function processFile(basePath: string, entry: string, pkgPath?: string) {
-    const filePath = path.resolve(solveIfNotAbsolute(basePath, pkgPath ?? ""), entry);
-    const document = await vscode.workspace.openTextDocument(filePath);
-    const insertText = 'console.log("ArenaPro HMR 刷新中，不会影响任何文件，请稍等....");\n';
-    const edit = new vscode.WorkspaceEdit();
-    edit.insert(document.uri, new vscode.Position(0, 0), insertText);
-    await vscode.workspace.applyEdit(edit);
-    await document.save();
-    const rangeToDelete = new vscode.Range(new vscode.Position(0, 0), new vscode.Position(1, 0));
-    const edit2 = new vscode.WorkspaceEdit();
-    edit2.delete(document.uri, rangeToDelete);
-    await vscode.workspace.applyEdit(edit2);
-    await document.save();
 }

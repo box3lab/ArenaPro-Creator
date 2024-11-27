@@ -33,9 +33,13 @@ class Client {
     async updateFile(
         type: keyof typeof Client.FileMetas,
         content: string | Buffer,
-        arenaProServerOutputName: string | undefined,
-        arenaProClientOutputName: string | undefined
+        arenaProServerOutputName?: string,
+        arenaProClientOutputName?: string,
+        typePackage?: void | "server" | "client",
     ): Promise<true | Error> {
+        if ((typePackage === "server" && type !== 0) || (typePackage === "client" && type !== 1)) {
+            return true;
+        }
         const fileMeta = Client.FileMetas[type];
         if (arenaProServerOutputName && arenaProClientOutputName) {
             if (type === 0) {
@@ -81,8 +85,8 @@ class Client {
         });
 
     }
-    async updateAllFiles(files: [string | Buffer, string | Buffer], server: string | undefined, client: string | undefined): Promise<void> {
-        const res = await tasks(files.map((content, type) => () => this.updateFile(type as 0 | 1, content, server, client)));
+    async updateAllFiles(typePackage: void | "server" | "client" | undefined, files: [string | Buffer, string | Buffer], server: string | undefined, client: string | undefined): Promise<void> {
+        const res = await tasks(files.map((content, type) => () => this.updateFile(type as 0 | 1, content, server, client, typePackage)));
         const rejected = res.filter((v) => v instanceof Error);
         if (rejected.length) {
             throw new Error(rejected[0].message);

@@ -56,6 +56,7 @@ export async function buildNUpload() {
             // 分别获取文件和地图的配置信息。
             const arenaProFileConfig = await getPackageJson<PackageConfig["file"]>("file");
             const arenaProMapConfig = await getPackageJson<PackageConfig["map"]>("map");
+            const arenaProNPMPackagesConfig = await getPackageJson<PackageConfig["npmPackage"]>("npmPackage");
 
             // 校验配置信息是否完整，如果不完整则显示错误消息并终止操作。
             if (!arenaProFileConfig || !arenaProMapConfig) {
@@ -96,6 +97,7 @@ export async function buildNUpload() {
             // path.resolve(basePath, "webpack.config.js")
             const scripts = Scripts.createScripts({
                 server: {
+                    npmPackages: arenaProNPMPackagesConfig || undefined,
                     base: pathAndFileName2Config?.server.base ?? "./server",
                     entry: pathAndFileName2Config?.server.path || "src/App.ts",
                     development: !!isDevelopment(true, arenaProFileConfig),
@@ -103,6 +105,7 @@ export async function buildNUpload() {
                     output: pathAndFileName2Config?.server.fileName || "_server_bundle.js",
                 },
                 client: {
+                    npmPackages: arenaProNPMPackagesConfig || undefined,
                     base: pathAndFileName2Config?.client.base ?? "./client",
                     entry: pathAndFileName2Config?.client.path || "src/clientApp.ts",
                     development: !!isDevelopment(false, arenaProFileConfig),
@@ -156,13 +159,37 @@ export async function buildNUpload() {
             //     paths[1],
             // );
 
-
-            // 读取打包后的文件内容，准备上传。
-            if (!paths[0] || !paths[1] || !(await isFileExists(paths[0])) || !await (isFileExists(paths[1]))) {
-                stopCompileBuildToolObj();
-                showErrorMessage(arenaErrorMsg.DESCRIPTION_FAILED_TO_PACKAGE_WEBPACK);
-                return;
+            async function checkAndUploadFile(path: string): Promise<boolean> {
+                try {
+                    if (!path || !(await isFileExists(path))) {
+                        stopCompileBuildToolObj();
+                        showErrorMessage(arenaErrorMsg.DESCRIPTION_FAILED_TO_PACKAGE_WEBPACK);
+                        return false;
+                    }
+                } catch (error) {
+                    stopCompileBuildToolObj();
+                    showErrorMessage(arenaErrorMsg.DESCRIPTION_FAILED_TO_PACKAGE_WEBPACK);
+                    console.error("Error checking file existence:", error);
+                    return false;
+                }
+                return true;
             }
+
+
+            if (arenaProNPMPackagesConfig === "server") {
+                if (!(await checkAndUploadFile(paths[0]))) {
+                    return;
+                }
+            } else if (arenaProNPMPackagesConfig === "client") {
+                if (!(await checkAndUploadFile(paths[1]))) {
+                    return;
+                }
+            } else {
+                if (!(await checkAndUploadFile(paths[0])) || !(await checkAndUploadFile(paths[1]))) {
+                    return;
+                }
+            }
+
 
             if (arenaProFileConfig.typescript.jsUpdate === false) {
                 showInformationMessage("构建完成! 暂不上传至地图。用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
@@ -193,7 +220,7 @@ export async function buildNUpload() {
             );
 
             // 上传文件内容。
-            await client.updateAllFiles(contents, pathAndFileName2Config?.server.fileName, pathAndFileName2Config?.client.fileName);
+            await client.updateAllFiles(arenaProNPMPackagesConfig, contents, pathAndFileName2Config?.server.fileName, pathAndFileName2Config?.client.fileName);
             // 完成上传，显示成功消息和耗时。
             showInformationMessage("构建并上传完成! 用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
             outputWrapper.success("Finish building and uploading task.");
