@@ -142,9 +142,9 @@ export class XMLColorColorProvider implements vscode.DocumentColorProvider {
             let match;
             while ((match = colorRegex.exec(line)) !== null) { // 在当前行中查找所有匹配的颜色对象
                 const color = new vscode.Color(
-                    parseInt(match[1].slice(0, 2) ?? "#0", 16) / 255,
-                    parseInt(match[1].slice(2, 4) ?? "00", 16) / 255,
-                    parseInt(match[1].slice(4, 6) ?? "00", 16) / 255,
+                    parseInt(match[1].slice(1, 3) ?? "00", 16) / 255,
+                    parseInt(match[1].slice(3, 5) ?? "00", 16) / 255,
+                    parseInt(match[1].slice(5, 7) ?? "00", 16) / 255,
                     1
                 );
                 const range = new vscode.Range(index, match.index, index, match.index + match[0].length); // 创建颜色对象的范围
