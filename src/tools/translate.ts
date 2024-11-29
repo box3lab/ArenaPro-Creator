@@ -411,7 +411,7 @@ class Scripts {
                 chunkFormat: isClient ? "module" : "commonjs",
             },
             resolve: {
-                extensions: ['.js', '.mjs', '.cjs'],
+                extensions: ['.ts', '.js', '.mjs', '.cjs'],
             },
             module: {
                 rules: [

@@ -44,7 +44,6 @@ import { RGBAColorProvider, Vec3ColorProvider, XMLColorColorProvider } from "@ap
 import { startHMR, stopHMR, stopHMRAll } from "@ap/tools/hmr";
 import { upLoadJsFileType } from "@ap/util/mapFile/upLoadJsFileType";
 import { ArenaDebugConfigProvider, ArenaProDebugConfigProvider, fastDebugger } from "@ap/util/debug/config";
-import Dao3funNPMPackageTreeDataProvider from "@ap/util/mapFile/tree/dao3funNPMPackage";
 import downloadNPMPackage from "@ap/util/downloadNPMPackage";
 import ProductMapTreeDataProvider from "@ap/util/mapFile/tree/productMap";
 import PlayerSkinMapTreeDataProvider from "@ap/util/mapFile/tree/playerSkinMap";
@@ -58,12 +57,11 @@ const photoMapTreeDataProvider = new PhotoMapTreeDataProvider();
 const audioMapTreeDataProvider = new AudioMapTreeDataProvider();
 const storageMapTreeDataProvider = new StorageMapTreeDataProvider();
 const tempChatEditMapTreeDataProvider = new TempChatPlayMapTreeDataProvider();
-const dao3funNPMPackageTreeDataProvider = new Dao3funNPMPackageTreeDataProvider();
 const productMapTreeDataProvider = new ProductMapTreeDataProvider();
 const playerSkinMapTreeDataProvider = new PlayerSkinMapTreeDataProvider();
 const voxelMapTreeDataProvider = new VoxelMapTreeDataProvider();
 
-export let voxelMap: vscode.TreeView<any>, storageMap: vscode.TreeView<any>, expandMap: vscode.TreeView<any>, uiMap: vscode.TreeView<any>, modelsMap: vscode.TreeView<any>, photoMap: vscode.TreeView<any>, audioMap: vscode.TreeView<any>, tempChatEditMap: vscode.TreeView<any>, dao3funNPMPackage: vscode.TreeView<any>, productMap: vscode.TreeView<any>, playerSkinMap: vscode.TreeView<any>;
+export let voxelMap: vscode.TreeView<any>, storageMap: vscode.TreeView<any>, expandMap: vscode.TreeView<any>, uiMap: vscode.TreeView<any>, modelsMap: vscode.TreeView<any>, photoMap: vscode.TreeView<any>, audioMap: vscode.TreeView<any>, tempChatEditMap: vscode.TreeView<any>,  productMap: vscode.TreeView<any>, playerSkinMap: vscode.TreeView<any>;
 
 const bodyParts = [
     "hips",
@@ -268,12 +266,6 @@ export enum CommandId {
     map_insertCode_voxel = "ap.map.insertCode.voxel",
     // 查看Arena扩展地图创作端树处理
     map_expandMap_view = "ap.map.expandMap.view",
-    // 下载神岛npm包树处理
-    map_download_npm_package = "ap.map.download.npm.package",
-    // 查看神岛npm包树处理
-    map_preview_npm_package = "ap.map.preview.npm.package",
-    // 刷新神岛npm包树处理
-    map_npm_package_refresh = "ap.map.npm.package.refresh",
     // 查看Arena地图商城创作端树处理
     map_preview_product = "ap.map.preview.product",
     // 查看Arena地图玩家皮肤创作端树处理
@@ -377,9 +369,6 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         }),
         registerCommand(CommandId.map_treeDataMapVoxelSearch, () => {
             voxelMapTreeDataProvider.dataBySearchShowBar();
-        }),
-        registerCommand(CommandId.map_npm_package_refresh, () => {
-            dao3funNPMPackageTreeDataProvider.refresh();
         }),
         //map_treeDataMapVoxelSearch
         registerCommand(CommandId.map_treeDataMapDataStorageRefresh, () => {
@@ -710,12 +699,6 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         registerCommand(CommandId.map_insertCode_expandMap, (expandMap) => {
             insertCode(expandMap.mapId);
         }),
-        registerCommand(CommandId.map_download_npm_package, (pkg) => {
-            downloadNPMPackage(pkg.label, pkg.view);
-        }),
-        registerCommand(CommandId.map_preview_npm_package, (pkg) => {
-            vscode.env.openExternal(vscode.Uri.parse(pkg.view));
-        }),
         registerCommand(CommandId.map_preview_photo, (photo) => {
             openInternetImage(photo.label, photo.view);
         }),
@@ -865,8 +848,6 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
     audioMap = vscode.window.createTreeView('audioMap', { treeDataProvider: audioMapTreeDataProvider });
     // 注册Arena项目临时聊天频道树状视图
     tempChatEditMap = vscode.window.createTreeView('tempChatEditMap', { treeDataProvider: tempChatEditMapTreeDataProvider });
-    // 注册Arena项目神岛npm包树状视图
-    dao3funNPMPackage = vscode.window.createTreeView('dao3funNPMPackage', { treeDataProvider: dao3funNPMPackageTreeDataProvider });
     // 注册Arena项目商城树状视图
     productMap = vscode.window.createTreeView('productMap', { treeDataProvider: productMapTreeDataProvider });
     // 注册Arena项目玩家皮肤树状视图
@@ -874,7 +855,7 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
     // 注册Arena项目方块速查表树状视图
     voxelMap = vscode.window.createTreeView('voxelMap', { treeDataProvider: voxelMapTreeDataProvider });
 
-    context.subscriptions.push(storageMap, expandMap, uiMap, modelsMap, photoMap, audioMap, tempChatEditMap, dao3funNPMPackage, productMap, playerSkinMap, voxelMap);
+    context.subscriptions.push(storageMap, expandMap, uiMap, modelsMap, photoMap, audioMap, tempChatEditMap, productMap, playerSkinMap, voxelMap);
 
 
 }

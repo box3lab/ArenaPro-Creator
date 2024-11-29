@@ -188,23 +188,6 @@
         "when": "ap.activated"
       },
       {
-        "command": "ap.map.download.npm.package",
-        "title": "安装依赖包",
-        "icon": "$(cloud-download)",
-        "when": "ap.activated"
-      },
-      {
-        "command": "ap.map.npm.package.refresh",
-        "title": "刷新依赖包列表",
-        "icon": "$(refresh)",
-        "when": "ap.activated"
-      },
-      {
-        "command": "ap.map.preview.npm.package",
-        "title": "查看依赖包介绍",
-        "when": "ap.activated"
-      },
-      {
         "command": "ap.map.treeData.refresh",
         "title": "刷新扩展地图列表",
         "icon": "$(refresh)",
@@ -720,12 +703,6 @@
           "id": "productMap",
           "when": "ap.activated",
           "name": "商城"
-        },
-        {
-          "type": "tree",
-          "id": "dao3funNPMPackage",
-          "when": "ap.activated",
-          "name": "神岛npm包"
         }
       ],
       "chatjpt": [
@@ -820,16 +797,6 @@
           "command": "ap.map.insertCode.tempChat",
           "when": " view == tempChatEditMap",
           "group": "inline"
-        },
-        {
-          "command": "ap.map.download.npm.package",
-          "when": " view == dao3funNPMPackage",
-          "group": "inline"
-        },
-        {
-          "command": "ap.map.preview.npm.package",
-          "when": "view == dao3funNPMPackage",
-          "group": "navigation@1"
         },
         {
           "command": "ap.map.insertCode.expand",
@@ -1085,11 +1052,6 @@
         {
           "command": "ap.map.treeData.audio.refresh",
           "when": "view == audioMap",
-          "group": "navigation@1"
-        },
-        {
-          "command": "ap.map.npm.package.refresh",
-          "when": "view == dao3funNPMPackage",
           "group": "navigation@1"
         },
         {
