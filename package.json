@@ -1561,7 +1561,7 @@
           {
             "id": "steps_seven",
             "title": "Hello World项目",
-            "description": "带你填写第一个神岛TypeScript/JavaScript程序。\n[查看TS版](https://docs.box3lab.com/arenapro/guide/three/one.html) [查看JS版](https://docs.box3lab.com/arenapro/guide/three/one-js.html)",
+            "description": "带你填写第一个插件版神岛TypeScript/JavaScript程序。\n[查看TS版](https://docs.box3lab.com/arenapro/guide/three/one.html)，[查看JS版](https://docs.box3lab.com/arenapro/guide/three/one-js.html)",
             "media": {
               "image": "image/helloWorld.png",
               "altText": "Hello World"
