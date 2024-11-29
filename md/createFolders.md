@@ -1,101 +1,81 @@
-## 第一步：创建一个空文件夹
+# 创建地图代码项目
 
-![创建一个空文件夹的截图](https://cdn.nlark.com/yuque/0/2024/png/25479567/1721013121782-fad1be64-d799-4630-9e21-1bebadede950.png)
+在ArenaPro插件的更新后，开发者们不再需要直接在Arena地图代码编辑器中编写代码。相反，我们需要在本地计算机上创建一个文件夹，每个文件夹代表一个独立的项目，用于存放一张或多张扩展地图的全部代码。
 
-## 第二步：给文件夹项目命名（纯英文命名）
+## 创建项目文件夹
 
-**重要提示**：为避免后续编译问题，项目名及整个路径需使用纯英文命名，避免非法字符、中文及空格。
+### 步骤1：新建空文件夹
 
-  >  **示例项目名**：`bottleMan`（游戏项目：瓶盖人大乱斗）
+![创建空文件夹](/image/屏幕截图20240715111112.jpg)
 
-![命名文件夹的截图](https://cdn.nlark.com/yuque/0/2024/png/25479567/1721013439974-7f3d5f94-3f93-4f50-815f-e24a79b1ab81.png)
+### 步骤2：文件夹命名（纯英文）
 
-
-## 第三步：使用VSCode编辑器打开文件夹工作区
-
-1. 点击 **文件(File)** -> **打开文件夹(Open Folder)** -> 选择创建的文件夹。
-
-   ![在VSCode中打开文件夹的截图](https://cdn.nlark.com/yuque/0/2024/png/25479567/1721014506923-39e9ad9e-38a4-451b-a29f-6b26bc8df7f6.png)
-
-2. 导入后的效果：
-
-   ![VSCode中文件夹导入后的效果](https://cdn.nlark.com/yuque/0/2024/png/25479567/1721014511182-c68898ee-ac3d-4c48-aad7-3ab16a3b1b28.png)
-
-## 第四步：新建Arena-Ts项目
-
-在VSCode中，按下 `Shift+Ctrl+P` 或 `F1`（Mac上是 `Shift+Cmd+P`）调出**命令面板**。
-
-- 输入 `arenapro`，选择 **新建Arena项目[Create new Arena Project]** 选项。
-
-  ![命令面板中选择Arena项目的截图](https://cdn.nlark.com/yuque/0/2024/png/25479567/1721718029919-697fd3d1-23f8-44b7-959e-3b9544176a09.png)
-
-  > **注意**：如果在执行命令过程中出现 `Ok to proceed?` 的提示，请按 `y` 键后回车。不要输入其他信息，否则会安装失败。
-  > 
-  > ![确认安装的截图](https://cdn.nlark.com/yuque/0/2024/png/25479567/1723015967401-df6a74e5-4c6b-4cad-acad-062973c00017.png)
-
-当终端显示安装成功的消息时，项目即已成功创建。
-
-![安装成功的截图](https://cdn.nlark.com/yuque/0/2024/png/25479567/1723017909976-08e363dd-baab-4b1d-8f1d-63f5eb10be85.png)
-
-**警告**：如遇到其他问题，请参考[创建时Arena-Ts报错解决方案](https://docs.box3lab.com/arenapro/bestPractices/nodejsTest.html)。
-
-此刻，Arena-Ts项目已成功创建。
-
-```plain
-myArenaProject
-├── dao3.config.json
-├── package.json
-├── .gitignore
-├── /.vscode/
-|   ├── launch.json
-│   └── dao3-ap.code-snippets
-├── /shares/
-├── /server/
-|   ├── tsconfig.json
-|   ├── webpack.config.js
-|   ├── /src/
-│   │   └── App.ts
-│   └── /types/
-│       ├── GameAPI.d.ts
-│       ├── GamePlayer.d.ts
-│       └── GameEntity.d.ts
-└── /client/
-    ├── tsconfig.json
-    ├── webpack.config.js
-    ├── /src/
-    |   └── index.ts
-    └── /types/
-        └── ClientAPI.d.ts
-```
+**注意**：为避免编译错误，项目名称及路径应使用纯英文命名，避免包含非法字符、中文及空格。
 
 
->⚠️以下文件禁止移动/改名，否则可能会出现不可预知的错误：
->
->GameAPI.d.ts
->
->ClientAPI.d.ts
->
->tsconfig.json
->
->package.json
->
->package-lock.json
->
->dao3.config.json
->
->.gitignore
->
->dao3-ap.code-snippets
->
->webpack.config.js
+示例命名如下：
+
+- 游戏项目名称：`瓶盖人大乱斗`
+- 英文名：`bottleMan`
+
+![项目命名](/image/QQ20241128-212721.png)
+
+## 打开项目
+
+### 步骤1：在编辑器中导入文件夹
+
+- 在VSCode中，点击`文件(File)` -> `打开文件夹(Open Folder)` -> 选择刚才创建的文件夹。
+
+![打开文件夹](/image/屏幕截图20240715113226.webp)
+
+导入后的项目结构如下：
+
+![导入后效果](/image/屏幕截图20240715113501.webp)
+
+## 新建Arena-Ts项目
+
+在VSCode中，按下`F1`或`Shift+Ctrl+P`（Mac上是`Shift+Cmd+P`）调出命令面板。
+
+输入`arena-ts`，找到并点击`新建Arena-Ts项目(Create new Arena-Ts Project)`选项。
+
+![新建Arena-Ts项目](/image/QQ20241128-21304.gif)
+
+接下来，开始创建项目。
+
+![项目创建中](/image/ast.gif)
 
 
->⚠️重要提示：以下文件严禁修改/移动，因为内置了自动检测更新机制，任何自定义更改都可能导致数据丢失。
->
->请注意，这些文件与Arena脚本编辑器内置的.d.ts文件存在差异。AP插件专为TypeScript语言定制了一份.d.ts文件，提供了更佳的适配性和代码提示功能。
->
->GameAPI.d.ts
->
->ClientAPI.d.ts
->
->dao3-ap.code-snippets
+**注意**：在创建项目过程中，如果出现`Ok to proceed?`提示，请按下`y`键，然后按下`Enter`键。避免输入其他信息，否则可能导致安装失败。
+
+![确认继续](/image/QQ20241128-215431.png)
+
+
+随后，脚手架会询问一些配置问题，请根据个人习惯进行选择。特别需要注意的是，这里需要选择`神岛地图项目`作为项目类型。
+
+![选择项目类型](/image/QQ20241128-215102.png)
+
+选择完成后，按`Enter`键确认。接下来，脚手架将开始创建文件，并安装项目开发及编译所需的依赖包。请耐心等待创建过程完成。
+
+当终端显示如下信息时，表示项目已成功安装。
+
+![项目安装成功](/image/QQ20241128-215225.png)
+
+
+如遇到其他问题，请参考：[NodeJS 部署Arena-Ts问题解决方案](https://docs.box3lab.com/arenapro/bestPractices/nodejsTest.html)
+
+
+此刻，脚手架已在指定的文件夹中完成构建，标志着已成功创建了一个Arena-Ts项目。
+
+![Arena-Ts项目创建成功](/image/arenats.webp)
+
+关于脚手架的架构，请参考：[Arena-Ts地图项目架构](https://docs.box3lab.com/arenapro/dao3Cfg/file.html)
+
+
+
+## 验证项目是否正常
+
+在安装完脚手架之后，首要的任务便是验证项目的正常运行。为此，我们只需点击编辑器左下角的`完整构建项目`按钮。
+
+若项目构建成功，你将在终端窗口中查看到如下提示信息：
+
+![构建成功](/image/QQ20241128-221728.png)

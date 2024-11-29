@@ -1,58 +1,41 @@
-### 方法一：通过命令面板  
-  
-在VSCode中，按下`Shift+Ctrl+P`（Windows/Linux）或 `Shift+Cmd+P`（Mac）调出**命令面板（Command Palette）**。  
-  
-![命令面板](https://cdn.nlark.com/yuque/0/2024/png/25479567/1721014931494-4740d86b-dd41-40e4-802f-5628496122d0.png?x-oss-process=image%2Fformat%2Cwebp)  
-  
-输入`arenapro`，找到**登陆神岛账号[Login BOX3 Account]**选项并点击。  
-  
-![选择登陆选项](https://cdn.nlark.com/yuque/0/2024/png/25479567/1721718067311-f140e174-0397-4a29-91c8-17f6427c89f4.png)  
-  
-### 方法二：通过Arena图标  
-  
-在VSCode右下角点击**Arena图标**。  
-  
-![Arena图标](https://cdn.nlark.com/yuque/0/2024/png/25479567/1721718186197-721323ca-c674-47a2-86f8-6c8184cae0d6.png)  
-  
-找到**登陆神岛账号[Login BOX3 Account]**选项并点击。  
-  
-![选择登陆选项](https://cdn.nlark.com/yuque/0/2024/png/25479567/1721718193188-7e49f6c3-ea5d-45b5-a9fc-6b32dd476515.png)  
-  
-## 第一步：配置浏览器用户代理  
-  
-登录前，请配置成自己神岛账号来源的**userAgent**。  
-  
-> 获取当前浏览器**userAgent**方式：[https://passer-by.com/browser/](https://passer-by.com/browser/) ，找到用户代理。  
-  
-![获取userAgent](https://static.codemao.cn/pickduck/r1MiBddxkg.gif?hash=FnDE12EtzYOF85UdIFU2tGZrPr-B)  
+# 插件登录神岛账号指南
 
-![获取userAgent](https://cdn.nlark.com/yuque/0/2024/png/25479567/1724577772643-47012a29-76f5-4bd4-a9f7-b13a4985a8f5.png)  
-  
-接下来，复制所有文本并粘贴到插件中。  
-  
-![粘贴userAgent](https://cdn.nlark.com/yuque/0/2024/png/25479567/1723976979620-e7fe9478-8f68-4f48-b0d3-4b1262af3f57.png)  
-  
-## 第二步：输入神岛账户Token  
-  
-> 获取**账户Token**方式：[https://code-api-pc.dao3.fun/auth/user](https://code-api-pc.dao3.fun/auth/user) ，直接复制所有JSON文本或仅复制token一项。 
+由于最终需要将本地的代码打包编译后上传至神岛地图中，因此，你需要先登录你的神岛账户，并将你的地图项目与之关联起来。
 
-![获取Token](https://static.codemao.cn/pickduck/Hkyxvu_ekg.gif?hash=FmIsFcjEF_1YO2HVd4xDNFZDT3pl)  
+## 登录步骤详解
 
-已登录状态下，界面如下：  
-  
-![获取Token](https://cdn.nlark.com/yuque/0/2024/png/25479567/1724566166701-cdc136fd-2a14-480d-8763-55f2630bc37e.png)  
-  
-接下来，复制所有文本或仅token项并粘贴到插件中。  
-  
-![粘贴Token](https://cdn.nlark.com/yuque/0/2024/png/25479567/1723976950374-20d1907e-ba13-4ea2-ba5b-555e5015ebbf.png)  
-  
-输入完毕并按下回车【Enter】，登陆成功。  
-  
-![登陆成功](https://cdn.nlark.com/yuque/0/2024/png/25479567/1721385295518-46bb91b3-a9ea-4c9a-b0e6-1ed7f626a2eb.png)  
-  
----  
-  
-### 注意事项  
-  
-- 确保按照步骤操作，避免遗漏。  
-- 如果遇到问题，请检查网络连接和输入信息是否正确。
+在VSCode的右下角，你可以轻松找到并点击`Arena图标`，未登录状态栏为`橙色`。
+
+![Arena图标位置](/image/QQ_1721718184133.webp)
+
+接下来，从弹出的选项中选择`登陆神岛账号[Login BOX3 Account]`。
+
+![选择登录选项界面](/image/QQ20241128-220338.png)
+
+
+### 步骤1：配置浏览器用户代理（User-Agent）
+
+在正式登录之前，你需要先配置一个与你神岛账号来源相匹配的**User-Agent**。
+
+- **获取User-Agent的方法**：访问[https://passer-by.com/browser/](https://passer-by.com/browser/)，在页面中查找并复制你的浏览器`用户代理`。
+
+![获取User-Agent的演示](https://static.codemao.cn/pickduck/r1MiBddxkg.gif?hash=FnDE12EtzYOF85UdIFU2tGZrPr-B)
+
+### 步骤2：输入神岛账户Token
+
+- **获取Token的方法**：访问[https://code-api-pc.dao3.fun/auth/user](https://code-api-pc.dao3.fun/auth/user)，在登录状态下，你可以复制整个JSON文本，或者仅复制其中的`token`字段。
+
+![获取Token的演示](https://static.codemao.cn/pickduck/Hkyxvu_ekg.gif?hash=FmIsFcjEF_1YO2HVd4xDNFZDT3pl)
+
+
+登录成功后，状态栏为`绿色`，会显示你的账号信息。
+
+![登录成功](/image/QQ20241128-220642.png)
+
+![登录成功](/image/QQ20241128-220736.png)
+
+### 注意事项
+
+- 请严格按照步骤操作，确保每个步骤都正确无误。
+- `User-Agent`配置与`账号Token`必须在同一个浏览器环境中获取，否则可能会导致登录失败。
+- 如遇问题，请检查网络连接状态，以及输入的`User-Agent`和`账号Token`信息是否准确无误。
