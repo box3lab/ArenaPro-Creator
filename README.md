@@ -1,7 +1,5 @@
 # 神岛Arena编辑器专业版
 
-[![](/image/arenaproVideo.png)](https://box3lab.com/)
-
 **ArenaPro Creator** 旨在攻克神岛Arena编辑器使用上的难题，通过与其生态中强大的VSCode编辑器实现无缝对接，极大地扩展了创作者的创作效率。这一创新工具让创作者能够更专注于代码创作本身，无需为繁琐的编辑操作分心，从而激发无限创意与灵感。
 
 ## 插件使用指南
