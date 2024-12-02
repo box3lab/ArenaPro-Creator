@@ -16,7 +16,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.8.6",
+  "version": "0.8.7",
   "engines": {
     "vscode": "^1.90.0"
   },

@@ -34,7 +34,7 @@ function insertTextAtSelection(text: string, editor: vscode.TextEditor): void {
  * 在当前编辑器光标位置或选区插入代码文本
  * @param text 要插入的代码文本内容
  */
-export default function insertCode(text: string): void {
+export default function insertCode(text_ts: string, text_js?: string): void {
     // 获取当前活跃的编辑器实例
     const editor = vscode.window.activeTextEditor;
     // 如果没有活跃的编辑器，显示错误消息并返回
@@ -42,6 +42,11 @@ export default function insertCode(text: string): void {
         showErrorMessage(arenaErrorMsg.THERE_IS_CURRENTLY_NO_ACTIVE_EDITOR);
         return;
     }
-    // 调用函数在光标位置或选区插入代码文本
-    insertTextAtSelection(text, editor);
+    const languageId = editor.document.languageId;
+    if (languageId === "typescript") {
+        insertTextAtSelection(text_ts, editor);
+    } else {
+        insertTextAtSelection(text_js ?? text_ts, editor);
+    }
+
 }

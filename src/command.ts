@@ -61,7 +61,7 @@ const productMapTreeDataProvider = new ProductMapTreeDataProvider();
 const playerSkinMapTreeDataProvider = new PlayerSkinMapTreeDataProvider();
 const voxelMapTreeDataProvider = new VoxelMapTreeDataProvider();
 
-export let voxelMap: vscode.TreeView<any>, storageMap: vscode.TreeView<any>, expandMap: vscode.TreeView<any>, uiMap: vscode.TreeView<any>, modelsMap: vscode.TreeView<any>, photoMap: vscode.TreeView<any>, audioMap: vscode.TreeView<any>, tempChatEditMap: vscode.TreeView<any>,  productMap: vscode.TreeView<any>, playerSkinMap: vscode.TreeView<any>;
+export let voxelMap: vscode.TreeView<any>, storageMap: vscode.TreeView<any>, expandMap: vscode.TreeView<any>, uiMap: vscode.TreeView<any>, modelsMap: vscode.TreeView<any>, photoMap: vscode.TreeView<any>, audioMap: vscode.TreeView<any>, tempChatEditMap: vscode.TreeView<any>, productMap: vscode.TreeView<any>, playerSkinMap: vscode.TreeView<any>;
 
 const bodyParts = [
     "hips",
@@ -342,7 +342,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         registerCommand(CommandId.map_showMap, box3MapView),
         registerCommand(CommandId.map_playData, selectBox3PlayMap),
         registerCommand(CommandId.file_npm_package_path, selectNPMPackagePath),
-        
+
         registerCommand(CommandId.map_treeDataMapRefresh, () => {
             mapTreeDataProvider.refresh();
         }),
@@ -671,7 +671,8 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         }),
         registerCommand(CommandId.map_insertCode_uiFullPath, (ui) => {
             if (typeof ui.type !== "string" || ui.type !== "UiScreen") {
-                insertCode(uiMapTreeDataProvider.generateUiPath(ui));
+                const editor = vscode.window.activeTextEditor;
+                insertCode(uiMapTreeDataProvider.generateUiPath(ui, editor?.document.languageId));
             } else {
                 insertCode(`UiScreen.getAllScreen().find(obj => obj.name === '${ui.label}')`);
             }
@@ -684,7 +685,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
                 } else if (ui.type === '') {
                     insertCode(`findChildByName("${ui.label}")`);
                 } else {
-                    insertCode(`findChildByName<${ui.type}>("${ui.label}")`);
+                    insertCode(`findChildByName<${ui.type}>("${ui.label}")`, `findChildByName("${ui.label}")`);
                 }
             }
         }),

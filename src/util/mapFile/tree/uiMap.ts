@@ -169,7 +169,7 @@ export default class UiMapTreeDataProvider implements vscode.TreeDataProvider<Ma
      * @param ui 当前的UI树项，包含UI元素的信息及其在树中的位置
      * @returns 返回生成的UI路径字符串，用于定位特定UI元素
      */
-    generateUiPath(ui: MapTreeItem) {
+    generateUiPath(ui: MapTreeItem, languageId?: string) {
         // 获取当前UI元素的父级UI元素
         let a = this.uiData[ui.parentId];
         // 创建一个数组，用于存储从当前UI元素到根元素的路径
@@ -190,7 +190,11 @@ export default class UiMapTreeDataProvider implements vscode.TreeDataProvider<Ma
         c = b.map(item => {
             // 根据UI元素的类型生成不同的路径查找方法
             if (item && item.value && item.value.type !== 'screen' && item.value.data && item.value.data.type !== 'scrollBox') {
-                return `findChildByName<${uiNodeType[item.value.data.type]}>("${item.name}")?.`;
+                if (languageId === "typescript") {
+                    return `findChildByName<${uiNodeType[item.value.data.type]}>("${item.name}")?.`;
+                } else {
+                    return `findChildByName("${item.name}")?.`;
+                }
             } else {
                 if (item && item.value && item.value.type !== 'screen') {
                     return `findChildByName("${item.name}")?.`;
@@ -203,7 +207,6 @@ export default class UiMapTreeDataProvider implements vscode.TreeDataProvider<Ma
 
                 }
             }
-            return "";
         }).join("");
         // 移除字符串末尾的不需要的字符并返回生成的UI路径
         return c.slice(0, -2);
