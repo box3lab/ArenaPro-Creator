@@ -16,7 +16,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.8.7",
+  "version": "0.8.8",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -485,6 +485,11 @@
         "when": "ap.activated"
       },
       {
+        "command": "ap.map.copy.url.audio",
+        "title": "复制音频直链",
+        "when": "ap.activated"
+      },
+      {
         "command": "ap.map.preview.photo",
         "title": "查看图片预览图",
         "when": "ap.activated"
@@ -616,7 +621,7 @@
         "group": "Commit",
         "title": "Git管理",
         "icon": "$(arena-icon)",
-        "when": "scmProvider == git "
+        "when": "scmProvider == git && ap.activated "
       }
     ],
     "viewsContainers": {
@@ -732,7 +737,7 @@
         {
           "command": "ap.map.preview.audio",
           "when": "view == audioMap",
-          "group": "navigation@1"
+          "group": "navigation@2"
         },
         {
           "command": "ap.map.treeData.dataStorage.set.data",
@@ -793,6 +798,11 @@
           "command": "ap.map.copy.url.photo",
           "when": "view == photoMap",
           "group": "navigation@2"
+        },
+        {
+          "command": "ap.map.copy.url.audio",
+          "when": "view == audioMap",
+          "group": "navigation@1"
         },
         {
           "command": "ap.map.insertCode.tempChat",

@@ -206,6 +206,8 @@ export enum CommandId {
     map_insertCode_audio = "ap.map.insertCode.audio",
     // 查看Arena音频预览图树处理
     map_preview_audio = "ap.map.preview.audio",
+    // 复制Arena音频预览图树处理
+    map_copy_url_audio = "ap.map.copy.url.audio",
     // 刷新扩展地图树视图
     map_treeDataMapRefresh = "ap.map.treeData.refresh",
     // 刷新Arena界面树视图
@@ -711,6 +713,9 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         }),
         registerCommand(CommandId.map_preview_audio, (audio) => {
             openInternetAudio(audio.label, audio.view);
+        }),
+        registerCommand(CommandId.map_copy_url_audio, (audio) => {
+            vscode.env.clipboard.writeText(audio.view);
         }),
         registerCommand(CommandId.map_copy_url_photo, (photo) => {
             vscode.env.clipboard.writeText(photo.view);
