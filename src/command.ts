@@ -687,7 +687,11 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
                 } else if (ui.type === '') {
                     insertCode(`findChildByName("${ui.label}")`);
                 } else {
-                    insertCode(`findChildByName<${ui.type}>("${ui.label}")`, `findChildByName("${ui.label}")`);
+                    insertCode(`findChildByName<${ui.type}>("${ui.label}")`, `/**
+* ${ui.label}
+* @type ${ui.type}
+*/
+findChildByName("${ui.label}")`);
                 }
             }
         }),

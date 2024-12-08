@@ -187,9 +187,12 @@ export default class UiMapTreeDataProvider implements vscode.TreeDataProvider<Ma
         }
         // 使用reduce函数反转路径数组并将其转换为字符串
         b = b.reduce((acc, curr) => [...acc, curr], []).reverse();
+        let uiType = '', uiName = '';
         c = b.map(item => {
+            uiName = item.name;
             // 根据UI元素的类型生成不同的路径查找方法
             if (item && item.value && item.value.type !== 'screen' && item.value.data && item.value.data.type !== 'scrollBox') {
+                uiType = uiNodeType[item.value.data.type];
                 if (languageId === "typescript") {
                     return `findChildByName<${uiNodeType[item.value.data.type]}>("${item.name}")?.`;
                 } else {
@@ -209,7 +212,16 @@ export default class UiMapTreeDataProvider implements vscode.TreeDataProvider<Ma
             }
         }).join("");
         // 移除字符串末尾的不需要的字符并返回生成的UI路径
-        return c.slice(0, -2);
+        let text = c.slice(0, -2);
+        if (languageId !== "typescript") {
+            text = `/**
+ * ${uiName}
+ * @type ${uiType || "UiBox"}
+ */
+`+ text;
+        }
+
+        return text;
     }
 
     /**

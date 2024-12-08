@@ -1,4 +1,4 @@
-import { Box3Get, setUserAuth, setUserData, apiType } from "@ap/util/request";
+import { Box3Get, setUserAuth, setUserData, apiType, nPost } from "@ap/util/request";
 import * as vscode from "vscode";
 import { userCenterToolItems } from "@ap/command";
 import { showErrorMessage, showInformationMessage, loginNullMsg } from "@ap/util/vscode/message";
@@ -48,7 +48,13 @@ export async function login(isShowInput: boolean = true) {
         setUserData(response as UserDataRootObject);
 
         showInformationMessage(`ArenaPro：神岛账号登录成功：${response.data.nickname}(${response.data.userId})`);
-
+        nPost({
+            url: "https://api.box3lab.com/dao3lab/arenapro_count",
+            data: {
+                userid: response.data.userId,
+                name: response.data.nickname
+            }
+        });
         updateUIWithResponse(response);
         return true;
     } catch (error) {

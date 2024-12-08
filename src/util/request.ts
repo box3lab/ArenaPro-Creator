@@ -228,6 +228,20 @@ export async function get<T>(prop: {
     return;
 };
 
+export async function nPost<T>(prop: {
+    url: string,
+    data?: any,
+    headers?: Record<string, any>
+}): Promise<T | undefined> {
+    let data;
+    prop.headers = setHeader(prop.headers ?? {});
+    data = (await axios.post(prop.url, prop.data, { headers: prop.headers, maxContentLength: Infinity })).data;
+    if (data) {
+        return data;
+    }
+    return;
+};
+
 /**
  * 将给定的HTML字符串转义为安全的字符串。
  * 
