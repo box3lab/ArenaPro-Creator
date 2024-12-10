@@ -2,7 +2,7 @@
 import { showInformationMessage, downloadNPMPackageInfoMsg } from "@ap/util/vscode/message";
 import getFilePath from "@ap/util/vscode/getFilePath";
 import * as vscode from "vscode";
-import { arenaErrorMsg } from "./vscode/errorMsg";
+import { arenaErrorMsg } from "../util/vscode/errorMsg";
 import { CommandId, commandToSetting } from "@ap/command";
 
 export default async function downloadNPMPackage(name: string, view: string) {
@@ -15,7 +15,7 @@ export default async function downloadNPMPackage(name: string, view: string) {
         return;
     }
     // 检查是否可以创建项目信息消息
-    if (!await downloadNPMPackageInfoMsg(name)) {
+    if (!await downloadNPMPackageInfoMsg(name, view)) {
         // 如果无法创建项目信息消息，则终止执行
         return;
     }

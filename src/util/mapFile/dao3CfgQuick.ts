@@ -85,9 +85,9 @@ function createsOutputAndUpdateCodeLens(line: vscode.TextLine, output: string | 
         output = output.name;
     }
     let command1 = {
-        title: "$(output) 编译输出文件名：" + output as string,
+        title: "$(output) 完整编译输出文件名：" + output as string,
         command: CommandId.file_outputName,
-        tooltip: '选择输出列表下的指定值，用于指定编译后的文件名，如有入口配置会优先选择当前入口文件'
+        tooltip: '选择输出列表下的指定值，用于指定完整编译后的文件名，如有入口配置会优先选择当前入口文件'
     };
     codeLenses.push(new vscode.CodeLens(line.range, command1));
 }

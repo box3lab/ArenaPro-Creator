@@ -16,7 +16,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.9.0",
+  "version": "0.9.1",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -35,6 +35,12 @@
       {
         "command": "ap.file.outputLog",
         "title": "打开输出日志",
+        "category": "ArenaPro",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.file.npm.package.get",
+        "title": "查看神岛NPM包",
         "category": "ArenaPro",
         "when": "ap.activated"
       },
@@ -1193,6 +1199,12 @@
       ]
     },
     "keybindings": [
+      {
+        "command": "ap.file.npm.package.get",
+        "key": "alt+n",
+        "mac": "option+n",
+        "when": "ap.activated"
+      },
       {
         "command": "ap.map.treeData.voxel.search",
         "key": "alt+b",

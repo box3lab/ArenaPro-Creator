@@ -54,10 +54,14 @@ export async function createrProjectInfoMsg(): Promise<boolean> {
 
 
 
-export async function downloadNPMPackageInfoMsg(name: string): Promise<boolean> {
-    const select = await vscode.window.showInformationMessage('你确定要安装npm包吗？（' + name + '）当前根目录：' + getFilePath(), "安装", "取消");
+export async function downloadNPMPackageInfoMsg(name: string, view: string): Promise<boolean> {
+    const select = await vscode.window.showInformationMessage('你确定要安装npm包吗？（' + name + '）当前根目录：' + getFilePath(), "安装", "查看详情", "取消");
     if (select === '安装') {
         return true;
+    }
+    else if (select === '查看详情') {
+        vscode.env.openExternal(vscode.Uri.parse(view));
+        return false;
     }
     return false;
 }

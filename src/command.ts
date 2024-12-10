@@ -44,12 +44,13 @@ import { RGBAColorProvider, Vec3ColorProvider, XMLColorColorProvider } from "@ap
 import { startHMR, stopHMR, stopHMRAll } from "@ap/tools/hmr";
 import { upLoadJsFileType } from "@ap/util/mapFile/upLoadJsFileType";
 import { ArenaDebugConfigProvider, ArenaProDebugConfigProvider, fastDebugger } from "@ap/util/debug/config";
-import downloadNPMPackage from "@ap/util/downloadNPMPackage";
+import downloadNPMPackage from "@ap/npmPackage/downloadNPMPackage";
 import ProductMapTreeDataProvider from "@ap/util/mapFile/tree/productMap";
 import PlayerSkinMapTreeDataProvider from "@ap/util/mapFile/tree/playerSkinMap";
 import VoxelMapTreeDataProvider from "@ap/util/mapFile/tree/voxelMap";
 import { getPathAndFileName2Config } from "@ap/util/vscode/getPathAndFileName2Config";
 import { selectNPMPackagePath } from "@ap/util/vscode/setPackage";
+import { npmSearchShowBar } from "@ap/npmPackage/getnNPMPackage";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const uiMapTreeDataProvider = new UiMapTreeDataProvider();
@@ -114,6 +115,8 @@ export enum CommandId {
     userCenterTool_setting = "ap.setting.userCenterTool",
 
     // ──── 项目文件工具 ───────────────────────────────────────────
+    // 显示神岛NPM包
+    file_npm_package_get = "ap.file.npm.package.get",
     // 配置该输出上传指定文件名称，打开选择框
     file_outputName = "ap.file.outputName",
     // 配置该项目至扩展地图，打开选择框
@@ -422,6 +425,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         }),
 
 
+        registerCommand(CommandId.file_npm_package_get, npmSearchShowBar),
         registerCommand(CommandId.map_treeDataMapDataStorageTarget, () => {
             if (!warmDataStorageConfig()) {
                 return;
@@ -910,6 +914,11 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
         label: "$(notebook) 方块速查表",
         command: CommandId.map_treeDataMapVoxelSearch
     },
+    {
+        label: "$(server-environment) 神岛NPM包",
+        command: CommandId.file_npm_package_get
+    },
+    
     {
         label: "------帮助文档------",
     },
