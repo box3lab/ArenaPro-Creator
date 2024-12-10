@@ -218,6 +218,7 @@ class Scripts {
                 output: path.resolve(config.server.base, AppConfig.extension.compile.compileDistDir, config.server.output),
                 webpack: config.server.webpack,
                 jsUpdate: config.jsUpdate,
+                outputNameList: config.outputNameList,
             }),
             client: new Scripts({
                 type: "client",
@@ -230,6 +231,7 @@ class Scripts {
                 output: path.resolve(config.client.base, AppConfig.extension.compile.compileDistDir, config.client.output),
                 webpack: config.client.webpack,
                 jsUpdate: config.jsUpdate,
+                outputNameList: config.outputNameList,
             }),
         };
     }
@@ -399,14 +401,25 @@ class Scripts {
         await FolderReader.getInstance().createDir(this.config.tempDir);
 
         const isClient = this.config.type === "client";
+        const result: Record<string, string> = {};
+        Object.values(this.config.outputNameList ?? {}).forEach((value) => {
+            if (isClient) {
+                result[value.clientName] = value.clientEntry;
+            } else {
+                result[value.serverName] = value.serverEntry;
+            }
+        });
+        if (!result || Object.values(result).length === 0) {
+            result[path.parse(output).name] = input;
+        }
         const webpackConfig = {
             devtool: 'nosources-source-map',
             target: "node",
             mode: "production",
-            entry: input,
+            entry: result,
             output: {
                 path: path.parse(output).dir,
-                filename: fileName(output),
+                filename: '[name].js',
                 libraryTarget: isClient ? "module" : "commonjs2",
                 chunkFormat: isClient ? "module" : "commonjs",
             },
@@ -466,7 +479,7 @@ class Scripts {
         return path.resolve(this.config.tempDir, "webpack.config.js");
     }
 
-    public async startHmrServer(webpackConfigPath: string, name: string, onUpdated: (file: string) => Promise<void>, onClose: (code: number | null) => void) {
+    public async startHmrServer(webpackConfigPath: string, onUpdated: (file: string, fileName: string, time: number) => Promise<void>, onClose: (code: number | null) => void) {
         if (this.config.npmPackages && this.config.npmPackages !== this.config.type) {
             return {
                 pid: undefined,
@@ -503,6 +516,7 @@ class Scripts {
         const webpackProcess = spawn('npx', ['webpack', '--watch', '--config', webpackConfigPath], { shell: true, cwd: tempDir, signal });
 
         webpackProcess.stdout.on('data', async (data) => {
+            const time = Date.now();
             CreateStatusBar.buildHMRToolObj.text = '$(loading~spin) HMR ' + this.config.type + '处理中...';
             const dataStr = data.toString();
             outputWrapper.info(dataStr);
@@ -516,8 +530,11 @@ class Scripts {
             }
             console.log(`stdout: ${data}`);
             if (this.config.jsUpdate === undefined || this.config.jsUpdate === true) {
-                if (dataStr.includes(name) && dataStr.startsWith('asset')) {
-                    await onUpdated(path.resolve(await this.getDist(), fileName(this.config.output)));
+                const match = dataStr.match(/\(name: ([^)]+)\)/);
+                if (match && match[1]) {
+                    if (dataStr.startsWith('asset') && match[1]) {
+                        await onUpdated(path.resolve(await this.getDist(), match[1] + ".js"), match[1] + ".js", time);
+                    }
                 }
             } else {
                 outputWrapper.info("The script will not be uploaded to the map temporarily!");

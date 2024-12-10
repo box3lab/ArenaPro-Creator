@@ -25,6 +25,7 @@ export type PackageScriptsConfig = {
         output: string;
     },
     jsUpdate?: boolean;
+    outputNameList?: Record<string, any>,
 };
 
 export type ScriptsConfig = {
@@ -65,4 +66,5 @@ export type ScriptsConfig = {
     type: "server" | "client";
     webpack?: string;
     jsUpdate?: boolean;
+    outputNameList?: Record<string, any>,
 };

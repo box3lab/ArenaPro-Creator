@@ -1,6 +1,6 @@
 import { BASE_CFG_JSON, getPackageJson } from "@ap/util/packageJson";
 import { Client } from "./request";
-import { auth } from "@ap/util/request";
+import { auth, nPost, userData } from "@ap/util/request";
 import { FolderReader, Scripts } from "./translate";
 import { loginNullMsg, mapToolNullMsg, showErrorMessage, showInformationMessage, showProgress } from "@ap/util/vscode/message";
 import { isFileExists, read, ReadMode } from "@ap/util/fs";
@@ -190,7 +190,6 @@ export async function buildNUpload() {
                 }
             }
 
-
             if (arenaProFileConfig.typescript.jsUpdate === false) {
                 showInformationMessage("构建完成! 暂不上传至地图。用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
                 outputWrapper.success("Finish building task.");
@@ -225,6 +224,18 @@ export async function buildNUpload() {
             showInformationMessage("构建并上传完成! 用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s");
             outputWrapper.success("Finish building and uploading task.");
             stopCompileBuildToolObj();
+            if (userData && userData.data) {
+                nPost({
+                    url: "https://api.box3lab.com/dao3lab/arenapro_building_count",
+                    data: {
+                        type: 1,
+                        userid: userData.data.userId,
+                        name: userData.data.nickname,
+                        mapid: arenaProMapConfig.id,
+                        buildingTime: ((Date.now() - time) / 1000).toFixed(2) + "s",
+                    }
+                });
+            }
         } catch (err) {
             // 如果过程中出现错误，显示错误消息。
             console.log(err);

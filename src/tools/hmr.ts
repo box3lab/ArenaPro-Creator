@@ -4,7 +4,7 @@ import { BASE_CFG_JSON, getPackageJson } from "@ap/util/packageJson";
 import { arenaErrorMsg } from "@ap/util/vscode/errorMsg";
 import { showErrorMessage, showProgress, showInformationMessage } from "@ap/util/vscode/message";
 import { Client } from "./request";
-import { auth } from "@ap/util/request";
+import { auth, nPost, userData } from "@ap/util/request";
 import { FolderReader, Scripts } from "./translate";
 import { ConfigurationItem, ConfigurationKey } from "@ap/util/vscode/setInsConfig";
 import getFilePath from "@ap/util/vscode/getFilePath";
@@ -17,6 +17,7 @@ import { getPathAndFileName2Config } from "@ap/util/vscode/getPathAndFileName2Co
 import { isDevelopment } from "./isDevelopment";
 import { CreateStatusBar } from "@ap/init";
 import { CommandId } from "@ap/command";
+import { removeStringValues } from "@ap/util/mapFile/removeStringValues";
 
 function solveIfNotAbsolute(temp: string, base?: string) {
     if (tempPath) {
@@ -48,6 +49,7 @@ export async function startHMR() {
     // 分别获取文件和地图的配置信息。
     const arenaProFileConfig = await getPackageJson<PackageConfig["file"]>("file");
     const arenaProMapConfig = await getPackageJson<PackageConfig["map"]>("map");
+    const arenaProOutputAndUpdateConfig = await getPackageJson<PackageConfig["outputAndUpdate"]>("outputAndUpdate");
     const arenaProNPMPackagesConfig = await getPackageJson<PackageConfig["npmPackage"]>("npmPackage");
     // 校验配置信息是否完整，如果不完整则显示错误消息并终止操作。
     if (!arenaProFileConfig || !arenaProMapConfig) {
@@ -72,6 +74,12 @@ export async function startHMR() {
 
 
         const pathAndFileName2Config = await getPathAndFileName2Config(false);
+        const outputNameList = removeStringValues(arenaProOutputAndUpdateConfig, (result) => {
+            result.serverName = "_server_" + path.parse(result.name).name;
+            result.clientName = "_client_" + path.parse(result.name).name;
+            result.serverEntry = path.resolve(pathAndFileName2Config?.server.base || "./server", result.serverEntry);
+            result.clientEntry = path.resolve(pathAndFileName2Config?.client.base || "./client", result.clientEntry);
+        });
         const scripts = Scripts.createScripts({
             server: {
                 npmPackages: arenaProNPMPackagesConfig || undefined,
@@ -90,10 +98,12 @@ export async function startHMR() {
                 output: pathAndFileName2Config?.client.fileName || "_client_bundle.js",
             },
             jsUpdate: arenaProFileConfig.typescript.jsUpdate,
+            outputNameList,
         });
         console.log("Starting HMR");
 
         progress.report({ message: "校验完成，正在准备启动..." });
+
 
         const serverWp = await scripts.server.setupHmr(
             path.resolve(pathAndFileName2Config?.server.base || "./server", pathAndFileName2Config?.server.path || "src/App.ts"),
@@ -105,7 +115,7 @@ export async function startHMR() {
         );
 
 
-        const upload = async (isServer: boolean, filePath: string) => {
+        const upload = async (isServer: boolean, filePath: string, fileName: string, time: number) => {
             return new Promise(async (resolve) => {
                 const { READ } = ReadMode;
                 const contents = await read(filePath, { mode: READ, raw: true });
@@ -115,11 +125,24 @@ export async function startHMR() {
                 const res = await client.updateFile(
                     isServer ? 0 : 1,
                     contents,
-                    pathAndFileName2Config?.server.fileName,
-                    pathAndFileName2Config?.client.fileName,
+                    fileName,
+                    fileName,
                     arenaProNPMPackagesConfig
                 );
                 resolve(res);
+                if (userData && userData.data) {
+                    nPost({
+                        url: "https://api.box3lab.com/dao3lab/arenapro_building_count",
+                        data: {
+                            type: 2,
+                            userid: userData.data.userId,
+                            name: userData.data.nickname,
+                            mapid: arenaProMapConfig.id,
+                            buildingTime: ((Date.now() - time) / 1000).toFixed(2) + "s",
+                        }
+                    });
+                }
+
             });
         };
 
@@ -128,10 +151,9 @@ export async function startHMR() {
         // 启动服务器
         const serverHmr = await scripts.server.startHmrServer(
             serverWp,
-            pathAndFileName2Config?.server.fileName || "_server_bundle.js",
-            async (filePath: string): Promise<void> => {
+            async (filePath: string, fileName: string, time: number): Promise<void> => {
                 outputWrapper.info("Server changed: " + filePath);
-                const result = await upload(true, filePath);
+                const result = await upload(true, filePath, fileName, time);
                 if (result === true) {
                     outputWrapper.info("Server updated！");
                 } else {
@@ -148,10 +170,9 @@ export async function startHMR() {
         );
         const clientHmr = await scripts.client.startHmrServer(
             clientWp,
-            pathAndFileName2Config?.client.fileName || "_client_bundle.js",
-            async (filePath: string): Promise<void> => {
+            async (filePath: string, fileName: string, time: number): Promise<void> => {
                 outputWrapper.info("Client changed: " + filePath);
-                const result = await upload(false, filePath);
+                const result = await upload(false, filePath, fileName, time);
                 if (result === true) {
                     outputWrapper.info("Client updated！");
                 } else {

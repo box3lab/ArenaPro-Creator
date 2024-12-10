@@ -1,4 +1,4 @@
-import { get } from '../request';
+import { nGet } from '../request';
 import { showInformationMessage, showErrorMessage } from '../vscode/message';
 import { getPackageJson } from '../packageJson';
 import type { PackageConfig } from '@ap/types/config';
@@ -31,7 +31,7 @@ export default async function checkSnippets(): Promise<void> {
 // 从远程API获取最新的代码片段数据。
 async function fetchApiData(): Promise<string> {
     // 发起HTTP请求以获取数据。
-    const response = await get<Record<string, any>>({ url: "https://gitee.com/box3lab/arena_dts/raw/master/dao3-snippets.json" }, "dao3-ap代码片段版本检测");
+    const response = await nGet<Record<string, any>>({ url: "https://gitee.com/box3lab/arena_dts/raw/master/dao3-snippets.json" });
     if (response) {
         return JSON.stringify(response, null, 4);
     }

@@ -46,8 +46,7 @@ export async function login(isShowInput: boolean = true) {
             return;
         }
         setUserData(response as UserDataRootObject);
-
-        showInformationMessage(`ArenaPro：神岛账号登录成功：${response.data.nickname}(${response.data.userId})`);
+        vscode.window.showInformationMessage(`神岛账号登录成功：${response.data.nickname}(${response.data.userId})`, "知道了");
         nPost({
             url: "https://api.box3lab.com/dao3lab/arenapro_count",
             data: {

@@ -228,6 +228,20 @@ export async function get<T>(prop: {
     return;
 };
 
+export async function nGet<T>(prop: {
+    url: string,
+    data?: any,
+    headers?: Record<string, any>
+}): Promise<T | undefined> {
+    let data;
+    prop.headers = setHeader(prop.headers ?? {});
+    data = (await axios.get(prop.url, { headers: prop.headers })).data;
+    if (data) {
+        return data;
+    }
+    return;
+};
+
 export async function nPost<T>(prop: {
     url: string,
     data?: any,
