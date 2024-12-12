@@ -900,7 +900,8 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
         command: CommandId.userCenterTool_accountsLogout
     },
     {
-        label: "------快捷功能------",
+        label: "快捷功能",
+        kind: vscode.QuickPickItemKind.Separator,
     },
     {
         label: "$(comments-view-icon) 评论我的",
@@ -920,7 +921,8 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
     },
     
     {
-        label: "------帮助文档------",
+        label: "帮助文档",
+        kind: vscode.QuickPickItemKind.Separator,
     },
     {
         label: "$(notebook) 神岛API文档",
@@ -931,7 +933,8 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
         command: CommandId.userCenterTool_arenaPro_Help
     },
     {
-        label: "------插件配置------",
+        label: "插件配置",
+        kind: vscode.QuickPickItemKind.Separator,
     },
     {
         label: "$(settings-gear) NodeJs相关",

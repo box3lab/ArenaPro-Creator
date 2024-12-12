@@ -93,6 +93,10 @@ export default class VoxelMapTreeDataProvider implements vscode.TreeDataProvider
     async dataBySearchShowBar() {
         if (dataBySearch.length < 1) {
             Object.entries(voxelType).forEach(([key, value]) => {
+                dataBySearch.push({
+                    label: key,
+                    kind: vscode.QuickPickItemKind.Separator,
+                });
                 Object.entries(value).forEach(([key, value]) => {
                     addSearchData(key, value);
                 });
