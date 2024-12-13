@@ -911,7 +911,10 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
         label: "$(server-environment) 神岛NPM包",
         command: CommandId.file_npm_package_get
     },
-    
+    {
+        label: "$(notebook-kernel-select) 地图游玩数据",
+        command: CommandId.map_playData
+    },
     {
         label: "帮助文档",
         kind: vscode.QuickPickItemKind.Separator,

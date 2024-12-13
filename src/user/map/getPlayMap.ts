@@ -54,7 +54,8 @@ async function getBox3PlayMap(): Promise<ExtendedQuickPickItem[] | undefined> {
             detail: `${escapeHtml(response.data.notice)}`,
         },
         {
-            label: `-----基本数据-----`,
+            label: `基本数据`,
+            kind: vscode.QuickPickItemKind.Separator,
         },
         {
             label: `$(eye) ${(response.data.viewCount / 1000).toFixed(2)}K`,
@@ -77,14 +78,16 @@ async function getBox3PlayMap(): Promise<ExtendedQuickPickItem[] | undefined> {
             description: "评论",
         },
         {
-            label: `-----图主-----`,
+            label: `图主`,
+            kind: vscode.QuickPickItemKind.Separator,
         },
         {
             label: `${escapeHtml(response.data.author.nickname)}(${response.data.author.authorId.toString()})`,
             url: apiAndPCType[apiType].pc + 'profile/' + response.data.author.authorId.toString(),
         },
         {
-            label: `-----合作者-----`,
+            label: `合作者`,
+            kind: vscode.QuickPickItemKind.Separator,
         });
 
     // 遍历合作者列表，添加到items数组。
