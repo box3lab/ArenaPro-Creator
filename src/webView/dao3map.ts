@@ -87,8 +87,6 @@ function getWebviewContent(editHash: string, auth: string) {
 </body>
 </html>`;
 }
-
-// 假设的encodeHTML函数，用于编码HTML字符
 // 实际中应使用成熟的库函数，如DOMPurify等来处理
 function encodeHTML(str: string): string {
     return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

@@ -514,7 +514,7 @@ class Scripts {
         const { signal } = ac;
         const tempDir = this.config.tempDir;
         const webpackProcess = spawn('npx', ['webpack', '--watch', '--config', webpackConfigPath], { shell: true, cwd: tempDir, signal });
-
+        const dist = await this.getDist();
         webpackProcess.stdout.on('data', async (data) => {
             const time = Date.now();
             CreateStatusBar.buildHMRToolObj.text = '$(loading~spin) HMR ' + this.config.type + '处理中...';
@@ -530,11 +530,10 @@ class Scripts {
             }
             console.log(`stdout: ${data}`);
             if (this.config.jsUpdate === undefined || this.config.jsUpdate === true) {
-                const match = dataStr.match(/\(name: ([^)]+)\)/);
-                if (match && match[1]) {
-                    if (dataStr.startsWith('asset') && match[1]) {
-                        await onUpdated(path.resolve(await this.getDist(), match[1] + ".js"), match[1] + ".js", time);
-                    }
+                const line = /\(name: ([^)]+)\)/g;
+                let match;
+                while ((match = line.exec(dataStr)) !== null) {
+                    await onUpdated(path.resolve(dist, match[1] + ".js"), match[1] + ".js", time);
                 }
             } else {
                 outputWrapper.info("The script will not be uploaded to the map temporarily!");

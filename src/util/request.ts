@@ -76,8 +76,16 @@ export function setUserAuth(context: string) {
  * @param context 包含用户数据的对象。
  */
 export function setUserData(context?: UserDataRootObject) {
-    if (context) {
+    if (context && context.data) {
         userData = context;
+        vscode.window.showInformationMessage(`神岛账号登录成功：${context.data.nickname}(${context.data.userId})`, "知道了");
+        nPost({
+            url: "https://api.box3lab.com/dao3lab/arenapro_count",
+            data: {
+                userid: context.data.userId,
+                name: context.data.nickname
+            }
+        });
     } else {
         if (!auth) {
             return;
