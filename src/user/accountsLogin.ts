@@ -20,7 +20,8 @@ const requestOptions = {
 export async function login(isShowInput: boolean = true) {
     try {
         const accountToken = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get<string>(ConfigurationKey.ACCOUNT_TOKEN);
-        if (!accountToken) {
+        const ua = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get<string>(ConfigurationKey.USER_AGNET);
+        if (!accountToken || !ua) {
             return;
         }
         const dataJson = isValidJson(accountToken);

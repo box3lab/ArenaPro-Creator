@@ -904,14 +904,6 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
         kind: vscode.QuickPickItemKind.Separator,
     },
     {
-        label: "$(comments-view-icon) 评论我的",
-        command: CommandId.userCenterTool_comment
-    },
-    {
-        label: "$(comment-add) 系统评论",
-        command: CommandId.userCenterTool_sysComment
-    },
-    {
         label: "$(notebook) 方块速查表",
         command: CommandId.map_treeDataMapVoxelSearch
     },

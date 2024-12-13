@@ -9,7 +9,7 @@ import path from "path";
 import { $context } from "@ap/extension";
 import { PackageConfig } from "@ap/types/config";
 export default function box3MapView(editHash?: string, label?: string) {
-    const isOpenBrowser = vscode.workspace.getConfiguration(ConfigurationItem.USER_CENTER_TOOL).get(ConfigurationKey.OPEN_MAP) as Boolean;
+    const isOpenBrowser = vscode.workspace.getConfiguration(ConfigurationItem.NODEJS_TOOL).get(ConfigurationKey.OPEN_MAP) as Boolean;
     if (editHash) {
         if (auth) {
             const authEncoded = encodeHTML(auth);
