@@ -1,6 +1,6 @@
 # Arena 资源管理器 
 
-![Arena 资源管理器示例图](../image/QQ20241129-201037.png)
+![Arena 资源管理器示例图](https://static.codemao.cn/pickduck/r15xBIMH1l.png?hash=FnayqVNnVbge6veIXVdZtrwn58gl)
 
 ## 涵盖资源 
 

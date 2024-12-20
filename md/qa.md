@@ -1,6 +1,6 @@
 ## ArenaPro Creator 是什么？
 
-[![](../image/arenaproVideo.png)](https://www.bilibili.com/video/BV1sazZYyELP/)
+[![](https://static.codemao.cn/pickduck/SysW4IfHyg.png?hash=Forf8_8Tlmo8IpI2DTi9KvcKsvXM)](https://www.bilibili.com/video/BV1bskyYXEsk/)
 
 **ArenaPro Creator** 旨在攻克神岛Arena编辑器使用上的难题，通过与其生态中强大的VSCode编辑器实现无缝对接，极大地扩展了创作者的创作效率。让创作者能够更专注于代码创作本身，无需为繁琐的编辑操作分心，从而激发无限创意与灵感。
 

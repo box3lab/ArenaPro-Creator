@@ -6,7 +6,7 @@
 
 ### 步骤1：新建空文件夹
 
-![创建空文件夹](../image/屏幕截图20240715111112.jpg)
+![创建空文件夹](https://static.codemao.cn/pickduck/H12jEIMSkg.jpg?hash=FgmqmaG143HM3v51b9Q9sSuOr7Bb)
 
 ### 步骤2：文件夹命名（纯英文）
 
@@ -38,11 +38,11 @@
 
 输入`arena-ts`，找到并点击`新建Arena-Ts项目(Create new Arena-Ts Project)`选项。
 
-![新建Arena-Ts项目](../image/QQ20241128-21304.gif)
+![新建Arena-Ts项目](https://static.codemao.cn/pickduck/SkPv48fryl.gif?hash=FgDghfCfA_uxk8rLObt-tJqSON-j)
 
 接下来，开始创建项目。
 
-![项目创建中](../image/ast.gif)
+![项目创建中](https://static.codemao.cn/pickduck/S1DYN8GBJe.gif?hash=FsjCH-HNsYsnh3PzRbsxnQsSuRvC)
 
 
 **注意**：在创建项目过程中，如果出现`Ok to proceed?`提示，请按下`y`键，然后按下`Enter`键。避免输入其他信息，否则可能导致安装失败。
@@ -78,4 +78,4 @@
 
 若项目构建成功，你将在终端窗口中查看到如下提示信息：
 
-![构建成功](../image/QQ20241128-221728.png)
+![构建成功](https://static.codemao.cn/pickduck/SJHkrUGS1g.png?hash=FrOQYm5loBnMhOgKBl8poBhC0gUA)
