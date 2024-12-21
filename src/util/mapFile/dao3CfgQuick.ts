@@ -42,20 +42,21 @@ async function createsMapCodeLens(line: vscode.TextLine, output: string | Record
         command: CommandId.file_mapTool,
         tooltip: tooltip1
     };
-    // let command2 = {
-    //     title: "$(notebook-kernel-select) 游玩端数据",
-    //     command: CommandId.map_playData,
-    //     tooltip: '获取该项目地图的游玩数据，未发布地图无法获取数据'
-
-    // };
+    let command2 = {
+        title: "$(symbol-class) 一键同步地图资源",
+        command: CommandId.map_resource,
+        tooltip: '同步扩展地图中[模型/音频/图片]资源，并写入类型声明文件及代码片段'
+    };
     let command3 = {
         title: "$(breakpoints-view-icon) 打开创作端",
         command: CommandId.map_showMap,
     };
-    codeLenses.push(
-        new vscode.CodeLens(line.range, command1),
-        new vscode.CodeLens(line.range, command3),
-    );
+    codeLenses.push(new vscode.CodeLens(line.range, command1));
+    if (mapJson.id) {
+        codeLenses.push(new vscode.CodeLens(line.range, command2));
+        codeLenses.push(new vscode.CodeLens(line.range, command3));
+    }
+
 }
 
 

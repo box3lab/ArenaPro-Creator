@@ -32,7 +32,7 @@ import openFileSelected from "@ap/user/map/uploadFile";
 import { setBox3MapPhoto } from "@ap/user/map/setMapData";
 import { getPackageJson } from '@ap/util/packageJson';
 import { PackageConfig } from '@ap/types/config';
-import { getBox3MapModelList, getModelAllToDao3Resources, getModelConfig, getModelCount, renameModel } from '@ap/user/map/getMapModelList';
+import { getBox3MapModelList, getModelConfig, getModelCount, renameModel } from '@ap/user/map/getMapModelList';
 import { auth, apiAndPCType, apiType } from "@ap/util/request";
 import { showInformationMessage, deleteMapDataStorageDataNullMsg, showWarningMessage } from "@ap/util/vscode/message";
 import StorageMapTreeDataProvider from "@ap/util/mapFile/tree/storageMap";
@@ -51,6 +51,7 @@ import VoxelMapTreeDataProvider from "@ap/util/mapFile/tree/voxelMap";
 import { getPathAndFileName2Config } from "@ap/util/vscode/getPathAndFileName2Config";
 import { selectNPMPackagePath } from "@ap/util/vscode/setPackage";
 import { npmSearchShowBar } from "@ap/npmPackage/getnNPMPackage";
+import { getResourceAll } from "@ap/user/map/getGroupProject";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const uiMapTreeDataProvider = new UiMapTreeDataProvider();
@@ -167,6 +168,8 @@ export enum CommandId {
     map_showMap = "ap.map.showMap",
     // 查看该项目游玩数据
     map_playData = "ap.map.playData",
+    // 一键同步地图所有资源
+    map_resource = "ap.map.resource",
     // 获取组数据空间树视图
     map_treeDataMapLinkGroupStorage = "ap.map.treeData.dataStorage.group.link",
     // 获取普通数据空间树视图
@@ -195,8 +198,6 @@ export enum CommandId {
     map_treeDataMapDataModelsOrderBy1 = "ap.map.treeData.models.orderBy.1",
     // 模型按修改时间倒序
     map_treeDataMapDataModelsOrderBy2 = "ap.map.treeData.models.orderBy.2",
-    // 获取所有的模型文件并写入代码片段
-    map_treeDataMapDataModelsall = "ap.map.treeData.models.all",
     // 数据空间数值区间设置
     map_treeDataMapDataStorageRange = "ap.map.treeData.dataStorage.constraint.range",
     // 查看数据空间配置
@@ -348,6 +349,8 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         // 注册地图相关命令。
         registerCommand(CommandId.map_showMap, box3MapView),
         registerCommand(CommandId.map_playData, selectBox3PlayMap),
+        registerCommand(CommandId.map_resource, getResourceAll),
+
         registerCommand(CommandId.file_npm_package_path, selectNPMPackagePath),
 
         registerCommand(CommandId.map_treeDataMapRefresh, () => {
@@ -523,9 +526,6 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
             getModelConfig.offset = Math.max(0, getModelConfig.offset);
             await getBox3MapModelList();
             modelsMapTreeDataProvider.refresh();
-        }),
-        registerCommand(CommandId.map_treeDataMapDataModelsall, async () => {
-            getModelAllToDao3Resources();
         }),
 
         registerCommand(CommandId.map_treeDataMapDataStorageAscending, async () => {

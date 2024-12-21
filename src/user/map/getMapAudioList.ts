@@ -4,7 +4,7 @@ import { showErrorMessage, showInformationMessage } from "@ap/util/vscode/messag
 import { auth } from "@ap/util/request";
 import { updatePackageJson, getPackageJson } from '@ap/util/packageJson';
 import { PackageConfig } from '@ap/types/config';
-import { getGroupProject } from "./getGroupProject";
+import { getGroupProject, STATIC_URL } from "./getGroupProject";
 import { convertTimestampToDateString } from "./getMapStorage";
 import { audioMap } from "@ap/command";
 import { writeFile } from "@ap/util/fs";
@@ -34,7 +34,7 @@ export async function getMapAudioList(): Promise<ExtendedQuickPickItem[] | undef
                         return;
                     }
                     const requestOptions2 = {
-                        url: "https://static.dao3.fun/block/" + response.data.audioAssets,
+                        url: STATIC_URL + response.data.audioAssets,
                     };
                     const response2 = await get<Record<string, any>>(requestOptions2, "地图音频");
                     if (!response2) {
@@ -50,11 +50,10 @@ export async function getMapAudioList(): Promise<ExtendedQuickPickItem[] | undef
                             label: extractAudioFileName(key),
                             description: value.size >= 1000000 ? ((value.size / 1000000).toFixed(2).toString() + "MB") : value.size ? ((value.size / 1000).toFixed(2).toString() + "KB") : "",
                             detail: convertTimestampToDateString(value.updateAt),
-                            view: "https://static.dao3.fun/block/" + value.hash
+                            view: STATIC_URL + value.hash
                         });
                     });
                     audioMap.description = `共${dataSource.length}项`;
-                    transformDao3Resources(response2, "Audio", "音频");
                     return dataSource;
                 }
             }

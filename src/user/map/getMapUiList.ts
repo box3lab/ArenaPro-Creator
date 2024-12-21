@@ -4,7 +4,7 @@ import { showErrorMessage, showInformationMessage } from "@ap/util/vscode/messag
 import { auth } from "@ap/util/request";
 import { updatePackageJson, getPackageJson } from '@ap/util/packageJson';
 import { PackageConfig } from '@ap/types/config';
-import { getGroupProject } from "./getGroupProject";
+import { getGroupProject, STATIC_URL } from "./getGroupProject";
 
 
 /**
@@ -22,7 +22,7 @@ export async function getBox3MapUiList(): Promise<Record<string, any> | undefine
                         return;
                     }
                     const requestOptions2 = {
-                        url: "https://static.dao3.fun/block/" + response.data.uiTree,
+                        url: STATIC_URL + response.data.uiTree,
                     };
                     const response2 = await get<Record<string, any>>(requestOptions2, "地图UI界面");
                     if (!response2) {

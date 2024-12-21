@@ -8,7 +8,7 @@ import { CommandId, photoMap } from "@ap/command";
 import { PackageConfig } from '@ap/types/config';
 import insertCode from "@ap/util/vscode/insertCode";
 import openInternetImage from '@ap/webView/img';
-import { getGroupProject } from "./getGroupProject";
+import { getGroupProject, STATIC_URL } from "./getGroupProject";
 import { convertTimestampToDateString } from "./getMapStorage";
 import { extractAudioFileName } from "./getMapAudioList";
 import { transformDao3Resources } from "./transformDao3Resources";
@@ -43,7 +43,7 @@ export async function getBox3MapPhotoList(): Promise<ExtendedQuickPickItem[] | u
                     }
 
                     const requestOptions2 = {
-                        url: "https://static.dao3.fun/block/" + response.data.pictureAssets,
+                        url: STATIC_URL + response.data.pictureAssets,
                     };
                     const response2 = await get<Record<string, any>>(requestOptions2, "地图图片");
                     if (!response2) {
@@ -63,7 +63,6 @@ export async function getBox3MapPhotoList(): Promise<ExtendedQuickPickItem[] | u
                         });
                     });
                     photoMap.description = `共${dataSource.length}项`;
-                    transformDao3Resources(response2, "Picture", "图片");
                     return dataSource;
                 }
             }

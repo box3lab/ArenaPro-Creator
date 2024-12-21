@@ -52,6 +52,13 @@ export async function createrProjectInfoMsg(): Promise<boolean> {
     return false;
 }
 
+export async function openResourcesMsg(): Promise<boolean> {
+    const select = await vscode.window.showInformationMessage('同步地图[模型/图片/音频]资源数据结束', "查看资源", "了解");
+    if (select === '查看资源') {
+        return true;
+    }
+    return false;
+}
 
 
 export async function downloadNPMPackageInfoMsg(name: string, view: string): Promise<boolean> {
