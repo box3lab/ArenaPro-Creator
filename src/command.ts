@@ -32,7 +32,7 @@ import openFileSelected from "@ap/user/map/uploadFile";
 import { setBox3MapPhoto } from "@ap/user/map/setMapData";
 import { getPackageJson } from '@ap/util/packageJson';
 import { PackageConfig } from '@ap/types/config';
-import { getBox3MapModelList, getModelConfig, getModelCount, renameModel } from '@ap/user/map/getMapModelList';
+import { getBox3MapModelList, getModelAllToDao3Resources, getModelConfig, getModelCount, renameModel } from '@ap/user/map/getMapModelList';
 import { auth, apiAndPCType, apiType } from "@ap/util/request";
 import { showInformationMessage, deleteMapDataStorageDataNullMsg, showWarningMessage } from "@ap/util/vscode/message";
 import StorageMapTreeDataProvider from "@ap/util/mapFile/tree/storageMap";
@@ -195,6 +195,8 @@ export enum CommandId {
     map_treeDataMapDataModelsOrderBy1 = "ap.map.treeData.models.orderBy.1",
     // 模型按修改时间倒序
     map_treeDataMapDataModelsOrderBy2 = "ap.map.treeData.models.orderBy.2",
+    // 获取所有的模型文件并写入代码片段
+    map_treeDataMapDataModelsall = "ap.map.treeData.models.all",
     // 数据空间数值区间设置
     map_treeDataMapDataStorageRange = "ap.map.treeData.dataStorage.constraint.range",
     // 查看数据空间配置
@@ -522,6 +524,10 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
             await getBox3MapModelList();
             modelsMapTreeDataProvider.refresh();
         }),
+        registerCommand(CommandId.map_treeDataMapDataModelsall, async () => {
+            getModelAllToDao3Resources();
+        }),
+
         registerCommand(CommandId.map_treeDataMapDataStorageAscending, async () => {
             if (!warmDataStorageConfig()) {
                 return;

@@ -10,6 +10,7 @@ import getFilePath from "@ap/util/vscode/getFilePath";
 
 export let mapLish: ExtendedQuickPickItem[] = [];
 export let isMapLish: boolean = false;
+
 export function setIsMapLish(is: boolean) {
     isMapLish = is;
 }

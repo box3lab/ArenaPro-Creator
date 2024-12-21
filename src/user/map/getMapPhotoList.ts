@@ -11,6 +11,7 @@ import openInternetImage from '@ap/webView/img';
 import { getGroupProject } from "./getGroupProject";
 import { convertTimestampToDateString } from "./getMapStorage";
 import { extractAudioFileName } from "./getMapAudioList";
+import { transformDao3Resources } from "./transformDao3Resources";
 /**
  * 物品接口，扩展了共享的物品属性，添加了描述和ID。
  */
@@ -62,6 +63,7 @@ export async function getBox3MapPhotoList(): Promise<ExtendedQuickPickItem[] | u
                         });
                     });
                     photoMap.description = `共${dataSource.length}项`;
+                    transformDao3Resources(response2, "Picture", "图片");
                     return dataSource;
                 }
             }

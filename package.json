@@ -16,7 +16,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.9.3",
+  "version": "0.9.4",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -210,6 +210,11 @@
         "command": "ap.map.treeData.models.refresh",
         "title": "刷新模型资源列表",
         "icon": "$(refresh)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeData.models.all",
+        "title": "获取所有模型资源并写入代码片段",
         "when": "ap.activated"
       },
       {
@@ -1175,6 +1180,11 @@
           "command": "ap.map.treeData.models.orderBy.0",
           "when": "view == modelsMap",
           "group": "orderBy@1"
+        },
+        {
+          "command": "ap.map.treeData.models.all",
+          "when": "view == modelsMap",
+          "group": "all@1"
         },
         {
           "command": "ap.map.treeData.models.orderBy.1",

@@ -7,6 +7,10 @@ import { PackageConfig } from '@ap/types/config';
 import { getGroupProject } from "./getGroupProject";
 import { convertTimestampToDateString } from "./getMapStorage";
 import { audioMap } from "@ap/command";
+import { writeFile } from "@ap/util/fs";
+import { tempPath } from "@ap/util/tempPath";
+import path from "path";
+import { transformDao3Resources } from "./transformDao3Resources";
 
 
 export interface ExtendedQuickPickItem extends vscode.QuickPickItem {
@@ -50,6 +54,7 @@ export async function getMapAudioList(): Promise<ExtendedQuickPickItem[] | undef
                         });
                     });
                     audioMap.description = `共${dataSource.length}项`;
+                    transformDao3Resources(response2, "Audio", "音频");
                     return dataSource;
                 }
             }

@@ -1,6 +1,6 @@
-import { Box3Get, Box3Put, escapeHtml } from "@ap/util/request";
+import { Box3Get, Box3Put, escapeHtml, nGet, prodUrl } from "@ap/util/request";
 import * as vscode from "vscode";
-import { showErrorMessage, showInformationMessage } from "@ap/util/vscode/message";
+import { showErrorMessage, showInformationMessage, showProgress } from "@ap/util/vscode/message";
 import { auth } from "@ap/util/request";
 import { updatePackageJson, getPackageJson } from '@ap/util/packageJson';
 import { arenaErrorMsg } from "@ap/util/vscode/errorMsg";
@@ -9,6 +9,7 @@ import insertCode from "@ap/util/vscode/insertCode";
 import { PackageConfig } from '@ap/types/config';
 import openInternetImage from '@ap/webView/img';
 import { off } from "process";
+import { transformDao3Resources } from "./transformDao3Resources";
 
 /**
  * 物品接口，扩展了共享的物品属性，添加了描述和ID。
@@ -117,4 +118,53 @@ export async function renameModel(packageJsonPath: string, modal: ExtendedQuickP
         showErrorMessage('重命名模型时发生错误');
         console.error(error);
     }
+}
+
+
+export function getModelAllToDao3Resources() {
+
+    getPackageJson<PackageConfig>('map')
+        .then((packageJson) => {
+            if (packageJson) {
+                const mapId = packageJson.id;
+                if (mapId) {
+                    let offset = 0;
+                    let totalCount = 0;
+                    const config: Record<string, any> = {};
+
+                    showProgress("获取地图所有模型文件", async (progress) => {
+
+                        do {
+                            const requestOptions = {
+                                url: prodUrl + `models/v2?modelType=2&creativeMode=1&mapId=${mapId}&limit=100&containerMode=edit&offset=${offset}`,
+                            };
+
+                            /**
+                             * 发送请求并等待响应。
+                             */
+                            const response = await nGet<Record<string, any>>(requestOptions);
+                            /**
+                             * 检查响应是否成功，如果不成功则返回错误消息。
+                             */
+                            if (!response || response.code !== 200) {
+                                showErrorMessage(`获取地图模型失败: ${response?.code}`);
+                                return;
+                            }
+
+
+                            for (const value of Object.values<Item>(response.data.rows)) {
+                                config[`mesh/${value.modelName}.vb`] = {};
+                            }
+
+                            totalCount = response.data.count;
+                            offset += 100;
+                            progress.report({ message: "进度：" + offset.toString() + "/" + totalCount.toString(), increment: (100 / totalCount) * 100 });
+                        } while (offset < totalCount);
+                        transformDao3Resources(config, "Model", "模型");
+                        showInformationMessage("模型文件写入代码片段成功");
+                    });
+                }
+            }
+        });
+
 }
