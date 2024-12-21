@@ -214,7 +214,7 @@
       },
       {
         "command": "ap.map.treeData.models.all",
-        "title": "获取所有模型资源并写入代码片段",
+        "title": "获取所有模型资源并写入项目",
         "when": "ap.activated"
       },
       {
