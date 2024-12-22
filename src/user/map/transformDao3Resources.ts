@@ -27,7 +27,7 @@ type Game${resourceTypeEn}Assets = `;
     if (resources && Object.keys(resources).length > 0) {
         for (const key of Object.keys(resources)) {
             config[key] = {
-                prefix: `${key}`,
+                prefix: `#${key}`,
                 body: [`'${key}'`],
                 description: `地图${resourceType}资源 [ID:${mapId}]`,
                 scope: "typescript,javascript"
