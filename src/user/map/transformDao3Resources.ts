@@ -27,7 +27,7 @@ type Game${resourceTypeEn}Assets = `;
     if (resources && Object.keys(resources).length > 0) {
         for (const key of Object.keys(resources)) {
             config[key] = {
-                prefix: `#${key}`,
+                prefix: `${key}`,
                 body: [`'${key}'`],
                 description: `地图${resourceType}资源 [ID:${mapId}]`,
                 scope: "typescript,javascript"
@@ -56,7 +56,7 @@ export async function transformDao3Resources(prop: {
 
     const snippetsFilePath = path.join(pathG, ".vscode", "dao3-GameAssets.code-snippets");
     const dtsServerFilePath = path.join(pathG, "server", "types", "GameAssets.d.ts");
-
+    const dtsClientFilePath = path.join(pathG, "client", "types", "GameAssets.d.ts");
     let configDts = "";
 
     configDts = processResources(prop.audioAsset, config, configDts, "音频", "Audio", mapId);
@@ -65,6 +65,7 @@ export async function transformDao3Resources(prop: {
 
     createDirAndWriteFile(snippetsFilePath, JSON.stringify(config, null, 2));
     createDirAndWriteFile(dtsServerFilePath, configDts);
+    createDirAndWriteFile(dtsClientFilePath, configDts);
     if (await openResourcesMsg()) {
         openFileDocument("/server/types/GameAssets.d.ts");
     };

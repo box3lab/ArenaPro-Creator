@@ -16,7 +16,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.9.5",
+  "version": "0.9.6",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -525,6 +525,7 @@
         "command": "ap.map.resource",
         "title": "同步地图资源",
         "category": "ArenaPro",
+        "icon": "$(symbol-class)",
         "when": "ap.activated"
       },
       {
@@ -997,6 +998,11 @@
           "command": "ap.file.debugger",
           "when": " resourceFilename != webpack.config.js && (editorLangId == javascript || editorLangId == typescript)  && ap.activated",
           "group": "cosy2@2"
+        },
+        {
+          "command": "ap.map.resource",
+          "when": " resourceFilename == dao3-GameAssets.code-snippets || resourceFilename == GameAssets.d.ts && ap.activated",
+          "group": "cosy2@1"
         }
       ],
       "scm/title": [
