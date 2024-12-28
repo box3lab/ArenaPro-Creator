@@ -58,7 +58,7 @@ export default class StorageMapTreeDataProvider implements vscode.TreeDataProvid
      */
     private buildTree(data: ExtendedQuickPickItem[]): MapTreeItem[] {
         return data.map((item) => {
-            const treeItem = new MapTreeItem(item.label, item.description ?? "", item.detail ?? "", item.key, vscode.TreeItemCollapsibleState.None);
+            const treeItem = new MapTreeItem(item.label, item.description ?? "", item.detail?.toString() ?? "", item.key, vscode.TreeItemCollapsibleState.None);
             return treeItem;
         });
     }

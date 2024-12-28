@@ -8,6 +8,9 @@ import { storageMap } from "@ap/command";
 // 动态数据表数据
 export let data: ExtendedQuickPickItem[];
 
+// 数据空间数据
+export let storageData: Record<string, any>;
+
 export interface DataItem {
     storageName: string,
     isGroup: boolean,
@@ -66,7 +69,9 @@ export async function getMapStorageList(prop?: DataItem): Promise<ExtendedQuickP
                         showErrorMessage(`获取地图数据空间失败: ${response.msg}`);
                         return;
                     }
+                    storageData = convertToJson(response.data);
                     getDataCount = response.data.count;
+
                     let pageCount = getDataConfig.offset + 1;
                     storageMap.description = `${getDataConfig.storageName} | 第${pageCount}-${getDataConfig.offset + 50}项 | 共${getDataCount}项`;
                     if (!response.data.count) {
@@ -143,11 +148,33 @@ function stringifyIfObject(value: any) {
     return value;
 }
 
-export function isValidJson(jsonString: string) {
+export function isValidJson(jsonString: any) {
     try {
-        JSON.parse(jsonString);
+        JSON.parse(jsonString.replace(/\s+/g, ''));
         return true;
     } catch (e) {
         return false;
     }
+}
+
+function validJson(jsonString: any) {
+    try {
+        return JSON.parse(jsonString.replace(/\s+/g, ''));
+    } catch (e) {
+        return jsonString;
+    }
+}
+
+
+function convertToJson(value: Record<string, any>) {
+    const data: Record<string, any> = {};
+    const dataSource: Record<string, any> = value.rows.map((item: Item, index: number) => ({
+        key: item.key,
+        value: validJson(JSON.parse(item.value).content),
+        createTime: convertTimestampToDateString(item.createTime),
+        updateTime: convertTimestampToDateString(item.updateTime),
+    }));
+    data['rows'] = dataSource;
+    data['count'] = value.count;
+    return data;
 }

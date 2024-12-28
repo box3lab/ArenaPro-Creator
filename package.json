@@ -16,7 +16,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.9.7",
+  "version": "0.9.8",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -125,11 +125,6 @@
         "when": "ap.activated"
       },
       {
-        "command": "ap.map.preview.dataStorage.config",
-        "title": "查看数据空间配置",
-        "when": "ap.activated"
-      },
-      {
         "command": "ap.map.treeData.dataStorage.constraint.target",
         "title": "设置约束目标值路径",
         "when": "ap.activated"
@@ -161,6 +156,16 @@
         "when": "ap.activated"
       },
       {
+        "command": "ap.map.preview.dataStorage.config",
+        "title": "查看当前配置",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeData.dataStorage.data",
+        "title": "查看当前空间所有数据",
+        "when": "ap.activated"
+      },
+      {
         "command": "ap.map.treeData.dataStorage.group.link",
         "title": "连接'组'数据空间",
         "when": "ap.activated"
@@ -179,13 +184,14 @@
       },
       {
         "command": "ap.map.treeData.dataStorage.set.data",
-        "title": "修改数据值",
+        "title": "修改值数据",
         "icon": "$(pencil)",
         "when": "ap.activated"
       },
       {
         "command": "ap.map.preview.dataStorage.value",
         "title": "查看值数据",
+        "icon": "$(preview)",
         "when": "ap.activated"
       },
       {
@@ -760,7 +766,7 @@
         {
           "command": "ap.map.preview.dataStorage.value",
           "when": "view == storageMap",
-          "group": "navigation@1"
+          "group": "inline"
         },
         {
           "command": "ap.map.insertCode.model",
@@ -1132,6 +1138,16 @@
           "command": "ap.map.treeData.dataStorage.constraint.range",
           "when": "view == storageMap",
           "group": "range@1"
+        },
+        {
+          "command": "ap.map.treeData.dataStorage.refresh",
+          "when": "view == storageMap",
+          "group": "navigation@4"
+        },
+        {
+          "command": "ap.map.treeData.dataStorage.data",
+          "when": "view == storageMap",
+          "group": "config@2"
         },
         {
           "command": "ap.chatjpt.history",

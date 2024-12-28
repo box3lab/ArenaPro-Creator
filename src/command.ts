@@ -37,7 +37,7 @@ import { auth, apiAndPCType, apiType } from "@ap/util/request";
 import { showInformationMessage, deleteMapDataStorageDataNullMsg, showWarningMessage } from "@ap/util/vscode/message";
 import StorageMapTreeDataProvider from "@ap/util/mapFile/tree/storageMap";
 import AudioMapTreeDataProvider from "@ap/util/mapFile/tree/audioMap";
-import { getDataConfig, getDataCount, getMapStorageList, isValidJson } from "@ap/user/map/getMapStorage";
+import { getDataConfig, getDataCount, getMapStorageList, isValidJson, storageData } from "@ap/user/map/getMapStorage";
 import { deleteMapStorageKey, setMapStorageValue, warmDataStorageConfig } from "@ap/user/map/setMapStorage";
 import openInternetAudio from "@ap/webView/audio";
 import { RGBAColorProvider, Vec3ColorProvider, XMLColorColorProvider } from "@ap/util/colorProvider";
@@ -206,6 +206,8 @@ export enum CommandId {
     map_preview_dataStorage_value = "ap.map.preview.dataStorage.value",
     // 刷新Arena数据空间树视图
     map_treeDataMapDataStorageRefresh = "ap.map.treeData.dataStorage.refresh",
+    // 获取Arena数据空间树视图
+    map_treeDataMapDataStorageData = "ap.map.treeData.dataStorage.data",
     // 刷新Arena音频树视图
     map_treeDataMapAudioRefresh = "ap.map.treeData.audio.refresh",
     // 插入Arena音频路径树处理
@@ -448,6 +450,13 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
             });
 
         }),
+        registerCommand(CommandId.map_treeDataMapDataStorageData, async () => {
+            openAndWriteTextDocument({
+                language: "json",
+                content: JSON.stringify(storageData),
+                viewColumn: vscode.ViewColumn.Two
+            });
+        }),
         registerCommand(CommandId.map_treeDataMapDataStorageDescending, async () => {
             if (!warmDataStorageConfig()) {
                 return;
@@ -633,7 +642,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         }),
         registerCommand(CommandId.map_preview_dataStorage_value, (value) => {
             openAndWriteTextDocument({
-                language: isValidJson(value.tooltip.replace(/\s+/g, '')) ? "json" : "PlainText",
+                language: isValidJson(value.tooltip) ? "json" : "PlainText",
                 content: value.tooltip,
                 viewColumn: vscode.ViewColumn.Two
             });
