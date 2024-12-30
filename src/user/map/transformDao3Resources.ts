@@ -57,7 +57,7 @@ export async function transformDao3Resources(prop: {
     const snippetsFilePath = path.join(pathG, ".vscode", "dao3-GameAssets.code-snippets");
     const dtsServerFilePath = path.join(pathG, "server", "types", "GameAssets.d.ts");
     const dtsClientFilePath = path.join(pathG, "client", "types", "GameAssets.d.ts");
-    let configDts = "";
+    let configDts = "// 快捷键Alt+Y 或 右上角同步地图资源按钮，可以重新同步地图资源";
 
     configDts = processResources(prop.audioAsset, config, configDts, "音频", "Audio", mapId);
     configDts = processResources(prop.pictureAssets, config, configDts, "图片", "Picture", mapId);
@@ -66,6 +66,7 @@ export async function transformDao3Resources(prop: {
     createDirAndWriteFile(snippetsFilePath, JSON.stringify(config, null, 2));
     createDirAndWriteFile(dtsServerFilePath, configDts);
     createDirAndWriteFile(dtsClientFilePath, configDts);
+    
     if (await openResourcesMsg()) {
         openFileDocument("/server/types/GameAssets.d.ts");
     };

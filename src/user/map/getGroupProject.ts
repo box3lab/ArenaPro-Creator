@@ -99,8 +99,8 @@ export async function getDao3Resources(mapId: string) {
             }
 
             totalCount = response.data.count;
-            offset += 100;
-            progress.report({ message: "进度：" + offset.toString() + "/" + totalCount.toString(), increment: (100 / totalCount) * 100 });
+            offset += totalCount >= 100 ? 100 : totalCount;
+            progress.report({ message: "进度：" + offset.toString() + "/" + totalCount.toString(), increment: ((totalCount >= 100 ? 100 : totalCount) / totalCount) * 100 });
         } while (offset < totalCount);
     });
 

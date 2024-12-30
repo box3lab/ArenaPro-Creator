@@ -134,6 +134,7 @@ export default async function selectBox3Map() {
                 }).then(() => {
                     refres();
                     showInformationMessage(`已链接到扩展地图: ${selectedOption.label}`);
+                    vscode.commands.executeCommand(CommandId.map_resource);
                 });
             } else {
                 selectBox3AffiliateMap(selectedOption.label, selectedOption.subMaps);
@@ -171,6 +172,7 @@ async function selectBox3AffiliateMap(label: string, subMaps: Record<string, any
             }).then(() => {
                 refres();
                 showInformationMessage(`已链接到扩展地图: ${selectedOption.label}`);
+                vscode.commands.executeCommand(CommandId.map_resource);
             });
         }
 
