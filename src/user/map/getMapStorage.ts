@@ -74,9 +74,7 @@ export async function getMapStorageList(prop?: DataItem): Promise<ExtendedQuickP
 
                     let pageCount = getDataConfig.offset + 1;
                     storageMap.description = `${getDataConfig.storageName} | 第${pageCount}-${getDataConfig.offset + 50}项 | 共${getDataCount}项`;
-                    if (!response.data.count) {
-                        showInformationMessage(`当前数据空间为空，可新增数据`);
-                    }
+
 
                     /**+
                      * 处理响应数据，映射物品到数据项格式，并转义HTML字符以防止XSS攻击。
@@ -87,6 +85,14 @@ export async function getMapStorageList(prop?: DataItem): Promise<ExtendedQuickP
                         description: convertTimestampToDateString(item.updateTime),
                         detail: stringifyIfObject(JSON.parse(item.value).content),
                     }));
+                    if (!response.data.count) {
+                        dataSource.push({
+                            label: `当前空间暂无数据，请点击 + 新增数据`,
+                            key: ``,
+                            description: '',
+                            detail: '',
+                        });
+                    }
                     data = dataSource;
                     return dataSource;
                 }

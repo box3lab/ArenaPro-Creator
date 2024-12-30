@@ -654,11 +654,11 @@
     "viewsWelcome": [
       {
         "view": "expandMap",
-        "contents": "暂未获取到扩展地图。你可以：\n[普通转扩展地图](https://dao3.fun/creator)"
+        "contents": "暂未获取到扩展地图。你可以：\n[普通转扩展地图](https://dao3.fun/creator)\n此功能受创作者权限影响。"
       },
       {
         "view": "storageMap",
-        "contents": "请先配置当前地图的数据空间名：\n[配置数据空间名【组】](command:ap.map.treeData.dataStorage.group.link)\n或\n[配置数据空间名【普通】](command:ap.map.treeData.dataStorage.link)"
+        "contents": "请先配置当前地图的数据空间名：\n[配置数据空间名【组】](command:ap.map.treeData.dataStorage.group.link)\n或\n[配置数据空间名【普通】](command:ap.map.treeData.dataStorage.link)\n此功能受创作者权限影响，无权限会出现'permission deny'字样。"
       }
     ],
     "views": {

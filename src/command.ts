@@ -621,9 +621,11 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
             });
         }),
         registerCommand(CommandId.map_preview_dataStorage_value, async (value) => {
-            const isJson = isValidJson(value.tooltip) ? true : false;
-            const modifiedDoc = await createTempFile(value.tooltip, value.key + " - Arena数据空间" + (isJson ? ".json" : ".txt"));
-            openTempFileDocument(modifiedDoc);
+            if (value.key) {
+                const isJson = isValidJson(value.tooltip) ? true : false;
+                const modifiedDoc = await createTempFile(value.tooltip, value.key + " - Arena数据空间" + (isJson ? ".json" : ".txt"));
+                openTempFileDocument(modifiedDoc);
+            }
         }),
         registerCommand(CommandId.map_preview_ui_config, (ui) => {
             openAndWriteTextDocument({

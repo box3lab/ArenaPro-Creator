@@ -5,7 +5,7 @@ import { setFilePath } from '@ap/util/vscode/getFilePath';
 import path from "path";
 import { showWarningMessage } from "@ap/util/vscode/message";
 import { setHMRToolStatus } from "@ap/tools/hmr";
-import { setMapStorageValue } from "@ap/user/map/setMapStorage";
+import { setMapStorageValue, warmDataStorageConfig } from "@ap/user/map/setMapStorage";
 import { getMapStorageList } from "@ap/user/map/getMapStorage";
 import { storageMapTreeDataProvider } from "@ap/command";
 export function onAllEvents(context: vscode.ExtensionContext): void {
@@ -39,7 +39,13 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
         if (fileName === 'GameAPI.d.ts' || fileName === 'ClientAPI.d.ts' || fileName === 'dao3-ap.code-snippets') {
             showWarningMessage("请勿手动修改" + fileName + "，因插件具有自动检测更新机制，发现差异将拉取云端文件并覆盖本地文件。");
         };
+        if (fileName === 'GameAssets.d.ts' || fileName === 'dao3-GameAssets.code-snippets') {
+            showWarningMessage("请勿手动修改" + fileName + "，避免资源与地图不同步可能导致的错误。");
+        };
         if (fileName.includes('Arena数据空间')) {
+            if (!warmDataStorageConfig()) {
+                return;
+            }
             const regex = /^(.*?) - (.*)$/;
             const match = fileName.match(regex);
             if (match && match[1]) {
