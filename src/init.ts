@@ -3,12 +3,14 @@ import * as command from "@ap/command";
 import { setLogin } from "@ap/util/request";
 import checkDts from "@ap/util/mapFile/checkDts";
 import checkSnippets from "@ap/util/vscode/checkSnippets";
+import { delTempFolder } from "@ap/util/vscode/tempFile";
 //初始化模块。
-export function init(context: vscode.ExtensionContext) {
-    checkDts(false);
-    checkSnippets();
+export async function init(context: vscode.ExtensionContext) {
     CreateStatusBar.init(context);
     setLogin();
+    await delTempFolder();
+    checkDts(false);
+    checkSnippets();
 }
 
 /**

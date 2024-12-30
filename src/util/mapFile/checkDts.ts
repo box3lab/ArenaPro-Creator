@@ -1,11 +1,14 @@
 import { nGet } from '../request';
-import { showInformationMessage, showErrorMessage } from '../vscode/message';
+import * as vscode from 'vscode';
+import { showInformationMessage, showErrorMessage, openDiffMsg } from '../vscode/message';
 import { getPackageJson } from '../packageJson';
 import type { PackageConfig } from '@ap/types/config';
 import { read, ReadMode, writeFile } from "../fs";
 import { tempPath } from "../tempPath";
 import path from 'path';
 import { arenaErrorMsg } from "@ap/util/vscode/errorMsg";
+import {  openDiffView } from '../vscode/codeDiff';
+import { createTempFile } from '../vscode/tempFile';
 /**
  * 检查并更新 TypeScript 定义文件 ClientAPI.d.ts 和 GameAPI.d.ts。
  * 这个函数首先从 package.json 中读取配置，确定客户端和服务器 API 定义文件的路径。
@@ -100,8 +103,14 @@ async function updateFileIfNeeded(filePath: string, fileText: string | Buffer, r
     // 如果当前内容与远程内容不同，则更新文件。
     if (remoteText && fileText !== remoteText) {
         await writeFile(filePath, remoteText);
-        // 显示更新成功的消息。
-        showInformationMessage(`神岛${id} d.ts有新版本，同步成功`);
+
+        if (await openDiffMsg(`神岛${id} d.ts有新版本，已自动同步。`)) {
+            const originalDoc = await createTempFile(fileText as string, id + '.d.ts');
+            const modifiedFileUri = vscode.Uri.file(filePath);
+            const title = `${id}d.ts更新预览（左：旧版，右：最新版）`;
+            openDiffView(originalDoc, modifiedFileUri, title);
+        }
+
     } else {
         if (isShowMsg) {
             showInformationMessage(`神岛${id} d.ts暂无更新`);

@@ -4,7 +4,10 @@ import { setAPIType } from "@ap/util/request";
 import { setFilePath } from '@ap/util/vscode/getFilePath';
 import path from "path";
 import { showWarningMessage } from "@ap/util/vscode/message";
-import { setHMRToolStatus } from "./tools/hmr";
+import { setHMRToolStatus } from "@ap/tools/hmr";
+import { setMapStorageValue } from "@ap/user/map/setMapStorage";
+import { getMapStorageList } from "@ap/user/map/getMapStorage";
+import { storageMapTreeDataProvider } from "@ap/command";
 export function onAllEvents(context: vscode.ExtensionContext): void {
 
     //监听设置文件配置变化
@@ -31,10 +34,22 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
     }));
 
     // 监听当前活动的文本编辑器保存时
-    context.subscriptions.push(vscode.workspace.onDidSaveTextDocument((document: vscode.TextDocument) => {
+    context.subscriptions.push(vscode.workspace.onDidSaveTextDocument(async (document: vscode.TextDocument) => {
         const fileName = path.basename(document.uri.fsPath);
         if (fileName === 'GameAPI.d.ts' || fileName === 'ClientAPI.d.ts' || fileName === 'dao3-ap.code-snippets') {
             showWarningMessage("请勿手动修改" + fileName + "，因插件具有自动检测更新机制，发现差异将拉取云端文件并覆盖本地文件。");
+        };
+        if (fileName.includes('Arena数据空间')) {
+            const regex = /^(.*?) - (.*)$/;
+            const match = fileName.match(regex);
+            if (match && match[1]) {
+                await setMapStorageValue({
+                    key: match[1],
+                    value: document.getText()
+                });
+                await getMapStorageList();
+                storageMapTreeDataProvider.refresh();
+            }
         };
     }));
 

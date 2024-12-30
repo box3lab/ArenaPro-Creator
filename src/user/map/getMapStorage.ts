@@ -150,8 +150,11 @@ function stringifyIfObject(value: any) {
 
 export function isValidJson(jsonString: any) {
     try {
-        JSON.parse(jsonString.replace(/\s+/g, ''));
-        return true;
+        if (jsonString.includes('{') && jsonString.includes('}')) {
+            JSON.parse(jsonString.replace(/\s+/g, ''));
+            return true;
+        }
+        return false;
     } catch (e) {
         return false;
     }

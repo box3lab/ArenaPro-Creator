@@ -98,6 +98,11 @@ function fileName(filePath: string): string {
     return path.basename(filePath);
 }
 
+async function deleteFolder(path: string): Promise<void> {
+    return await fs.rm(path, { recursive: true, force: true });
+}
+
+
 function cleanFolder(dirPath: string, except?: (RegExp | string)[]): Promise<void> {
     return new Promise((resolve, reject) => {
         fs.readdir(dirPath).then(files => {
@@ -186,5 +191,6 @@ export {
     read,
     areFoldersOverlapping,
     cleanFolder,
+    deleteFolder,
     ReadMode
 };

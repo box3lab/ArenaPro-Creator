@@ -16,7 +16,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.9.8",
+  "version": "0.9.9",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -183,14 +183,8 @@
         "when": "ap.activated"
       },
       {
-        "command": "ap.map.treeData.dataStorage.set.data",
-        "title": "修改值数据",
-        "icon": "$(pencil)",
-        "when": "ap.activated"
-      },
-      {
         "command": "ap.map.preview.dataStorage.value",
-        "title": "查看值数据",
+        "title": "查看/修改值数据",
         "icon": "$(preview)",
         "when": "ap.activated"
       },
@@ -757,11 +751,6 @@
           "command": "ap.map.preview.audio",
           "when": "view == audioMap",
           "group": "navigation@2"
-        },
-        {
-          "command": "ap.map.treeData.dataStorage.set.data",
-          "when": "view == storageMap",
-          "group": "inline"
         },
         {
           "command": "ap.map.preview.dataStorage.value",

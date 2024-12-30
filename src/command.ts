@@ -26,7 +26,7 @@ import UiMapTreeDataProvider from "@ap/util/mapFile/tree/uiMap";
 import PhotoMapTreeDataProvider from "@ap/util/mapFile/tree/photoMap";
 import selectBox3MapTempChatDetail from "@ap/user/map/getMapTempChatList";
 import insertCode from "@ap/util/vscode/insertCode";
-import openAndWriteTextDocument, { openFileDocument } from "@ap/util/vscode/openAndWriteTextDocument";
+import openAndWriteTextDocument, { openFileDocument, openTempFileDocument } from "@ap/util/vscode/openAndWriteTextDocument";
 import openInternetImage from '@ap/webView/img';
 import openFileSelected from "@ap/user/map/uploadFile";
 import { setBox3MapPhoto } from "@ap/user/map/setMapData";
@@ -52,12 +52,13 @@ import { getPathAndFileName2Config } from "@ap/util/vscode/getPathAndFileName2Co
 import { selectNPMPackagePath } from "@ap/util/vscode/setPackage";
 import { npmSearchShowBar } from "@ap/npmPackage/getnNPMPackage";
 import { getResourceAll } from "@ap/user/map/getGroupProject";
+import { createTempFile } from "@ap/util/vscode/tempFile";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const uiMapTreeDataProvider = new UiMapTreeDataProvider();
 const photoMapTreeDataProvider = new PhotoMapTreeDataProvider();
 const audioMapTreeDataProvider = new AudioMapTreeDataProvider();
-const storageMapTreeDataProvider = new StorageMapTreeDataProvider();
+export const storageMapTreeDataProvider = new StorageMapTreeDataProvider();
 const tempChatEditMapTreeDataProvider = new TempChatPlayMapTreeDataProvider();
 const productMapTreeDataProvider = new ProductMapTreeDataProvider();
 const playerSkinMapTreeDataProvider = new PlayerSkinMapTreeDataProvider();
@@ -174,8 +175,6 @@ export enum CommandId {
     map_treeDataMapLinkGroupStorage = "ap.map.treeData.dataStorage.group.link",
     // 获取普通数据空间树视图
     map_treeDataMapLinkDataStorage = "ap.map.treeData.dataStorage.link",
-    // 修改数据空间值树视图
-    map_treeDataMapSetDataStorageKey = "ap.map.treeData.dataStorage.set.data",
     // 新增数据空间键值对树视图
     map_treeDataMapNewDataStorageKey = "ap.map.treeData.dataStorage.new.data",
     // 数据空间数据下一页
@@ -412,25 +411,6 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
                 storageMapTreeDataProvider.refresh();
             }
         }),
-        registerCommand(CommandId.map_treeDataMapSetDataStorageKey, async (ev) => {
-            if (!warmDataStorageConfig()) {
-                return;
-            }
-            let value = await vscode.window.showInputBox({
-                title: '【更新】键：' + ev.key,
-                prompt: '请输入新值的内容，支持任意类型。',
-                value: ev.tooltip
-            });
-            if (value && value !== ev.tooltip) {
-                await setMapStorageValue({
-                    key: ev.key,
-                    value: value
-                });
-                await getMapStorageList();
-                storageMapTreeDataProvider.refresh();
-            }
-        }),
-
 
         registerCommand(CommandId.file_npm_package_get, npmSearchShowBar),
         registerCommand(CommandId.map_treeDataMapDataStorageTarget, () => {
@@ -640,12 +620,10 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
                 viewColumn: vscode.ViewColumn.Two
             });
         }),
-        registerCommand(CommandId.map_preview_dataStorage_value, (value) => {
-            openAndWriteTextDocument({
-                language: isValidJson(value.tooltip) ? "json" : "PlainText",
-                content: value.tooltip,
-                viewColumn: vscode.ViewColumn.Two
-            });
+        registerCommand(CommandId.map_preview_dataStorage_value, async (value) => {
+            const isJson = isValidJson(value.tooltip) ? true : false;
+            const modifiedDoc = await createTempFile(value.tooltip, value.key + " - Arena数据空间" + (isJson ? ".json" : ".txt"));
+            openTempFileDocument(modifiedDoc);
         }),
         registerCommand(CommandId.map_preview_ui_config, (ui) => {
             openAndWriteTextDocument({

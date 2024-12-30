@@ -60,6 +60,14 @@ export async function openResourcesMsg(): Promise<boolean> {
     return false;
 }
 
+export async function openDiffMsg(msg:string): Promise<boolean> {
+    const select = await vscode.window.showInformationMessage(msg, "查看差异", "了解");
+    if (select === '查看差异') {
+        return true;
+    }
+    return false;
+}
+
 
 export async function downloadNPMPackageInfoMsg(name: string, view: string): Promise<boolean> {
     const select = await vscode.window.showInformationMessage('你确定要安装npm包吗？（' + name + '）当前根目录：' + getFilePath(), "安装", "查看详情", "取消");
