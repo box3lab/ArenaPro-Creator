@@ -398,18 +398,22 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
             if (!key) {
                 return;
             }
-            let value = await vscode.window.showInputBox({
-                title: '【新增】值',
-                prompt: '请输入新值，支持任意类型。',
+            const selectedOption = await vscode.window.showQuickPick([{
+                label: "JSON对象",
+                value: true
+            }, {
+                label: "非JSON对象（如字符串、数字、布尔值）",
+                value: false
+            }], {
+                title: '【新增】请选择值的类型',
+                matchOnDescription: true,
+                canPickMany: false,
             });
-            if (key && value) {
-                await setMapStorageValue({
-                    key: key,
-                    value: value
-                });
-                await getMapStorageList();
-                storageMapTreeDataProvider.refresh();
+            if (selectedOption) {
+                const modifiedDoc = await createTempFile("", key + " - Arena数据空间" + (selectedOption.value ? ".json" : ".txt"));
+                openTempFileDocument(modifiedDoc);
             }
+
         }),
 
         registerCommand(CommandId.file_npm_package_get, npmSearchShowBar),
