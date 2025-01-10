@@ -17,7 +17,7 @@ export interface ExtendedQuickPickItem extends vscode.QuickPickItem {
  */
 export async function setMapStorageValue(prop: {
     key: string,
-    value: string
+    value: any
 }): Promise<Record<string, any> | undefined> {
     return getPackageJson<PackageConfig>('map')
         .then(async (packageJson) => {

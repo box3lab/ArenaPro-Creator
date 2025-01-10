@@ -6,7 +6,7 @@ import path from "path";
 import { showWarningMessage } from "@ap/util/vscode/message";
 import { setHMRToolStatus } from "@ap/tools/hmr";
 import { setMapStorageValue, warmDataStorageConfig } from "@ap/user/map/setMapStorage";
-import { getMapStorageList } from "@ap/user/map/getMapStorage";
+import { getMapStorageList, validJson } from "@ap/user/map/getMapStorage";
 import { storageMapTreeDataProvider } from "@ap/command";
 export function onAllEvents(context: vscode.ExtensionContext): void {
 
@@ -51,19 +51,12 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
             if (match && match[1]) {
                 await setMapStorageValue({
                     key: match[1],
-                    value: document.getText()
+                    value: validJson(document.getText())
                 });
                 await getMapStorageList();
                 storageMapTreeDataProvider.refresh();
             }
         };
     }));
-
-
-    // //监听文本编辑器的选择变化。
-    // context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(event => {
-    //     //Chatjpt函数装饰器检测
-    //     onChatjptFunctionDecorator(event);
-    // }));
 
 }

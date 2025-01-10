@@ -82,9 +82,10 @@ export async function getMapStorageList(prop?: DataItem): Promise<ExtendedQuickP
                     const dataSource: ExtendedQuickPickItem[] = response.data.rows.map((item: Item, index: number) => ({
                         label: `${pageCount + index} - ${item.key}`,
                         key: `${item.key}`,
-                        description: convertTimestampToDateString(item.updateTime),
+                        description: typeof validJson(JSON.parse(item.value).content) + " | " + convertTimestampToDateString(item.updateTime),
                         detail: stringifyIfObject(JSON.parse(item.value).content),
                     }));
+                    console.log(dataSource);
                     if (!response.data.count) {
                         dataSource.push({
                             label: `当前空间暂无数据，请点击 + 新增数据`,
@@ -166,7 +167,7 @@ export function isValidJson(jsonString: any) {
     }
 }
 
-function validJson(jsonString: any) {
+export function validJson(jsonString: any) {
     try {
         return JSON.parse(jsonString.replace(/\s+/g, ''));
     } catch (e) {

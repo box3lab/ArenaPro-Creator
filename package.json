@@ -2,9 +2,9 @@
   "name": "box3arenapro",
   "icon": "image/arenapro_bg.png",
   "displayName": "ArenaPro Creator",
-  "publisher": "box3lab",
+  "publisher": "神岛实验室",
   "description": "BOX3 <-> VSCode: Reshape development, Create future together",
-  "repository": "",
+  "repository": "https://gitee.com/box3lab/arena-vscode-plugin",
   "keywords": [
     "box3",
     "dao3",
@@ -16,7 +16,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "0.9.9",
+  "version": "1.0.0",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -1284,7 +1284,7 @@
         "nodeJsTool.InstallScript": {
           "type": "string",
           "editPresentation": "multilineText",
-          "default": "npx --registry=https://mirrors.cloud.tencent.com/npm/ clear-npx-cache\nnpm --registry=https://mirrors.cloud.tencent.com/npm/ i create-arena-project@latest -g\nnpm --registry=https://mirrors.cloud.tencent.com/npm/ init arena-project .",
+          "default": "npm --registry=https://mirrors.cloud.tencent.com/npm/ init arena-project .",
           "description": "新建Arena-Ts项目时执行的脚本"
         },
         "nodeJsTool.Box3APIType": {
