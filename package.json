@@ -2,7 +2,7 @@
   "name": "box3arenapro",
   "icon": "image/arenapro_bg.png",
   "displayName": "ArenaPro Creator",
-  "publisher": "神岛实验室",
+  "publisher": "box3lab",
   "description": "BOX3 <-> VSCode: Reshape development, Create future together",
   "repository": "https://gitee.com/box3lab/arena-vscode-plugin",
   "keywords": [
