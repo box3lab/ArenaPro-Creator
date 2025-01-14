@@ -16,7 +16,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "1.0.0",
+  "version": "1.0.1",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -1284,7 +1284,7 @@
         "nodeJsTool.InstallScript": {
           "type": "string",
           "editPresentation": "multilineText",
-          "default": "npm --registry=https://mirrors.cloud.tencent.com/npm/ init arena-project .",
+          "default": "npm --registry=https://mirrors.cloud.tencent.com/npm/ i create-arena-project@latest -g\nnpm init arena-project .",
           "description": "新建Arena-Ts项目时执行的脚本"
         },
         "nodeJsTool.Box3APIType": {
@@ -1646,7 +1646,7 @@
     "tsc-alias": "^1.8.10",
     "tsconfig-paths": "^4.2.0",
     "typescript": "^5.4.5",
-    "webpack": "5.92.0",
+    "webpack": "^5.97.1",
     "webpack-cli": "^5.1.4"
   },
   "dependencies": {
