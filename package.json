@@ -16,7 +16,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "1.0.1",
+  "version": "1.0.2",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -1284,7 +1284,7 @@
         "nodeJsTool.InstallScript": {
           "type": "string",
           "editPresentation": "multilineText",
-          "default": "npm --registry=https://mirrors.cloud.tencent.com/npm/ i create-arena-project@latest -g\nnpm init arena-project .",
+          "default": "npx --registry=https://mirrors.cloud.tencent.com/npm/ clear-npx-cache\nnpm --registry=https://mirrors.cloud.tencent.com/npm/ i create-arena-project@latest -g\nnpm init arena-project .",
           "description": "新建Arena-Ts项目时执行的脚本"
         },
         "nodeJsTool.Box3APIType": {
