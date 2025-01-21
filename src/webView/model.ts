@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { getPackageJson } from '@ap/util/packageJson';
+import { getPackageJson } from "@ap/util/packageJson";
 import { auth } from "@ap/util/request";
 import { showErrorMessage } from "@ap/util/vscode/message";
 import { arenaErrorMsg } from "@ap/util/vscode/errorMsg";
@@ -7,34 +7,44 @@ import path from "path";
 import { $context } from "@ap/extension";
 import { PackageConfig } from "@ap/types/config";
 export default function box3ModelView(modelId: string, label: string) {
-    getPackageJson<PackageConfig>('map')
-        .then((packageJson) => {
-            if (packageJson?.id && auth && packageJson?.id.length > 0) {
-                const id = encodeHTML(packageJson.id);
-                const authEncoded = encodeHTML(auth);
-                createWebviewPanel(id, modelId, authEncoded, label);
-            } else {
-                showErrorMessage(arenaErrorMsg.LOG_IN_AND_CONFIGURE_MAP_EDITHASH_CORRECTLY);
-
-            }
-        })
-        .catch(error => {
-            showErrorMessage(arenaErrorMsg.INITIALIZATION_FAILED_TRY_TO_REOPEN_THE_PLUG_IN);
-        });
+  getPackageJson<PackageConfig>("map")
+    .then((packageJson) => {
+      if (packageJson?.id && auth && packageJson?.id.length > 0) {
+        const id = encodeHTML(packageJson.id);
+        const authEncoded = encodeHTML(auth);
+        createWebviewPanel(id, modelId, authEncoded, label);
+      } else {
+        showErrorMessage(
+          arenaErrorMsg.LOG_IN_AND_CONFIGURE_MAP_EDITHASH_CORRECTLY,
+        );
+      }
+    })
+    .catch((error) => {
+      showErrorMessage(
+        arenaErrorMsg.INITIALIZATION_FAILED_TRY_TO_REOPEN_THE_PLUG_IN,
+      );
+    });
 }
 
-function createWebviewPanel(mapId: string, modelId: string, authEncoded: string, label: string) {
-    const web = vscode.window.createWebviewPanel(
-        'arenaPro',
-        label ?? '模型创作端',
-        vscode.ViewColumn.Active,
-        { enableScripts: true, retainContextWhenHidden: true }
-    );
-    web.webview.html = getWebviewContent(mapId, modelId, authEncoded);
-    web.iconPath = vscode.Uri.file(path.join($context.extensionPath, 'image', 'arena.svg'));
+function createWebviewPanel(
+  mapId: string,
+  modelId: string,
+  authEncoded: string,
+  label: string,
+) {
+  const web = vscode.window.createWebviewPanel(
+    "arenaPro",
+    label ?? "模型创作端",
+    vscode.ViewColumn.Active,
+    { enableScripts: true, retainContextWhenHidden: true },
+  );
+  web.webview.html = getWebviewContent(mapId, modelId, authEncoded);
+  web.iconPath = vscode.Uri.file(
+    path.join($context.extensionPath, "image", "arena.svg"),
+  );
 }
 function getWebviewContent(mapId: string, modelId: string, auth: string) {
-    return `
+  return `
 <!DOCTYPE html>
 <html lang="zh">
 <head>
@@ -66,5 +76,5 @@ function getWebviewContent(mapId: string, modelId: string, auth: string) {
 // 假设的encodeHTML函数，用于编码HTML字符
 // 实际中应使用成熟的库函数，如DOMPurify等来处理
 function encodeHTML(str: string): string {
-    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }

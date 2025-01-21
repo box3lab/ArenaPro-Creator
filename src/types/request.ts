@@ -1,4 +1,3 @@
-
 export type BodyInit =
   | ArrayBuffer
   | AsyncIterable<Uint8Array>
@@ -8,5 +7,3 @@ export type BodyInit =
   | NodeJS.ArrayBufferView
   | null
   | string;
-
-  

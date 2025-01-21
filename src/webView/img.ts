@@ -3,22 +3,23 @@ import { $context } from "@ap/extension";
 import * as vscode from "vscode";
 
 export default function openInternetImage(name: string, imageUrl: string) {
-    const panel = vscode.window.createWebviewPanel(
-        'arenaPro',
-        name,
-        vscode.ViewColumn.Two,
-        {
-            enableScripts: false,
-            retainContextWhenHidden: false
-        }
-    );
-    panel.webview.html = getWebviewContent(imageUrl);
-    panel.iconPath = vscode.Uri.file(path.join($context.extensionPath, 'image', 'arena.svg'));
+  const panel = vscode.window.createWebviewPanel(
+    "arenaPro",
+    name,
+    vscode.ViewColumn.Two,
+    {
+      enableScripts: false,
+      retainContextWhenHidden: false,
+    },
+  );
+  panel.webview.html = getWebviewContent(imageUrl);
+  panel.iconPath = vscode.Uri.file(
+    path.join($context.extensionPath, "image", "arena.svg"),
+  );
 }
 
-
 function getWebviewContent(imageUrl: string): string {
-    return `
+  return `
     <!DOCTYPE html>
     <html lang="zh">
     <head>

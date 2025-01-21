@@ -8,9 +8,9 @@ export let tempPath: string | undefined;
 export let isActivated: boolean = true;
 
 export function setTempPath(path: string | undefined) {
-    tempPath = path;
+  tempPath = path;
 }
 
 export function setActivated(is: boolean) {
-    isActivated = is;
+  isActivated = is;
 }

@@ -12,7 +12,6 @@
 
 ![选择登录选项界面](../image/QQ20241128-220338.png)
 
-
 ### 步骤1：配置浏览器用户代理（User-Agent）
 
 在正式登录之前，你需要先配置一个与你神岛账号来源相匹配的**User-Agent**。
@@ -26,7 +25,6 @@
 - **获取Token的方法**：访问[https://code-api-pc.dao3.fun/auth/user](https://code-api-pc.dao3.fun/auth/user)，在登录状态下，你可以复制整个JSON文本，或者仅复制其中的`token`字段。
 
 ![获取Token的演示](https://static.codemao.cn/pickduck/Hkyxvu_ekg.gif?hash=FmIsFcjEF_1YO2HVd4xDNFZDT3pl)
-
 
 登录成功后，状态栏为`绿色`，会显示你的账号信息。
 

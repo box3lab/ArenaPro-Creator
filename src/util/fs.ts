@@ -7,7 +7,7 @@ import path from "path";
  */
 async function forEachFile(
   dirPath: string,
-  cb?: (path: string) => any
+  cb?: (path: string) => any,
 ): Promise<string[]> {
   const files = await fs.readdir(dirPath);
   const result: string[] = [];
@@ -62,7 +62,7 @@ async function writeFile(filePath: string, data: string): Promise<void> {
 
 async function createDirAndWriteFile(
   filePath: string,
-  data: string
+  data: string,
 ): Promise<void> {
   await fs.mkdir(path.dirname(filePath), { recursive: true });
   return await writeFile(filePath, data);
@@ -78,7 +78,7 @@ async function createDirIfNotExists(dirPath: string): Promise<void> {
 
 async function updateFile(
   filePath: string,
-  cb: (data: string) => string | Promise<string>
+  cb: (data: string) => string | Promise<string>,
 ): Promise<string> {
   const data = await readFile(filePath);
   const newData = await cb(data);
@@ -88,7 +88,7 @@ async function updateFile(
 
 async function isFolderEmpty(
   dirPath: string,
-  except?: (RegExp | string)[]
+  except?: (RegExp | string)[],
 ): Promise<boolean> {
   const files = await fs.readdir(dirPath);
   for (const file of files) {
@@ -119,7 +119,7 @@ async function deleteFolder(path: string): Promise<void> {
 
 function cleanFolder(
   dirPath: string,
-  except?: (RegExp | string)[]
+  except?: (RegExp | string)[],
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     fs.readdir(dirPath)
@@ -158,7 +158,7 @@ async function read(
   config: {
     mode: (typeof ReadMode)[keyof typeof ReadMode];
     raw?: boolean;
-  }
+  },
 ): Promise<string | Buffer | null> {
   if (!file) {
     return null;
@@ -199,11 +199,11 @@ function areFoldersOverlapping(folder1: string, folder2: string): boolean {
 
   // 检查 folder1 是否包含 folder2
   const isFolder1ContainsFolder2 = normalizedFolder2.startsWith(
-    normalizedFolder1 + path.sep
+    normalizedFolder1 + path.sep,
   );
   // 检查 folder2 是否包含 folder1
   const isFolder2ContainsFolder1 = normalizedFolder1.startsWith(
-    normalizedFolder2 + path.sep
+    normalizedFolder2 + path.sep,
   );
 
   return isFolder1ContainsFolder2 || isFolder2ContainsFolder1;

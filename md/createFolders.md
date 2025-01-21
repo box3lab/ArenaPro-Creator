@@ -12,7 +12,6 @@
 
 **注意**：为避免编译错误，项目名称及路径应使用纯英文命名，避免包含非法字符、中文及空格。
 
-
 示例命名如下：
 
 - 游戏项目名称：`瓶盖人大乱斗`
@@ -44,11 +43,9 @@
 
 ![项目创建中](https://static.codemao.cn/pickduck/S1DYN8GBJe.gif?hash=FsjCH-HNsYsnh3PzRbsxnQsSuRvC)
 
-
 **注意**：在创建项目过程中，如果出现`Ok to proceed?`提示，请按下`y`键，然后按下`Enter`键。避免输入其他信息，否则可能导致安装失败。
 
 ![确认继续](../image/QQ20241128-215431.png)
-
 
 随后，脚手架会询问一些配置问题，请根据个人习惯进行选择。特别需要注意的是，这里需要选择`神岛地图项目`作为项目类型。
 
@@ -60,17 +57,13 @@
 
 ![项目安装成功](../image/QQ20241128-215225.png)
 
-
 如遇到其他问题，请参考：[NodeJS 部署Arena-Ts问题解决方案](https://docs.box3lab.com/arenapro/bestPractices/nodejsTest.html)
-
 
 此刻，脚手架已在指定的文件夹中完成构建，标志着已成功创建了一个Arena-Ts项目。
 
 ![Arena-Ts项目创建成功](../image/arenats.webp)
 
 关于脚手架的架构，请参考：[Arena-Ts地图项目架构](https://docs.box3lab.com/arenapro/dao3Cfg/file.html)
-
-
 
 ## 验证项目是否正常
 

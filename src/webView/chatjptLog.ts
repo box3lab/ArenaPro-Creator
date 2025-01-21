@@ -2,19 +2,20 @@ import path from "path";
 import { $context } from "@ap/extension";
 import * as vscode from "vscode";
 export default function chatjptLogView() {
-
-    const web = vscode.window.createWebviewPanel(
-        'arenaPro',
-        'Chat吉PT对话日志',
-        vscode.ViewColumn.Active,
-        { enableScripts: true, retainContextWhenHidden: true }
-    );
-    web.webview.html = getWebviewContent();
-    web.iconPath = vscode.Uri.file(path.join($context.extensionPath, 'image', 'icon.png'));
+  const web = vscode.window.createWebviewPanel(
+    "arenaPro",
+    "Chat吉PT对话日志",
+    vscode.ViewColumn.Active,
+    { enableScripts: true, retainContextWhenHidden: true },
+  );
+  web.webview.html = getWebviewContent();
+  web.iconPath = vscode.Uri.file(
+    path.join($context.extensionPath, "image", "icon.png"),
+  );
 }
 
 function getWebviewContent() {
-    return `
+  return `
 <!DOCTYPE html>
 <html lang="zh">
 <head>
@@ -42,5 +43,3 @@ function getWebviewContent() {
 </body>
 </html>`;
 }
-
-
