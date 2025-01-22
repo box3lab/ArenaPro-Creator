@@ -198,14 +198,19 @@ export async function buildNUpload() {
           if (!path || !(await isFileExists(path))) {
             stopCompileBuildToolObj();
             showErrorMessage(
-              arenaErrorMsg.DESCRIPTION_FAILED_TO_PACKAGE_WEBPACK,
+              arenaErrorMsg.DESCRIPTION_FAILED_TO_PACKAGE_WEBPACK +
+                "，原因：捆绑js文件不存在。",
             );
             return false;
           }
         } catch (error) {
           stopCompileBuildToolObj();
-          showErrorMessage(arenaErrorMsg.DESCRIPTION_FAILED_TO_PACKAGE_WEBPACK);
-          console.error("Error checking file existence:", error);
+          showErrorMessage(
+            arenaErrorMsg.DESCRIPTION_FAILED_TO_PACKAGE_WEBPACK +
+              "，原因：" +
+              error,
+          );
+          outputWrapper.error("Error checking file existence:" + error);
           return false;
         }
         return true;

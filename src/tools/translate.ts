@@ -17,6 +17,7 @@ import {
   showErrorMessage,
   showProgress,
   tscErrorMsg,
+  webpackErrorMsg,
 } from "@ap/util/vscode/message";
 import { OutputChannel, OutputWrapper } from "@ap/util/vscode/output";
 import { BASE_CFG_JSON } from "@ap/util/packageJson";
@@ -364,14 +365,12 @@ class Scripts {
             tasks.push(logger.error(data.toString()));
             output.error(data.toString());
           } else {
-            tasks.push(logger.info(data.toString()));
             output.info(data.toString());
           }
         });
         tscProcess.on("close", (code) => {
           if (code === 0) {
             resolve();
-            tasks.push(logger.info("tsc 编译结束"));
             output.success(
               `tsc 编译结束，日志: ${logFile} , 退出码: ${code}，类型：${this.config.type}`,
             );
@@ -741,7 +740,7 @@ class Scripts {
   }
 
   async webpackProcess() {
-    return new Promise<string>(async (resolve) => {
+    return new Promise<string>(async (resolve, reject) => {
       showProgress("正在运行Webpack", async (progress) => {
         const outputWrapper = new OutputWrapper(
           OutputChannel.getInstance(),
@@ -749,6 +748,7 @@ class Scripts {
         );
 
         progress.report({ message: "正在运行Webpack" });
+        const logDir = path.resolve(this.config.baseDir, ".log");
         const webpackProcess = spawn(
           "npx",
           [
@@ -759,12 +759,24 @@ class Scripts {
           { shell: true, cwd: this.config.tempDir },
         );
         webpackProcess.stdout.on("data", (data) => {
-          outputWrapper.info(data.toString());
+          const dataStr = data.toString();
+          if (dataStr.includes("ERROR")) {
+            const logFile = path.resolve(logDir, Date.now() + "_webpack.log");
+            const logger = new Logger("Webpack", logFile);
+            logger.error(dataStr.replace(/\x1b\[[0-9;]*m/g, ""));
+            outputWrapper.error(dataStr);
+            webpackErrorMsg(logFile);
+            reject(new Error("webpack 打包失败"));
+          } else {
+            outputWrapper.info(dataStr);
+          }
           console.log(`stdout: ${data}`);
         });
         webpackProcess.stderr.on("data", (data) => {
-          outputWrapper.error(data.toString());
+          const dataStr = data.toString();
+          outputWrapper.error(dataStr);
           console.error(`stderr: ${data}`);
+          reject(new Error("webpack 打包失败: " + dataStr));
         });
         webpackProcess.on("close", async (code) => {
           outputWrapper.info(`child process exited with code ${code}`);

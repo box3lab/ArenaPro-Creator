@@ -54,6 +54,24 @@ export function tscErrorMsg(logFile: string): void {
     });
 }
 
+export function webpackErrorMsg(logFile: string): void {
+  vscode.window
+    .showErrorMessage(
+      "webpack打包失败，日志文件: " + logFile,
+      "打开日志",
+      "知道了",
+    )
+    .then(function (select) {
+      if (select === "打开日志") {
+        vscode.workspace
+          .openTextDocument(vscode.Uri.file(logFile))
+          .then((doc) => {
+            return vscode.window.showTextDocument(doc);
+          });
+      }
+    });
+}
+
 export async function createrProjectInfoMsg(): Promise<boolean> {
   const select = await vscode.window.showInformationMessage(
     "你确定要新建Arena-Ts项目？当前根目录：" + getFilePath(),
