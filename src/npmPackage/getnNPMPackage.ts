@@ -7,7 +7,7 @@ let npmSearchItems: vscode.QuickPickItem[] | undefined;
 
 async function getNPMPackage(name: string) {
   const requestOptions = {
-    url: "https://registry.npmmirror.com/-/v1/search?text=" + name,
+    url: "https://registry.npmjs.com/-/v1/search?text=" + name,
   };
   /**
    * 发送请求并等待响应。
@@ -20,24 +20,21 @@ async function getNPMPackage(name: string) {
     showErrorMessage(`获取npm包数据失败`);
     return;
   }
-  const filteredObjects = response.objects
-    .filter((item: any) => item.package.scope === "dao3fun")
-    .map((item: any) => ({
-      ...item,
-      timestamp: new Date(item.package.modified).getTime(),
-    }));
+  const filteredObjects = response.objects.map((item: any) => ({
+    ...item,
+    timestamp: new Date(item.package.date).getTime(),
+  }));
 
   // 排序
   filteredObjects.sort((a: any, b: any) => {
     return b.timestamp - a.timestamp;
   });
-
   const dataSource: vscode.QuickPickItem[] = filteredObjects.map(
     (item: any) => ({
       label: `${item.package.name}`,
-      description: `${item.package.author.name || "佚名"} | v${item.package.version.toString()}`,
+      description: `${item.package.publisher.username || "佚名"} | v${item.package.version.toString()}`,
       detail: `${item.package.description.toString()}`,
-    }),
+    })
   );
   return dataSource;
 }
@@ -59,7 +56,7 @@ export async function npmSearchShowBar() {
     if (selectedOption) {
       downloadNPMPackage(
         selectedOption.label,
-        "https://www.npmjs.com/package/" + selectedOption.label,
+        "https://www.npmjs.com/package/" + selectedOption.label
       );
     }
   } catch (error) {
