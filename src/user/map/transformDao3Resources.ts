@@ -20,7 +20,7 @@ function processResources(
   dtsString: string,
   resourceType: string,
   resourceTypeEn: string,
-  mapId: string,
+  mapId: string
 ): string {
   let result = `${dtsString}
 
@@ -38,7 +38,7 @@ type Game${resourceTypeEn}Assets = `;
         description: `地图${resourceType}资源 [ID:${mapId}]`,
         scope: "typescript,javascript",
       };
-      result += `'${key}' | `;
+      result += `'${key.replace(/'/g, "\\'")}' | `;
     }
     result = result.substring(0, result.length - 2) + ";";
   } else {
@@ -54,7 +54,7 @@ export async function transformDao3Resources(
     pictureAssets: Record<string, any> | null;
     modelAssets: Record<string, any> | null;
   },
-  mapId: string,
+  mapId: string
 ) {
   const config: Record<string, any> = {};
   const pathG = tempPath;
@@ -66,19 +66,19 @@ export async function transformDao3Resources(
   const snippetsFilePath = path.join(
     pathG,
     ".vscode",
-    "dao3-GameAssets.code-snippets",
+    "dao3-GameAssets.code-snippets"
   );
   const dtsServerFilePath = path.join(
     pathG,
     "server",
     "types",
-    "GameAssets.d.ts",
+    "GameAssets.d.ts"
   );
   const dtsClientFilePath = path.join(
     pathG,
     "client",
     "types",
-    "GameAssets.d.ts",
+    "GameAssets.d.ts"
   );
   let configDts =
     "// 快捷键Alt+Y 或 右上角同步地图资源按钮，可以重新同步地图资源";
@@ -89,7 +89,7 @@ export async function transformDao3Resources(
     configDts,
     "音频",
     "Audio",
-    mapId,
+    mapId
   );
   configDts = processResources(
     prop.pictureAssets,
@@ -97,7 +97,7 @@ export async function transformDao3Resources(
     configDts,
     "图片",
     "Picture",
-    mapId,
+    mapId
   );
   configDts = processResources(
     prop.modelAssets,
@@ -105,7 +105,7 @@ export async function transformDao3Resources(
     configDts,
     "模型",
     "Model",
-    mapId,
+    mapId
   );
 
   createDirAndWriteFile(snippetsFilePath, JSON.stringify(config, null, 2));
