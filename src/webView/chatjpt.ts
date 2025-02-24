@@ -97,7 +97,7 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
     const stylePathOnDisk = path.join(
       $context.extensionPath,
       "chatjpt_webui",
-      "assets",
+      "assets"
     );
 
     return `
@@ -242,6 +242,8 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
                     </div>
                 </div>
 
+ 
+
             </div>
             <div class="absolute bottom-0 left-0 right-0">
                 <div class="border-box">
@@ -263,6 +265,23 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
         </div>
     </div>
     <script>
+
+function r_ac(element) {
+    n = $(element).data('n');
+    if(!n){
+     $(element).data({ n: 0 });
+     n = 0;
+    }
+    if (n % 2 == 0) {
+      $(element).next().hide(500);
+    } else {
+      $(element).next().show(500);
+    }
+    $(element).data({ n: n + 1 });
+  };
+
+
+
         var inputBox = document.getElementById('chatjptChat');
         var sendButton = document.getElementById('sendButton');
         const vscode = acquireVsCodeApi();

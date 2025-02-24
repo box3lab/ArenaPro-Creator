@@ -51,9 +51,8 @@ function chat(
     </div>
 </div>`);
   scrollTop(true);
-  console.log(Account);
   // 向服务器发送请求，开始对话。
-  $.ajax("https://box3lab-api.fanhat.cn/v1/dao3_dialogueplugins", {
+  $.ajax("https://api.box3lab.com/v1/dao3_dialogueplugins", {
     method: "POST",
     data: JSON.stringify({
       chat: chatre,
@@ -73,13 +72,17 @@ function chat(
         gptChatNewID = parseInt(Date.now() / 1000);
         gptChatNew = Date.now();
         $("#messageContainer").append(`
-<div class="mb-2  w-full ">
+
+                          <div class="mb-2  w-full ">
      <div class="overflow-hidden break-words p-2  msg" style="border-top-left-radius: 0.5rem; border-top-right-radius: 0.5rem;background-color: #6b6b6b0a;">
         <div class="size-7 order-first aspect-square shrink-0 p-1 rounded-full flex items-center gap-2 "
             style="width: 100%!important;margin-bottom: 8px;">
               <img src="${jptlogo}">
             <p>Chat吉PT</p>
         </div>
+        <div style="background-color: #9b9b9b0f; border-radius: 0.5rem;padding: 8px;" ><h1  onclick="r_ac(this)" style="padding-bottom: 10px;padding-left: 8px; border-bottom: 2px solid var(--vscode-panel-border)">深度思考</h1>
+        <div id="r-ai${gptChatNewID}"></div>
+</div>
         <p id="ai${gptChatNewID}"></p>
     </div>
     <div class="w-full pl-4 pr-4  gap-2 " style="display: flex; justify-content: flex-start;align-items: center;height: 35px;margin-top: 2px;background-color: #9b9b9b0f;border-bottom-left-radius: 0.5rem; border-bottom-right-radius: 0.5rem;">
@@ -88,11 +91,14 @@ function chat(
 </div>`);
 
         let gptelement = document.getElementById("ai" + gptChatNewID);
+        let rgptelement = document.getElementById("r-ai" + gptChatNewID);
         let aiMsg = document.getElementById("aiMsg" + gptChatNewID);
         let dlgtext = "";
+        let rdlgtext = "";
+        
         // 使用Server-Sent Events接收实时的对话内容。
         const eventSource = new EventSource(
-          "https://box3lab-api.fanhat.cn/v1/chatjpt2?uid=" +
+          "https://api.box3lab.com/v1/chatjpt2?uid=" +
             json.uid +
             "&time=" +
             json.time +
@@ -100,11 +106,16 @@ function chat(
         );
         eventSource.onmessage = function (event) {
           const data = JSON.parse(event.data);
+          rdlgtext += data.choices[0].delta.reasoning_content ?? "";
           dlgtext += data.choices[0].delta.content ?? "";
+        
           // 当对话结束时，处理最终的对话结果。
           if (data.choices[0].finish_reason) {
             eventSource.close();
+            rgptelement.innerHTML = marked.parse(rdlgtext);
             gptelement.innerHTML = marked.parse(dlgtext);
+            $("#r-ai" + gptChatNewID).hide(500);
+            $("#r-ai" + gptChatNewID).data({ n:0 });
             aiMsg.innerHTML =
               '<svg t="1721549221074" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="8694" width="16" height="16"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64z m0 820c-205.4 0-372-166.6-372-372 0-89 31.3-170.8 83.5-234.8l523.3 523.3C682.8 852.7 601 884 512 884z m288.5-137.2L277.2 223.5C341.2 171.3 423 140 512 140c205.4 0 372 166.6 372 372 0 89-31.3 170.8-83.5 234.8z" p-id="8695" fill="#ffffff"></path></svg>回答结束，耗时：' +
               ((Date.now() - gptChatNew) / 1000).toFixed(2) +
@@ -117,7 +128,7 @@ function chat(
               $(this).prepend(btn);
             });
             // 记录对话日志。
-            $.ajax("https://box3lab-api.fanhat.cn/v1/chat_completionslog", {
+            $.ajax("https://api.box3lab.com/v1/chat_completionslog", {
               method: "POST",
               data: JSON.stringify({
                 uid: json.uid,
@@ -131,6 +142,7 @@ function chat(
               },
             });
           } else {
+            rgptelement.innerHTML = marked.parse(rdlgtext);
             gptelement.innerHTML = marked.parse(dlgtext);
             hljs.highlightAll();
           }
