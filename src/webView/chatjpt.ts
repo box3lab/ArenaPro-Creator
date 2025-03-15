@@ -13,6 +13,8 @@ import path from "path";
 import { insertTextAtSelection } from "@ap/util/aiCodeInteraction/menus";
 import { $context } from "@ap/extension";
 import insertCode from "@ap/util/vscode/insertCode";
+import OpenAI from "openai";
+import { generatePrompt } from "@ap/types/aiChatCfg";
 export let chatjptConfig: ChatjptViewModel | null;
 export function setChatjptConfig(context: ChatjptViewModel) {
   chatjptConfig = context;
@@ -20,6 +22,12 @@ export function setChatjptConfig(context: ChatjptViewModel) {
 
 const FORMAT_DOCUMENT_COMMAND = "editor.action.formatDocument";
 const DELAY_BEFORE_FORMAT_MS = 10;
+
+const openai = new OpenAI({
+  baseURL: "https://api.fastgpt.in/api/v1",
+  apiKey:
+    "fastgpt-b0t0MVrZsWUdbAcptBFzE7I0R1WeXnzq8ACwMsPF1Ee8dzuFsf5Vl14KPnrMbGYq",
+});
 
 export function userDataToChat() {
   const auth = vscode.workspace
@@ -47,7 +55,38 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
       enableScripts: true,
     };
     webviewView.webview.html = this._getHtmlForWebview(webviewView.webview);
-    webviewView.webview.onDidReceiveMessage((message) => {
+    webviewView.webview.onDidReceiveMessage(async (message) => {
+      if (message.type === "createChat") {
+        const data = userDataToChat();
+        if (data) {
+          const chatCompletion = await openai.chat.completions.create({
+            messages: [
+              {
+                role: "system",
+                content: generatePrompt({
+                  chatType: message.chatType,
+                  languageType: "TypeScript",
+                }),
+              },
+              { role: "user", content: message.msg },
+            ],
+            model: "Deepseek-r1",
+            stream: true,
+          });
+          for await (const chatMsg of chatCompletion) {
+            webviewView.webview.postMessage({
+              type: "receiveChat",
+              data: chatMsg,
+              gptChatNewID: message.gptChatNewID,
+              gptChatNew: message.gptChatNew,
+              userId: data.userData.data?.userId,
+              msg: message.msg,
+            });
+          }
+        } else {
+          showErrorMessage(arenaErrorMsg.LOG_IN_TO_THE_SHINJIMA_ACCOUNT);
+        }
+      }
       if (message.type === "errorChat") {
         showErrorMessage(message.msg);
       }
@@ -299,6 +338,14 @@ function r_ac(element) {
             }
         });
         window.addEventListener('message', (event) => {
+            if(event.data.type =='receiveChat'){
+                onMsg(
+                  event.data.data,
+                  event.data.gptChatNew,
+                  event.data.gptChatNewID,
+                );
+            }
+        
             if(event.data.type =='userDataToChat'){
                 chat(
                     event.data.userData,
@@ -331,6 +378,8 @@ function r_ac(element) {
             inputBox.style.height = inputBox.scrollHeight + 'px';
         }
         autoResize();
+
+        
     </script>
 </body>
 
