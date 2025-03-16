@@ -13,8 +13,7 @@ import path from "path";
 import { insertTextAtSelection } from "@ap/util/aiCodeInteraction/menus";
 import { $context } from "@ap/extension";
 import insertCode from "@ap/util/vscode/insertCode";
-import OpenAI from "openai";
-import { generatePrompt } from "@ap/types/aiChatCfg";
+import { generatePrompt, openai } from "@ap/types/aiChatCfg";
 export let chatjptConfig: ChatjptViewModel | null;
 export function setChatjptConfig(context: ChatjptViewModel) {
   chatjptConfig = context;
@@ -22,12 +21,6 @@ export function setChatjptConfig(context: ChatjptViewModel) {
 
 const FORMAT_DOCUMENT_COMMAND = "editor.action.formatDocument";
 const DELAY_BEFORE_FORMAT_MS = 10;
-
-const openai = new OpenAI({
-  baseURL: "https://api.fastgpt.in/api/v1",
-  apiKey:
-    "fastgpt-b0t0MVrZsWUdbAcptBFzE7I0R1WeXnzq8ACwMsPF1Ee8dzuFsf5Vl14KPnrMbGYq",
-});
 
 export function userDataToChat() {
   const auth = vscode.workspace

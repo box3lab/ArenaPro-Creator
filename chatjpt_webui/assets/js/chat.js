@@ -18,7 +18,7 @@ function chat(
       });
     return;
   }
-  isReply=true;
+
   let gptChatNewID;
   let gptChatNew;
   let chatreCode;
@@ -47,6 +47,7 @@ function chat(
   if (!chatre) {
     return;
   }
+  isReply=true;
   $("#messageContainer").append(`
     <div class="mb-2  w-full ">
     <div class="overflow-hidden break-words p-2 rounded-lg msg" style="background-color: #6b6b6b0a;">
@@ -72,8 +73,8 @@ function chat(
               <img src="${jptlogo}">
             <p>Chat吉PT</p>
         </div>
-        <div style="background-color: #9b9b9b0f; border-radius: 0.5rem;padding: 8px;margin-bottom:7px" ><h1  onclick="r_ac(this)" style="padding-bottom: 10px;padding-left: 8px; border-bottom: 2px solid var(--vscode-panel-border)">深度思考</h1>
-        <div id="r-ai${gptChatNewID}" style="padding:7px"></div>
+        <div style="background-color: #9b9b9b0f; border-radius: 0.5rem;padding: 8px;margin-bottom:7px" ><h1  onclick="r_ac(this)" style="padding-bottom: 10px;padding-left: 8px; border-bottom: 2px solid var(--vscode-panel-border)">深度思考<span id="timer-ai${gptChatNewID}" style="color:var(--vscode-disabledForeground)"></span></h1>
+        <div id="r-ai${gptChatNewID}" style="padding:7px;color:var(--vscode-disabledForeground)"></div>
 </div>
         <p id="ai${gptChatNewID}"></p>
     </div>
@@ -83,7 +84,7 @@ function chat(
 </div>`);
  rdlgtext="";
  dlgtext="";
-  vscode.postMessage({
+ vscode.postMessage({
     type: "createChat",
     msg:chatre,
     chatType:typeChat ?? 200,
@@ -117,49 +118,57 @@ function getEncode64(str) {
   );
 }
 
+function removeTags(str) {
+  if ((str === null) || (str === "")) {
+    return false;
+  } else {
+    str = str.toString();
+  }
+  return str.replace(/<[^>]*>/g, "");
+}
 
 function onMsg(data, gptChatNew, gptChatNewID,userId,msg) {
-  const aiMsg = document.getElementById("aiMsg" + gptChatNewID);
+  const $aiMsg = $("#aiMsg" + gptChatNewID);
   try {
-    const gptelement = document.getElementById("ai" + gptChatNewID);
-    const rgptelement = document.getElementById("r-ai" + gptChatNewID);
-
-     rdlgtext += data.choices[0].delta.reasoning_content ?? "";
-     dlgtext += data.choices[0].delta.content ?? "";
+    const $gptelement = $("#ai" + gptChatNewID);
+    const $rgptelement = $("#r-ai" + gptChatNewID);
+ 
 
     // 缓存jQuery对象
+    const $timerAiElement = $("#timer-ai" + gptChatNewID);
     const $rAiElement = $("#r-ai" + gptChatNewID);
     const $aiElement = $("#ai" + gptChatNewID);
 
+    if (data.choices[0].delta.reasoning_content) {
+      rdlgtext += data.choices[0].delta.reasoning_content;
+      $timerAiElement.text(` · ${((Date.now() - gptChatNew) / 1000).toFixed(0)}s`);
+    }
+    
+    dlgtext += data.choices[0].delta.content ?? "";
+
+
     if (data.choices[0].finish_reason) {
         isReply=false;
-        rgptelement.innerHTML = marked.parse(rdlgtext);
-        gptelement.innerHTML = marked.parse(dlgtext);
         $rAiElement.hide(500).data({ n: 0 });
         
         // 使用模板字符串
-        aiMsg.innerHTML = `
+        $aiMsg.html( `
             <svg t="1721549221074" class="icon" viewBox="0 0 1024 1024" version="1.1" 
                  xmlns="http://www.w3.org/2000/svg" p-id="8694" width="16" height="16">
                 <path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64z m0 820c-205.4 0-372-166.6-372-372 0-89 31.3-170.8 83.5-234.8l523.3 523.3C682.8 852.7 601 884 512 884z m288.5-137.2L277.2 223.5C341.2 171.3 423 140 512 140c205.4 0 372 166.6 372 372 0 89-31.3 170.8-83.5 234.8z"
                       p-id="8695" fill="#ffffff"></path>
             </svg>
-            回答结束，耗时：${((Date.now() - gptChatNew) / 1000).toFixed(2)}s`;
+            回答结束，耗时：${((Date.now() - gptChatNew) / 1000).toFixed(2)}s`);
 
         hljs.highlightAll();
         const pres = $aiElement.find("pre");
-        const btn = `<div class="w-full pl-4 pr-4 gap-2" 
-                          style="border-top-left-radius: 0.5rem; border-top-right-radius: 0.5rem;
-                                 background: #0404043d; display: flex; justify-content:flex-end;
-                                 align-items: center; height: 35px; border-bottom: 2px solid var(--vscode-panel-border);">
-                         <button title="插入代码" class='codeCard' 
-                                 onclick="vscode.postMessage({type:'insert',text:$(this).parent().parent().text()});">[...]</button>
-                     </div>`;
+        const btn = `<div class="w-full pl-4 pr-4  gap-2 " style="border-top-left-radius: 0.5rem; border-top-right-radius: 0.5rem;background: #0404043d;display: flex; justify-content:flex-end;align-items: center;height: 35px;border-bottom: 2px solid var(--vscode-panel-border);"><button title="插入代码" class='codeCard' onclick="vscode.postMessage({type:'insert',text:$(this).parent().parent().text()});"><svg t="1721551926703" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7709" width="16" height="16"><path d="M485.052632 431.157895v161.68421H107.789474V431.157895h377.263158m53.894736-53.894737H53.894737v269.473684h485.052631V377.263158zM916.210526 269.473684H269.473684V107.789474h700.631579V53.894737H215.578947v269.473684h754.526316V269.473684zM215.578947 700.631579v269.473684h754.526316v-53.894737H269.473684v-161.68421h700.631579v-53.894737zM970.105263 484.513684L852.075789 366.484211l-38.265263 38.265263L894.113684 485.052632H646.736842v53.894736h247.376842l-80.303158 80.303158 38.265263 38.265263L970.105263 539.486316l-0.538947-0.538948H970.105263V485.052632h-0.538947z" fill="#1296db" p-id="7710"></path></svg></button><button title="复制代码" class='codeCard' onclick="vscode.postMessage({type:'copy',text:$(this).parent().parent().text()});"><svg t="1721552660021" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="8848" data-spm-anchor-id="a313x.search_index.0.i15.3f313a815lq0qN" width="16" height="16"><path d="M720 192h-544A80.096 80.096 0 0 0 96 272v608C96 924.128 131.904 960 176 960h544c44.128 0 80-35.872 80-80v-608C800 227.904 764.128 192 720 192z m16 688c0 8.8-7.2 16-16 16h-544a16 16 0 0 1-16-16v-608a16 16 0 0 1 16-16h544a16 16 0 0 1 16 16v608z" p-id="8849" data-spm-anchor-id="a313x.search_index.0.i16.3f313a815lq0qN" class="selected" fill="#1296db"></path><path d="M848 64h-544a32 32 0 0 0 0 64h544a16 16 0 0 1 16 16v608a32 32 0 1 0 64 0v-608C928 99.904 892.128 64 848 64z" p-id="8850" data-spm-anchor-id="a313x.search_index.0.i17.3f313a815lq0qN" class="selected" fill="#1296db"></path><path d="M608 360H288a32 32 0 0 0 0 64h320a32 32 0 1 0 0-64zM608 520H288a32 32 0 1 0 0 64h320a32 32 0 1 0 0-64zM480 678.656H288a32 32 0 1 0 0 64h192a32 32 0 1 0 0-64z" p-id="8851" data-spm-anchor-id="a313x.search_index.0.i18.3f313a815lq0qN" class="selected" fill="#1296db"></path></svg></button></div>`;
 
         pres.each(function() {
             $(this).prepend(btn);
         });
 
+        
         // 添加错误处理
         $.ajax("https://box3lab-api.fanhat.cn/v1/chat_completionslog", {
             method: "POST",
@@ -175,8 +184,8 @@ function onMsg(data, gptChatNew, gptChatNewID,userId,msg) {
             console.error("日志提交失败:", textStatus, errorThrown);
         });
     } else {
-        rgptelement.innerHTML = marked.parse(rdlgtext);
-        gptelement.innerHTML = marked.parse(dlgtext);
+        $rgptelement.text(removeTags(marked.parse(rdlgtext)));
+        $gptelement.html( marked.parse(dlgtext));
         hljs.highlightAll();
     }
     scrollTop();
@@ -187,12 +196,12 @@ function onMsg(data, gptChatNew, gptChatNewID,userId,msg) {
         type: "errorChat",
         msg: err.message,
       });
-         aiMsg.innerHTML = `
+      $aiMsg.html( `
             <svg t="1721549221074" class="icon" viewBox="0 0 1024 1024" version="1.1" 
                  xmlns="http://www.w3.org/2000/svg" p-id="8694" width="16" height="16">
                 <path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64z m0 820c-205.4 0-372-166.6-372-372 0-89 31.3-170.8 83.5-234.8l523.3 523.3C682.8 852.7 601 884 512 884z m288.5-137.2L277.2 223.5C341.2 171.3 423 140 512 140c205.4 0 372 166.6 372 372 0 89-31.3 170.8-83.5 234.8z"
                       p-id="8695" fill="#ffffff"></path>
             </svg>
-            回答出错`;
+            回答出错`);
     }
 };
