@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { userData } from "@ap/util/request";
+import { nPost, userData } from "@ap/util/request";
 import {
   showErrorMessage,
   showInformationMessage,
@@ -92,6 +92,18 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
         this.formatDocumentAfterDelay();
       }
 
+      if (message.type === "chatLog") {
+        nPost({
+          url: "https://box3lab-api.fanhat.cn/v1/chat_completionslog",
+          data: {
+            uid: message.uid,
+            time: message.time,
+            dlgtext: message.dlgtext,
+            chat: message.chat,
+          },
+        });
+      }
+
       if (message.type === "sendChat") {
         const data = userDataToChat();
         if (data) {
@@ -129,7 +141,7 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
     const stylePathOnDisk = path.join(
       $context.extensionPath,
       "chatjpt_webui",
-      "assets"
+      "assets",
     );
 
     return `
@@ -336,6 +348,8 @@ function r_ac(element) {
                   event.data.data,
                   event.data.gptChatNew,
                   event.data.gptChatNewID,
+                  event.data.userId,
+                  event.data.msg,
                 );
             }
         

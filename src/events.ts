@@ -11,7 +11,20 @@ import {
 } from "@ap/user/map/setMapStorage";
 import { getMapStorageList, validJson } from "@ap/user/map/getMapStorage";
 import { storageMapTreeDataProvider } from "@ap/command";
+import { getESCCfg, insertComponent } from "@ap/util/mapFile/componentPresets";
 export function onAllEvents(context: vscode.ExtensionContext): void {
+  // 监听文件创建事件
+  context.subscriptions.push(
+    vscode.workspace.onDidCreateFiles(async (event) => {
+      const ecsCfg = await getESCCfg();
+      if (ecsCfg.client || ecsCfg.server) {
+        event.files.forEach(async (fileUri) => {
+          insertComponent(fileUri, ecsCfg);
+        });
+      }
+    }),
+  );
+
   //监听设置文件配置变化
   context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration((event) => {

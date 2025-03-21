@@ -34,7 +34,7 @@ async function getNPMPackage(name: string) {
       label: `${item.package.name}`,
       description: `${item.package.publisher.username || "佚名"} | v${item.package.version.toString()}`,
       detail: `${item.package.description.toString()}`,
-    })
+    }),
   );
   return dataSource;
 }
@@ -56,7 +56,7 @@ export async function npmSearchShowBar() {
     if (selectedOption) {
       downloadNPMPackage(
         selectedOption.label,
-        "https://www.npmjs.com/package/" + selectedOption.label
+        "https://www.npmjs.com/package/" + selectedOption.label,
       );
     }
   } catch (error) {

@@ -168,21 +168,14 @@ function onMsg(data, gptChatNew, gptChatNewID,userId,msg) {
             $(this).prepend(btn);
         });
 
-        
-        // 添加错误处理
-        $.ajax("https://box3lab-api.fanhat.cn/v1/chat_completionslog", {
-            method: "POST",
-            data: JSON.stringify({
-                uid: userId,
-                time: gptChatNew,
-                dlgtext: dlgtext,
-                chat: msg,
-            }),
-            contentType: "application/json",
-            headers: { "Content-Type": "application/json;charset=UTF-8" },
-        }).fail((jqXHR, textStatus, errorThrown) => {
-            console.error("日志提交失败:", textStatus, errorThrown);
+        vscode.postMessage({
+          type: "chatLog",
+          uid:userId,
+          time:(gptChatNew/1000).toFixed(0),
+          dlgtext:dlgtext,
+          chat:msg,
         });
+      
     } else {
         $rgptelement.text(removeTags(marked.parse(rdlgtext)));
         $gptelement.html( marked.parse(dlgtext));

@@ -3,7 +3,6 @@
 package.json
 package-lock.json
 .eslintrc.json
-pnpm-lock.yaml
 tsconfig.json
 webpack.config.js
 **/dao3.config-schemas.json

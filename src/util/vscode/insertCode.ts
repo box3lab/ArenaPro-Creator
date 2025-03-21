@@ -6,7 +6,10 @@ import { arenaErrorMsg } from "../vscode/errorMsg";
  * @param text 要插入的文本内容
  * @param editor 当前活跃的编辑器实例
  */
-function insertTextAtSelection(text: string, editor: vscode.TextEditor): void {
+export function insertTextAtSelection(
+  text: string,
+  editor: vscode.TextEditor,
+): void {
   // 创建一个工作区编辑对象，用于管理编辑操作
   const edit = new vscode.WorkspaceEdit();
   // 获取当前编辑器中的所有选区

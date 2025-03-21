@@ -22,20 +22,20 @@ export async function selectNPMPackagePath() {
     label: string,
     base: string,
     configPath: string,
-    distPath: string
+    distPath: string,
   ): ExtendedQuickPickItem {
     const jsPath = path
       .relative(
         cwd,
         path.posix.normalize(
-          path.resolve(distPath, replaceExtension(configPath, "js"))
-        )
+          path.resolve(distPath, replaceExtension(configPath, "js")),
+        ),
       )
       .replace(/\\/g, "/");
     const dtsPath = path
       .relative(
         cwd,
-        path.resolve(distPath, replaceExtension(configPath, "d.ts"))
+        path.resolve(distPath, replaceExtension(configPath, "d.ts")),
       )
       .replace(/\\/g, "/");
     const filePath = path
@@ -59,8 +59,8 @@ export async function selectNPMPackagePath() {
         "切换至服务端包",
         pathAndFileName2Config.server.base,
         pathAndFileName2Config.server.path,
-        distPath
-      )
+        distPath,
+      ),
     );
 
     let distPath2 = await getDist(pathAndFileName2Config.client.base);
@@ -69,8 +69,8 @@ export async function selectNPMPackagePath() {
         "切换至客户端包",
         pathAndFileName2Config.client.base,
         pathAndFileName2Config.client.path,
-        distPath2
-      )
+        distPath2,
+      ),
     );
 
     pathItems.push({

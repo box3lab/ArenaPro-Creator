@@ -22,6 +22,11 @@
                       "type": "string",
                       "description": "server文件夹为基目录，寻找入口文件的相对路径，用于指定打包所需文件，例如：src/App.ts"
                     },
+                    "ECS": {
+                      "type": "boolean",
+                      "default": true,
+                      "description": "是否开启服务端ECS架构？开启后创建服务端脚本时自动写入组件模版"
+                    },
                     "development": {
                       "type": "boolean",
                       "default": false,
@@ -37,6 +42,11 @@
                     "entry": {
                       "type": "string",
                       "description": "client文件夹为基目录，寻找入口文件的相对路径，用于指定打包所需文件，例如：src/clientApp.ts"
+                    },
+                    "ECS": {
+                      "type": "boolean",
+                      "default": true,
+                      "description": "是否开启客户端ECS架构？开启后创建客户端脚本时自动写入组件模版"
                     },
                     "development": {
                       "type": "boolean",
