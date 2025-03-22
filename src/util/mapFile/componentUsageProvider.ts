@@ -351,7 +351,10 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
               let componentName = arg.getText();
 
               if (ts.isStringLiteral(arg)) {
+                // 处理字符串类型参数
                 componentName = arg.text;
+                // 移除可能的引号
+                componentName = componentName.replace(/["']/g, "");
               } else if (ts.isIdentifier(arg)) {
                 componentName = arg.text;
               }
@@ -366,7 +369,8 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
         if (
           ts.isCallExpression(node) &&
           ts.isPropertyAccessExpression(node.expression) &&
-          node.expression.name.text === "addComponent"
+          (node.expression.name.text === "addComponent" ||
+            node.expression.name.text === "getComponent")
         ) {
           if (node.arguments.length > 0) {
             const arg = node.arguments[0];
@@ -374,6 +378,8 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
 
             if (ts.isStringLiteral(arg)) {
               componentName = arg.text;
+              // 移除可能的引号
+              componentName = componentName.replace(/["']/g, "");
             } else if (ts.isIdentifier(arg)) {
               componentName = arg.text;
             }
