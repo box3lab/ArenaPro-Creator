@@ -1,0 +1,422 @@
+import * as vscode from "vscode";
+
+import ts from "typescript";
+import * as path from "path";
+import * as fs from "fs";
+import { $context } from "@ap/extension";
+import { getESCCfg } from "./componentPresets";
+
+// 组件使用统计
+interface ComponentReference {
+  filePath: string;
+  position: vscode.Position;
+  lineText: string;
+}
+
+interface ComponentUsage {
+  className: string;
+  count: number;
+  filePath: string;
+  position: vscode.Position;
+  references: ComponentReference[];
+}
+
+// 存储组件使用情况
+const componentUsages: Map<string, ComponentUsage> = new Map();
+
+// 缓存已分析过的文件及其最后修改时间
+const analyzedFiles: Map<string, number> = new Map();
+
+// CodeLens提供器
+class ComponentUsageCodeLensProvider implements vscode.CodeLensProvider {
+  private _onDidChangeCodeLenses: vscode.EventEmitter<void> =
+    new vscode.EventEmitter<void>();
+  public readonly onDidChangeCodeLenses: vscode.Event<void> =
+    this._onDidChangeCodeLenses.event;
+
+  constructor() {
+    // 监听文件变化
+    vscode.workspace.onDidSaveTextDocument((document) => {
+      analyzeComponentUsage(document).then(() => {
+        this._onDidChangeCodeLenses.fire();
+      });
+    });
+
+    // 监听文件删除
+    vscode.workspace.onDidDeleteFiles(async (e) => {
+      for (const file of e.files) {
+        // 清理已分析文件记录
+        analyzedFiles.delete(file.fsPath);
+
+        // 清理被删除文件中的组件引用
+        for (const [className, usage] of componentUsages.entries()) {
+          usage.references = usage.references.filter(
+            (ref) => ref.filePath !== file.fsPath
+          );
+          usage.count = usage.references.length;
+
+          // 如果组件定义文件被删除，移除该组件
+          if (usage.filePath === file.fsPath) {
+            componentUsages.delete(className);
+          }
+        }
+
+        this._onDidChangeCodeLenses.fire();
+      }
+    });
+
+    // 监听文件重命名
+    vscode.workspace.onDidRenameFiles(async (e) => {
+      for (const file of e.files) {
+        // 更新已分析文件记录
+        const lastAnalyzed = analyzedFiles.get(file.oldUri.fsPath);
+        if (lastAnalyzed) {
+          analyzedFiles.delete(file.oldUri.fsPath);
+          analyzedFiles.set(file.newUri.fsPath, lastAnalyzed);
+        }
+
+        // 更新组件引用中的文件路径
+        for (const usage of componentUsages.values()) {
+          // 更新组件定义文件路径
+          if (usage.filePath === file.oldUri.fsPath) {
+            usage.filePath = file.newUri.fsPath;
+          }
+
+          // 更新引用路径
+          usage.references.forEach((ref) => {
+            if (ref.filePath === file.oldUri.fsPath) {
+              ref.filePath = file.newUri.fsPath;
+            }
+          });
+        }
+
+        this._onDidChangeCodeLenses.fire();
+      }
+    });
+  }
+
+  public provideCodeLenses(
+    document: vscode.TextDocument,
+    token: vscode.CancellationToken
+  ): vscode.CodeLens[] | Thenable<vscode.CodeLens[]> {
+    const codeLenses: vscode.CodeLens[] = [];
+    const text = document.getText();
+
+    // 查找当前文件中定义的组件类
+    for (const [className, usage] of componentUsages.entries()) {
+      if (usage.filePath === document.uri.fsPath) {
+        const range = new vscode.Range(
+          usage.position,
+          new vscode.Position(
+            usage.position.line,
+            usage.position.character + className.length
+          )
+        );
+
+        const codeLens = new vscode.CodeLens(range, {
+          title: `组件脚本 | ${usage.count} 个引用`,
+          command: "ap.codelens.showComponentReferences",
+          arguments: [usage],
+          tooltip: "点击查看该组件引用情况",
+        });
+
+        codeLenses.push(codeLens);
+      }
+    }
+
+    return codeLenses;
+  }
+}
+
+// 分析项目中的组件使用情况
+async function analyzeComponentUsage(document?: vscode.TextDocument) {
+  // 获取ECS配置
+  const ecsCfg = await getESCCfg();
+  if (!ecsCfg.server && !ecsCfg.client) {
+    return;
+  }
+
+  // 根据当前文件路径和ECS配置确定搜索范围
+  let searchPatterns: string[] = [];
+  if (document) {
+    const filePath = document.uri.fsPath;
+    if (filePath.includes("/server/") || filePath.includes("\\server\\")) {
+      if (ecsCfg.server) {
+        searchPatterns.push("**/server/**/*.{ts,tsx}");
+      }
+    } else if (
+      filePath.includes("/client/") ||
+      filePath.includes("\\client\\")
+    ) {
+      if (ecsCfg.client) {
+        searchPatterns.push("**/client/**/*.{ts,tsx}");
+      }
+    } else if (
+      filePath.includes("/shares/") ||
+      filePath.includes("\\shares\\")
+    ) {
+      searchPatterns.push("**/shares/**/*.{ts,tsx}");
+    }
+  } else {
+    if (ecsCfg.server) {
+      searchPatterns.push("**/server/**/*.{ts,tsx}");
+    }
+    if (ecsCfg.client) {
+      searchPatterns.push("**/client/**/*.{ts,tsx}");
+    }
+    searchPatterns.push("**/shares/**/*.{ts,tsx}");
+  }
+
+  if (searchPatterns.length === 0) {
+    return;
+  }
+
+  // 获取指定范围内的TypeScript文件
+  let tsFiles: vscode.Uri[] = [];
+  for (const pattern of searchPatterns) {
+    const files = await vscode.workspace.findFiles(
+      pattern,
+      "**/node_modules/**"
+    );
+    tsFiles = tsFiles.concat(files);
+  }
+
+  // 增量分析：只处理修改过的文件
+  const filesToAnalyze = tsFiles.filter((file) => {
+    const stats = fs.statSync(file.fsPath);
+    const lastModified = stats.mtimeMs;
+    const lastAnalyzed = analyzedFiles.get(file.fsPath);
+    return !lastAnalyzed || lastModified > lastAnalyzed;
+  });
+
+  if (filesToAnalyze.length === 0) {
+    return;
+  }
+
+  // 首先识别所有继承自Component的类
+  const componentClasses: string[] = [];
+
+  for (const file of filesToAnalyze) {
+    try {
+      const content = fs.readFileSync(file.fsPath, "utf8");
+      const sourceFile = ts.createSourceFile(
+        file.fsPath,
+        content,
+        ts.ScriptTarget.Latest,
+        true
+      );
+
+      // 遍历AST查找继承自Component的类
+      ts.forEachChild(sourceFile, (node) => {
+        if (ts.isClassDeclaration(node) && node.heritageClauses) {
+          for (const clause of node.heritageClauses) {
+            for (const type of clause.types) {
+              const baseTypeName = type.expression.getText();
+              if (baseTypeName.includes("Component") && node.name) {
+                let isApclass = false;
+                const decorators = ts.getDecorators(node);
+                if (decorators) {
+                  for (const decorator of decorators) {
+                    const decoratorText = decorator.expression.getText();
+                    if (decoratorText.includes("apclass")) {
+                      isApclass = true;
+                      break;
+                    }
+                  }
+                }
+                if (!isApclass) {
+                  continue;
+                }
+                const className = node.name.text;
+                componentClasses.push(className);
+
+                // 记录类定义位置
+                const start = node.name.getStart(sourceFile);
+                const position =
+                  sourceFile.getLineAndCharacterOfPosition(start);
+
+                componentUsages.set(className, {
+                  className,
+                  count: 0,
+                  filePath: file.fsPath,
+                  position: new vscode.Position(
+                    position.line,
+                    position.character
+                  ),
+                  references: [],
+                });
+              }
+            }
+          }
+        }
+      });
+    } catch (error) {
+      console.error(`Error analyzing file: ${file.fsPath}`, error);
+      continue;
+    }
+  }
+
+  // 然后统计每个组件类被实例化的次数
+  for (const file of filesToAnalyze) {
+    try {
+      const content = fs.readFileSync(file.fsPath, "utf8");
+      const sourceFile = ts.createSourceFile(
+        file.fsPath,
+        content,
+        ts.ScriptTarget.Latest,
+        true
+      );
+
+      // 遍历AST查找组件实例化
+      ts.forEachChild(sourceFile, function visit(node) {
+        if (
+          ts.isCallExpression(node) &&
+          ts.isPropertyAccessExpression(node.expression) &&
+          node.expression.name.text === "addComponent"
+        ) {
+          if (node.arguments.length > 0) {
+            const arg = node.arguments[0];
+            let componentName = arg.getText();
+
+            if (ts.isStringLiteral(arg)) {
+              componentName = arg.text;
+            } else if (ts.isIdentifier(arg)) {
+              componentName = arg.text;
+            }
+
+            // 更新组件使用统计
+            if (componentClasses.includes(componentName)) {
+              const usage = componentUsages.get(componentName);
+              if (usage) {
+                // 检查是否已存在相同位置的引用
+                const start = node.getStart(sourceFile);
+                const position =
+                  sourceFile.getLineAndCharacterOfPosition(start);
+                const lineText = sourceFile.getFullText().split("\n")[
+                  position.line
+                ];
+
+                const existingRef = usage.references.find(
+                  (ref) =>
+                    ref.filePath === file.fsPath &&
+                    ref.position.line === position.line &&
+                    ref.position.character === position.character
+                );
+
+                if (!existingRef) {
+                  usage.references.push({
+                    filePath: file.fsPath,
+                    position: new vscode.Position(
+                      position.line,
+                      position.character
+                    ),
+                    lineText: lineText.trim(),
+                  });
+                  usage.count = usage.references.length;
+                }
+              }
+            }
+          }
+        }
+
+        // 递归遍历子节点
+        ts.forEachChild(node, visit);
+      });
+
+      // 更新文件分析时间戳
+      analyzedFiles.set(file.fsPath, Date.now());
+    } catch (error) {
+      console.error(`Error analyzing file references: ${file.fsPath}`, error);
+      continue;
+    }
+  }
+}
+
+export function componentUsageProvider() {
+  $context.subscriptions.push(
+    vscode.commands.registerCommand(
+      "ap.codelens.showComponentReferences",
+      async (usage: ComponentUsage) => {
+        if (!usage.references || usage.references.length === 0) {
+          vscode.window.showInformationMessage(
+            `没有找到 ${usage.className} 的引用`
+          );
+          return;
+        }
+
+        const items = usage.references.map((ref) => ({
+          label: path.basename(ref.filePath),
+          description: ref.lineText.trim(),
+          detail: ref.filePath,
+          reference: ref,
+        }));
+
+        const selected = await vscode.window.showQuickPick(items, {
+          placeHolder: `选择 ${usage.className} 的引用位置`,
+        });
+
+        if (selected) {
+          const document = await vscode.workspace.openTextDocument(
+            selected.reference.filePath
+          );
+          const editor = await vscode.window.showTextDocument(document);
+          const position = selected.reference.position;
+
+          // 移动到引用位置并高亮显示
+          editor.selection = new vscode.Selection(position, position);
+          editor.revealRange(
+            new vscode.Range(position, position),
+            vscode.TextEditorRevealType.InCenter
+          );
+        }
+      }
+    )
+  );
+
+  // 初始分析
+  const activeEditor = vscode.window.activeTextEditor;
+  analyzeComponentUsage(activeEditor?.document);
+
+  // 注册CodeLens提供器
+  const codeLensProvider = new ComponentUsageCodeLensProvider();
+  $context.subscriptions.push(
+    vscode.languages.registerCodeLensProvider(
+      [{ language: "typescript" }],
+      codeLensProvider
+    )
+  );
+
+  // 监听文件变化
+  // 清理超过1小时未使用的缓存
+  setInterval(() => {
+    const now = Date.now();
+    for (const [filePath, timestamp] of analyzedFiles.entries()) {
+      if (now - timestamp > 3600000) {
+        // 1 hour
+        analyzedFiles.delete(filePath);
+      }
+    }
+  }, 3600000); // Check every hour
+
+  const fileWatcher = vscode.workspace.createFileSystemWatcher("**/*.{ts}");
+  fileWatcher.onDidChange((uri) => {
+    const document = vscode.workspace.textDocuments.find(
+      (doc) => doc.uri.fsPath === uri.fsPath
+    );
+    analyzeComponentUsage(document);
+  });
+  fileWatcher.onDidCreate((uri) => {
+    const document = vscode.workspace.textDocuments.find(
+      (doc) => doc.uri.fsPath === uri.fsPath
+    );
+    analyzeComponentUsage(document);
+  });
+  fileWatcher.onDidDelete((uri) => {
+    const document = vscode.workspace.textDocuments.find(
+      (doc) => doc.uri.fsPath === uri.fsPath
+    );
+    analyzeComponentUsage(document);
+  });
+
+  $context.subscriptions.push(fileWatcher);
+}
