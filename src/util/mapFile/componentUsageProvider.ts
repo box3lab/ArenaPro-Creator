@@ -6,45 +6,66 @@ import * as fs from "fs";
 import { $context } from "@ap/extension";
 import { getESCCfg } from "./componentPresets";
 
-// 组件使用统计
+/**
+ * 组件使用统计相关接口定义
+ */
+
+/**
+ * 组件引用基础信息
+ */
 interface ComponentReference {
-  filePath: string;
-  position: vscode.Position;
-  lineText: string;
+  filePath: string; // 引用文件路径
+  position: vscode.Position; // 引用位置
+  lineText: string; // 引用行文本
 }
 
+/**
+ * 属性引用信息
+ */
 interface PropertyReference extends ComponentReference {
-  propertyName: string;
+  propertyName: string; // 属性名称
 }
 
+/**
+ * 属性使用统计
+ */
 interface PropertyUsage {
-  propertyName: string;
-  count: number;
-  filePath: string;
-  position: vscode.Position;
-  references: PropertyReference[];
+  propertyName: string; // 属性名称
+  count: number; // 引用次数
+  filePath: string; // 定义文件路径
+  position: vscode.Position; // 定义位置
+  references: PropertyReference[]; // 引用列表
 }
 
+/**
+ * 方法引用信息
+ */
 interface MethodReference extends ComponentReference {
-  methodName: string;
+  methodName: string; // 方法名称
 }
 
+/**
+ * 方法使用统计
+ */
 interface MethodUsage {
-  methodName: string;
-  count: number;
-  filePath: string;
-  position: vscode.Position;
-  references: MethodReference[];
+  methodName: string; // 方法名称
+  count: number; // 引用次数
+  filePath: string; // 定义文件路径
+  position: vscode.Position; // 定义位置
+  references: MethodReference[]; // 引用列表
 }
 
+/**
+ * 组件使用统计
+ */
 interface ComponentUsage {
-  className: string;
-  count: number;
-  filePath: string;
-  position: vscode.Position;
-  references: ComponentReference[];
-  methods: Map<string, MethodUsage>;
-  properties: Map<string, PropertyUsage>;
+  className: string; // 组件类名
+  count: number; // 使用次数
+  filePath: string; // 定义文件路径
+  position: vscode.Position; // 定义位置
+  references: ComponentReference[]; // 引用列表
+  methods: Map<string, MethodUsage>; // 方法使用统计
+  properties: Map<string, PropertyUsage>; // 属性使用统计
 }
 
 // 存储组件使用情况
@@ -54,7 +75,7 @@ const componentUsages: Map<string, ComponentUsage> = new Map();
 const analyzedFiles: Map<string, number> = new Map();
 
 // CodeLens提供器
-class ComponentUsageCodeLensProvider implements vscode.CodeLensProvider {
+export class ComponentUsageCodeLensProvider implements vscode.CodeLensProvider {
   private _onDidChangeCodeLenses: vscode.EventEmitter<void> =
     new vscode.EventEmitter<void>();
   public readonly onDidChangeCodeLenses: vscode.Event<void> =
@@ -126,7 +147,6 @@ class ComponentUsageCodeLensProvider implements vscode.CodeLensProvider {
     token: vscode.CancellationToken
   ): vscode.CodeLens[] | Thenable<vscode.CodeLens[]> {
     const codeLenses: vscode.CodeLens[] = [];
-    const text = document.getText();
 
     // 查找当前文件中定义的组件类
     for (const [className, usage] of componentUsages.entries()) {
@@ -140,7 +160,7 @@ class ComponentUsageCodeLensProvider implements vscode.CodeLensProvider {
         );
 
         const componentCodeLens = new vscode.CodeLens(range, {
-          title: `组件脚本 | ${usage.count} 个引用`,
+          title: `神岛组件脚本 | ${usage.count} 个引用`,
           command: "ap.codelens.showComponentReferences",
           arguments: [usage],
           tooltip: "点击查看该组件引用情况",
@@ -158,10 +178,10 @@ class ComponentUsageCodeLensProvider implements vscode.CodeLensProvider {
           );
 
           const methodCodeLens = new vscode.CodeLens(methodRange, {
-            title: `${methodUsage.count} 个调用`,
+            title: `${methodUsage.count} 个引用`,
             command: "ap.codelens.showMethodReferences",
             arguments: [methodUsage],
-            tooltip: "点击查看该方法调用情况",
+            tooltip: "点击查看该方法引用情况",
           });
           codeLenses.push(methodCodeLens);
         }
@@ -197,7 +217,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
   // 获取ECS配置
   const ecsCfg = await getESCCfg();
   if (!ecsCfg.server && !ecsCfg.client) {
-    return;
+    return false;
   }
 
   // 根据当前文件路径和ECS配置确定搜索范围
@@ -273,11 +293,11 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
       // 遍历AST查找继承自Component的类
       ts.forEachChild(sourceFile, (node) => {
         if (ts.isClassDeclaration(node) && node.heritageClauses) {
-          for (const clause of node.heritageClauses) {
+          classFor: for (const clause of node.heritageClauses) {
+            let isApclass = false;
             for (const type of clause.types) {
               const baseTypeName = type.expression.getText();
               if (baseTypeName.includes("Component") && node.name) {
-                let isApclass = false;
                 const decorators = ts.getDecorators(node);
                 if (decorators) {
                   for (const decorator of decorators) {
@@ -289,7 +309,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
                   }
                 }
                 if (!isApclass) {
-                  continue;
+                  continue classFor;
                 }
                 const className = node.name.text;
                 componentClasses.push(className);
@@ -391,7 +411,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
       // 用于追踪变量声明和引用的映射
       const variableComponentMap = new Map<string, string>();
 
-      // 遍历AST查找组件实例化和方法调用
+      // 遍历AST查找组件实例化和方法引用
       ts.forEachChild(sourceFile, function visit(node) {
         // 处理变量声明
         if (ts.isVariableDeclaration(node) && node.initializer) {
@@ -473,7 +493,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
           }
         }
 
-        // 检查方法调用和属性访问
+        // 检查方法引用和属性访问
         if (ts.isPropertyAccessExpression(node)) {
           let componentName = node.expression.getText();
           const memberName = node.name.text;
@@ -501,7 +521,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
           // 查找对应的组件
           for (const [className, usage] of componentUsages.entries()) {
             if (componentName.includes(className)) {
-              // 如果是方法调用
+              // 如果是方法引用
               if (ts.isCallExpression(node.parent)) {
                 const methodUsage = usage.methods.get(memberName);
                 if (methodUsage) {
@@ -613,138 +633,104 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
   }
 }
 
-export function componentUsageProvider() {
-  // 注册属性引用查看命令
-  $context.subscriptions.push(
-    vscode.commands.registerCommand(
-      "ap.codelens.showPropertyReferences",
-      async (usage: PropertyUsage) => {
-        if (!usage.references || usage.references.length === 0) {
-          vscode.window.showInformationMessage(
-            `没有找到属性 ${usage.propertyName} 的引用`
-          );
-          return;
-        }
+export async function showPropertyReferences(usage: PropertyUsage) {
+  if (!usage.references || usage.references.length === 0) {
+    return;
+  }
 
-        const items = usage.references.map((ref) => ({
-          label: path.basename(ref.filePath),
-          description: ref.lineText.trim(),
-          detail: ref.filePath,
-          reference: ref,
-        }));
+  const items = usage.references.map((ref) => ({
+    label: path.basename(ref.filePath),
+    description: ref.lineText.trim(),
+    detail: ref.filePath,
+    reference: ref,
+  }));
 
-        const selected = await vscode.window.showQuickPick(items, {
-          placeHolder: `选择属性 ${usage.propertyName} 的引用位置`,
-        });
+  const selected = await vscode.window.showQuickPick(items, {
+    placeHolder: `选择属性 ${usage.propertyName} 的引用位置`,
+  });
 
-        if (selected) {
-          const document = await vscode.workspace.openTextDocument(
-            selected.reference.filePath
-          );
-          const editor = await vscode.window.showTextDocument(document);
-          const position = selected.reference.position;
+  if (selected) {
+    const document = await vscode.workspace.openTextDocument(
+      selected.reference.filePath
+    );
+    const editor = await vscode.window.showTextDocument(document);
+    const position = selected.reference.position;
 
-          editor.selection = new vscode.Selection(position, position);
-          editor.revealRange(
-            new vscode.Range(position, position),
-            vscode.TextEditorRevealType.InCenter
-          );
-        }
-      }
-    )
-  );
+    editor.selection = new vscode.Selection(position, position);
+    editor.revealRange(
+      new vscode.Range(position, position),
+      vscode.TextEditorRevealType.InCenter
+    );
+  }
+}
 
-  // 注册方法引用查看命令
-  $context.subscriptions.push(
-    vscode.commands.registerCommand(
-      "ap.codelens.showMethodReferences",
-      async (usage: MethodUsage) => {
-        if (!usage.references || usage.references.length === 0) {
-          vscode.window.showInformationMessage(
-            `没有找到方法 ${usage.methodName} 的调用`
-          );
-          return;
-        }
+export async function showMethodReferences(usage: MethodUsage) {
+  if (!usage.references || usage.references.length === 0) {
+    return;
+  }
 
-        const items = usage.references.map((ref) => ({
-          label: path.basename(ref.filePath),
-          description: ref.lineText.trim(),
-          detail: ref.filePath,
-          reference: ref,
-        }));
+  const items = usage.references.map((ref) => ({
+    label: path.basename(ref.filePath),
+    description: ref.lineText.trim(),
+    detail: ref.filePath,
+    reference: ref,
+  }));
 
-        const selected = await vscode.window.showQuickPick(items, {
-          placeHolder: `选择方法 ${usage.methodName} 的调用位置`,
-        });
+  const selected = await vscode.window.showQuickPick(items, {
+    placeHolder: `选择方法 ${usage.methodName} 的引用位置`,
+  });
 
-        if (selected) {
-          const document = await vscode.workspace.openTextDocument(
-            selected.reference.filePath
-          );
-          const editor = await vscode.window.showTextDocument(document);
-          const position = selected.reference.position;
+  if (selected) {
+    const document = await vscode.workspace.openTextDocument(
+      selected.reference.filePath
+    );
+    const editor = await vscode.window.showTextDocument(document);
+    const position = selected.reference.position;
 
-          editor.selection = new vscode.Selection(position, position);
-          editor.revealRange(
-            new vscode.Range(position, position),
-            vscode.TextEditorRevealType.InCenter
-          );
-        }
-      }
-    )
-  );
-  $context.subscriptions.push(
-    vscode.commands.registerCommand(
-      "ap.codelens.showComponentReferences",
-      async (usage: ComponentUsage) => {
-        if (!usage.references || usage.references.length === 0) {
-          vscode.window.showInformationMessage(
-            `没有找到 ${usage.className} 的引用`
-          );
-          return;
-        }
+    editor.selection = new vscode.Selection(position, position);
+    editor.revealRange(
+      new vscode.Range(position, position),
+      vscode.TextEditorRevealType.InCenter
+    );
+  }
+}
 
-        const items = usage.references.map((ref) => ({
-          label: path.basename(ref.filePath),
-          description: ref.lineText.trim(),
-          detail: ref.filePath,
-          reference: ref,
-        }));
+export async function showComponentReferences(usage: ComponentUsage) {
+  if (!usage.references || usage.references.length === 0) {
+    return;
+  }
 
-        const selected = await vscode.window.showQuickPick(items, {
-          placeHolder: `选择 ${usage.className} 的引用位置`,
-        });
+  const items = usage.references.map((ref) => ({
+    label: path.basename(ref.filePath),
+    description: ref.lineText.trim(),
+    detail: ref.filePath,
+    reference: ref,
+  }));
 
-        if (selected) {
-          const document = await vscode.workspace.openTextDocument(
-            selected.reference.filePath
-          );
-          const editor = await vscode.window.showTextDocument(document);
-          const position = selected.reference.position;
+  const selected = await vscode.window.showQuickPick(items, {
+    placeHolder: `选择 ${usage.className} 的引用位置`,
+  });
 
-          // 移动到引用位置并高亮显示
-          editor.selection = new vscode.Selection(position, position);
-          editor.revealRange(
-            new vscode.Range(position, position),
-            vscode.TextEditorRevealType.InCenter
-          );
-        }
-      }
-    )
-  );
+  if (selected) {
+    const document = await vscode.workspace.openTextDocument(
+      selected.reference.filePath
+    );
+    const editor = await vscode.window.showTextDocument(document);
+    const position = selected.reference.position;
 
+    // 移动到引用位置并高亮显示
+    editor.selection = new vscode.Selection(position, position);
+    editor.revealRange(
+      new vscode.Range(position, position),
+      vscode.TextEditorRevealType.InCenter
+    );
+  }
+}
+export async function componentUsageProvider() {
   // 初始分析
   const activeEditor = vscode.window.activeTextEditor;
-  analyzeComponentUsage(activeEditor?.document);
 
-  // 注册CodeLens提供器
-  const codeLensProvider = new ComponentUsageCodeLensProvider();
-  $context.subscriptions.push(
-    vscode.languages.registerCodeLensProvider(
-      [{ language: "typescript" }],
-      codeLensProvider
-    )
-  );
+  analyzeComponentUsage(activeEditor?.document);
 
   // 监听文件变化
   // 清理超过1小时未使用的缓存
