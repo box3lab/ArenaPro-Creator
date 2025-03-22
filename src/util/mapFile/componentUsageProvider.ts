@@ -13,12 +13,25 @@ interface ComponentReference {
   lineText: string;
 }
 
+interface MethodReference extends ComponentReference {
+  methodName: string;
+}
+
+interface MethodUsage {
+  methodName: string;
+  count: number;
+  filePath: string;
+  position: vscode.Position;
+  references: MethodReference[];
+}
+
 interface ComponentUsage {
   className: string;
   count: number;
   filePath: string;
   position: vscode.Position;
   references: ComponentReference[];
+  methods: Map<string, MethodUsage>;
 }
 
 // 存储组件使用情况
@@ -113,14 +126,32 @@ class ComponentUsageCodeLensProvider implements vscode.CodeLensProvider {
           )
         );
 
-        const codeLens = new vscode.CodeLens(range, {
+        const componentCodeLens = new vscode.CodeLens(range, {
           title: `组件脚本 | ${usage.count} 个引用`,
           command: "ap.codelens.showComponentReferences",
           arguments: [usage],
           tooltip: "点击查看该组件引用情况",
         });
+        codeLenses.push(componentCodeLens);
 
-        codeLenses.push(codeLens);
+        // 为每个方法添加CodeLens
+        for (const methodUsage of usage.methods.values()) {
+          const methodRange = new vscode.Range(
+            methodUsage.position,
+            new vscode.Position(
+              methodUsage.position.line,
+              methodUsage.position.character + methodUsage.methodName.length
+            )
+          );
+
+          const methodCodeLens = new vscode.CodeLens(methodRange, {
+            title: `${methodUsage.count} 个调用`,
+            command: "ap.codelens.showMethodReferences",
+            arguments: [methodUsage],
+            tooltip: "点击查看该方法调用情况",
+          });
+          codeLenses.push(methodCodeLens);
+        }
       }
     }
 
@@ -235,6 +266,41 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
                 const position =
                   sourceFile.getLineAndCharacterOfPosition(start);
 
+                // 收集组件类中的方法信息
+                const methods = new Map<string, MethodUsage>();
+                if (node.members) {
+                  for (const member of node.members) {
+                    if (ts.isMethodDeclaration(member) && member.name) {
+                      const methodName = member.name.getText();
+                      if (
+                        methodName === "start" ||
+                        methodName === "update" ||
+                        methodName === "onDestroy" ||
+                        methodName === "onEnable" ||
+                        methodName === "onDisable" ||
+                        methodName === "onLoad" ||
+                        methodName === "lateUpdate"
+                      ) {
+                        continue;
+                      }
+                      const methodStart = member.name.getStart(sourceFile);
+                      const methodPosition =
+                        sourceFile.getLineAndCharacterOfPosition(methodStart);
+
+                      methods.set(methodName, {
+                        methodName,
+                        count: 0,
+                        filePath: file.fsPath,
+                        position: new vscode.Position(
+                          methodPosition.line,
+                          methodPosition.character
+                        ),
+                        references: [],
+                      });
+                    }
+                  }
+                }
+
                 componentUsages.set(className, {
                   className,
                   count: 0,
@@ -244,6 +310,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
                     position.character
                   ),
                   references: [],
+                  methods,
                 });
               }
             }
@@ -267,8 +334,35 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
         true
       );
 
-      // 遍历AST查找组件实例化
+      // 用于追踪变量声明和引用的映射
+      const variableComponentMap = new Map<string, string>();
+
+      // 遍历AST查找组件实例化和方法调用
       ts.forEachChild(sourceFile, function visit(node) {
+        // 处理变量声明
+        if (ts.isVariableDeclaration(node) && node.initializer) {
+          if (
+            ts.isCallExpression(node.initializer) &&
+            ts.isPropertyAccessExpression(node.initializer.expression) &&
+            node.initializer.expression.name.text === "getComponent"
+          ) {
+            if (node.initializer.arguments.length > 0) {
+              const arg = node.initializer.arguments[0];
+              let componentName = arg.getText();
+
+              if (ts.isStringLiteral(arg)) {
+                componentName = arg.text;
+              } else if (ts.isIdentifier(arg)) {
+                componentName = arg.text;
+              }
+
+              if (node.name && ts.isIdentifier(node.name)) {
+                variableComponentMap.set(node.name.text, componentName);
+              }
+            }
+          }
+        }
+
         if (
           ts.isCallExpression(node) &&
           ts.isPropertyAccessExpression(node.expression) &&
@@ -319,6 +413,70 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
           }
         }
 
+        // 检查方法调用
+        if (
+          ts.isPropertyAccessExpression(node) &&
+          ts.isCallExpression(node.parent)
+        ) {
+          let componentName = node.expression.getText();
+          const methodName = node.name.text;
+
+          // 处理变量引用
+          if (ts.isIdentifier(node.expression)) {
+            const mappedComponent = variableComponentMap.get(componentName);
+            if (mappedComponent) {
+              componentName = mappedComponent;
+            }
+          }
+
+          // 处理this引用
+          if (componentName === "this") {
+            // 获取当前类名
+            let currentClass: ts.Node | undefined = node;
+            while (currentClass && !ts.isClassDeclaration(currentClass)) {
+              currentClass = currentClass.parent;
+            }
+            if (currentClass && currentClass.name) {
+              componentName = currentClass.name.text;
+            }
+          }
+
+          // 查找对应的组件和方法
+          for (const [className, usage] of componentUsages.entries()) {
+            if (componentName.includes(className)) {
+              const methodUsage = usage.methods.get(methodName);
+              if (methodUsage) {
+                const start = node.parent.getStart(sourceFile);
+                const position =
+                  sourceFile.getLineAndCharacterOfPosition(start);
+                const lineText = sourceFile.getFullText().split("\n")[
+                  position.line
+                ];
+
+                const existingRef = methodUsage.references.find(
+                  (ref) =>
+                    ref.filePath === file.fsPath &&
+                    ref.position.line === position.line &&
+                    ref.position.character === position.character
+                );
+
+                if (!existingRef) {
+                  methodUsage.references.push({
+                    filePath: file.fsPath,
+                    position: new vscode.Position(
+                      position.line,
+                      position.character
+                    ),
+                    lineText: lineText.trim(),
+                    methodName,
+                  });
+                  methodUsage.count = methodUsage.references.length;
+                }
+              }
+            }
+          }
+        }
+
         // 递归遍历子节点
         ts.forEachChild(node, visit);
       });
@@ -333,6 +491,45 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
 }
 
 export function componentUsageProvider() {
+  // 注册方法引用查看命令
+  $context.subscriptions.push(
+    vscode.commands.registerCommand(
+      "ap.codelens.showMethodReferences",
+      async (usage: MethodUsage) => {
+        if (!usage.references || usage.references.length === 0) {
+          vscode.window.showInformationMessage(
+            `没有找到方法 ${usage.methodName} 的调用`
+          );
+          return;
+        }
+
+        const items = usage.references.map((ref) => ({
+          label: path.basename(ref.filePath),
+          description: ref.lineText.trim(),
+          detail: ref.filePath,
+          reference: ref,
+        }));
+
+        const selected = await vscode.window.showQuickPick(items, {
+          placeHolder: `选择方法 ${usage.methodName} 的调用位置`,
+        });
+
+        if (selected) {
+          const document = await vscode.workspace.openTextDocument(
+            selected.reference.filePath
+          );
+          const editor = await vscode.window.showTextDocument(document);
+          const position = selected.reference.position;
+
+          editor.selection = new vscode.Selection(position, position);
+          editor.revealRange(
+            new vscode.Range(position, position),
+            vscode.TextEditorRevealType.InCenter
+          );
+        }
+      }
+    )
+  );
   $context.subscriptions.push(
     vscode.commands.registerCommand(
       "ap.codelens.showComponentReferences",
