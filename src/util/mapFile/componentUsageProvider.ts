@@ -85,7 +85,27 @@ export class ComponentUsageCodeLensProvider implements vscode.CodeLensProvider {
   constructor() {
     // 监听文件变化
     vscode.workspace.onDidSaveTextDocument((document) => {
+      // 在重新分析前，记录当前文件中的组件
+      const oldComponents = new Set<string>();
+      for (const [className, usage] of componentUsages.entries()) {
+        if (usage.filePath === document.uri.fsPath) {
+          oldComponents.add(className);
+        }
+      }
+
       analyzeComponentUsage(document).then(() => {
+        // 检查并删除已不存在的组件
+        for (const className of oldComponents) {
+          const usage = componentUsages.get(className);
+          if (usage && usage.filePath === document.uri.fsPath) {
+            // 检查文件内容是否还包含该类的定义
+            const content = document.getText();
+            const classPattern = new RegExp(`class\\s+${className}\\s+`);
+            if (!classPattern.test(content)) {
+              componentUsages.delete(className);
+            }
+          }
+        }
         this._onDidChangeCodeLenses.fire();
       });
     });
