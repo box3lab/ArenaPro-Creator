@@ -66,6 +66,7 @@ interface ComponentUsage {
   references: ComponentReference[]; // 引用列表
   methods: Map<string, MethodUsage>; // 方法使用统计
   properties: Map<string, PropertyUsage>; // 属性使用统计
+  isNodeSystem?: boolean; // 是否为NodeSystem类
 }
 
 // 存储组件使用情况
@@ -160,7 +161,7 @@ export class ComponentUsageCodeLensProvider implements vscode.CodeLensProvider {
         );
 
         const componentCodeLens = new vscode.CodeLens(range, {
-          title: `神岛组件脚本 | ${usage.count} 个引用`,
+          title: `${usage.isNodeSystem ? "神岛节点系统" : "神岛节点组件"} | ${usage.count} 个引用`,
           command: "ap.codelens.showComponentReferences",
           arguments: [usage],
           tooltip: "点击查看该组件引用情况",
@@ -297,19 +298,25 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
             let isApclass = false;
             for (const type of clause.types) {
               const baseTypeName = type.expression.getText();
-              if (baseTypeName.includes("Component") && node.name) {
-                const decorators = ts.getDecorators(node);
-                if (decorators) {
-                  for (const decorator of decorators) {
-                    const decoratorText = decorator.expression.getText();
-                    if (decoratorText.includes("apclass")) {
-                      isApclass = true;
-                      break;
+              if (
+                (baseTypeName.includes("Component") ||
+                  baseTypeName.includes("NodeSystem")) &&
+                node.name
+              ) {
+                if (baseTypeName.includes("Component")) {
+                  const decorators = ts.getDecorators(node);
+                  if (decorators) {
+                    for (const decorator of decorators) {
+                      const decoratorText = decorator.expression.getText();
+                      if (decoratorText.includes("apclass")) {
+                        isApclass = true;
+                        break;
+                      }
                     }
                   }
-                }
-                if (!isApclass) {
-                  continue classFor;
+                  if (!isApclass) {
+                    continue classFor;
+                  }
                 }
                 const className = node.name.text;
                 componentClasses.push(className);
@@ -333,7 +340,10 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
                         methodName === "onEnable" ||
                         methodName === "onDisable" ||
                         methodName === "onLoad" ||
-                        methodName === "lateUpdate"
+                        methodName === "lateUpdate" ||
+                        methodName === "postUpdate" ||
+                        methodName === "onEntityNodeAdded" ||
+                        methodName === "onEntityNodeRemoved"
                       ) {
                         continue;
                       }
@@ -385,6 +395,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
                   references: [],
                   methods,
                   properties,
+                  isNodeSystem: baseTypeName.includes("NodeSystem"),
                 });
               }
             }
@@ -413,6 +424,40 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
 
       // 遍历AST查找组件实例化和方法引用
       ts.forEachChild(sourceFile, function visit(node) {
+        // 检查NodeSystem实例化
+        if (ts.isNewExpression(node) && ts.isIdentifier(node.expression)) {
+          const className = node.expression.text;
+          if (componentClasses.includes(className)) {
+            const usage = componentUsages.get(className);
+            if (usage && usage.isNodeSystem) {
+              const start = node.getStart(sourceFile);
+              const position = sourceFile.getLineAndCharacterOfPosition(start);
+              const lineText = sourceFile.getFullText().split("\n")[
+                position.line
+              ];
+
+              const existingRef = usage.references.find(
+                (ref) =>
+                  ref.filePath === file.fsPath &&
+                  ref.position.line === position.line &&
+                  ref.position.character === position.character
+              );
+
+              if (!existingRef) {
+                usage.references.push({
+                  filePath: file.fsPath,
+                  position: new vscode.Position(
+                    position.line,
+                    position.character
+                  ),
+                  lineText: lineText.trim(),
+                });
+                usage.count = usage.references.length;
+              }
+            }
+          }
+        }
+
         // 处理变量声明
         if (ts.isVariableDeclaration(node) && node.initializer) {
           if (
@@ -726,6 +771,41 @@ export async function showComponentReferences(usage: ComponentUsage) {
     );
   }
 }
+/**
+ * 显示组件统计信息
+ */
+export async function showComponentStats() {
+  // 获取所有组件使用情况
+  const items = Array.from(componentUsages.values()).map((usage) => ({
+    label: `${usage.className} (${usage.count} 个引用) ${usage.isNodeSystem ? "[NodeSystem]" : "[Component]"}`,
+    description: path.basename(usage.filePath),
+    detail: `定义于 ${usage.filePath}:${usage.position.line + 1}`,
+    usage: usage,
+  }));
+
+  // 按使用次数降序排序
+  items.sort((a, b) => b.usage.count - a.usage.count);
+
+  const selected = await vscode.window.showQuickPick(items, {
+    placeHolder: "选择组件查看详细信息",
+  });
+
+  if (selected) {
+    const document = await vscode.workspace.openTextDocument(
+      selected.usage.filePath
+    );
+    const editor = await vscode.window.showTextDocument(document);
+    const position = selected.usage.position;
+
+    // 移动到组件定义位置并高亮显示
+    editor.selection = new vscode.Selection(position, position);
+    editor.revealRange(
+      new vscode.Range(position, position),
+      vscode.TextEditorRevealType.InCenter
+    );
+  }
+}
+
 export async function componentUsageProvider() {
   // 初始分析
   const activeEditor = vscode.window.activeTextEditor;

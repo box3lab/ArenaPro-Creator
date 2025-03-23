@@ -33,6 +33,12 @@
   "contributes": {
     "commands": [
       {
+        "command": "ap.component.stats",
+        "title": "查看神岛组件统计信息",
+        "category": "ArenaPro",
+        "when": "ap.activated"
+      },
+      {
         "command": "ap.file.outputLog",
         "title": "打开输出日志",
         "category": "ArenaPro",

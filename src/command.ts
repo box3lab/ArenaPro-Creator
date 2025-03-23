@@ -91,9 +91,10 @@ import { createTempFile } from "@ap/util/vscode/tempFile";
 import {
   ComponentUsageCodeLensProvider,
   showComponentReferences,
+  showComponentStats,
   showMethodReferences,
   showPropertyReferences,
-} from "./util/mapFile/componentUsageProvider";
+} from "@ap/util/mapFile/componentUsageProvider";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const uiMapTreeDataProvider = new UiMapTreeDataProvider();
@@ -376,6 +377,8 @@ export enum CommandId {
   codelens_showMethodReferences = "ap.codelens.showMethodReferences",
   // 注册类
   codelens_showComponentReferences = "ap.codelens.showComponentReferences",
+  // 显示组件统计
+  component_showComponentStats = "ap.component.stats",
 }
 
 /**
@@ -397,6 +400,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
       CommandId.codelens_showComponentReferences,
       showComponentReferences
     ),
+    registerCommand(CommandId.component_showComponentStats, showComponentStats),
 
     registerCommand(CommandId.userCenterTool_accountsLogout, logout),
     registerCommand(CommandId.userCenterTool_comment, selectBox3Comment),
