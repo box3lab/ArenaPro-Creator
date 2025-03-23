@@ -286,22 +286,14 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
     tsFiles = tsFiles.concat(files);
   }
 
-  // 增量分析：只处理修改过的文件
-  const filesToAnalyze = tsFiles.filter((file) => {
-    const stats = fs.statSync(file.fsPath);
-    const lastModified = stats.mtimeMs;
-    const lastAnalyzed = analyzedFiles.get(file.fsPath);
-    return !lastAnalyzed || lastModified > lastAnalyzed;
-  });
-
-  if (filesToAnalyze.length === 0) {
+  if (tsFiles.length === 0) {
     return;
   }
 
   // 首先识别所有继承自Component的类
   const componentClasses: string[] = [];
 
-  for (const file of filesToAnalyze) {
+  for (const file of tsFiles) {
     try {
       const content = fs.readFileSync(file.fsPath, "utf8");
       const sourceFile = ts.createSourceFile(
@@ -429,7 +421,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
   }
 
   // 然后统计每个组件类被实例化的次数
-  for (const file of filesToAnalyze) {
+  for (const file of tsFiles) {
     try {
       const content = fs.readFileSync(file.fsPath, "utf8");
       const sourceFile = ts.createSourceFile(
@@ -441,6 +433,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
 
       // 用于追踪变量声明和引用的映射
       const variableComponentMap = new Map<string, string>();
+      const variableTypeMap = new Map<string, string>();
 
       // 遍历AST查找组件实例化和方法引用
       ts.forEachChild(sourceFile, function visit(node) {
@@ -480,10 +473,20 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
 
         // 处理变量声明
         if (ts.isVariableDeclaration(node) && node.initializer) {
+          // 处理new表达式
+          if (
+            ts.isNewExpression(node.initializer) &&
+            ts.isIdentifier(node.initializer.expression)
+          ) {
+            const className = node.initializer.expression.text;
+            if (node.name && ts.isIdentifier(node.name)) {
+              variableTypeMap.set(node.name.text, className);
+            }
+          }
+          // 处理getComponent调用
           if (
             ts.isCallExpression(node.initializer) &&
-            ts.isPropertyAccessExpression(node.initializer.expression) &&
-            node.initializer.expression.name.text === "getComponent"
+            ts.isPropertyAccessExpression(node.initializer.expression)
           ) {
             if (node.initializer.arguments.length > 0) {
               const arg = node.initializer.arguments[0];
@@ -505,11 +508,87 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
           }
         }
 
+        // 处理方法调用和属性访问
+        if (ts.isPropertyAccessExpression(node)) {
+          const objectName = node.expression.getText();
+          const memberName = node.name.text;
+          const objectType = variableTypeMap.get(objectName);
+
+          if (objectType && componentClasses.includes(objectType)) {
+            const usage = componentUsages.get(objectType);
+            if (usage) {
+              // 处理方法调用
+              if (ts.isCallExpression(node.parent)) {
+                const methodUsage = usage.methods.get(memberName);
+                if (methodUsage) {
+                  const start = node.parent.getStart(sourceFile);
+                  const position =
+                    sourceFile.getLineAndCharacterOfPosition(start);
+                  const lineText = sourceFile.getFullText().split("\n")[
+                    position.line
+                  ];
+
+                  const existingRef = methodUsage.references.find(
+                    (ref) =>
+                      ref.filePath === file.fsPath &&
+                      ref.position.line === position.line &&
+                      ref.position.character === position.character
+                  );
+
+                  if (!existingRef) {
+                    methodUsage.references.push({
+                      filePath: file.fsPath,
+                      position: new vscode.Position(
+                        position.line,
+                        position.character
+                      ),
+                      lineText: lineText.trim(),
+                      methodName: memberName,
+                    });
+                    methodUsage.count = methodUsage.references.length;
+                  }
+                }
+              }
+              // 处理属性访问
+              else {
+                const propertyUsage = usage.properties.get(memberName);
+                if (propertyUsage) {
+                  const start = node.getStart(sourceFile);
+                  const position =
+                    sourceFile.getLineAndCharacterOfPosition(start);
+                  const lineText = sourceFile.getFullText().split("\n")[
+                    position.line
+                  ];
+
+                  const existingRef = propertyUsage.references.find(
+                    (ref) =>
+                      ref.filePath === file.fsPath &&
+                      ref.position.line === position.line &&
+                      ref.position.character === position.character
+                  );
+
+                  if (!existingRef) {
+                    propertyUsage.references.push({
+                      filePath: file.fsPath,
+                      position: new vscode.Position(
+                        position.line,
+                        position.character
+                      ),
+                      lineText: lineText.trim(),
+                      propertyName: memberName,
+                    });
+                    propertyUsage.count = propertyUsage.references.length;
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // 处理组件实例化
         if (
           ts.isCallExpression(node) &&
-          ts.isPropertyAccessExpression(node.expression) &&
-          (node.expression.name.text === "addComponent" ||
-            node.expression.name.text === "getComponent")
+          ts.isPropertyAccessExpression(node.expression)
         ) {
           if (node.arguments.length > 0) {
             const arg = node.arguments[0];
