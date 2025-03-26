@@ -36,7 +36,11 @@ export class ChatjptFunctionProvider implements vscode.CodeLensProvider {
       return [];
     }
     const fileName = path.basename(document.fileName);
-    if (fileName.endsWith("d.ts")) {
+    if (
+      fileName.endsWith("d.ts") ||
+      document.uri.fsPath.includes("/dist/") ||
+      document.uri.fsPath.includes("/types/")
+    ) {
       return [];
     }
     const symbols = await vscode.commands.executeCommand<

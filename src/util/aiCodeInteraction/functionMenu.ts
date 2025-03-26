@@ -19,6 +19,10 @@ export const Items: ExtendedQuickPickItem[] = [
     type: 1,
   },
   {
+    label: "单元测试",
+    type: 15,
+  },
+  {
     label: "详细解释",
     type: 3,
   },

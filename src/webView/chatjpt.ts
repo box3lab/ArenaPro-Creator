@@ -14,6 +14,7 @@ import { insertTextAtSelection } from "@ap/util/aiCodeInteraction/menus";
 import { $context } from "@ap/extension";
 import insertCode from "@ap/util/vscode/insertCode";
 import { generatePrompt, openai } from "@ap/types/aiChatCfg";
+import { handleCreateChat } from "./chatDialog";
 export let chatjptConfig: ChatjptViewModel | null;
 export function setChatjptConfig(context: ChatjptViewModel) {
   chatjptConfig = context;
@@ -50,35 +51,16 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
     webviewView.webview.html = this._getHtmlForWebview(webviewView.webview);
     webviewView.webview.onDidReceiveMessage(async (message) => {
       if (message.type === "createChat") {
-        const data = userDataToChat();
-        if (data) {
-          const chatCompletion = await openai.chat.completions.create({
-            messages: [
-              {
-                role: "system",
-                content: generatePrompt({
-                  chatType: message.chatType,
-                  languageType: "TypeScript",
-                }),
-              },
-              { role: "user", content: message.msg },
-            ],
-            model: "Deepseek-r1",
-            stream: true,
+        handleCreateChat(message, (chatMsg, data) => {
+          webviewView.webview.postMessage({
+            type: "receiveChat",
+            data: chatMsg,
+            gptChatNewID: message.gptChatNewID,
+            gptChatNew: message.gptChatNew,
+            userId: data.userData.data?.userId,
+            msg: message.msg,
           });
-          for await (const chatMsg of chatCompletion) {
-            webviewView.webview.postMessage({
-              type: "receiveChat",
-              data: chatMsg,
-              gptChatNewID: message.gptChatNewID,
-              gptChatNew: message.gptChatNew,
-              userId: data.userData.data?.userId,
-              msg: message.msg,
-            });
-          }
-        } else {
-          showErrorMessage(arenaErrorMsg.LOG_IN_TO_THE_SHINJIMA_ACCOUNT);
-        }
+        });
       }
       if (message.type === "errorChat") {
         showErrorMessage(message.msg);

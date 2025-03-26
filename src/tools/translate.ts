@@ -680,28 +680,36 @@ class Scripts {
     return {
       pid: webpackProcess.pid || 0,
       stop(): boolean {
-        //@ts-ignore
-        const pkgSet = spawnSync(
-          process.platform === "win32"
-            ? "taskkill /pid " + webpackProcess.pid + " -t -f"
-            : "kill -9 " + webpackProcess.pid,
-          {
-            stdio: "ignore",
-            shell: true,
-            cwd: tempDir,
-          },
-        );
-        if (pkgSet.error || pkgSet.status !== 0) {
-          webpackProcess.stdout.destroy();
-          webpackProcess.stderr.destroy();
-          webpackProcess.stdout.emit("close");
-          webpackProcess.stdout.emit("close");
+        try {
+          if (process.platform === "win32") {
+            spawnSync(
+              "taskkill",
+              ["/pid", String(webpackProcess.pid), "-t", "-f"],
+              {
+                stdio: "ignore",
+                shell: true,
+                cwd: tempDir,
+              },
+            );
+          } else {
+            // 对于类Unix系统（Mac、Linux）
+            process.kill(webpackProcess.pid!, "SIGTERM");
+            // 给进程一些时间优雅地终止
+            setTimeout(() => {
+              try {
+                // 如果进程仍在运行则强制终止
+                process.kill(webpackProcess.pid!, "SIGKILL");
+              } catch (e) {
+                // Process already terminated
+              }
+            }, 1000);
+          }
+        } catch (error) {
+          // 自杀
+          webpackProcess.stdout?.destroy();
+          webpackProcess.stderr?.destroy();
+          webpackProcess.stdin?.destroy();
           webpackProcess.kill();
-          webpackProcess.stdin.write("HMRBoom!");
-          webpackProcess.stdin.write("HMRBoom!!");
-          webpackProcess.stdin.destroy();
-          webpackProcess.stdin.write("HMRBoom!!!");
-          process.exit(1);
         }
         return true;
       },

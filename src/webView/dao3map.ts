@@ -91,7 +91,7 @@ function getWebviewContent(editHash: string, auth: string) {
     </style>
 </head>
 <body>
-<iframe id="box3iframe" name="box3iframe" height="100%" width="100%" src="${apiAndPCType[apiType].pc}edit/${editHash}?token=${auth}" scrolling="auto" frameborder="0" allow="geolocation; mircophone; camera; clipboard-read; clipboard-write"></iframe>
+<iframe id="box3iframe" name="box3iframe" height="100%" width="100%" src="${apiAndPCType[apiType].pc}edit/${editHash}?token=${auth}" scrolling="auto" frameborder="0" allow="geolocation; microphone; camera; clipboard-read; clipboard-write; pointerlock" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock allow-downloads"></iframe>
 <script>
     var box3iframe = document.getElementById("box3iframe"); 
     function changeFrameHeightAndWidth() { 

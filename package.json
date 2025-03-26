@@ -16,7 +16,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "1.1.6",
+  "version": "1.1.7",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -634,13 +634,6 @@
         "category": "ChatJpt",
         "icon": "$(history)",
         "when": "ap.activated "
-      },
-      {
-        "command": "ap.chatjpt.git",
-        "group": "Commit",
-        "title": "Git管理",
-        "icon": "$(arena-icon)",
-        "when": "scmProvider == git && ap.activated "
       }
     ],
     "viewsContainers": {
@@ -1006,14 +999,6 @@
           "group": "cosy2@1"
         }
       ],
-      "scm/title": [
-        {
-          "command": "ap.chatjpt.git",
-          "title": "Git管理",
-          "when": "scmProvider == git  && ap.activated ",
-          "group": "navigation@-1004"
-        }
-      ],
       "editor/context": [
         {
           "group": "2_cosy",
@@ -1222,7 +1207,6 @@
       ]
     },
     "keybindings": [
-      
       {
         "command": "ap.component.stats",
         "key": "alt+m",
@@ -1297,7 +1281,7 @@
         "nodeJsTool.InstallScript": {
           "type": "string",
           "editPresentation": "multilineText",
-          "default": "npx --registry=https://mirrors.cloud.tencent.com/npm/ clear-npx-cache\nnpm --registry=https://mirrors.cloud.tencent.com/npm/ i create-arena-project@latest -g\nnpm --registry=https://mirrors.cloud.tencent.com/npm/ init arena-project .",
+          "default": "npx --registry=https://mirrors.cloud.tencent.com/npm/ create-arena-project@latest .",
           "description": "新建Arena-Ts项目时执行的脚本"
         },
         "nodeJsTool.Box3APIType": {
@@ -1553,7 +1537,7 @@
       {
         "id": "arenaProHelp",
         "title": "ArenaPro Creator入门教程",
-        "description": "当你见到此界面，即ArenaPro Creator插件已成功启动。\n欢迎使用，祝你操作顺畅，享受神岛<->VSCode创作乐趣！\n[加入QQ插件交流群](https://qm.qq.com/q/IYtBVkEFuS)",
+        "description": "欢迎使用ArenaPro Creator插件！\n让我们一起探索神岛<->VSCode的创作乐趣。\n[加入QQ插件交流群](https://qm.qq.com/q/IYtBVkEFuS)",
         "steps": [
           {
             "id": "steps_one",
@@ -1561,17 +1545,6 @@
             "media": {
               "markdown": "md/qa.md"
             }
-          },
-          {
-            "id": "steps_two",
-            "title": "准备工作",
-            "description": "在继续之前，请确认你的电脑已安装Node.js V20或以上的（LTS）版本。若已安装，请跳过此步骤。\n如已安装，请在标题旁打勾确认。\n[下载NodeJs](https://nodejs.cn/en)",
-            "media": {
-              "markdown": "md/nodejs.md"
-            },
-            "completionEvents": [
-              "onLink:https://nodejs.cn/en"
-            ]
           },
           {
             "id": "steps_three",
@@ -1598,7 +1571,7 @@
           {
             "id": "steps_five",
             "title": "链接Arena地图到项目",
-            "description": "链接扩展地图，实现数据同步与脚本上传。\n[选择扩展地图](command:ap.file.mapTool)",
+            "description": "一键链接地图，轻松实现数据同步。\n[选择扩展地图](command:ap.file.mapTool)",
             "media": {
               "markdown": "md/linkMap.md"
             },
@@ -1609,7 +1582,7 @@
           {
             "id": "steps_six",
             "title": "Arena地图资源管理器",
-            "description": "无需离开VSCode，轻松浏览与管理地图资源。\n[打开地图资源管理器](command:ap.file.openArena)",
+            "description": "在VSCode中直接管理地图资源。\n[打开地图资源管理器](command:ap.file.openArena)",
             "media": {
               "markdown": "md/arenaFileMag.md"
             },
@@ -1620,7 +1593,7 @@
           {
             "id": "steps_seven",
             "title": "Hello World项目",
-            "description": "带你填写第一个插件版神岛TypeScript/JavaScript程序。\n[查看TS版](https://docs.box3lab.com/arenapro/guide/three/one.html)，[查看JS版](https://docs.box3lab.com/arenapro/guide/three/one-js.html)",
+            "description": "开始编写你的第一个神岛程序。\n[查看TS版](https://docs.box3lab.com/arenapro/guide/three/one.html)，[查看JS版](https://docs.box3lab.com/arenapro/guide/three/one-js.html)",
             "media": {
               "image": "image/helloWorld.png",
               "altText": "Hello World"
@@ -1668,7 +1641,6 @@
     "axios": "^1.7.2",
     "form-data": "^4.0.0",
     "jsonc-parser": "^3.3.1",
-    "openai": "^4.87.3",
-    "simple-git": "^3.25.0"
+    "openai": "^4.87.3"
   }
 }

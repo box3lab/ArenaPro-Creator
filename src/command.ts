@@ -13,7 +13,6 @@ import selectBox3Comment from "@ap/user/message/getCommentList";
 import selectBox3SysComment from "@ap/user/message/getSysMsgList";
 import chatjptLogView from "@ap/webView/chatjptLog";
 import sendCodeToAi from "@ap/util/aiCodeInteraction/menus";
-import { showGitBar } from "@ap/util/aiCodeInteraction/gitMenu";
 import {
   ChatjptFunctionProvider,
   highlightCodeLinesFunction,
@@ -956,7 +955,6 @@ findChildByName("${ui.label}")`
     registerCommand(CommandId.chatjpt_splitKnowledge, () =>
       sendCodeToAi("拆分知识点并命题", 10)
     ),
-    registerCommand(CommandId.chatjpt_git, showGitBar),
     registerCommand(CommandId.chatjpt_fastFunction, highlightCodeLinesFunction),
     registerCommand(CommandId.chatjpt_quickFix, (text, fix) => {
       sendCodeToAi(fix, 90, text);
