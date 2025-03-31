@@ -30,7 +30,7 @@
                     "development": {
                       "type": "boolean",
                       "default": false,
-                      "description": "是否开启webpack打包开发者模式？开启后将不压缩不混淆代码。优先级比 file.typescript.developmentAll 低"
+                      "description": "是否开启webpack打包创作者模式？开启后将不压缩不混淆代码。优先级比 file.typescript.developmentAll 低"
                     }
                   },
                   "required": ["entry"]
@@ -51,7 +51,7 @@
                     "development": {
                       "type": "boolean",
                       "default": false,
-                      "description": "是否开启webpack打包开发者模式？开启后将不压缩不混淆代码。优先级比 file.typescript.developmentAll 低"
+                      "description": "是否开启webpack打包创作者模式？开启后将不压缩不混淆代码。优先级比 file.typescript.developmentAll 低"
                     }
                   },
                   "required": ["entry"]
@@ -63,7 +63,7 @@
                 },
                 "developmentAll": {
                   "default": true,
-                  "description": "是否开启webpack打包开发者模式？开启后客户端和服务端将不压缩不混淆代码。",
+                  "description": "是否开启webpack打包创作者模式？开启后客户端和服务端将不压缩不混淆代码。",
                   "oneOf": [
                     {
                       "type": "null"
