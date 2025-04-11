@@ -1620,6 +1620,7 @@
     "prettier:ts-write": "prettier . --parser=typescript  --write"
   },
   "devDependencies": {
+    "@types/express": "^5.0.1",
     "@types/mocha": "^10.0.7",
     "@types/node": "20.x",
     "@types/vscode": "^1.90.0",
@@ -1638,7 +1639,9 @@
     "webpack-cli": "^5.1.4"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.9.0",
     "axios": "^1.7.2",
+    "express": "^5.1.0",
     "form-data": "^4.0.0",
     "jsonc-parser": "^3.3.1",
     "openai": "^4.87.3"

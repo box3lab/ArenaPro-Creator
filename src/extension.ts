@@ -2,6 +2,7 @@ import * as vscode from "vscode";
 import * as command from "@ap/command";
 import * as events from "@ap/events";
 import * as init from "@ap/init";
+import { startMcpServer, stopMcpServer } from "@ap/tools/mcp";
 
 export let $context: vscode.ExtensionContext;
 /**
@@ -16,6 +17,7 @@ export async function activate(context: vscode.ExtensionContext) {
   command.registerAllActions(context);
   events.onAllEvents(context);
   init.init(context);
+  startMcpServer();
 }
 
 /**
@@ -24,4 +26,5 @@ export async function activate(context: vscode.ExtensionContext) {
  */
 export function deactivate() {
   vscode.commands.executeCommand(command.CommandId.file_stopHMRAll);
+  stopMcpServer();
 }

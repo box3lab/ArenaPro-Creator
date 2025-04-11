@@ -7,7 +7,8 @@ import getFilePath from "@ap/util/vscode/getFilePath";
 import * as vscode from "vscode";
 import { arenaErrorMsg } from "../vscode/errorMsg";
 import { ConfigurationItem, ConfigurationKey } from "../vscode/setInsConfig";
-import { CommandId, commandToSetting } from "@ap/command";
+import { CommandId } from "@ap/command";
+import { openLoginSetting } from "@ap/user/accountsLogin";
 /**
  * 异步创建一个新的项目。
  *
@@ -25,11 +26,6 @@ export default async function createProject() {
     vscode.commands.executeCommand(CommandId.ap_files_focusFilesExplorer);
     return;
   }
-  // 检查是否可以创建项目信息消息
-  if (!(await createrProjectInfoMsg())) {
-    // 如果无法创建项目信息消息，则终止执行
-    return;
-  }
 
   // 创建一个ArenaPro专用终端
   const arenaTerminal = vscode.window.createTerminal({
@@ -38,7 +34,7 @@ export default async function createProject() {
     message:
       "欢迎使用ArenaPro Creator！程序正在创建中，请耐心等待。如遇问题，请访问：https://docs.box3lab.com/arenapro/bestPractices/nodejsTest.html 获取帮助。",
     iconPath: vscode.Uri.parse(
-      "https://static.codemao.cn/pickduck/HkblwwDdC.png?hash=FjCNOjP--1CsvhtLZVOTP2kWcRX2",
+      "https://static.codemao.cn/pickduck/HkblwwDdC.png?hash=FjCNOjP--1CsvhtLZVOTP2kWcRX2"
     ),
   });
   // 显示终端
@@ -54,10 +50,7 @@ export default async function createProject() {
       return;
     }
     if (await createrProjectNullMsg()) {
-      vscode.commands.executeCommand(
-        CommandId.ap_openSettings,
-        commandToSetting.get(CommandId.userCenterTool_accountsLogin),
-      );
+      openLoginSetting();
     }
   }, 100);
 }

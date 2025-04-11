@@ -4,6 +4,7 @@ import { userDataToChat, chatjptConfig } from "@ap/webView/chatjpt";
 import { arenaErrorMsg } from "../vscode/errorMsg";
 import { sleep, chatjptViewSleepMs } from "../data";
 import { CommandId } from "@ap/command";
+import { ConfigurationItem } from "../vscode/setInsConfig";
 
 export function insertTextAtSelection(editor: vscode.TextEditor): string {
   const selections = editor.selections;
@@ -19,7 +20,7 @@ export function insertTextAtSelection(editor: vscode.TextEditor): string {
 export default async function sendCodeToAi(
   label: string,
   type: number,
-  auxiliaryText?: string,
+  auxiliaryText?: string
 ) {
   const editor = vscode.window.activeTextEditor;
   if (!editor) {
@@ -55,4 +56,11 @@ export default async function sendCodeToAi(
   } else {
     showInformationMessage("请选至少一段代码片段");
   }
+}
+
+export function openChatjptSetting() {
+  vscode.commands.executeCommand(
+    CommandId.ap_openSettings,
+    "@ext:box3lab.box3arenapro " + ConfigurationItem.CHATJPT_TOOL
+  );
 }

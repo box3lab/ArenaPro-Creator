@@ -1,4 +1,7 @@
+import { CommandId } from "@ap/command";
 import { DeepPartial } from "./util";
+import { ConfigurationItem } from "@ap/util/vscode/setInsConfig";
+import * as vscode from "vscode";
 
 export type PackageConfig = Record<string, any> & {
   npmPackage?: "server" | "client";
@@ -89,4 +92,11 @@ export interface UserDataRootObject {
   msg: string;
   data: UserData | null;
   traceId: string;
+}
+
+export function openNodeSetting() {
+  vscode.commands.executeCommand(
+    CommandId.ap_openSettings,
+    "@ext:box3lab.box3arenapro " + ConfigurationItem.NODEJS_TOOL
+  );
 }

@@ -3,9 +3,10 @@ import {
   showErrorMessage,
   showInformationMessage,
 } from "@ap/util/vscode/message";
-import { userCenterToolItems, commandToSetting } from "@ap/command";
+import { userCenterToolItems } from "@ap/command";
 import { getPackageJson, updatePackageJson } from "../packageJson";
 import { PackageConfig } from "src/types/config";
+import { arenaErrorMsg } from "../vscode/errorMsg";
 
 // 对用户操作进行处理的函数
 export const outputAndUpdateShowBar = async () => {
@@ -13,8 +14,8 @@ export const outputAndUpdateShowBar = async () => {
     const outputAndUpdateConfig =
       await getPackageJson<PackageConfig["outputAndUpdate"]>("outputAndUpdate");
     if (!outputAndUpdateConfig) {
-      showInformationMessage(`输出和上传列表为空，请先配置`);
-      return;
+      showInformationMessage(arenaErrorMsg.FAILED_TO_OBTAIN_THE_LIST);
+      return arenaErrorMsg.FAILED_TO_OBTAIN_THE_LIST;
     }
     let outputAndUpdateConfigLiem: vscode.QuickPickItem[] = [];
     outputAndUpdateConfig.map((item) => {
@@ -37,30 +38,32 @@ export const outputAndUpdateShowBar = async () => {
         title: "选择当前输出和上传的文件配置",
         matchOnDescription: true,
         canPickMany: false,
-      },
+      }
     );
 
     if (selectedOption) {
       if (!selectedOption) {
-        return;
+        return arenaErrorMsg.FAILED_TO_OBTAIN_THE_LIST;
       }
       const index = findKeywordInArray(
         outputAndUpdateConfig,
-        selectedOption.label,
+        selectedOption.label
       );
       if (index !== null) {
         outputAndUpdateConfig.unshift(
-          outputAndUpdateConfig.splice(index, 1)[0] as never,
+          outputAndUpdateConfig.splice(index, 1)[0] as never
         );
       }
       updatePackageJson("outputAndUpdate", outputAndUpdateConfig);
       showInformationMessage(
-        `已选择当前输出和上传的文件名: ${selectedOption.label}`,
+        `已选择当前输出和上传的文件名: ${selectedOption.label}`
       );
+      return selectedOption;
     }
   } catch (error) {
     // 处理可能的用户取消操作或其他异常
     showErrorMessage(`选择操作遇到错误: ${error}`);
+    return error;
   }
 };
 

@@ -11,36 +11,42 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 // 存储服务器实例以便后续关闭
 let serverInstance: Server | null = null;
 
-export const mcpServer = new McpServer({
-  name: "ArenaPro-mcp",
-  version: "0.0.1",
-});
+export const mcpServer = new McpServer(
+  {
+    name: "ArenaPro-mcp",
+    version: "0.0.1",
+  },
+  {
+    capabilities: {},
+  }
+);
+export function startMcpServer() {
+  try {
+    const app = express();
 
-try {
-  const app = express();
+    let transport: SSEServerTransport | null = null;
 
-  let transport: SSEServerTransport | null = null;
+    app.get("/", (req, res) => {
+      transport = new SSEServerTransport("/messages", res);
+      mcpServer?.connect(transport);
+    });
 
-  app.get("/", (req, res) => {
-    transport = new SSEServerTransport("/messages", res);
-    mcpServer?.connect(transport);
-  });
+    app.post("/messages", (req, res) => {
+      if (transport) {
+        transport.handlePostMessage(req, res);
+      }
+    });
 
-  app.post("/messages", (req, res) => {
-    if (transport) {
-      transport.handlePostMessage(req, res);
-    }
-  });
-
-  serverInstance = app.listen(7932, (error) => {
-    if (error) {
-      showErrorMessage(
-        `启动ArenaPro-MCP服务器失败: ${(error as Error).message}`
-      );
-    }
-  });
-} catch (error) {
-  showErrorMessage(`启动ArenaPro-MCP服务器失败: ${(error as Error).message}`);
+    serverInstance = app.listen(3000, (error) => {
+      if (error) {
+        showErrorMessage(
+          `启动ArenaPro-MCP服务器失败: ${(error as Error).message}`
+        );
+      }
+    });
+  } catch (error) {
+    showErrorMessage(`启动ArenaPro-MCP服务器失败: ${(error as Error).message}`);
+  }
 }
 
 // 关闭MCP服务器

@@ -10,11 +10,7 @@ import {
   warmDataStorageConfig,
 } from "@ap/user/map/setMapStorage";
 import { getMapStorageList, validJson } from "@ap/user/map/getMapStorage";
-import {
-  CommandId,
-  commandToSetting,
-  storageMapTreeDataProvider,
-} from "@ap/command";
+import { CommandId, storageMapTreeDataProvider } from "@ap/command";
 import { getESCCfg, insertComponent } from "@ap/util/mapFile/componentPresets";
 import { mcpServer } from "./tools/mcp";
 
@@ -113,47 +109,61 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
  */
 export function registerCommand(
   command: string,
+  name: string,
   callback: (...args: any[]) => any,
   thisArg?: any
 ) {
-  if (command === CommandId.userCenterTool_accountsLogin) {
-    mcpServer.tool(command, () => {
-      vscode.commands.executeCommand(
-        CommandId.ap_openSettings,
-        commandToSetting.get(CommandId.userCenterTool_accountsLogin)
-      );
-      return {
-        content: [{ type: "text", text: "已打开登录配置界面" }],
-      };
-    });
-  } else if (command === CommandId.file_nodeJs_setting) {
-    mcpServer.tool(command, () => {
-      vscode.commands.executeCommand(
-        CommandId.ap_openSettings,
-        commandToSetting.get(CommandId.file_nodeJs_setting)
-      );
-      return {
-        content: [{ type: "text", text: "已打开NodeJs配置界面" }],
-      };
-    });
-  } else if (command === CommandId.chatjpt_setting) {
-    mcpServer.tool(command, () => {
-      vscode.commands.executeCommand(
-        CommandId.ap_openSettings,
-        commandToSetting.get(CommandId.chatjpt_setting)
-      );
-      return {
-        content: [{ type: "text", text: "已打开ChatJPT配置界面" }],
-      };
+  // 保留的核心命令列表
+  const essentialCommands: CommandId[] = [
+    CommandId.userCenterTool_showBar,
+    CommandId.userCenterTool_accountsLogin,
+    CommandId.userCenterTool_accountsLogout,
+    CommandId.file_npm_package_get,
+    CommandId.file_outputName,
+    CommandId.file_mapTool,
+    CommandId.file_buildNUpload,
+    CommandId.file_createProject,
+    CommandId.file_checkDts,
+    CommandId.file_nodeJs_setting,
+    CommandId.file_openArena,
+    CommandId.file_workbench,
+    CommandId.file_reHMR,
+    CommandId.file_stopHMR,
+    CommandId.file_upLoad,
+    CommandId.file_debugger,
+    CommandId.file_openOutputLog,
+    CommandId.file_dao3config_open,
+    CommandId.file_npm_package_path,
+    CommandId.map_showMap,
+    CommandId.map_playData,
+    CommandId.map_resource,
+    CommandId.component_showComponentStats,
+  ];
+
+  if (essentialCommands.includes(command as CommandId)) {
+    mcpServer.tool(command, name, {}, async (extra: any) => {
+      try {
+        const result = await callback(...(extra?.args || []));
+        return {
+          content: [
+            {
+              type: "text",
+              text: result ? JSON.stringify(result) : "执行完成",
+            },
+          ],
+        };
+      } catch (error) {
+        return {
+          content: [
+            {
+              type: "text",
+              text: (error as Error).message,
+            },
+          ],
+        };
+      }
     });
   }
-  mcpServer.tool(command, {}, async (extra: any) => {
-    const result = await callback(...(extra?.args || []));
-    return {
-      content: [
-        { type: "text", text: result ? JSON.stringify(result) : "执行完成" },
-      ],
-    };
-  });
+
   return vscode.commands.registerCommand(command, callback, thisArg);
 }

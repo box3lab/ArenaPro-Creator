@@ -92,7 +92,7 @@ export async function getBox3MapList(): Promise<ExtendedQuickPickItem[]> {
       auditStatus: item.auditStatus,
       publishedVersionId: item.publishedVersionId,
       reason: item.reason,
-    }),
+    })
   );
   mapLish = dataSource;
   expandMap.description = `共${dataSource.length}项`;
@@ -103,7 +103,7 @@ export default async function selectBox3Map() {
   if (!auth) {
     showErrorMessage(arenaErrorMsg.LOG_IN_TO_THE_SHINJIMA_ACCOUNT);
     vscode.commands.executeCommand(CommandId.userCenterTool_accountsLogin);
-    return;
+    return arenaErrorMsg.LOG_IN_TO_THE_SHINJIMA_ACCOUNT;
   }
   // 获取工作区的文件夹的路径。
   const workspaceFolder = getFilePath();
@@ -111,17 +111,17 @@ export default async function selectBox3Map() {
   if (!workspaceFolder) {
     showInformationMessage(arenaErrorMsg.OPEN_WORKSPACE);
     vscode.commands.executeCommand(CommandId.ap_files_focusFilesExplorer);
-    return;
+    return arenaErrorMsg.OPEN_WORKSPACE;
   }
 
   try {
     const dataSource = await getBox3MapList();
     if (!dataSource) {
-      return;
+      return arenaErrorMsg.FAILED_TO_OBTAIN_THE_LIST;
     }
     if (!dataSource.length) {
       showErrorMessage(arenaErrorMsg.FAILED_TO_OBTAIN_THE_LIST);
-      return;
+      return arenaErrorMsg.FAILED_TO_OBTAIN_THE_LIST;
     }
     const selectedOption = await vscode.window.showQuickPick(dataSource, {
       title: "ArenaPro：链接扩展地图到本地项目",
@@ -131,28 +131,36 @@ export default async function selectBox3Map() {
 
     if (selectedOption) {
       if (selectedOption.subMaps.length === 1) {
-        updatePackageJson("map", {
+        const result = await updatePackageJson("map", {
           id: selectedOption.description,
           editHash: selectedOption.editHash,
           playHash: selectedOption.playHash,
-        }).then(() => {
+        });
+        if (result) {
           refres();
           showInformationMessage(`已链接到扩展地图: ${selectedOption.label}`);
           vscode.commands.executeCommand(CommandId.map_resource);
-        });
+          return selectedOption;
+        }
+        return arenaErrorMsg.FAILED_TO_OBTAIN_THE_LIST;
       } else {
-        selectBox3AffiliateMap(selectedOption.label, selectedOption.subMaps);
+        const result = await selectBox3AffiliateMap(
+          selectedOption.label,
+          selectedOption.subMaps
+        );
+        return result;
       }
     }
   } catch (error) {
     // 处理可能的用户取消操作或其他异常
     showErrorMessage(`选择操作遇到错误: ${error}`);
+    return error;
   }
 }
 
 async function selectBox3AffiliateMap(
   label: string,
-  subMaps: Record<string, any>,
+  subMaps: Record<string, any>
 ) {
   try {
     const dataSource: ExtendedQuickPickItem[] = subMaps.map((item: Item) => ({
@@ -170,19 +178,23 @@ async function selectBox3AffiliateMap(
     });
 
     if (selectedOption) {
-      updatePackageJson("map", {
+      const result = await updatePackageJson("map", {
         id: selectedOption.description,
         editHash: selectedOption.editHash,
         playHash: selectedOption.playHash,
-      }).then(() => {
+      });
+      if (result) {
         refres();
         showInformationMessage(`已链接到扩展地图: ${selectedOption.label}`);
         vscode.commands.executeCommand(CommandId.map_resource);
-      });
+        return selectedOption;
+      }
+      return arenaErrorMsg.FAILED_TO_OBTAIN_THE_LIST;
     }
   } catch (error) {
     // 处理可能的用户取消操作或其他异常
     showErrorMessage(`选择操作遇到错误: ${error}`);
+    return error;
   }
 }
 
@@ -226,12 +238,12 @@ export async function selectBox3MapExpandDetail(map: ExtendedQuickPickItem) {
         vscode.commands.executeCommand(
           CommandId.map_showMap,
           map.editHash,
-          map.label.trim(),
+          map.label.trim()
         );
       }
       if (selectedOption.type === 2) {
         vscode.env.clipboard.writeText(
-          apiAndPCType[apiType].pc + "play/" + map.playHash,
+          apiAndPCType[apiType].pc + "play/" + map.playHash
         );
       }
     }

@@ -5,7 +5,7 @@ import {
 import getFilePath from "@ap/util/vscode/getFilePath";
 import * as vscode from "vscode";
 import { arenaErrorMsg } from "../util/vscode/errorMsg";
-import { CommandId, commandToSetting } from "@ap/command";
+import { CommandId } from "@ap/command";
 
 export default async function downloadNPMPackage(name: string, view: string) {
   // 获取工作区的文件夹的路径。
@@ -28,7 +28,7 @@ export default async function downloadNPMPackage(name: string, view: string) {
     name: "ArenaPro",
     message: "神岛npm包名：" + name + " | 使用介绍： " + view,
     iconPath: vscode.Uri.parse(
-      "https://static.codemao.cn/pickduck/HkblwwDdC.png?hash=FjCNOjP--1CsvhtLZVOTP2kWcRX2",
+      "https://static.codemao.cn/pickduck/HkblwwDdC.png?hash=FjCNOjP--1CsvhtLZVOTP2kWcRX2"
     ),
   });
   // 显示终端
@@ -37,7 +37,7 @@ export default async function downloadNPMPackage(name: string, view: string) {
   setTimeout(async () => {
     arenaTerminal.sendText(
       `npm --registry=https://mirrors.cloud.tencent.com/npm/ i ${name}@latest`,
-      true,
+      true
     );
   }, 100);
 }

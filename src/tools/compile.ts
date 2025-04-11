@@ -43,12 +43,12 @@ export const buildMsg =
 export async function buildNUpload() {
   if (CreateStatusBar.buildToolObj.tooltip === buildMsg) {
     OutputChannel.getInstance().show();
-    return;
+    return "已经有项目正在构建，请稍后再试";
   }
   const buildPath = getFilePath();
   if (!tempPath) {
     showErrorMessage(arenaErrorMsg.OPEN_WORKSPACE);
-    return;
+    return arenaErrorMsg.OPEN_WORKSPACE;
   }
   CreateStatusBar.buildToolObj.text = "$(loading~spin) 项目构建中...";
   CreateStatusBar.buildToolObj.tooltip = buildMsg;
@@ -72,12 +72,12 @@ export async function buildNUpload() {
       if (!arenaProFileConfig || !arenaProMapConfig) {
         stopCompileBuildToolObj();
         showErrorMessage(arenaErrorMsg.PROFILE_AND_MAP_INFORMATION);
-        return;
+        return arenaErrorMsg.PROFILE_AND_MAP_INFORMATION;
       }
       if (!arenaProFileConfig.typescript) {
         stopCompileBuildToolObj();
         showErrorMessage(arenaErrorMsg.CONFIGURE_TYPESCRIPT_INFORMATION);
-        return;
+        return arenaErrorMsg.CONFIGURE_TYPESCRIPT_INFORMATION;
       }
 
       // 根据配置信息初始化客户端对象，用于后续的上传操作。
@@ -94,7 +94,7 @@ export async function buildNUpload() {
       const data = buildPath;
       if (!data) {
         stopCompileBuildToolObj();
-        return;
+        return arenaErrorMsg.OPEN_WORKSPACE;
       }
       Scripts.setRootDir(data);
 
@@ -102,7 +102,7 @@ export async function buildNUpload() {
       if (!pkgPath) {
         showErrorMessage(arenaErrorMsg.CONFIGURE_PACKAGE_JSON);
         stopCompileBuildToolObj();
-        return;
+        return arenaErrorMsg.CONFIGURE_PACKAGE_JSON;
       }
       const pathAndFileName2Config = await getPathAndFileName2Config(true);
       // const basePath = solveIfNotAbsolute(arenaProFileConfig.typescript.server.base, pkgPath);
@@ -179,7 +179,9 @@ export async function buildNUpload() {
       );
 
       console.log(paths[0], paths[1]);
-      async function checkAndUploadFile(path: string): Promise<boolean> {
+      async function checkAndUploadFile(
+        path: string
+      ): Promise<{ error: boolean; msg: string }> {
         try {
           if (!path || !(await isFileExists(path))) {
             stopCompileBuildToolObj();
@@ -187,7 +189,12 @@ export async function buildNUpload() {
               arenaErrorMsg.DESCRIPTION_FAILED_TO_PACKAGE_WEBPACK +
                 "，原因：捆绑js文件不存在。"
             );
-            return false;
+            return {
+              error: true,
+              msg:
+                arenaErrorMsg.DESCRIPTION_FAILED_TO_PACKAGE_WEBPACK +
+                "，原因：捆绑js文件不存在。",
+            };
           }
         } catch (error) {
           stopCompileBuildToolObj();
@@ -197,57 +204,69 @@ export async function buildNUpload() {
               error
           );
           outputWrapper.error("Error checking file existence:" + error);
-          return false;
+          return {
+            error: true,
+            msg:
+              arenaErrorMsg.DESCRIPTION_FAILED_TO_PACKAGE_WEBPACK +
+              "，原因：" +
+              error,
+          };
         }
-        return true;
+        return {
+          error: false,
+          msg: "",
+        };
       }
 
       if (arenaProNPMPackagesConfig === "server") {
-        if (!(await checkAndUploadFile(paths[0]))) {
-          return;
+        const res = await checkAndUploadFile(paths[0]);
+        if (res.error) {
+          return res.msg;
         }
       } else if (arenaProNPMPackagesConfig === "client") {
-        if (!(await checkAndUploadFile(paths[1]))) {
-          return;
+        const res = await checkAndUploadFile(paths[1]);
+        if (res.error) {
+          return res.msg;
         }
       } else {
-        if (
-          !(await checkAndUploadFile(paths[0])) ||
-          !(await checkAndUploadFile(paths[1]))
-        ) {
-          return;
+        const res1 = await checkAndUploadFile(paths[0]);
+        const res2 = await checkAndUploadFile(paths[1]);
+        if (res1.error || res2.error) {
+          return res1.msg || res2.msg;
         }
       }
 
       if (arenaProFileConfig.typescript.jsUpdate === false) {
-        showInformationMessage(
+        const msg =
           "构建完成! 暂不上传至地图。用时: " +
-            ((Date.now() - time) / 1000).toFixed(2) +
-            "s"
-        );
+          ((Date.now() - time) / 1000).toFixed(2) +
+          "s";
+        showInformationMessage(msg);
         outputWrapper.success("Finish building task.");
         stopCompileBuildToolObj();
-        return;
+        return msg;
       }
       // 检查打包结果是否存在，如果不存在则显示错误消息。
       if (!auth) {
-        stopCompileBuildToolObj();
-        loginNullMsg(
+        const msg =
           "构建成功，上传前请先登录神岛账号。用时: " +
-            ((Date.now() - time) / 1000).toFixed(2) +
-            "s"
-        );
-        return;
+          ((Date.now() - time) / 1000).toFixed(2) +
+          "s";
+        showInformationMessage(msg);
+        outputWrapper.success("Finish building task.");
+        stopCompileBuildToolObj();
+        return msg;
       }
 
       if (!arenaProMapConfig.id || !arenaProMapConfig.editHash) {
-        stopCompileBuildToolObj();
-        mapToolNullMsg(
+        const msg =
           "构建成功，上传前请先配置地图信息。用时: " +
-            ((Date.now() - time) / 1000).toFixed(2) +
-            "s"
-        );
-        return;
+          ((Date.now() - time) / 1000).toFixed(2) +
+          "s";
+        showInformationMessage(msg);
+        outputWrapper.success("Finish building task.");
+        stopCompileBuildToolObj();
+        return msg;
       }
 
       // 报告进度，表示正在上传阶段。
@@ -268,9 +287,11 @@ export async function buildNUpload() {
         pathAndFileName2Config?.client.fileName
       );
       // 完成上传，显示成功消息和耗时。
-      showInformationMessage(
-        "构建并上传完成! 用时: " + ((Date.now() - time) / 1000).toFixed(2) + "s"
-      );
+      const msg =
+        "构建并上传完成! 用时: " +
+        ((Date.now() - time) / 1000).toFixed(2) +
+        "s";
+      showInformationMessage(msg);
       outputWrapper.success("Finish building and uploading task.");
       stopCompileBuildToolObj();
       if (userData && userData.data) {
@@ -285,6 +306,7 @@ export async function buildNUpload() {
           },
         });
       }
+      return msg;
     } catch (err) {
       // 如果过程中出现错误，显示错误消息。
       console.log(err);
@@ -295,6 +317,7 @@ export async function buildNUpload() {
         "An error occurred during building and uploading task: " + err
       );
       stopCompileBuildToolObj();
+      return err instanceof Error ? err.message || "" : "出现错误: " + err;
     }
   });
 }

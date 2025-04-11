@@ -19,7 +19,7 @@ import {
 } from "@ap/util/vscode/setInsConfig";
 import { UserDataRootObject } from "@ap/types/config";
 import { CreateStatusBar } from "@ap/init";
-import { CommandId, commandToSetting } from "@ap/command";
+import { CommandId } from "@ap/command";
 /**
  * 请求选项配置，定义了获取内容列表的API请求参数。
  */
@@ -47,7 +47,7 @@ export async function login(isShowInput: boolean = true) {
       setInsConfig(
         ConfigurationItem.USER_CENTER_TOOL,
         ConfigurationKey.ACCOUNT_TOKEN,
-        dataJson,
+        dataJson
       );
       setUserAuth(dataJson);
     } else {
@@ -67,7 +67,7 @@ export async function login(isShowInput: boolean = true) {
       setInsConfig(
         ConfigurationItem.USER_CENTER_TOOL,
         ConfigurationKey.ACCOUNT_TOKEN,
-        "",
+        ""
       );
       if (await loginNullMsg(errorMsg)) {
         openLoginSetting();
@@ -97,7 +97,7 @@ export async function logout() {
 export function openLoginSetting() {
   vscode.commands.executeCommand(
     CommandId.ap_openSettings,
-    commandToSetting.get(CommandId.userCenterTool_accountsLogin),
+    "@ext:box3lab.box3arenapro " + ConfigurationItem.USER_CENTER_TOOL
   );
 }
 /**
