@@ -94,6 +94,7 @@ import {
   showMethodReferences,
   showPropertyReferences,
 } from "@ap/util/mapFile/componentUsageProvider";
+import { registerCommand } from "./events";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const uiMapTreeDataProvider = new UiMapTreeDataProvider();
@@ -385,7 +386,6 @@ export enum CommandId {
  * @param context VS Code扩展上下文，用于管理扩展的生命周期和订阅事件。
  */
 export function registerAllCommands(context: vscode.ExtensionContext): void {
-  const registerCommand = vscode.commands.registerCommand;
   context.subscriptions.push(
     registerCommand(
       CommandId.codelens_showPropertyReferences,

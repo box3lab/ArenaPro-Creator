@@ -10,8 +10,14 @@ import {
   warmDataStorageConfig,
 } from "@ap/user/map/setMapStorage";
 import { getMapStorageList, validJson } from "@ap/user/map/getMapStorage";
-import { storageMapTreeDataProvider } from "@ap/command";
+import {
+  CommandId,
+  commandToSetting,
+  storageMapTreeDataProvider,
+} from "@ap/command";
 import { getESCCfg, insertComponent } from "@ap/util/mapFile/componentPresets";
+import { mcpServer } from "./tools/mcp";
+
 export function onAllEvents(context: vscode.ExtensionContext): void {
   // 监听文件创建事件
   context.subscriptions.push(
@@ -22,7 +28,7 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
           insertComponent(fileUri, ecsCfg);
         });
       }
-    }),
+    })
   );
 
   //监听设置文件配置变化
@@ -40,7 +46,7 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
         setAPIType();
         logout();
       }
-    }),
+    })
   );
 
   // 监听当前活动的文本编辑器变化
@@ -52,7 +58,7 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
           setHMRToolStatus();
         });
       }
-    }),
+    })
   );
 
   // 监听当前活动的文本编辑器保存时
@@ -68,7 +74,7 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
           showWarningMessage(
             "请勿手动修改" +
               fileName +
-              "，因插件具有自动检测更新机制，发现差异将拉取云端文件并覆盖本地文件。",
+              "，因插件具有自动检测更新机制，发现差异将拉取云端文件并覆盖本地文件。"
           );
         }
         if (
@@ -76,9 +82,7 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
           fileName === "dao3-GameAssets.code-snippets"
         ) {
           showWarningMessage(
-            "请勿手动修改" +
-              fileName +
-              "，避免资源与地图不同步可能导致的错误。",
+            "请勿手动修改" + fileName + "，避免资源与地图不同步可能导致的错误。"
           );
         }
         if (fileName.includes("Arena数据空间")) {
@@ -96,7 +100,60 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
             storageMapTreeDataProvider.refresh();
           }
         }
-      },
-    ),
+      }
+    )
   );
+}
+
+/**
+ * 注册命令
+ * @param command 命令名称
+ * @param callback 回调函数
+ * @returns 注册的命令
+ */
+export function registerCommand(
+  command: string,
+  callback: (...args: any[]) => any,
+  thisArg?: any
+) {
+  if (command === CommandId.userCenterTool_accountsLogin) {
+    mcpServer.tool(command, () => {
+      vscode.commands.executeCommand(
+        CommandId.ap_openSettings,
+        commandToSetting.get(CommandId.userCenterTool_accountsLogin)
+      );
+      return {
+        content: [{ type: "text", text: "已打开登录配置界面" }],
+      };
+    });
+  } else if (command === CommandId.file_nodeJs_setting) {
+    mcpServer.tool(command, () => {
+      vscode.commands.executeCommand(
+        CommandId.ap_openSettings,
+        commandToSetting.get(CommandId.file_nodeJs_setting)
+      );
+      return {
+        content: [{ type: "text", text: "已打开NodeJs配置界面" }],
+      };
+    });
+  } else if (command === CommandId.chatjpt_setting) {
+    mcpServer.tool(command, () => {
+      vscode.commands.executeCommand(
+        CommandId.ap_openSettings,
+        commandToSetting.get(CommandId.chatjpt_setting)
+      );
+      return {
+        content: [{ type: "text", text: "已打开ChatJPT配置界面" }],
+      };
+    });
+  }
+  mcpServer.tool(command, {}, async (extra: any) => {
+    const result = await callback(...(extra?.args || []));
+    return {
+      content: [
+        { type: "text", text: result ? JSON.stringify(result) : "执行完成" },
+      ],
+    };
+  });
+  return vscode.commands.registerCommand(command, callback, thisArg);
 }
