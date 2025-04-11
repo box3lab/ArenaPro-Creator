@@ -45,7 +45,7 @@ export async function npmSearchShowBar() {
       npmSearchItems = await getNPMPackage("@dao3fun/");
     }
     if (!npmSearchItems) {
-      return;
+      return "获取失败";
     }
     const selectedOption = await vscode.window.showQuickPick(npmSearchItems, {
       title: "神岛NPM包列表",
@@ -59,8 +59,10 @@ export async function npmSearchShowBar() {
         "https://www.npmjs.com/package/" + selectedOption.label
       );
     }
+    return npmSearchItems;
   } catch (error) {
     // 处理可能的用户取消操作或其他异常
     showErrorMessage(`选择操作遇到错误: ${error}`);
+    return error;
   }
 }

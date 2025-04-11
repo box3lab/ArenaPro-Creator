@@ -15,6 +15,41 @@
 - Windows 10/11 / macOS / Linux - 跨平台支持，无论您使用哪种操作系统都能获得一致的体验
 - Visual Studio Code 1.90 or later - 确保您的VSCode保持更新以支持所有功能
 
+
+## MCP 工具命令
+
+以下是插件中支持的 MCP 工具命令列表：
+
+### 用户中心工具
+- `userCenterTool_showBar`：显示用户管理选择框。
+- `userCenterTool_setting`：打开用户设置。
+- `userCenterTool_accountsLogout`：登出当前用户。
+
+### 文件操作工具
+- `file_npm_package_get`：搜索神岛 NPM 包。
+- `file_outputName`：输出和更新文件。
+- `file_mapTool`：选择地图。
+- `file_buildNUpload`：构建并上传文件。
+- `file_createProject`：创建新项目。
+- `file_checkDts`：检查 Dts 文件。
+- `file_nodeJs_setting`：Node.js 设置。
+- `file_openArena`：打开Arena资源管理器。
+- `file_reHMR`：重启 HMR。
+- `file_stopHMR`：停止 HMR。
+- `file_upLoad`：上传 JS 文件。
+- `file_debugger`：快速调试。
+- `file_openOutputLog`：打开输出日志。
+- `file_dao3config_open`：打开神岛项目配置。
+- `file_npm_package_path`：设置神岛 NPM 包的路径。
+
+### 地图工具
+- `map_showMap`：显示地图创作端。
+- `map_playData`：查看地图游玩数据。
+- `map_resource`：一键同步地图所有资源。
+
+### 组件工具
+- `component_showComponentStats`：显示组件统计信息。
+
 ## 编辑器对决：传统VS革新
 
 | 对比项             | **神岛脚本编辑器**                            | **VSCode + ArenaPro**                            |

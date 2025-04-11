@@ -153,6 +153,7 @@ export function generatePrompt(acc: AccountConfig): string {
 5. 部署注意事项
 
 变更内容：`,
+    999: ``,
   };
 
   return templates[acc.chatType] ?? ``;

@@ -357,13 +357,13 @@ class Scripts {
           shell: true,
         }
       );
-
+      let errorMsg = "";
       await new Promise<void>((resolve, reject) => {
         tscProcess.stdout.on("data", (data) => {
           // OutputChannel.getInstance().appendLine(data.toString());
           if (data.toString().includes(": error TS")) {
+            errorMsg += data.toString();
             tasks.push(logger.error(data.toString()));
-            output.error(data.toString());
           } else {
             output.info(data.toString());
           }
@@ -372,7 +372,8 @@ class Scripts {
           if (code === 0) {
             resolve();
           } else {
-            reject(new Error("tsc 编译失败，退出码: " + code));
+            errorMsg += "tsc 编译失败，退出码: " + code + "\n";
+            reject(new Error(errorMsg));
             tasks.push(logger.error("tsc 编译失败，退出码: " + code));
             tscErrorMsg(logFile);
           }
@@ -381,7 +382,8 @@ class Scripts {
           output.error(data.toString());
           showErrorMessage(data.toString());
           tasks.push(logger.error(data.toString()));
-          reject(new Error("tsc 编译失败: " + data.toString()));
+          errorMsg += "tsc 编译失败: " + data.toString() + "\n";
+          reject(new Error(errorMsg));
         });
       });
       await Promise.all(tasks);

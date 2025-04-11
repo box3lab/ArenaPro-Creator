@@ -26,12 +26,12 @@ export function startMcpServer() {
 
     let transport: SSEServerTransport | null = null;
 
-    app.get("/", (req, res) => {
-      transport = new SSEServerTransport("/messages", res);
+    app.get("/ap-mcp", (req, res) => {
+      transport = new SSEServerTransport("/ap-mcp-messages", res);
       mcpServer?.connect(transport);
     });
 
-    app.post("/messages", (req, res) => {
+    app.post("/ap-mcp-messages", (req, res) => {
       if (transport) {
         transport.handlePostMessage(req, res);
       }

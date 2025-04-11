@@ -610,6 +610,7 @@
         "category": "ChatJpt",
         "when": "ap.activated "
       },
+      
       {
         "command": "ap.chatjpt.code.generateInspirationAndCreativity",
         "title": "衍生更多灵感和创意",

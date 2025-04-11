@@ -54,9 +54,9 @@ export async function buildNUpload() {
   CreateStatusBar.buildToolObj.tooltip = buildMsg;
   const outputWrapper = new OutputWrapper(OutputChannel.getInstance());
   outputWrapper.info("Start building and uploading task.");
-
+  let compileMsg = "";
   // 显示一个进度条，用于指示构建和上传的总体进度。
-  showProgress("构建Arena-Js项目", async (progress) => {
+  await showProgress("构建Arena-Js项目", async (progress) => {
     try {
       // 记录开始时间，用于计算整个过程的耗时。
       const time = Date.now();
@@ -77,7 +77,9 @@ export async function buildNUpload() {
       if (!arenaProFileConfig.typescript) {
         stopCompileBuildToolObj();
         showErrorMessage(arenaErrorMsg.CONFIGURE_TYPESCRIPT_INFORMATION);
-        return arenaErrorMsg.CONFIGURE_TYPESCRIPT_INFORMATION;
+
+        compileMsg = arenaErrorMsg.CONFIGURE_TYPESCRIPT_INFORMATION;
+        return compileMsg;
       }
 
       // 根据配置信息初始化客户端对象，用于后续的上传操作。
@@ -94,7 +96,8 @@ export async function buildNUpload() {
       const data = buildPath;
       if (!data) {
         stopCompileBuildToolObj();
-        return arenaErrorMsg.OPEN_WORKSPACE;
+        compileMsg = arenaErrorMsg.OPEN_WORKSPACE;
+        return compileMsg;
       }
       Scripts.setRootDir(data);
 
@@ -102,7 +105,8 @@ export async function buildNUpload() {
       if (!pkgPath) {
         showErrorMessage(arenaErrorMsg.CONFIGURE_PACKAGE_JSON);
         stopCompileBuildToolObj();
-        return arenaErrorMsg.CONFIGURE_PACKAGE_JSON;
+        compileMsg = arenaErrorMsg.CONFIGURE_PACKAGE_JSON;
+        return compileMsg;
       }
       const pathAndFileName2Config = await getPathAndFileName2Config(true);
       // const basePath = solveIfNotAbsolute(arenaProFileConfig.typescript.server.base, pkgPath);
@@ -221,18 +225,21 @@ export async function buildNUpload() {
       if (arenaProNPMPackagesConfig === "server") {
         const res = await checkAndUploadFile(paths[0]);
         if (res.error) {
-          return res.msg;
+          compileMsg = res.msg;
+          return compileMsg;
         }
       } else if (arenaProNPMPackagesConfig === "client") {
         const res = await checkAndUploadFile(paths[1]);
         if (res.error) {
-          return res.msg;
+          compileMsg = res.msg;
+          return compileMsg;
         }
       } else {
         const res1 = await checkAndUploadFile(paths[0]);
         const res2 = await checkAndUploadFile(paths[1]);
         if (res1.error || res2.error) {
-          return res1.msg || res2.msg;
+          compileMsg = res1.msg || res2.msg;
+          return compileMsg;
         }
       }
 
@@ -244,7 +251,8 @@ export async function buildNUpload() {
         showInformationMessage(msg);
         outputWrapper.success("Finish building task.");
         stopCompileBuildToolObj();
-        return msg;
+        compileMsg = msg;
+        return compileMsg;
       }
       // 检查打包结果是否存在，如果不存在则显示错误消息。
       if (!auth) {
@@ -255,7 +263,8 @@ export async function buildNUpload() {
         showInformationMessage(msg);
         outputWrapper.success("Finish building task.");
         stopCompileBuildToolObj();
-        return msg;
+        compileMsg = msg;
+        return compileMsg;
       }
 
       if (!arenaProMapConfig.id || !arenaProMapConfig.editHash) {
@@ -266,7 +275,8 @@ export async function buildNUpload() {
         showInformationMessage(msg);
         outputWrapper.success("Finish building task.");
         stopCompileBuildToolObj();
-        return msg;
+        compileMsg = msg;
+        return compileMsg;
       }
 
       // 报告进度，表示正在上传阶段。
@@ -306,7 +316,8 @@ export async function buildNUpload() {
           },
         });
       }
-      return msg;
+      compileMsg = msg;
+      return compileMsg;
     } catch (err) {
       // 如果过程中出现错误，显示错误消息。
       console.log(err);
@@ -317,9 +328,12 @@ export async function buildNUpload() {
         "An error occurred during building and uploading task: " + err
       );
       stopCompileBuildToolObj();
-      return err instanceof Error ? err.message || "" : "出现错误: " + err;
+      compileMsg =
+        err instanceof Error ? err.message || "" : "出现错误: " + err;
+      return compileMsg;
     }
   });
+  return compileMsg;
 }
 
 export function stopCompileBuildToolObj() {
@@ -337,34 +351,32 @@ export async function upLoadJsFile(
   filePath: string,
   fileName: string
 ) {
-  return new Promise(async (resolve) => {
-    const { READ } = ReadMode;
-    const contents = await read(filePath, { mode: READ, raw: true });
-    if (!contents) {
-      return;
-    }
-    const arenaProMapConfig = await getPackageJson<PackageConfig["map"]>("map");
-    // 校验配置信息是否完整，如果不完整则显示错误消息并终止操作。
-    if (!arenaProMapConfig) {
-      showErrorMessage(arenaErrorMsg.PROFILE_AND_MAP_INFORMATION);
-      return;
-    }
-    // 根据配置信息初始化客户端对象，用于后续的上传操作。
-    const client = new Client({
-      token: auth,
-      mapId: arenaProMapConfig.id,
-      folderReader: FolderReader.getInstance(),
-      ua: vscode.workspace
-        .getConfiguration(ConfigurationItem.USER_CENTER_TOOL)
-        .get<string>(ConfigurationKey.USER_AGNET),
-    });
-
-    const res = await client.updateFile(
-      isServer ? 0 : 1,
-      contents,
-      fileName,
-      fileName
-    );
-    resolve(res);
+  const { READ } = ReadMode;
+  const contents = await read(filePath, { mode: READ, raw: true });
+  if (!contents) {
+    return;
+  }
+  const arenaProMapConfig = await getPackageJson<PackageConfig["map"]>("map");
+  // 校验配置信息是否完整，如果不完整则显示错误消息并终止操作。
+  if (!arenaProMapConfig) {
+    showErrorMessage(arenaErrorMsg.PROFILE_AND_MAP_INFORMATION);
+    return;
+  }
+  // 根据配置信息初始化客户端对象，用于后续的上传操作。
+  const client = new Client({
+    token: auth,
+    mapId: arenaProMapConfig.id,
+    folderReader: FolderReader.getInstance(),
+    ua: vscode.workspace
+      .getConfiguration(ConfigurationItem.USER_CENTER_TOOL)
+      .get<string>(ConfigurationKey.USER_AGNET),
   });
+
+  const res = await client.updateFile(
+    isServer ? 0 : 1,
+    contents,
+    fileName,
+    fileName
+  );
+  return res;
 }

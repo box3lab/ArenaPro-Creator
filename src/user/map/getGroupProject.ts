@@ -33,13 +33,13 @@ async function fetchAndTransformResource(
   response: Record<string, any>,
   assetType: "audioAssets" | "pictureAssets",
   mapId: string,
-  resourceName: string,
+  resourceName: string
 ) {
   try {
     const requestOptions = { url: `${STATIC_URL}${response.data[assetType]}` };
     const resourceResponse = await get<Record<string, any>>(
       requestOptions,
-      resourceName,
+      resourceName
     );
     if (!resourceResponse) {
       showErrorMessage(`获取${resourceName}数据失败`);
@@ -53,19 +53,15 @@ async function fetchAndTransformResource(
   }
 }
 
-export function getResourceAll() {
-  getPackageJson<PackageConfig>("map").then(async (packageJson) => {
-    if (packageJson) {
-      const mapId = packageJson.id;
-      if (mapId) {
-        getDao3Resources(mapId);
-      }
-    } else {
-      showErrorMessage(
-        arenaErrorMsg.LOG_IN_AND_CONFIGURE_MAP_EDITHASH_CORRECTLY,
-      );
+export async function getResourceAll() {
+  const packageJson = await getPackageJson<PackageConfig>("map");
+  if (packageJson) {
+    const mapId = packageJson.id;
+    if (mapId) {
+      return await getDao3Resources(mapId);
     }
-  });
+  }
+  return "失败";
 }
 
 interface Item {
@@ -128,6 +124,11 @@ export async function getDao3Resources(mapId: string) {
       pictureAssets,
       modelAssets,
     },
-    mapId,
+    mapId
   );
+  return {
+    audioAsset,
+    pictureAssets,
+    modelAssets,
+  };
 }

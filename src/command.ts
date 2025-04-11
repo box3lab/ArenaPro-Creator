@@ -349,6 +349,7 @@ export enum CommandId {
   chatjpt_setting = "ap.chatjpt.setting",
   // 查看Chat吉PT对话日志
   chatjpt_history = "ap.chatjpt.history",
+
   // 快速修复代码
   chatjpt_quickFix = "ap.chatjpt.code.quickFix",
   // Debug代码
@@ -433,7 +434,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
     registerCommand(
       CommandId.userCenterTool_accountsLogin,
       "神岛账号登录",
-      openLoginSetting
+      login
     ),
     registerCommand(
       CommandId.userCenterTool_setting,
@@ -1175,11 +1176,10 @@ findChildByName("${ui.label}")`
         });
       }
     ),
-    registerCommand(CommandId.file_reHMR, "重启HMR", () => {
-      stopHMR(false).then(async (b) => {
-        startHMR();
-        OutputChannel.getInstance().show();
-      });
+    registerCommand(CommandId.file_reHMR, "重启HMR", async () => {
+      await stopHMR(false);
+      await startHMR();
+      OutputChannel.getInstance().show();
     }),
 
     // 注册聊天机器人相关命令。
@@ -1377,7 +1377,7 @@ interface ExtendedQuickPickItem extends vscode.QuickPickItem {
 export const userCenterToolItems: ExtendedQuickPickItem[] = [
   {
     label: "$(accounts-view-bar-icon) 登录神岛账号",
-    command: CommandId.userCenterTool_accountsLogin,
+    command: CommandId.userCenterTool_setting,
   },
   {
     label: "$(log-out) 退出登录",

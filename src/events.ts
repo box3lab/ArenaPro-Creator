@@ -116,7 +116,7 @@ export function registerCommand(
   // 保留的核心命令列表
   const essentialCommands: CommandId[] = [
     CommandId.userCenterTool_showBar,
-    CommandId.userCenterTool_accountsLogin,
+    CommandId.userCenterTool_setting,
     CommandId.userCenterTool_accountsLogout,
     CommandId.file_npm_package_get,
     CommandId.file_outputName,
@@ -126,7 +126,6 @@ export function registerCommand(
     CommandId.file_checkDts,
     CommandId.file_nodeJs_setting,
     CommandId.file_openArena,
-    CommandId.file_workbench,
     CommandId.file_reHMR,
     CommandId.file_stopHMR,
     CommandId.file_upLoad,
@@ -143,7 +142,11 @@ export function registerCommand(
   if (essentialCommands.includes(command as CommandId)) {
     mcpServer.tool(command, name, {}, async (extra: any) => {
       try {
-        const result = await callback(...(extra?.args || []));
+        const result = await vscode.commands.executeCommand(
+          command,
+          extra?.args
+        );
+
         return {
           content: [
             {

@@ -36,7 +36,7 @@ async function getBox3PlayMap(): Promise<ExtendedQuickPickItem[] | undefined> {
     {
       url: "content/detail/" + arenaProMapConfig.id,
     },
-    "游玩地图数据",
+    "游玩地图数据"
   );
 
   // 如果响应不成功，显示错误消息并返回null。
@@ -100,7 +100,7 @@ async function getBox3PlayMap(): Promise<ExtendedQuickPickItem[] | undefined> {
     {
       label: `合作者`,
       kind: vscode.QuickPickItemKind.Separator,
-    },
+    }
   );
 
   // 遍历合作者列表，添加到items数组。
@@ -122,7 +122,7 @@ export default async function selectBox3PlayMap() {
     const dataSource = await getBox3PlayMap();
     // 如果数据源为空，直接返回。
     if (!dataSource) {
-      return;
+      return "获取失败";
     }
     // 显示快速选择菜单，并处理选择项。
     const selectedOption = await vscode.window.showQuickPick(dataSource, {
@@ -134,8 +134,10 @@ export default async function selectBox3PlayMap() {
     if (selectedOption?.url) {
       vscode.env.openExternal(vscode.Uri.parse(selectedOption.url));
     }
+    return dataSource;
   } catch (error) {
     // 捕获并显示选择操作中的错误。
     showErrorMessage(`选择操作遇到错误: ${error}`);
+    return error;
   }
 }
