@@ -38,7 +38,7 @@ async function getBox3CommentList(): Promise<ExtendedQuickPickItem[]> {
     {
       url: "msg/sys?offset=0&limit=100",
     },
-    "账号系统评论",
+    "账号系统评论"
   );
 
   // 检查响应是否成功，如果不成功，则显示错误消息并返回空数组。
@@ -71,7 +71,7 @@ export default async function selectBox3SysComment() {
   // 检查用户授权状态，未授权则提示登录。
   if (!auth) {
     showErrorMessage(arenaErrorMsg.LOG_IN_TO_THE_SHINJIMA_ACCOUNT);
-    vscode.commands.executeCommand(CommandId.userCenterTool_accountsLogin);
+    vscode.commands.executeCommand(CommandId.userCenterTool_setting);
     return;
   }
   try {

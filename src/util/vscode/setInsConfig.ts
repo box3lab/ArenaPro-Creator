@@ -25,8 +25,8 @@ export enum ConfigurationKey {
   CHATJPT_SHORTCUT_CODE_VARIABLE = "ShortcutCodeVariable",
 }
 
-export function setInsConfig(config: string, key: string, value: any) {
-  vscode.workspace
+export async function setInsConfig(config: string, key: string, value: any) {
+  await vscode.workspace
     .getConfiguration(config)
     .update(key, value, vscode.ConfigurationTarget.Global);
 }

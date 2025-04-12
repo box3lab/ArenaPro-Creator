@@ -21,8 +21,8 @@
 以下是插件中支持的 MCP 工具命令列表：
 
 ### 用户中心工具
-- `userCenterTool_showBar`：显示用户管理选择框。
-- `userCenterTool_setting`：打开用户设置。
+- `userCenterTool_userData`：获取用户信息。
+- `userCenterTool_accountsLogin`：登录账户。
 - `userCenterTool_accountsLogout`：登出当前用户。
 
 ### 文件操作工具

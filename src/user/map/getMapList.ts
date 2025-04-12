@@ -102,7 +102,7 @@ export async function getBox3MapList(): Promise<ExtendedQuickPickItem[]> {
 export default async function selectBox3Map() {
   if (!auth) {
     showErrorMessage(arenaErrorMsg.LOG_IN_TO_THE_SHINJIMA_ACCOUNT);
-    vscode.commands.executeCommand(CommandId.userCenterTool_accountsLogin);
+    vscode.commands.executeCommand(CommandId.userCenterTool_setting);
     return arenaErrorMsg.LOG_IN_TO_THE_SHINJIMA_ACCOUNT;
   }
   // 获取工作区的文件夹的路径。

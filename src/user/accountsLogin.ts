@@ -11,6 +11,7 @@ import {
   showErrorMessage,
   showInformationMessage,
   loginNullMsg,
+  loginTokenMsg,
 } from "@ap/util/vscode/message";
 import {
   ConfigurationItem,
@@ -27,11 +28,17 @@ const requestOptions = {
   url: "auth/user",
 };
 
+let isLogin = false;
 /**
  * 异步获取用户数据。
  * @returns 返回承诺，解析为数据项数组。
  */
 export async function login(isShowInput: boolean = true) {
+  if (isLogin) {
+    return;
+  }
+  isLogin = true;
+
   try {
     const accountToken = vscode.workspace
       .getConfiguration(ConfigurationItem.USER_CENTER_TOOL)
@@ -40,6 +47,7 @@ export async function login(isShowInput: boolean = true) {
       .getConfiguration(ConfigurationItem.USER_CENTER_TOOL)
       .get<string>(ConfigurationKey.USER_AGNET);
     if (!accountToken || !ua) {
+      isLogin = false;
       return;
     }
     const dataJson = isValidJson(accountToken);
@@ -69,16 +77,27 @@ export async function login(isShowInput: boolean = true) {
         ConfigurationKey.ACCOUNT_TOKEN,
         ""
       );
+      setInsConfig(
+        ConfigurationItem.USER_CENTER_TOOL,
+        ConfigurationKey.USER_AGNET,
+        ""
+      );
       if (await loginNullMsg(errorMsg)) {
         openLoginSetting();
       }
-      return;
+      updateUIWithResponse();
+      isLogin = false;
+      return response?.msg as string;
     }
     setUserData(response as UserDataRootObject);
     updateUIWithResponse(response);
-    return true;
+    isLogin = false;
+    return response;
   } catch (error) {
     showErrorMessage(error);
+    updateUIWithResponse();
+    isLogin = false;
+    return;
   }
 }
 
@@ -126,4 +145,69 @@ function isValidJson(jsonString: string): false | undefined | string {
   } catch (error) {
     return false;
   }
+}
+
+export async function loginInput() {
+  loginTokenMsg(
+    "获取神岛账号Token方法请打开以下网址：https://code-api-pc.dao3.fun/auth/user",
+    "https://code-api-pc.dao3.fun/auth/user"
+  );
+  const loginToken = await vscode.window.showInputBox({
+    title: "神岛账号登录",
+    prompt: `请输入神岛账号Token。`,
+    ignoreFocusOut: true,
+  });
+  loginTokenMsg(
+    "获取浏览器用户代理(User-Agent)方法请打开以下网址：https://passer-by.com/browser",
+    "https://passer-by.com/browser"
+  );
+  const loginUA = await vscode.window.showInputBox({
+    title: "神岛账号登录",
+    prompt: `请输入浏览器用户代理(User-Agent)。`,
+    ignoreFocusOut: true,
+  });
+
+  if (!loginToken || !loginUA) {
+    vscode.commands.executeCommand(CommandId.userCenterTool_setting);
+    showInformationMessage(
+      "没有输入神岛账号Token或用户代理，现已跳转至神岛账号设置界面"
+    );
+    return "没有输入神岛账号Token或用户代理，现已跳转至神岛账号设置界面";
+  }
+
+  isLogin = true;
+  const dataJson = isValidJson(loginToken);
+  if (dataJson) {
+    setInsConfig(
+      ConfigurationItem.USER_CENTER_TOOL,
+      ConfigurationKey.ACCOUNT_TOKEN,
+      dataJson
+    );
+    setUserAuth(dataJson);
+  } else {
+    setUserAuth(loginToken);
+  }
+  setInsConfig(
+    ConfigurationItem.USER_CENTER_TOOL,
+    ConfigurationKey.USER_AGNET,
+    loginUA
+  );
+  /**
+   * 发送请求并等待响应。
+   */
+  const response = await Box3Get(requestOptions, "账号授权");
+  /**
+   * 检查响应是否成功，如果不成功则返回错误消息。
+   */
+  if (!response || response.code !== 200) {
+    const errorMsg = `神岛账号登录失败：${response?.msg}，当前环境：${apiType}`;
+
+    updateUIWithResponse();
+    isLogin = false;
+    return response?.msg as string;
+  }
+  setUserData(response as UserDataRootObject);
+  updateUIWithResponse(response);
+  isLogin = false;
+  return response;
 }

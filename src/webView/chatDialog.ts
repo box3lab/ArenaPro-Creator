@@ -17,8 +17,8 @@ export async function handleCreateChat(
       auth: {};
       ua: {};
       userData: UserDataRootObject;
-    },
-  ) => void,
+    }
+  ) => void
 ) {
   const data = userDataToChat();
   if (data) {

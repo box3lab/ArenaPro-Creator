@@ -115,8 +115,8 @@ export function registerCommand(
 ) {
   // 保留的核心命令列表
   const essentialCommands: CommandId[] = [
-    CommandId.userCenterTool_showBar,
-    CommandId.userCenterTool_setting,
+    CommandId.userCenterTool_userData,
+    CommandId.userCenterTool_accountsLogin,
     CommandId.userCenterTool_accountsLogout,
     CommandId.file_npm_package_get,
     CommandId.file_outputName,
@@ -140,32 +140,37 @@ export function registerCommand(
   ];
 
   if (essentialCommands.includes(command as CommandId)) {
-    mcpServer.tool(command, name, {}, async (extra: any) => {
-      try {
-        const result = await vscode.commands.executeCommand(
-          command,
-          extra?.args
-        );
+    mcpServer.tool(
+      command.replace(/\./g, "_"),
+      name,
+      {},
+      async (extra: any) => {
+        try {
+          const result = await vscode.commands.executeCommand(
+            command,
+            extra?.args
+          );
 
-        return {
-          content: [
-            {
-              type: "text",
-              text: result ? JSON.stringify(result) : "执行完成",
-            },
-          ],
-        };
-      } catch (error) {
-        return {
-          content: [
-            {
-              type: "text",
-              text: (error as Error).message,
-            },
-          ],
-        };
+          return {
+            content: [
+              {
+                type: "text",
+                text: result ? JSON.stringify(result) : "执行完成",
+              },
+            ],
+          };
+        } catch (error) {
+          return {
+            content: [
+              {
+                type: "text",
+                text: (error as Error).message,
+              },
+            ],
+          };
+        }
       }
-    });
+    );
   }
 
   return vscode.commands.registerCommand(command, callback, thisArg);

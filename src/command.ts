@@ -3,7 +3,12 @@ import selectBox3Map, {
   selectBox3MapExpandDetail,
 } from "@ap/user/map/getMapList";
 import { userCenterToolShowBar } from "@ap/user/userCenterTool";
-import { login, logout, openLoginSetting } from "@ap/user/accountsLogin";
+import {
+  login,
+  loginInput,
+  logout,
+  openLoginSetting,
+} from "@ap/user/accountsLogin";
 import box3MapView from "@ap/webView/dao3map";
 import selectBox3PlayMap from "@ap/user/map/getPlayMap";
 import { buildNUpload } from "@ap/tools/compile";
@@ -47,7 +52,7 @@ import {
   getModelCount,
   renameModel,
 } from "@ap/user/map/getMapModelList";
-import { auth, apiAndPCType, apiType } from "@ap/util/request";
+import { auth, apiAndPCType, apiType, userData } from "@ap/util/request";
 import {
   showInformationMessage,
   deleteMapDataStorageDataNullMsg,
@@ -154,6 +159,8 @@ export enum CommandId {
   // ──── 用户中心工具 ───────────────────────────────────────────
   // 显示用户管理选择框
   userCenterTool_showBar = "ap.userCenterTool.showBar",
+  // 获取用户信息
+  userCenterTool_userData = "ap.userCenterTool.userData",
   // 神岛账号登录
   userCenterTool_accountsLogin = "ap.userCenterTool.accountsLogin",
   // 神岛账号登出
@@ -412,6 +419,11 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
     ),
 
     registerCommand(
+      CommandId.userCenterTool_userData,
+      "获取神岛用户信息",
+      () => userData
+    ),
+    registerCommand(
       CommandId.userCenterTool_accountsLogout,
       "神岛账号登出",
       logout
@@ -434,7 +446,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
     registerCommand(
       CommandId.userCenterTool_accountsLogin,
       "神岛账号登录",
-      login
+      loginInput
     ),
     registerCommand(
       CommandId.userCenterTool_setting,
