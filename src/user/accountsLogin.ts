@@ -57,9 +57,9 @@ export async function login(isShowInput: boolean = true) {
         ConfigurationKey.ACCOUNT_TOKEN,
         dataJson
       );
-      setUserAuth(dataJson);
+      setUserAuth(dataJson, ua);
     } else {
-      setUserAuth(accountToken);
+      setUserAuth(accountToken, ua);
     }
     /**
      * 发送请求并等待响应。
@@ -176,6 +176,11 @@ export async function loginInput() {
   }
 
   isLogin = true;
+  setInsConfig(
+    ConfigurationItem.USER_CENTER_TOOL,
+    ConfigurationKey.USER_AGNET,
+    loginUA
+  );
   const dataJson = isValidJson(loginToken);
   if (dataJson) {
     setInsConfig(
@@ -183,15 +188,11 @@ export async function loginInput() {
       ConfigurationKey.ACCOUNT_TOKEN,
       dataJson
     );
-    setUserAuth(dataJson);
+    setUserAuth(dataJson, loginUA);
   } else {
-    setUserAuth(loginToken);
+    setUserAuth(loginToken, loginUA);
   }
-  setInsConfig(
-    ConfigurationItem.USER_CENTER_TOOL,
-    ConfigurationKey.USER_AGNET,
-    loginUA
-  );
+
   /**
    * 发送请求并等待响应。
    */

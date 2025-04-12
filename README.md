@@ -21,7 +21,8 @@
 以下是插件中支持的 MCP 工具命令列表：
 
 ### 用户中心工具
-- `userCenterTool_userData`：获取用户信息。
+- `userCenterTool_userTokenAndUA`：获取用户Token 和 UserAgent。
+- `userCenterTool_userInfo`：获取用户基本信息（自己）。
 - `userCenterTool_accountsLogin`：登录账户。
 - `userCenterTool_accountsLogout`：登出当前用户。
 

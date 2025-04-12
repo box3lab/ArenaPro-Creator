@@ -50,21 +50,31 @@ export let userData: UserDataRootObject | null;
 // 导出一个授权令牌变量，这个令牌用于授权访问受保护的资源。
 export let auth: string = "";
 
+// 导出一个用户代理字符串变量，这个字符串用于标识客户端的类型和版本。
+export let ua: string | undefined = vscode.workspace
+  .getConfiguration(ConfigurationItem.USER_CENTER_TOOL)
+  .get<string>(ConfigurationKey.USER_AGNET);
+
 export async function setLogin() {
   const res = await login(false);
   if (res && typeof res !== "string" && res.code === 200) {
     auth = res.data.token;
+    ua =
+      vscode.workspace
+        .getConfiguration(ConfigurationItem.USER_CENTER_TOOL)
+        .get<string>(ConfigurationKey.USER_AGNET) || undefined;
   }
 }
 /**
  * 设置用户授权信息。
  *
  * 该函数用于存储用户的授权上下文信息，以便在后续的操作中使用。
- *
- * @param context {string} - 用户的授权上下文字符串。
+ * @param token {string} - 用户的授权令牌。
+ * @param ua {string} - 用户代理字符串。
  */
-export function setUserAuth(context: string) {
-  auth = context;
+export function setUserAuth(token: string, ua: string) {
+  auth = token;
+  ua = ua;
 }
 
 /**
@@ -121,10 +131,9 @@ function setHeader(headers: Record<string, any>) {
   }
   // 设置Authorization头部，用于身份验证。这里的auth变量应事先定义并包含有效的认证信息。
   headers["Authorization"] = auth;
-  // 设置User-Agent头部，模拟浏览器发送请求，以避免一些服务器对非浏览器请求的限制。
   const ua = vscode.workspace
     .getConfiguration(ConfigurationItem.USER_CENTER_TOOL)
-    .get(ConfigurationKey.USER_AGNET);
+    .get<string>(ConfigurationKey.USER_AGNET);
   headers["User-Agent"] = ua || "";
   headers["X-Dao-Ua"] = ua || "";
 

@@ -115,7 +115,8 @@ export function registerCommand(
 ) {
   // 保留的核心命令列表
   const essentialCommands: CommandId[] = [
-    CommandId.userCenterTool_userData,
+    CommandId.userCenterTool_userTokenAndUA,
+    CommandId.userCenterTool_userInfo,
     CommandId.userCenterTool_accountsLogin,
     CommandId.userCenterTool_accountsLogout,
     CommandId.file_npm_package_get,

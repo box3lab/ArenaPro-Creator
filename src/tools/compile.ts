@@ -1,6 +1,6 @@
 import { BASE_CFG_JSON, getPackageJson } from "@ap/util/packageJson";
 import { Client } from "./request";
-import { auth, nPost, userData } from "@ap/util/request";
+import { auth, nPost, ua, userData } from "@ap/util/request";
 import { FolderReader, Scripts } from "./translate";
 import {
   loginNullMsg,
@@ -367,9 +367,7 @@ export async function upLoadJsFile(
     token: auth,
     mapId: arenaProMapConfig.id,
     folderReader: FolderReader.getInstance(),
-    ua: vscode.workspace
-      .getConfiguration(ConfigurationItem.USER_CENTER_TOOL)
-      .get<string>(ConfigurationKey.USER_AGNET),
+    ua: ua,
   });
 
   const res = await client.updateFile(
