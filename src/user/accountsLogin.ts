@@ -176,14 +176,14 @@ export async function loginInput() {
   }
 
   isLogin = true;
-  setInsConfig(
+  await setInsConfig(
     ConfigurationItem.USER_CENTER_TOOL,
     ConfigurationKey.USER_AGNET,
     loginUA
   );
   const dataJson = isValidJson(loginToken);
   if (dataJson) {
-    setInsConfig(
+    await setInsConfig(
       ConfigurationItem.USER_CENTER_TOOL,
       ConfigurationKey.ACCOUNT_TOKEN,
       dataJson
@@ -205,7 +205,7 @@ export async function loginInput() {
 
     updateUIWithResponse();
     isLogin = false;
-    return response?.msg as string;
+    return errorMsg as string;
   }
   setUserData(response as UserDataRootObject);
   updateUIWithResponse(response);

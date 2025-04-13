@@ -13,7 +13,7 @@ import path from "path";
 import { insertTextAtSelection } from "@ap/util/aiCodeInteraction/menus";
 import { $context } from "@ap/extension";
 import insertCode from "@ap/util/vscode/insertCode";
-import { generatePrompt, openai } from "@ap/types/aiChatCfg";
+import { generatePrompt } from "@ap/types/aiChatCfg";
 import { handleCreateChat } from "./chatDialog";
 export let chatjptConfig: ChatjptViewModel | null;
 export function setChatjptConfig(context: ChatjptViewModel) {
@@ -123,7 +123,7 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
     const stylePathOnDisk = path.join(
       $context.extensionPath,
       "chatjpt_webui",
-      "assets",
+      "assets"
     );
 
     return `
@@ -246,6 +246,7 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
             font-weight: 500;
             margin-bottom: 7px;
         }
+    
     </style>
 </head>
 
@@ -253,7 +254,7 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
     <div class="h-dvh flex flex-col bg-black" >
 
         <div class="relative flex h-full flex-col overflow-y-hidden" >
-            <div class="flex h-full w-full  flex-col overflow-y-auto pr-2 pl-2 first:pt-2" id="messageContainer" style="margin-bottom: 40px;">
+            <div class="flex h-full w-full  flex-col overflow-y-auto pr-2 pl-2 first:pt-2" id="messageContainer" style="margin-bottom: 95px;">
 
                 <div class="mb-2  w-full ">
                     <div class="overflow-hidden break-words p-2 rounded-lg msg" style="background-color: #6b6b6b0a;">
@@ -271,13 +272,29 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
  
 
             </div>
+             
             <div class="absolute bottom-0 left-0 right-0">
+          
                 <div class="border-box">
-                    <div class="flex w-full pl-4 pr-4  gap-2 " style="align-items: flex-end;">
-                        <textarea  maxlength="5000" rows="1" id="chatjptChat" type="text" placeholder="输入你的问题..."
-                            style=" max-height:300px; margin-top: 8px;margin-bottom: 8px;padding-left: 8px; padding-right: 8px;border-radius: 0.3rem;padding-top: 0.1rem;padding-bottom: 0.1rem;background-color:var(--vscode-input-background); color: var(--vscode-input-foreground); "
-                            class="chat-input-row resize-none grow appearance-none text-white outline-none "></textarea>
-                        <button onclick="sendChat()" class="cursor-pointer rounded-full h-full " style="margin-bottom: 8px;" id="sendButton">
+                  <div style="   border-radius:0.3rem;  margin: 11px;   background-color: var(--vscode-input-background);">
+                    <select  id="chatOptions" style="    outline-color: transparent;height: 23px;max-height:300px; margin-top: 0.4rem;padding-left: 0.4rem; padding-right: 8px;border-radius: 0.3rem;background-color:var(--vscode-input-background); color:var(--vscode-disabledForeground); ">
+                      <option value="65ba602fb62cs2d4dd42355c">DeepSeek R1</option>
+                      <option value="3a5b9c2d8e4f7g1h0i6j2k3l">DeepSeek V3-0324</option>
+                      <option value="6d4e9f2a5b8c1d0e3f7g2h4i">ERNIE-Speed-128K</option>
+                      <option value="1a2b3c4d5e6f7g8h9i0j1k2l3m">gemini-2.0-flash</option>
+                      <option value="2e3f4g5h6i7j8k9l0m1n2o3p">glm-4-flash</option>
+                      <option value="9a8b7c6d5e4f3g2h1i0j9k8l">Doubao-1.5-pro-32k</option>
+                      <option value="2h3j4k5l6m7n8b9v0c1x2z3y">Qwen-plus</option>
+                      <option value="0j9k8l7m6n5o4p3q2r1s0t9u">GPT-4o-mini</option>
+                      <option value="7d6f5g4h3j2k1l0m9n8b7v6c">claude-3-5-haiku-20241022</option>
+
+                      <option value="">------以下为白名单模型------</option>
+                      <option value="6d7e8f9g0h1i2j3k4l5m6n">Claude-3-5-sonnet-20240620</option>
+                      <option value="0x9z8y7w6v5u4t3s2r1q0p9o">claude-3-7-sonnet-20250219</option>
+                      <option value="4h5i6j7k8l9m0n1o2p3q4r">gemini-2.0-pro-exp</option>
+                      <option value="0f1g2h3i4j5k6l7m8n9o0p">GPT-4o</option>
+                    </select>
+                     <button onclick="sendChat()" class="cursor-pointer rounded-full h-full " style="position: absolute;right: 0;margin-right: 20px;height: 35px;" id="sendButton">
                             <svg t="1721465995786" class="icon" viewBox="0 0 1879 1024" version="1.1"
                                 xmlns="http://www.w3.org/2000/svg" p-id="5233" width="24" height="24">
                                 <path
@@ -285,7 +302,13 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
                                     fill="#bfbfbf" p-id="5234"></path>
                             </svg>
                         </button>
+                    <div class="flex w-full   gap-2 " style="align-items: flex-end;padding-right: 0;padding-left: 0.7rem;">
+                        <textarea  maxlength="5000" rows="1" id="chatjptChat" type="text" placeholder="输入你的问题..."
+                            style="padding-right: 10px;outline-color: transparent; max-height:300px; margin-top: 8px;padding-bottom: 8px;background-color:var(--vscode-input-background);border-radius: 0.3rem; color: var(--vscode-input-foreground); "
+                            class="chat-input-row resize-none grow appearance-none text-white outline-none "></textarea>
+                       
                     </div>
+                  </div>
                 </div>
             </div>
         </div>
@@ -344,7 +367,8 @@ function r_ac(element) {
                     '${webview.asWebviewUri(vscode.Uri.file(path.join(stylePathOnDisk, "img", "jpt.svg")))}',
                     '',
                     0,
-                    event.data.text
+                    event.data.text,
+                    document.getElementById('chatOptions').value
                 );
             }
             if(event.data.type =='postFastChat'){
@@ -356,7 +380,8 @@ function r_ac(element) {
                     '${webview.asWebviewUri(vscode.Uri.file(path.join(stylePathOnDisk, "img", "jpt.svg")))}',
                     event.data.labelChat,
                     event.data.typeChat,
-                    event.data.text
+                    event.data.text,
+                    document.getElementById('chatOptions').value
                 );
             }
         });

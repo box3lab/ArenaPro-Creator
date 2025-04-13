@@ -16,7 +16,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "1.2.0",
+  "version": "1.2.1",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -610,7 +610,6 @@
         "category": "ChatJpt",
         "when": "ap.activated "
       },
-      
       {
         "command": "ap.chatjpt.code.generateInspirationAndCreativity",
         "title": "衍生更多灵感和创意",
@@ -1296,6 +1295,7 @@
             "开发环境（development）"
           ]
         },
+        
         "chatjptTool.ShortcutCode": {
           "type": "boolean",
           "default": true,
@@ -1644,7 +1644,6 @@
     "axios": "^1.7.2",
     "express": "^5.1.0",
     "form-data": "^4.0.0",
-    "jsonc-parser": "^3.3.1",
-    "openai": "^4.87.3"
+    "jsonc-parser": "^3.3.1"
   }
 }

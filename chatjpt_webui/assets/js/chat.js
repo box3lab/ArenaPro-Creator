@@ -9,7 +9,8 @@ function chat(
   jptlogo,
   labelChat = "",
   typeChat = 0,
-  text = ""
+  text = "",
+  chatOptions = ""
 ) {
   if(isReply){
       vscode.postMessage({
@@ -90,6 +91,7 @@ function chat(
     chatType:typeChat ?? 200,
     gptChatNewID:gptChatNewID,
     gptChatNew:gptChatNew,
+    chatOptions
   });
 
 }
@@ -173,7 +175,7 @@ function onMsg(data, gptChatNew, gptChatNewID,userId,msg) {
           uid:userId,
           time:(gptChatNew/1000).toFixed(0),
           dlgtext:dlgtext,
-          chat:msg,
+          chat:msg
         });
       
     } else {

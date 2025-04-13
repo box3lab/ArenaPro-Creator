@@ -1,11 +1,3 @@
-import OpenAI from "openai";
-
-export const openai = new OpenAI({
-  baseURL: "https://api.fastgpt.in/api/v1",
-  apiKey:
-    "fastgpt-b0t0MVrZsWUdbAcptBFzE7I0R1WeXnzq8ACwMsPF1Ee8dzuFsf5Vl14KPnrMbGYq",
-});
-
 interface AccountConfig {
   chatType: number;
   languageType: string;
@@ -113,14 +105,6 @@ export function generatePrompt(acc: AccountConfig): string {
 5. 确保重构后的质量
 
 待重构代码：`,
-    15: `作为[${lang}]测试开发专家，请为以下代码设计完整的测试方案：
-1. 单元测试用例设计
-2. 边界条件测试
-3. 异常情况测试
-4. 性能测试建议
-5. 测试覆盖率要求
-
-待测试代码：`,
     90: `作为[${lang}]问题诊断专家，请对以下代码问题进行深入分析：
 1. 问题的根本原因
 2. 影响范围评估

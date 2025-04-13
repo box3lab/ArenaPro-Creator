@@ -372,7 +372,7 @@ class Scripts {
           if (code === 0) {
             resolve();
           } else {
-            errorMsg += "tsc 编译失败，退出码: " + code + "\n";
+            errorMsg = "tsc 编译失败，退出码: " + code + "\n" + errorMsg;
             reject(new Error(errorMsg));
             tasks.push(logger.error("tsc 编译失败，退出码: " + code));
             tscErrorMsg(logFile);
@@ -382,7 +382,7 @@ class Scripts {
           output.error(data.toString());
           showErrorMessage(data.toString());
           tasks.push(logger.error(data.toString()));
-          errorMsg += "tsc 编译失败: " + data.toString() + "\n";
+          errorMsg = "tsc 编译失败，" + data.toString() + "\n" + errorMsg;
           reject(new Error(errorMsg));
         });
       });
@@ -783,7 +783,7 @@ class Scripts {
             logger.error(dataStr.replace(/\x1b\[[0-9;]*m/g, ""));
             outputWrapper.error(dataStr);
             webpackErrorMsg(logFile);
-            reject(new Error("webpack 打包失败"));
+            reject(new Error("webpack 打包失败: " + dataStr));
           } else {
             outputWrapper.info(dataStr);
           }

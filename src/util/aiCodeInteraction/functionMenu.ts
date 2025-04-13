@@ -19,10 +19,6 @@ export const Items: ExtendedQuickPickItem[] = [
     type: 1,
   },
   {
-    label: "单元测试",
-    type: 15,
-  },
-  {
     label: "详细解释",
     type: 3,
   },
@@ -76,7 +72,7 @@ export const showBar = async (text: string) => {
           });
         } else {
           showInformationMessage(
-            "请先手动激活Chat吉PT对话界面，再使用本功能。",
+            "请先手动激活Chat吉PT对话界面，再使用本功能。"
           );
         }
       } else {
