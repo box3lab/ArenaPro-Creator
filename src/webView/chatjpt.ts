@@ -246,7 +246,33 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
             font-weight: 500;
             margin-bottom: 7px;
         }
-    
+        .welcome-message {
+          line-height: 1.6;
+          color:var(--vscode-foreground);
+          max-width: 400px;
+          padding: 15px;
+          border-radius: 8px;
+        }
+
+        .emoji-line {
+          font-size: 1.3em;
+          margin-bottom: 8px;
+        }
+
+        .emoji {
+          font-size: 1.2em;
+          vertical-align: middle;
+        }
+
+
+
+        .tip-line {
+          margin-top: 12px;
+          padding: 10px;
+          border-radius: 6px;
+          border-left: 4px solid var(--vscode-focusBorder);
+        }
+
     </style>
 </head>
 
@@ -257,14 +283,26 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
             <div class="flex h-full w-full  flex-col overflow-y-auto pr-2 pl-2 first:pt-2" id="messageContainer" style="margin-bottom: 95px;">
 
                 <div class="mb-2  w-full ">
-                    <div class="overflow-hidden break-words p-2 rounded-lg msg" style="background-color: #6b6b6b0a;">
+                    <div class="overflow-hidden break-words p-2 rounded-lg msg" style="background-color: hsla(0, 0%, 100%, .04);">
                         <div class="size-7 order-first aspect-square shrink-0 p-1 rounded-full flex items-center gap-2 "
                             style="width: 100%!important;margin-bottom: 8px;">
                             <img
                                 src="${webview.asWebviewUri(vscode.Uri.file(path.join(stylePathOnDisk, "img", "jpt.svg")))}">
                             <p>Chat吉PT</p>
                         </div>
-                        <p><span class="emoji">👋</span> 嗨！<span class="emoji">🤖</span>我是Chat吉PT，专注于TypeScript与神岛API的教学。  </p>
+                    <div class="welcome-message">
+  <div class="emoji-line">
+    <span class="emoji">👋</span> 嗨！<span class="emoji">🤖</span> 我是 <strong>Chat吉PT</strong>
+  </div>
+  <div class="description-line">
+    专注于 <strong>TypeScript</strong> 与 <strong>神岛API</strong> 教学
+  </div>
+  <div class="tip-line">
+    💡 在其他平台的 <span class="tag">AI Agent模式</span> 下<br>
+    你可以通过 <code>ap_chatjpt_onlyKnowledgeBase</code> 命令<br>
+    调用我的知识库哦～
+  </div>
+</div>
 
                     </div>
                 </div>
@@ -277,7 +315,7 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
           
                 <div class="border-box">
                   <div style="   border-radius:0.3rem;  margin: 11px;   background-color: var(--vscode-input-background);">
-                    <select  id="chatOptions" style="    outline-color: transparent;height: 23px;max-height:300px; margin-top: 0.4rem;padding-left: 0.4rem; padding-right: 8px;border-radius: 0.3rem;background-color:var(--vscode-input-background); color:var(--vscode-disabledForeground); ">
+                    <select  id="chatOptions" style="     max-width: 80%;width: 230px;   outline-color: transparent;height: 23px;max-height:300px; margin-top: 0.4rem;padding-left: 0.4rem; padding-right: 8px;border-radius: 0.3rem;background-color:var(--vscode-input-background); color:var(--vscode-disabledForeground); ">
                       <option value="65ba602fb62cs2d4dd42355c">DeepSeek R1</option>
                       <option value="3a5b9c2d8e4f7g1h0i6j2k3l">DeepSeek V3-0324</option>
                       <option value="6d4e9f2a5b8c1d0e3f7g2h4i">ERNIE-Speed-128K</option>
@@ -289,7 +327,7 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
                       <option value="7d6f5g4h3j2k1l0m9n8b7v6c">claude-3-5-haiku-20241022</option>
 
                       <option value="">------以下为白名单模型------</option>
-                      <option value="6d7e8f9g0h1i2j3k4l5m6n">Claude-3-5-sonnet-20240620</option>
+                      <option value="6d7e8f9g0h1i2j3k4l5m6n">claude-3-5-sonnet-20240620</option>
                       <option value="0x9z8y7w6v5u4t3s2r1q0p9o">claude-3-7-sonnet-20250219</option>
                       <option value="4h5i6j7k8l9m0n1o2p3q4r">gemini-2.0-pro-exp</option>
                       <option value="0f1g2h3i4j5k6l7m8n9o0p">GPT-4o</option>

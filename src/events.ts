@@ -12,7 +12,9 @@ import {
 import { getMapStorageList, validJson } from "@ap/user/map/getMapStorage";
 import { CommandId, storageMapTreeDataProvider } from "@ap/command";
 import { getESCCfg, insertComponent } from "@ap/util/mapFile/componentPresets";
-import { mcpServer } from "./tools/mcp";
+import { mcpServer } from "@ap/tools/mcp";
+import { onlyKnowledgeBase } from "@ap/webView/chatDialog";
+import * as z from "zod";
 
 export function onAllEvents(context: vscode.ExtensionContext): void {
   // 监听文件创建事件
@@ -176,3 +178,20 @@ export function registerCommand(
 
   return vscode.commands.registerCommand(command, callback, thisArg);
 }
+
+mcpServer.tool(
+  "ap_chatjpt_onlyKnowledgeBase",
+  "查询神岛API知识库内容，并返回筛选后的知识数据",
+  { msg: z.string().describe("要查询的知识") },
+  async ({ msg }: { msg: string }) => {
+    const result = await onlyKnowledgeBase(msg);
+    return {
+      content: [
+        {
+          type: "text",
+          text: result ? JSON.stringify(result) : "查询失败",
+        },
+      ],
+    };
+  }
+);

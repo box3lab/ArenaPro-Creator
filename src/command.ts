@@ -102,6 +102,7 @@ import {
   showPropertyReferences,
 } from "@ap/util/mapFile/componentUsageProvider";
 import { registerCommand } from "./events";
+import { onlyKnowledgeBase } from "./webView/chatDialog";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const uiMapTreeDataProvider = new UiMapTreeDataProvider();
@@ -358,6 +359,9 @@ export enum CommandId {
   chatjpt_setting = "ap.chatjpt.setting",
   // 查看Chat吉PT对话日志
   chatjpt_history = "ap.chatjpt.history",
+
+  // 仅查询知识库
+  chatjpt_onlyKnowledgeBase = "ap.chatjpt.onlyKnowledgeBase",
 
   // 快速修复代码
   chatjpt_quickFix = "ap.chatjpt.code.quickFix",
@@ -1210,6 +1214,12 @@ findChildByName("${ui.label}")`
 
     // 注册聊天机器人相关命令。
     registerCommand(CommandId.chatjpt_history, "查看聊天记录", chatjptLogView),
+
+    registerCommand(
+      CommandId.chatjpt_onlyKnowledgeBase,
+      "查询神岛API知识库内容",
+      onlyKnowledgeBase
+    ),
     registerCommand(CommandId.chatjpt_debug, "代码Debug", () =>
       sendCodeToAi("代码Debug", 1)
     ),

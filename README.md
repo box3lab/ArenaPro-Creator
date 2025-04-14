@@ -51,6 +51,9 @@
 ### 组件工具
 - `component_showComponentStats`：显示组件统计信息。
 
+### Chat吉PT工具
+- `chatjpt_onlyKnowledgeBase`： 仅查询神岛API知识库
+
 ## 编辑器对决：传统VS革新
 
 | 对比项             | **神岛脚本编辑器**                            | **VSCode + ArenaPro**                            |

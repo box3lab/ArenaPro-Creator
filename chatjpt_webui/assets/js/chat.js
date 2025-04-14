@@ -51,7 +51,7 @@ function chat(
   isReply=true;
   $("#messageContainer").append(`
     <div class="mb-2  w-full ">
-    <div class="overflow-hidden break-words p-2 rounded-lg msg" style="background-color: #6b6b6b0a;">
+    <div class="overflow-hidden break-words p-2 rounded-lg msg" style="background-color: hsla(0, 0%, 100%, .04);">
         <div class="size-7 order-first aspect-square shrink-0 p-1 rounded-full flex items-center gap-2 "
             style="width: 100%!important;margin-bottom: 8px;">
             <img src="${avatar}"
@@ -68,7 +68,7 @@ function chat(
   gptChatNewID = parseInt(Date.now() / 1000);
   gptChatNew = Date.now();
   $("#messageContainer").append(`<div class="mb-2  w-full ">
-     <div class="overflow-hidden break-words p-2  msg" style="border-top-left-radius: 0.5rem; border-top-right-radius: 0.5rem;background-color: #6b6b6b0a;">
+     <div class="overflow-hidden break-words p-2  msg" style="border-top-left-radius: 0.5rem; border-top-right-radius: 0.5rem;background-color: hsla(0, 0%, 100%, .04);">
         <div class="size-7 order-first aspect-square shrink-0 p-1 rounded-full flex items-center gap-2 "
             style="width: 100%!important;margin-bottom: 8px;">
               <img src="${jptlogo}">
@@ -79,7 +79,7 @@ function chat(
 </div>
         <p id="ai${gptChatNewID}"></p>
     </div>
-    <div class="w-full pl-4 pr-4  gap-2 " style="display: flex; justify-content: flex-start;align-items: center;height: 35px;margin-top: 2px;background-color: #9b9b9b0f;border-bottom-left-radius: 0.5rem; border-bottom-right-radius: 0.5rem;">
+    <div class="w-full pl-4 pr-4  gap-2 " style="display: flex; justify-content: flex-start;align-items: center;height: 35px;margin-top: 2px;background-color: hsla(0deg 0% 100% / 9%);border-bottom-left-radius: 0.5rem; border-bottom-right-radius: 0.5rem;">
         <div id="aiMsg${gptChatNewID}" style="display: contents;"><svg t="1721549052623" class="fa fa-spinner rotate-icon icon"  viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="5832" width="16" height="16"><path d="M827.211075 221.676536m-54.351151 0a54.351151 54.351151 0 1 0 108.702302 0 54.351151 54.351151 0 1 0-108.702302 0Z" fill="#ffffff" p-id="5833"></path><path d="M940.905298 515.399947m-67.086951 0a67.086952 67.086952 0 1 0 134.173903 0 67.086952 67.086952 0 1 0-134.173903 0Z" fill="#ffffff" p-id="5834"></path><path d="M829.755035 810.595334m-78.974766 0a78.974766 78.974766 0 1 0 157.949532 0 78.974766 78.974766 0 1 0-157.949532 0Z" fill="#ffffff" p-id="5835"></path><path d="M534.831643 928.64149m-91.48657 0a91.486571 91.486571 0 1 0 182.973141 0 91.486571 91.486571 0 1 0-182.973141 0Z" fill="#ffffff" p-id="5836"></path><path d="M243.780191 805.955407m-101.902408 0a101.902408 101.902408 0 1 0 203.804816 0 101.902408 101.902408 0 1 0-203.804816 0Z" fill="#ffffff" p-id="5837"></path><path d="M536.623615 107.870315m-107.854315 0a107.854315 107.854315 0 1 0 215.70863 0 107.854315 107.854315 0 1 0-215.70863 0Z" fill="#ffffff" p-id="5838"></path><path d="M243.780191 224.220497m-107.854315 0a107.854315 107.854315 0 1 0 215.70863 0 107.854315 107.854315 0 1 0-215.70863 0Z" fill="#ffffff" p-id="5839"></path><path d="M129.429978 512.008m-102.766395 0a102.766394 102.766394 0 1 0 205.532789 0 102.766394 102.766394 0 1 0-205.532789 0Z" fill="#ffffff" p-id="5840"></path></svg>生成中...</div>
     </div>
 </div>`);
@@ -101,12 +101,9 @@ function scrollTop(isCompulsionTop = false) {
     scroll_to_bottom.scrollTop = scroll_to_bottom.scrollHeight;
     return;
   }
-  const scrollTop = scroll_to_bottom.scrollTop;
-  const clientHeight = scroll_to_bottom.clientHeight;
-  const scrollHeight = scroll_to_bottom.scrollHeight;
-  if (scrollTop + clientHeight >= scrollHeight - 150) {
+
     scroll_to_bottom.scrollTop = scroll_to_bottom.scrollHeight;
-  }
+  
 }
 
 function getEncode64(str) {
