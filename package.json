@@ -16,7 +16,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "1.2.3",
+  "version": "1.2.4",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -1258,6 +1258,10 @@
     ],
     "configuration": {
       "properties": {
+        "userCenterTool.AccountFast": {
+          "type": "null",
+          "markdownDescription": "快速登陆神岛账户，无需手动填入Token及User-Agent\n\n点击快速授权：https://dao3.fun/arenapro/auth\n\n需安装浏览器插件"
+        },
         "userCenterTool.UserAgnet": {
           "type": "string",
           "editPresentation": "multilineText",
