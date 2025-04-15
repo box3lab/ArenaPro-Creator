@@ -38,11 +38,14 @@ export function openFileDocument(path: string) {
     });
 }
 
-export function openTempFileDocument(path: vscode.Uri) {
+export function openTempFileDocument(
+  path: vscode.Uri,
+  viewColumn?: vscode.ViewColumn
+) {
   vscode.workspace.openTextDocument(path).then((doc) => {
     // 显示新创建的文档
-    vscode.window.showTextDocument(doc).then((editor) => {
-      vscode.commands.executeCommand("editor.action.formatDocument");
+    vscode.window.showTextDocument(doc, viewColumn).then((editor) => {
+      // vscode.commands.executeCommand("editor.action.formatDocument");
     });
   });
 }

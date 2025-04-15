@@ -1,8 +1,16 @@
+import { nGet } from "@ap/util/request";
+
 interface AccountConfig {
   chatType: number;
   languageType: string;
 }
 
+export async function getModels(): Promise<Record<string, string>> {
+  const response = await nGet<Record<string, string>>({
+    url: "https://box3lab-api.fanhat.cn/v1/get_models",
+  });
+  return response || {};
+}
 export function generatePrompt(acc: AccountConfig): string {
   const lang = acc.languageType;
   const templates: Record<number, string> = {

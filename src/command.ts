@@ -966,13 +966,17 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         }
       }
     ),
-    registerCommand(CommandId.map_preview_ui_config, "预览UI配置", (ui) => {
-      openAndWriteTextDocument({
-        language: "json",
-        content: ui.tooltip,
-        viewColumn: vscode.ViewColumn.Two,
-      });
-    }),
+    registerCommand(
+      CommandId.map_preview_ui_config,
+      "预览UI配置",
+      async (ui) => {
+        const modifiedDoc = await createTempFile(
+          ui.tooltip,
+          ui.label + " - UI元素配置项.json"
+        );
+        openTempFileDocument(modifiedDoc, vscode.ViewColumn.Two);
+      }
+    ),
     registerCommand(CommandId.map_model_rename, "重命名模型", (modal) => {
       renameModel("map", modal);
     }),

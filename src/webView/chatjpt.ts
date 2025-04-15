@@ -13,7 +13,7 @@ import path from "path";
 import { insertTextAtSelection } from "@ap/util/aiCodeInteraction/menus";
 import { $context } from "@ap/extension";
 import insertCode from "@ap/util/vscode/insertCode";
-import { generatePrompt } from "@ap/types/aiChatCfg";
+import { generatePrompt, getModels } from "@ap/types/aiChatCfg";
 import { handleCreateChat } from "./chatDialog";
 export let chatjptConfig: ChatjptViewModel | null;
 export function setChatjptConfig(context: ChatjptViewModel) {
@@ -43,12 +43,17 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
 
   public view?: vscode.WebviewView;
 
-  resolveWebviewView(webviewView: vscode.WebviewView) {
+  async resolveWebviewView(webviewView: vscode.WebviewView) {
     this.view = webviewView;
     webviewView.webview.options = {
       enableScripts: true,
     };
     webviewView.webview.html = this._getHtmlForWebview(webviewView.webview);
+
+    webviewView.webview.postMessage({
+      type: "chatModels",
+      models: await getModels(),
+    });
     webviewView.webview.onDidReceiveMessage(async (message) => {
       if (message.type === "createChat") {
         handleCreateChat(message, (chatMsg, data) => {
@@ -316,21 +321,7 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
                 <div class="border-box">
                   <div style="   border-radius:0.3rem;  margin: 11px;   background-color: var(--vscode-input-background);">
                     <select  id="chatOptions" style="     max-width: 80%;width: 230px;   outline-color: transparent;height: 23px;max-height:300px; margin-top: 0.4rem;padding-left: 0.4rem; padding-right: 8px;border-radius: 0.3rem;background-color:var(--vscode-input-background); color:var(--vscode-disabledForeground); ">
-                      <option value="65ba602fb62cs2d4dd42355c">DeepSeek R1</option>
-                      <option value="3a5b9c2d8e4f7g1h0i6j2k3l">DeepSeek V3-0324</option>
-                      <option value="6d4e9f2a5b8c1d0e3f7g2h4i">ERNIE-Speed-128K</option>
-                      <option value="1a2b3c4d5e6f7g8h9i0j1k2l3m">gemini-2.0-flash</option>
-                      <option value="2e3f4g5h6i7j8k9l0m1n2o3p">glm-4-flash</option>
-                      <option value="9a8b7c6d5e4f3g2h1i0j9k8l">Doubao-1.5-pro-32k</option>
-                      <option value="2h3j4k5l6m7n8b9v0c1x2z3y">Qwen-plus</option>
-                      <option value="0j9k8l7m6n5o4p3q2r1s0t9u">GPT-4o-mini</option>
-                      <option value="7d6f5g4h3j2k1l0m9n8b7v6c">claude-3-5-haiku-20241022</option>
-
-                      <option value="">------以下为白名单模型------</option>
-                      <option value="6d7e8f9g0h1i2j3k4l5m6n">claude-3-5-sonnet-20240620</option>
-                      <option value="0x9z8y7w6v5u4t3s2r1q0p9o">claude-3-7-sonnet-20250219</option>
-                      <option value="4h5i6j7k8l9m0n1o2p3q4r">gemini-2.0-pro-exp</option>
-                      <option value="0f1g2h3i4j5k6l7m8n9o0p">GPT-4o</option>
+                   
                     </select>
                      <button onclick="sendChat()" class="cursor-pointer rounded-full h-full " style="position: absolute;right: 0;margin-right: 20px;height: 35px;" id="sendButton">
                             <svg t="1721465995786" class="icon" viewBox="0 0 1879 1024" version="1.1"
@@ -386,6 +377,20 @@ function r_ac(element) {
             }
         });
         window.addEventListener('message', (event) => {
+            if(event.data.type =='chatModels'){
+                const select = document.getElementById('chatOptions');
+                if (!event.data.models || event.data.models.length == 0 || event.data.models == 0) {
+                    select.style.display = 'none';
+                }
+                Object.entries(event.data.models).forEach(([key, value]) => {
+                    const option = document.createElement('option');
+                    option.value = value;
+                    option.text = key;
+                    select.appendChild(option);
+                });
+             
+            }
+
             if(event.data.type =='receiveChat'){
                 onMsg(
                   event.data.data,
