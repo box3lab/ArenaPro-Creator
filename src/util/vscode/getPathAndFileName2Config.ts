@@ -59,11 +59,11 @@ export async function getPathAndFileName2Config(dao3CfgByDir?: boolean) {
   }
   const serverBase = solveIfNotAbsolute(
     arenaProFileConfig.typescript.server.base || "./server",
-    pkgPath ?? ""
+    pkgPath ?? "",
   );
   const clientBase = solveIfNotAbsolute(
     arenaProFileConfig.typescript.client.base || "./client",
-    pkgPath ?? ""
+    pkgPath ?? "",
   );
 
   return {
@@ -83,18 +83,18 @@ export async function getPathAndFileName2Config(dao3CfgByDir?: boolean) {
 function calculateDist(
   tsconfigPath: string,
   tsconfig: any,
-  base: string
+  base: string,
 ): string {
   const rootDir = path.resolve(
     path.parse(tsconfigPath).dir,
-    tsconfig?.compilerOptions?.rootDir || path.parse(tsconfigPath).dir
+    tsconfig?.compilerOptions?.rootDir || path.parse(tsconfigPath).dir,
   );
   return path.resolve(
     path.resolve(
       path.parse(tsconfigPath).dir,
-      tsconfig?.compilerOptions?.outDir || "."
+      tsconfig?.compilerOptions?.outDir || ".",
     ),
-    path.relative(rootDir, base)
+    path.relative(rootDir, base),
   );
 }
 

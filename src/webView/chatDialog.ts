@@ -63,7 +63,7 @@ export async function handleCreateChat(
     const reader = resp.data;
 
     reader.on("data", (chunk: Buffer) => {
-      const txt = decoder.decode(chunk);
+      const txt = decoder.decode(new Uint8Array(chunk));
 
       const dataParts = txt.split("data: ");
 

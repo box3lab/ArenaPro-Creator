@@ -40,7 +40,7 @@ export function openFileDocument(path: string) {
 
 export function openTempFileDocument(
   path: vscode.Uri,
-  viewColumn?: vscode.ViewColumn
+  viewColumn?: vscode.ViewColumn,
 ) {
   vscode.workspace.openTextDocument(path).then((doc) => {
     // 显示新创建的文档

@@ -20,20 +20,20 @@ export async function upLoadJsFileType(e: { fsPath: string; path: string }) {
   const fileExt = path.extname(e.fsPath);
   let isServerFile: boolean | undefined = await determineFileType(
     fileName + ".js",
-    e.path
+    e.path,
   );
   if (isServerFile === undefined) {
     return "无法自动检测文件类型，请手动选择文件类型。";
   }
   if (isServerFile === true && fileExt === ".mjs") {
     showInformationMessage(
-      "当前js文件为 ESM 模块，无法上传至服务端，请使用 CJS 模块上传"
+      "当前js文件为 ESM 模块，无法上传至服务端，请使用 CJS 模块上传",
     );
     return "当前js文件为 ESM 模块，无法上传至服务端，请使用 CJS 模块上传";
   }
   if (isServerFile === false && fileExt === ".cjs") {
     showInformationMessage(
-      "当前js文件为 CJS 模块，无法上传至客户端，请使用 ESM 模块上传"
+      "当前js文件为 CJS 模块，无法上传至客户端，请使用 ESM 模块上传",
     );
     return "当前js文件为 CJS 模块，无法上传至客户端，请使用 ESM 模块上传";
   }
@@ -47,7 +47,7 @@ export async function upLoadJsFileType(e: { fsPath: string; path: string }) {
       fileName +
         ".js 文件上传成功（" +
         (isServerFile ? "服务端" : "客户端") +
-        "）"
+        "）",
     );
     return result;
   }
@@ -82,7 +82,7 @@ async function getFileType(): Promise<boolean | undefined> {
 
 async function determineFileType(
   fileName: string,
-  filePath: string
+  filePath: string,
 ): Promise<boolean | undefined> {
   if (fileName.includes("_server") || filePath.includes("/server/")) {
     return true;

@@ -72,7 +72,7 @@ export const showBar = async (text: string) => {
           });
         } else {
           showInformationMessage(
-            "请先手动激活Chat吉PT对话界面，再使用本功能。"
+            "请先手动激活Chat吉PT对话界面，再使用本功能。",
           );
         }
       } else {

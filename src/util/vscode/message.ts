@@ -27,8 +27,8 @@ export function showWarningMessage(message: string): void {
 export async function showProgress(
   message: string,
   task: (
-    progress: vscode.Progress<{ message?: string; increment?: number }>
-  ) => Thenable<any>
+    progress: vscode.Progress<{ message?: string; increment?: number }>,
+  ) => Thenable<any>,
 ): Promise<void> {
   await vscode.window.withProgress(
     {
@@ -36,7 +36,7 @@ export async function showProgress(
       title: message,
       cancellable: false,
     },
-    task
+    task,
   );
 }
 
@@ -59,7 +59,7 @@ export function webpackErrorMsg(logFile: string): void {
     .showErrorMessage(
       "webpack打包失败，日志文件: " + logFile,
       "打开日志",
-      "知道了"
+      "知道了",
     )
     .then(function (select) {
       if (select === "打开日志") {
@@ -76,7 +76,7 @@ export async function createrProjectInfoMsg(): Promise<boolean> {
   const select = await vscode.window.showInformationMessage(
     "你确定要新建Arena-Ts项目？当前根目录：" + getFilePath(),
     "新建",
-    "取消"
+    "取消",
   );
   if (select === "新建") {
     return true;
@@ -88,7 +88,7 @@ export async function openResourcesMsg(): Promise<boolean> {
   const select = await vscode.window.showInformationMessage(
     "同步地图[模型/图片/音频]资源数据结束",
     "查看资源",
-    "了解"
+    "了解",
   );
   if (select === "查看资源") {
     return true;
@@ -100,7 +100,7 @@ export async function openDiffMsg(msg: string): Promise<boolean> {
   const select = await vscode.window.showInformationMessage(
     msg,
     "查看差异",
-    "了解"
+    "了解",
   );
   if (select === "查看差异") {
     return true;
@@ -110,13 +110,13 @@ export async function openDiffMsg(msg: string): Promise<boolean> {
 
 export async function downloadNPMPackageInfoMsg(
   name: string,
-  view: string
+  view: string,
 ): Promise<boolean> {
   const select = await vscode.window.showInformationMessage(
     "你确定要安装npm包吗？（" + name + "）当前根目录：" + getFilePath(),
     "安装",
     "查看详情",
-    "取消"
+    "取消",
   );
   if (select === "安装") {
     return true;
@@ -131,7 +131,7 @@ export async function createrProjectNullMsg(): Promise<boolean> {
   const select = await vscode.window.showInformationMessage(
     "你还没有配置新建Ts项目命令，暂无法创建。",
     "配置",
-    "取消"
+    "取消",
   );
   if (select === "配置") {
     return true;
@@ -140,12 +140,12 @@ export async function createrProjectNullMsg(): Promise<boolean> {
 }
 
 export async function deleteMapDataStorageDataNullMsg(
-  key: string
+  key: string,
 ): Promise<boolean> {
   const select = await vscode.window.showInformationMessage(
     "你确定要删除键：" + key + " 的数据吗？",
     "确定",
-    "取消"
+    "取消",
   );
   if (select === "确定") {
     return true;
@@ -157,7 +157,7 @@ export async function loginNullMsg(errorMsg: string): Promise<boolean> {
   const select = await vscode.window.showInformationMessage(
     errorMsg,
     "立刻登录",
-    "取消"
+    "取消",
   );
   if (select === "立刻登录") {
     return true;
@@ -169,7 +169,7 @@ export async function mapToolNullMsg(errorMsg: string): Promise<boolean> {
   const select = await vscode.window.showInformationMessage(
     errorMsg,
     "链接地图",
-    "取消"
+    "取消",
   );
   if (select === "链接地图") {
     vscode.commands.executeCommand(CommandId.file_mapTool);
@@ -180,12 +180,12 @@ export async function mapToolNullMsg(errorMsg: string): Promise<boolean> {
 
 export async function loginTokenMsg(
   msg: string,
-  url: string
+  url: string,
 ): Promise<boolean> {
   const select = await vscode.window.showInformationMessage(
     msg,
     "打开网址",
-    "取消"
+    "取消",
   );
   if (select === "打开网址") {
     vscode.env.openExternal(vscode.Uri.parse(url));

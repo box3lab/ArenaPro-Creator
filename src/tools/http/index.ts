@@ -30,12 +30,12 @@ export function createHttpServer() {
     await setInsConfig(
       ConfigurationItem.USER_CENTER_TOOL,
       ConfigurationKey.ACCOUNT_TOKEN,
-      token
+      token,
     );
     await setInsConfig(
       ConfigurationItem.USER_CENTER_TOOL,
       ConfigurationKey.USER_AGNET,
-      userAgent
+      userAgent,
     );
     login();
     const nickname = params.nickname;

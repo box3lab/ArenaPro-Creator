@@ -20,7 +20,7 @@ export function insertTextAtSelection(editor: vscode.TextEditor): string {
 export default async function sendCodeToAi(
   label: string,
   type: number,
-  auxiliaryText?: string
+  auxiliaryText?: string,
 ) {
   const editor = vscode.window.activeTextEditor;
   if (!editor) {
@@ -61,6 +61,6 @@ export default async function sendCodeToAi(
 export function openChatjptSetting() {
   vscode.commands.executeCommand(
     CommandId.ap_openSettings,
-    "@ext:box3lab.box3arenapro " + ConfigurationItem.CHATJPT_TOOL
+    "@ext:box3lab.box3arenapro " + ConfigurationItem.CHATJPT_TOOL,
   );
 }

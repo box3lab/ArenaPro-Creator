@@ -90,7 +90,7 @@ export function setUserData(context?: UserDataRootObject) {
     userData = context;
     vscode.window.showInformationMessage(
       `神岛账号登录成功：${context.data.nickname}(${context.data.userId})`,
-      "知道了"
+      "知道了",
     );
     nPost({
       url: "https://box3lab-api.fanhat.cn/dao3lab/arenapro_count",
@@ -108,12 +108,12 @@ export function setUserData(context?: UserDataRootObject) {
     setInsConfig(
       ConfigurationItem.USER_CENTER_TOOL,
       ConfigurationKey.ACCOUNT_TOKEN,
-      ""
+      "",
     );
     setInsConfig(
       ConfigurationItem.USER_CENTER_TOOL,
       ConfigurationKey.USER_AGNET,
-      ""
+      "",
     );
     vscode.window.showInformationMessage(`神岛账号退出成功`);
   }
@@ -154,7 +154,7 @@ export async function Box3Post(
     data?: any;
     headers?: Record<string, any>;
   },
-  tip?: string
+  tip?: string,
 ): Promise<Record<string, any>> {
   let data;
   await showProgress(
@@ -167,7 +167,7 @@ export async function Box3Post(
           maxContentLength: Infinity,
         })
       ).data;
-    }
+    },
   );
   if (data) {
     return data;
@@ -186,7 +186,7 @@ export async function Box3Get(
     url: string;
     headers?: Record<string, any>;
   },
-  tip?: string
+  tip?: string,
 ): Promise<Record<string, any>> {
   let data;
   await showProgress(
@@ -199,7 +199,7 @@ export async function Box3Get(
           maxContentLength: Infinity,
         })
       ).data;
-    }
+    },
   );
   if (data) {
     return data;
@@ -220,7 +220,7 @@ export async function Box3Put(
     data?: any;
     headers?: Record<string, any>;
   },
-  tip?: string
+  tip?: string,
 ): Promise<Record<string, any>> {
   let data;
   await showProgress(
@@ -233,7 +233,7 @@ export async function Box3Put(
           maxContentLength: Infinity,
         })
       ).data;
-    }
+    },
   );
   if (data) {
     return data;
@@ -254,7 +254,7 @@ export async function Box3Delete(
     data?: any;
     headers?: Record<string, any>;
   },
-  tip?: string
+  tip?: string,
 ): Promise<Record<string, any>> {
   let data;
   await showProgress(
@@ -268,7 +268,7 @@ export async function Box3Delete(
           maxContentLength: Infinity,
         })
       ).data;
-    }
+    },
   );
   if (data) {
     return data;
@@ -288,7 +288,7 @@ export async function get<T>(
     url: string;
     headers?: Record<string, any>;
   },
-  tip?: string
+  tip?: string,
 ): Promise<T | undefined> {
   let data;
   await showProgress(
@@ -296,7 +296,7 @@ export async function get<T>(
     async (progress) => {
       prop.headers = setHeader(prop.headers ?? {});
       data = (await axios.get(prop.url, { headers: prop.headers })).data;
-    }
+    },
   );
   if (data) {
     return data;

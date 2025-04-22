@@ -33,13 +33,13 @@ async function fetchAndTransformResource(
   response: Record<string, any>,
   assetType: "audioAssets" | "pictureAssets",
   mapId: string,
-  resourceName: string
+  resourceName: string,
 ) {
   try {
     const requestOptions = { url: `${STATIC_URL}${response.data[assetType]}` };
     const resourceResponse = await get<Record<string, any>>(
       requestOptions,
-      resourceName
+      resourceName,
     );
     if (!resourceResponse) {
       showErrorMessage(`获取${resourceName}数据失败`);
@@ -124,7 +124,7 @@ export async function getDao3Resources(mapId: string) {
       pictureAssets,
       modelAssets,
     },
-    mapId
+    mapId,
   );
   return {
     audioAsset,

@@ -7,5 +7,5 @@ export const mcpServer = new McpServer(
   },
   {
     capabilities: {},
-  }
+  },
 );

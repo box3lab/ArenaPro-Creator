@@ -38,7 +38,7 @@ export const outputAndUpdateShowBar = async () => {
         title: "选择当前输出和上传的文件配置",
         matchOnDescription: true,
         canPickMany: false,
-      }
+      },
     );
 
     if (selectedOption) {
@@ -47,16 +47,16 @@ export const outputAndUpdateShowBar = async () => {
       }
       const index = findKeywordInArray(
         outputAndUpdateConfig,
-        selectedOption.label
+        selectedOption.label,
       );
       if (index !== null) {
         outputAndUpdateConfig.unshift(
-          outputAndUpdateConfig.splice(index, 1)[0] as never
+          outputAndUpdateConfig.splice(index, 1)[0] as never,
         );
       }
       updatePackageJson("outputAndUpdate", outputAndUpdateConfig);
       showInformationMessage(
-        `已选择当前输出和上传的文件名: ${selectedOption.label}`
+        `已选择当前输出和上传的文件名: ${selectedOption.label}`,
       );
       return selectedOption;
     }

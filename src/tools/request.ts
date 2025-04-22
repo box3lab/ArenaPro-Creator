@@ -35,7 +35,7 @@ class Client {
     content: string | Buffer,
     arenaProServerOutputName?: string,
     arenaProClientOutputName?: string,
-    typePackage?: void | "server" | "client"
+    typePackage?: void | "server" | "client",
   ): Promise<true | Error> {
     if (
       (typePackage === "server" && type !== 0) ||
@@ -82,7 +82,7 @@ class Client {
           const data = res.data;
           if (res.status !== 200 || data.code !== 200) {
             const e = new Error(
-              "上传js文件失败，错误码：" + data.code + "\n原因：" + data.msg
+              "上传js文件失败，错误码：" + data.code + "\n原因：" + data.msg,
             );
             console.log("[ERROR]", e);
             resolve(e);
@@ -99,13 +99,13 @@ class Client {
     typePackage: void | "server" | "client" | undefined,
     files: [string | Buffer, string | Buffer],
     server: string | undefined,
-    client: string | undefined
+    client: string | undefined,
   ): Promise<void> {
     const res = await tasks(
       files.map(
         (content, type) => () =>
-          this.updateFile(type as 0 | 1, content, server, client, typePackage)
-      )
+          this.updateFile(type as 0 | 1, content, server, client, typePackage),
+      ),
     );
     const rejected = res.filter((v) => v instanceof Error);
     if (rejected.length) {

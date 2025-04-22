@@ -11,7 +11,7 @@ export const userCenterToolShowBar = async () => {
         title: "ArenaPro",
         matchOnDescription: true,
         canPickMany: false,
-      }
+      },
     );
 
     if (selectedOption && selectedOption.command) {

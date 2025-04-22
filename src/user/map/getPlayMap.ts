@@ -36,7 +36,7 @@ async function getBox3PlayMap(): Promise<ExtendedQuickPickItem[] | undefined> {
     {
       url: "content/detail/" + arenaProMapConfig.id,
     },
-    "游玩地图数据"
+    "游玩地图数据",
   );
 
   // 如果响应不成功，显示错误消息并返回null。
@@ -100,7 +100,7 @@ async function getBox3PlayMap(): Promise<ExtendedQuickPickItem[] | undefined> {
     {
       label: `合作者`,
       kind: vscode.QuickPickItemKind.Separator,
-    }
+    },
   );
 
   // 遍历合作者列表，添加到items数组。

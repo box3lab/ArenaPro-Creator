@@ -38,7 +38,7 @@ async function getBox3CommentList(): Promise<ExtendedQuickPickItem[]> {
     {
       url: "msg/sys?offset=0&limit=100",
     },
-    "账号系统评论"
+    "账号系统评论",
   );
 
   // 检查响应是否成功，如果不成功，则显示错误消息并返回空数组。

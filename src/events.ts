@@ -17,6 +17,22 @@ import { onlyKnowledgeBase } from "@ap/webView/chatDialog";
 import * as z from "zod";
 
 export function onAllEvents(context: vscode.ExtensionContext): void {
+  // 监听URI事件
+  context.subscriptions.push(
+    vscode.window.registerUriHandler({
+      handleUri(uri: vscode.Uri) {
+        const queryParams = new URLSearchParams(uri.query);
+        if (uri.fsPath === "/command") {
+          const type = queryParams.get("type");
+          const rest = queryParams.get("rest")?.split(",");
+          if (type) {
+            vscode.commands.executeCommand(type, ...(rest || []));
+          }
+        }
+      },
+    }),
+  );
+
   // 监听文件创建事件
   context.subscriptions.push(
     vscode.workspace.onDidCreateFiles(async (event) => {
@@ -26,7 +42,7 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
           insertComponent(fileUri, ecsCfg);
         });
       }
-    })
+    }),
   );
 
   //监听设置文件配置变化
@@ -44,7 +60,7 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
         setAPIType();
         logout();
       }
-    })
+    }),
   );
 
   // 监听当前活动的文本编辑器变化
@@ -56,7 +72,7 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
           setHMRToolStatus();
         });
       }
-    })
+    }),
   );
 
   // 监听当前活动的文本编辑器保存时
@@ -72,7 +88,7 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
           showWarningMessage(
             "请勿手动修改" +
               fileName +
-              "，因插件具有自动检测更新机制，发现差异将拉取云端文件并覆盖本地文件。"
+              "，因插件具有自动检测更新机制，发现差异将拉取云端文件并覆盖本地文件。",
           );
         }
         if (
@@ -80,7 +96,9 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
           fileName === "dao3-GameAssets.code-snippets"
         ) {
           showWarningMessage(
-            "请勿手动修改" + fileName + "，避免资源与地图不同步可能导致的错误。"
+            "请勿手动修改" +
+              fileName +
+              "，避免资源与地图不同步可能导致的错误。",
           );
         }
         if (fileName.includes("Arena数据空间")) {
@@ -98,8 +116,8 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
             storageMapTreeDataProvider.refresh();
           }
         }
-      }
-    )
+      },
+    ),
   );
 }
 
@@ -113,7 +131,7 @@ export function registerCommand(
   command: string,
   name: string,
   callback: (...args: any[]) => any,
-  thisArg?: any
+  thisArg?: any,
 ) {
   // 保留的核心命令列表
   const essentialCommands: CommandId[] = [
@@ -151,7 +169,7 @@ export function registerCommand(
         try {
           const result = await vscode.commands.executeCommand(
             command,
-            extra?.args
+            extra?.args,
           );
 
           return {
@@ -172,7 +190,7 @@ export function registerCommand(
             ],
           };
         }
-      }
+      },
     );
   }
 
@@ -193,5 +211,5 @@ mcpServer.tool(
         },
       ],
     };
-  }
+  },
 );

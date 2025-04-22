@@ -97,6 +97,6 @@ export interface UserDataRootObject {
 export function openNodeSetting() {
   vscode.commands.executeCommand(
     CommandId.ap_openSettings,
-    "@ext:box3lab.box3arenapro " + ConfigurationItem.NODEJS_TOOL
+    "@ext:box3lab.box3arenapro " + ConfigurationItem.NODEJS_TOOL,
   );
 }

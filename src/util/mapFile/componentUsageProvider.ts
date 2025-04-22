@@ -119,7 +119,7 @@ export class ComponentUsageCodeLensProvider implements vscode.CodeLensProvider {
         // 清理被删除文件中的组件引用
         for (const [className, usage] of componentUsages.entries()) {
           usage.references = usage.references.filter(
-            (ref) => ref.filePath !== file.fsPath
+            (ref) => ref.filePath !== file.fsPath,
           );
           usage.count = usage.references.length;
 
@@ -165,7 +165,7 @@ export class ComponentUsageCodeLensProvider implements vscode.CodeLensProvider {
 
   public provideCodeLenses(
     document: vscode.TextDocument,
-    token: vscode.CancellationToken
+    token: vscode.CancellationToken,
   ): vscode.CodeLens[] | Thenable<vscode.CodeLens[]> {
     const codeLenses: vscode.CodeLens[] = [];
 
@@ -176,8 +176,8 @@ export class ComponentUsageCodeLensProvider implements vscode.CodeLensProvider {
           usage.position,
           new vscode.Position(
             usage.position.line,
-            usage.position.character + className.length
-          )
+            usage.position.character + className.length,
+          ),
         );
 
         const componentCodeLens = new vscode.CodeLens(range, {
@@ -194,8 +194,8 @@ export class ComponentUsageCodeLensProvider implements vscode.CodeLensProvider {
             methodUsage.position,
             new vscode.Position(
               methodUsage.position.line,
-              methodUsage.position.character + methodUsage.methodName.length
-            )
+              methodUsage.position.character + methodUsage.methodName.length,
+            ),
           );
 
           const methodCodeLens = new vscode.CodeLens(methodRange, {
@@ -214,8 +214,8 @@ export class ComponentUsageCodeLensProvider implements vscode.CodeLensProvider {
             new vscode.Position(
               propertyUsage.position.line,
               propertyUsage.position.character +
-                propertyUsage.propertyName.length
-            )
+                propertyUsage.propertyName.length,
+            ),
           );
 
           const propertyCodeLens = new vscode.CodeLens(propertyRange, {
@@ -281,7 +281,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
   for (const pattern of searchPatterns) {
     const files = await vscode.workspace.findFiles(
       pattern,
-      "**/node_modules/**"
+      "**/node_modules/**",
     );
     tsFiles = tsFiles.concat(files);
   }
@@ -300,7 +300,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
         file.fsPath,
         content,
         ts.ScriptTarget.Latest,
-        true
+        true,
       );
 
       // 遍历AST查找继承自Component的类
@@ -369,7 +369,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
                         filePath: file.fsPath,
                         position: new vscode.Position(
                           methodPosition.line,
-                          methodPosition.character
+                          methodPosition.character,
                         ),
                         references: [],
                       });
@@ -388,7 +388,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
                         filePath: file.fsPath,
                         position: new vscode.Position(
                           propertyPosition.line,
-                          propertyPosition.character
+                          propertyPosition.character,
                         ),
                         references: [],
                       });
@@ -402,7 +402,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
                   filePath: file.fsPath,
                   position: new vscode.Position(
                     position.line,
-                    position.character
+                    position.character,
                   ),
                   references: [],
                   methods,
@@ -428,7 +428,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
         file.fsPath,
         content,
         ts.ScriptTarget.Latest,
-        true
+        true,
       );
 
       // 用于追踪变量声明和引用的映射
@@ -453,7 +453,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
                 (ref) =>
                   ref.filePath === file.fsPath &&
                   ref.position.line === position.line &&
-                  ref.position.character === position.character
+                  ref.position.character === position.character,
               );
 
               if (!existingRef) {
@@ -461,7 +461,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
                   filePath: file.fsPath,
                   position: new vscode.Position(
                     position.line,
-                    position.character
+                    position.character,
                   ),
                   lineText: lineText.trim(),
                 });
@@ -532,7 +532,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
                     (ref) =>
                       ref.filePath === file.fsPath &&
                       ref.position.line === position.line &&
-                      ref.position.character === position.character
+                      ref.position.character === position.character,
                   );
 
                   if (!existingRef) {
@@ -540,7 +540,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
                       filePath: file.fsPath,
                       position: new vscode.Position(
                         position.line,
-                        position.character
+                        position.character,
                       ),
                       lineText: lineText.trim(),
                       methodName: memberName,
@@ -564,7 +564,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
                     (ref) =>
                       ref.filePath === file.fsPath &&
                       ref.position.line === position.line &&
-                      ref.position.character === position.character
+                      ref.position.character === position.character,
                   );
 
                   if (!existingRef) {
@@ -572,7 +572,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
                       filePath: file.fsPath,
                       position: new vscode.Position(
                         position.line,
-                        position.character
+                        position.character,
                       ),
                       lineText: lineText.trim(),
                       propertyName: memberName,
@@ -618,7 +618,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
                   (ref) =>
                     ref.filePath === file.fsPath &&
                     ref.position.line === position.line &&
-                    ref.position.character === position.character
+                    ref.position.character === position.character,
                 );
 
                 if (!existingRef) {
@@ -626,7 +626,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
                     filePath: file.fsPath,
                     position: new vscode.Position(
                       position.line,
-                      position.character
+                      position.character,
                     ),
                     lineText: lineText.trim(),
                   });
@@ -680,7 +680,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
                     (ref) =>
                       ref.filePath === file.fsPath &&
                       ref.position.line === position.line &&
-                      ref.position.character === position.character
+                      ref.position.character === position.character,
                   );
 
                   if (!existingRef) {
@@ -688,7 +688,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
                       filePath: file.fsPath,
                       position: new vscode.Position(
                         position.line,
-                        position.character
+                        position.character,
                       ),
                       lineText: lineText.trim(),
                       methodName: memberName,
@@ -741,7 +741,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
                         (ref) =>
                           ref.filePath === file.fsPath &&
                           ref.position.line === position.line &&
-                          ref.position.character === position.character
+                          ref.position.character === position.character,
                       );
 
                       if (!existingRef) {
@@ -749,7 +749,7 @@ async function analyzeComponentUsage(document?: vscode.TextDocument) {
                           filePath: file.fsPath,
                           position: new vscode.Position(
                             position.line,
-                            position.character
+                            position.character,
                           ),
                           lineText: lineText.trim(),
                           propertyName: memberName,
@@ -795,7 +795,7 @@ export async function showPropertyReferences(usage: PropertyUsage) {
 
   if (selected) {
     const document = await vscode.workspace.openTextDocument(
-      selected.reference.filePath
+      selected.reference.filePath,
     );
     const editor = await vscode.window.showTextDocument(document);
     const position = selected.reference.position;
@@ -803,7 +803,7 @@ export async function showPropertyReferences(usage: PropertyUsage) {
     editor.selection = new vscode.Selection(position, position);
     editor.revealRange(
       new vscode.Range(position, position),
-      vscode.TextEditorRevealType.InCenter
+      vscode.TextEditorRevealType.InCenter,
     );
   }
 }
@@ -826,7 +826,7 @@ export async function showMethodReferences(usage: MethodUsage) {
 
   if (selected) {
     const document = await vscode.workspace.openTextDocument(
-      selected.reference.filePath
+      selected.reference.filePath,
     );
     const editor = await vscode.window.showTextDocument(document);
     const position = selected.reference.position;
@@ -834,7 +834,7 @@ export async function showMethodReferences(usage: MethodUsage) {
     editor.selection = new vscode.Selection(position, position);
     editor.revealRange(
       new vscode.Range(position, position),
-      vscode.TextEditorRevealType.InCenter
+      vscode.TextEditorRevealType.InCenter,
     );
   }
 }
@@ -857,7 +857,7 @@ export async function showComponentReferences(usage: ComponentUsage) {
 
   if (selected) {
     const document = await vscode.workspace.openTextDocument(
-      selected.reference.filePath
+      selected.reference.filePath,
     );
     const editor = await vscode.window.showTextDocument(document);
     const position = selected.reference.position;
@@ -866,7 +866,7 @@ export async function showComponentReferences(usage: ComponentUsage) {
     editor.selection = new vscode.Selection(position, position);
     editor.revealRange(
       new vscode.Range(position, position),
-      vscode.TextEditorRevealType.InCenter
+      vscode.TextEditorRevealType.InCenter,
     );
   }
 }
@@ -891,7 +891,7 @@ export async function showComponentStats() {
 
   if (selected) {
     const document = await vscode.workspace.openTextDocument(
-      selected.usage.filePath
+      selected.usage.filePath,
     );
     const editor = await vscode.window.showTextDocument(document);
     const position = selected.usage.position;
@@ -900,7 +900,7 @@ export async function showComponentStats() {
     editor.selection = new vscode.Selection(position, position);
     editor.revealRange(
       new vscode.Range(position, position),
-      vscode.TextEditorRevealType.InCenter
+      vscode.TextEditorRevealType.InCenter,
     );
   }
   return items;
@@ -927,19 +927,19 @@ export async function componentUsageProvider() {
   const fileWatcher = vscode.workspace.createFileSystemWatcher("**/*.{ts}");
   fileWatcher.onDidChange((uri) => {
     const document = vscode.workspace.textDocuments.find(
-      (doc) => doc.uri.fsPath === uri.fsPath
+      (doc) => doc.uri.fsPath === uri.fsPath,
     );
     analyzeComponentUsage(document);
   });
   fileWatcher.onDidCreate((uri) => {
     const document = vscode.workspace.textDocuments.find(
-      (doc) => doc.uri.fsPath === uri.fsPath
+      (doc) => doc.uri.fsPath === uri.fsPath,
     );
     analyzeComponentUsage(document);
   });
   fileWatcher.onDidDelete((uri) => {
     const document = vscode.workspace.textDocuments.find(
-      (doc) => doc.uri.fsPath === uri.fsPath
+      (doc) => doc.uri.fsPath === uri.fsPath,
     );
     analyzeComponentUsage(document);
   });

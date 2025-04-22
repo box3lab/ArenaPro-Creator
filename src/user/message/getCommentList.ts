@@ -29,7 +29,7 @@ async function getBox3CommentList(): Promise<ExtendedQuickPickItem[]> {
     {
       url: "msg/comment?offset=0&limit=100",
     },
-    "账号评论"
+    "账号评论",
   );
 
   // 检查响应是否成功，如果不成功则显示错误并返回空数组
@@ -65,7 +65,7 @@ async function replyBox3CommentList(
   comment: string,
   contentId: number,
   replyTo: number,
-  contentType: number
+  contentType: number,
 ): Promise<boolean> {
   // 使用Box3Post发送请求进行评论回复
   const response = await Box3Post(
@@ -78,7 +78,7 @@ async function replyBox3CommentList(
         replyTo: replyTo,
       },
     },
-    "账号评论回复"
+    "账号评论回复",
   );
 
   // 检查响应是否成功，如果不成功则显示错误并返回false
@@ -133,7 +133,7 @@ export default async function selectBox3Comment() {
               input,
               selectedOption.contentId,
               selectedOption.replyTo,
-              selectedOption.contentType
+              selectedOption.contentType,
             );
           }
         });
