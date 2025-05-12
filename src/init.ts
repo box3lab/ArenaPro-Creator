@@ -6,7 +6,6 @@ import checkSnippets from "@ap/util/vscode/checkSnippets";
 import { delTempFolder } from "@ap/util/vscode/tempFile";
 import { componentUsageProvider } from "@ap/util/mapFile/componentUsageProvider";
 import { checkNodeEnvironment } from "@ap/util/vscode/checkNodeEnv";
-
 //初始化模块。
 export async function init(context: vscode.ExtensionContext) {
   checkNodeEnvironment(context);

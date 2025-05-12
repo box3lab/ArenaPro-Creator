@@ -16,7 +16,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "1.2.5",
+  "version": "1.2.6",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -33,6 +33,12 @@
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
+      {
+        "command": "ap.file.ai.script.report",
+        "title": "获取Ai评估脚本报告",
+        "category": "ArenaPro",
+        "when": "ap.activated"
+      },
       {
         "command": "ap.component.stats",
         "title": "查看神岛组件统计信息",

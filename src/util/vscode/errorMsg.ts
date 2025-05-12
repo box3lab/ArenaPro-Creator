@@ -33,5 +33,11 @@ export enum arenaErrorMsg {
 
   THE_HMR_SERVER_OF_THE_CURRENT_PROJECT_FAILED_TO_STOP = "当前项目HMR服务器停止失败",
 
+  SCAN_PROCESS_ERROR = "扫描过程中出现错误:",
+
+  NO_SCRIPT_FOUND = "未找到任何脚本文件，请检查项目结构",
+
+  GET_AI_REPORT_ERROR = "获取Ai评估脚本报告失败",
+
   THE_CURRENT_PROJECT_HMR_SERVER_IS_READY_TO_START_PLEASE_DO_NOT_REPEAT_THE_OPERATION = "当前项目HMR服务器已准备启动，请勿重复操作",
 }
