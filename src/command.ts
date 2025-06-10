@@ -16,7 +16,6 @@ import createProject from "@ap/util/mapFile/createProject";
 import checkDts from "@ap/util/mapFile/checkDts";
 import selectBox3Comment from "@ap/user/message/getCommentList";
 import selectBox3SysComment from "@ap/user/message/getSysMsgList";
-import chatjptLogView from "@ap/webView/chatjptLog";
 import sendCodeToAi, {
   openChatjptSetting,
 } from "@ap/util/aiCodeInteraction/menus";
@@ -28,7 +27,6 @@ import { dao3CfgProvider } from "@ap/util/mapFile/dao3CfgQuick";
 import { ChatjptCodeActionProvider } from "@ap/util/aiCodeInteraction/quickFix";
 import { setChatjptConfig, ChatjptViewModel } from "@ap/webView/chatjpt";
 import { OutputChannel } from "@ap/util/vscode/output";
-import { ConfigurationItem } from "@ap/util/vscode/setInsConfig";
 import { outputAndUpdateShowBar } from "@ap/util/mapFile/setOutputAndUpdate";
 import MapTreeDataProvider from "@ap/util/mapFile/tree/expandMap";
 import TempChatPlayMapTreeDataProvider from "@ap/util/mapFile/tree/tempChatPlayMap";
@@ -55,7 +53,6 @@ import {
 import { auth, apiAndPCType, apiType, userData, ua } from "@ap/util/request";
 import {
   showInformationMessage,
-  deleteMapDataStorageDataNullMsg,
   showWarningMessage,
 } from "@ap/util/vscode/message";
 import StorageMapTreeDataProvider from "@ap/util/mapFile/tree/storageMap";
@@ -67,11 +64,7 @@ import {
   isValidJson,
   storageData,
 } from "@ap/user/map/getMapStorage";
-import {
-  deleteMapStorageKey,
-  setMapStorageValue,
-  warmDataStorageConfig,
-} from "@ap/user/map/setMapStorage";
+import { warmDataStorageConfig } from "@ap/user/map/setMapStorage";
 import openInternetAudio from "@ap/webView/audio";
 import {
   RGBAColorProvider,
@@ -85,7 +78,6 @@ import {
   ArenaProDebugConfigProvider,
   fastDebugger,
 } from "@ap/util/debug/config";
-import downloadNPMPackage from "@ap/npmPackage/downloadNPMPackage";
 import ProductMapTreeDataProvider from "@ap/util/mapFile/tree/productMap";
 import PlayerSkinMapTreeDataProvider from "@ap/util/mapFile/tree/playerSkinMap";
 import VoxelMapTreeDataProvider from "@ap/util/mapFile/tree/voxelMap";
@@ -101,9 +93,10 @@ import {
   showMethodReferences,
   showPropertyReferences,
 } from "@ap/util/mapFile/componentUsageProvider";
-import { registerCommand } from "./events";
-import { onlyKnowledgeBase } from "./webView/chatDialog";
-import { getAIScriptReport } from "./util/aiCodeInteraction/scriptScoring";
+import { registerCommand } from "@ap/events";
+import { onlyKnowledgeBase } from "@ap/webView/chatDialog";
+import { getAIScriptReport } from "@ap/util/aiCodeInteraction/scriptScoring";
+import { getMadgeData } from "@ap/types/madge";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const uiMapTreeDataProvider = new UiMapTreeDataProvider();
@@ -228,7 +221,10 @@ export enum CommandId {
   file_tsconfig_open_server = "ap.file.tsconfig.open.server",
   // 设置神岛npm包的路径
   file_npm_package_path = "ap.file.npm.package.path",
-
+  // 获取服务端入口文件依赖图
+  file_server_script_graph = "ap.file.server.script.graph",
+  // 获取客户端入口文件依赖图
+  file_client_script_graph = "ap.file.client.script.graph",
   // ──── 地图查看工具 ───────────────────────────────────────────
   // 显示该地图项目创作端
   map_showMap = "ap.map.showMap",
@@ -360,8 +356,6 @@ export enum CommandId {
   chatjpt_fastFunction_activated = "ap.chatjpt.code.fastFunction.activated",
   // 调起Chat吉PT设置界面
   chatjpt_setting = "ap.chatjpt.setting",
-  // 查看Chat吉PT对话日志
-  chatjpt_history = "ap.chatjpt.history",
 
   // 仅查询知识库
   chatjpt_onlyKnowledgeBase = "ap.chatjpt.onlyKnowledgeBase",
@@ -407,24 +401,34 @@ export enum CommandId {
 export function registerAllCommands(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     registerCommand(
+      CommandId.file_server_script_graph,
+      "获取服务端入口文件依赖图",
+      () => getMadgeData(false),
+    ),
+    registerCommand(
+      CommandId.file_client_script_graph,
+      "获取客户端入口文件依赖图",
+      () => getMadgeData(true),
+    ),
+    registerCommand(
       CommandId.codelens_showPropertyReferences,
       "显示组件属性引用",
-      showPropertyReferences
+      showPropertyReferences,
     ),
     registerCommand(
       CommandId.codelens_showMethodReferences,
       "显示组件方法引用",
-      showMethodReferences
+      showMethodReferences,
     ),
     registerCommand(
       CommandId.codelens_showComponentReferences,
       "显示组件引用",
-      showComponentReferences
+      showComponentReferences,
     ),
     registerCommand(
       CommandId.component_showComponentStats,
       "显示组件统计",
-      showComponentStats
+      showComponentStats,
     ),
 
     registerCommand(
@@ -437,62 +441,62 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
           token: auth,
           userAgent: ua,
         };
-      }
+      },
     ),
     registerCommand(
       CommandId.userCenterTool_userInfo,
       "获取神岛用户信息",
-      () => userData
+      () => userData,
     ),
     registerCommand(
       CommandId.userCenterTool_accountsLogout,
       "神岛账号登出",
-      logout
+      logout,
     ),
     registerCommand(
       CommandId.userCenterTool_comment,
       "评论",
-      selectBox3Comment
+      selectBox3Comment,
     ),
     registerCommand(
       CommandId.userCenterTool_sysComment,
       "系统评论",
-      selectBox3SysComment
+      selectBox3SysComment,
     ),
     registerCommand(
       CommandId.userCenterTool_showBar,
       "显示用户管理选择框",
-      userCenterToolShowBar
+      userCenterToolShowBar,
     ),
     registerCommand(
       CommandId.userCenterTool_accountsLogin,
       "神岛账号登录",
-      loginInput
+      loginInput,
     ),
     registerCommand(
       CommandId.userCenterTool_setting,
       "用户设置",
-      openLoginSetting
+      openLoginSetting,
     ),
     registerCommand(
       CommandId.chatjpt_setting,
       "Chat吉PT设置",
-      openChatjptSetting
+      openChatjptSetting,
     ),
     registerCommand(
       CommandId.file_nodeJs_setting,
       "NodeJs设置",
-      openNodeSetting
+      openNodeSetting,
     ),
     registerCommand(
       CommandId.file_ai_script_report,
       "获取Ai评估脚本报告",
-      getAIScriptReport
+      getAIScriptReport,
     ),
     // 注册帮助命令，打开API在线文档。
     registerCommand(CommandId.userCenterTool_api_help, "API在线文档", () => {
       vscode.env.openExternal(
-        vscode.Uri.parse("https://docs.box3lab.com/api/")
+        vscode.Uri.parse("https://docs.box3lab.com/api/"),
       );
     }),
     // 注册帮助命令，打开插件帮助文档。
@@ -501,9 +505,9 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
       "ArenaPro帮助文档",
       () => {
         vscode.env.openExternal(
-          vscode.Uri.parse("https://docs.box3lab.com/arenapro/")
+          vscode.Uri.parse("https://docs.box3lab.com/arenapro/"),
         );
-      }
+      },
     ),
 
     // 注册地图相关命令。
@@ -511,18 +515,18 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
     registerCommand(
       CommandId.map_playData,
       "查看该项目游玩数据",
-      selectBox3PlayMap
+      selectBox3PlayMap,
     ),
     registerCommand(
       CommandId.map_resource,
       "一键同步地图所有资源",
-      getResourceAll
+      getResourceAll,
     ),
 
     registerCommand(
       CommandId.file_npm_package_path,
       "设置神岛NPM包的路径",
-      selectNPMPackagePath
+      selectNPMPackagePath,
     ),
 
     registerCommand(
@@ -530,63 +534,63 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
       "刷新Arena数据空间树视图",
       () => {
         mapTreeDataProvider.refresh();
-      }
+      },
     ),
     registerCommand(
       CommandId.map_treeDataMapUiRefresh,
       "刷新Arena界面树视图",
       () => {
         uiMapTreeDataProvider.refresh();
-      }
+      },
     ),
     registerCommand(
       CommandId.map_treeDataMapModelsRefresh,
       "刷新Arena模型树视图",
       () => {
         modelsMapTreeDataProvider.refresh();
-      }
+      },
     ),
     registerCommand(
       CommandId.map_treeDataMapPhotoRefresh,
       "刷新Arena图片树视图",
       () => {
         photoMapTreeDataProvider.refresh();
-      }
+      },
     ),
     registerCommand(
       CommandId.map_treeDataMapTempChatEditRefresh,
       "刷新Arena临时频道树视图",
       () => {
         tempChatEditMapTreeDataProvider.refresh();
-      }
+      },
     ),
     registerCommand(
       CommandId.map_treeDataMapAudioRefresh,
       "刷新Arena音频树视图",
       () => {
         audioMapTreeDataProvider.refresh();
-      }
+      },
     ),
     registerCommand(
       CommandId.map_treeDataMapProductRefresh,
       "刷新Arena商城树视图",
       () => {
         productMapTreeDataProvider.refresh();
-      }
+      },
     ),
     registerCommand(
       CommandId.map_treeDataMapPlayerSkinRefresh,
       "刷新Arena玩家皮肤树视图",
       () => {
         playerSkinMapTreeDataProvider.refresh();
-      }
+      },
     ),
     registerCommand(
       CommandId.map_treeDataMapVoxelSearch,
       "搜索Arena方块资源",
       () => {
         voxelMapTreeDataProvider.dataBySearchShowBar();
-      }
+      },
     ),
     //map_treeDataMapVoxelSearch
     registerCommand(
@@ -596,7 +600,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         getMapStorageList().then(() => {
           storageMapTreeDataProvider.refresh();
         });
-      }
+      },
     ),
     registerCommand(
       CommandId.map_treeDataMapNewDataStorageKey,
@@ -627,22 +631,24 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
             title: "【新增】请选择值的类型",
             matchOnDescription: true,
             canPickMany: false,
-          }
+          },
         );
         if (selectedOption) {
           const modifiedDoc = await createTempFile(
             "",
-            key + " - Arena数据空间" + (selectedOption.value ? ".json" : ".txt")
+            key +
+              " - Arena数据空间" +
+              (selectedOption.value ? ".json" : ".txt"),
           );
           openTempFileDocument(modifiedDoc);
         }
-      }
+      },
     ),
 
     registerCommand(
       CommandId.file_npm_package_get,
       "搜索神岛NPM包",
-      npmSearchShowBar
+      npmSearchShowBar,
     ),
     registerCommand(
       CommandId.map_treeDataMapDataStorageTarget,
@@ -664,7 +670,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
               storageMapTreeDataProvider.refresh();
             }
           });
-      }
+      },
     ),
     registerCommand(
       CommandId.map_treeDataMapDataStorageData,
@@ -675,7 +681,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
           content: JSON.stringify(storageData),
           viewColumn: vscode.ViewColumn.Two,
         });
-      }
+      },
     ),
     registerCommand(
       CommandId.map_treeDataMapDataStorageDescending,
@@ -687,7 +693,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         getDataConfig.constraint.ascending = true;
         await getMapStorageList();
         storageMapTreeDataProvider.refresh();
-      }
+      },
     ),
     registerCommand(
       CommandId.map_treeDataMapDataStorageNext,
@@ -703,7 +709,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         getDataConfig.offset += 50;
         await getMapStorageList();
         storageMapTreeDataProvider.refresh();
-      }
+      },
     ),
     registerCommand(
       CommandId.map_treeDataMapDataStoragePrevious,
@@ -720,7 +726,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         getDataConfig.offset = Math.max(0, getDataConfig.offset);
         await getMapStorageList();
         storageMapTreeDataProvider.refresh();
-      }
+      },
     ),
     registerCommand(
       CommandId.map_treeDataMapDataModelsOrderBy0,
@@ -733,7 +739,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         getModelConfig.orderBy = 0;
         await getBox3MapModelList();
         modelsMapTreeDataProvider.refresh();
-      }
+      },
     ),
     registerCommand(
       CommandId.map_treeDataMapDataModelsOrderBy1,
@@ -746,7 +752,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         getModelConfig.orderBy = 1;
         await getBox3MapModelList();
         modelsMapTreeDataProvider.refresh();
-      }
+      },
     ),
     registerCommand(
       CommandId.map_treeDataMapDataModelsOrderBy2,
@@ -759,7 +765,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         getModelConfig.orderBy = 2;
         await getBox3MapModelList();
         modelsMapTreeDataProvider.refresh();
-      }
+      },
     ),
     registerCommand(
       CommandId.map_treeDataMapDataModelsNext,
@@ -772,7 +778,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         getModelConfig.offset += 50;
         await getBox3MapModelList();
         modelsMapTreeDataProvider.refresh();
-      }
+      },
     ),
     registerCommand(
       CommandId.map_treeDataMapDataModelsPrevious,
@@ -786,7 +792,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         getModelConfig.offset = Math.max(0, getModelConfig.offset);
         await getBox3MapModelList();
         modelsMapTreeDataProvider.refresh();
-      }
+      },
     ),
 
     registerCommand(
@@ -799,7 +805,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         getDataConfig.constraint.ascending = false;
         await getMapStorageList();
         storageMapTreeDataProvider.refresh();
-      }
+      },
     ),
     registerCommand(
       CommandId.map_treeDataMapDataStorageRange,
@@ -829,7 +835,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
               storageMapTreeDataProvider.refresh();
             }
           });
-      }
+      },
     ),
     registerCommand(
       CommandId.map_treeDataMapLinkGroupStorage,
@@ -852,7 +858,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
               });
             }
           });
-      }
+      },
     ),
     registerCommand(
       CommandId.map_treeDataMapLinkDataStorage,
@@ -875,17 +881,17 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
               });
             }
           });
-      }
+      },
     ),
     registerCommand(
       CommandId.map_treeDataExpandMapUpload,
       "扩展地图上传",
-      selectBox3MapExpandDetail
+      selectBox3MapExpandDetail,
     ),
     registerCommand(
       CommandId.map_selectBox3MapTempChatDetail,
       "选择扩展地图临时聊天",
-      selectBox3MapTempChatDetail
+      selectBox3MapTempChatDetail,
     ),
     registerCommand(CommandId.map_treeDataMapPhotoUpload, "上传图片", () => {
       openFileSelected(
@@ -902,7 +908,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
         (v: Record<string, any>) => {
           setBox3MapPhoto(v);
         },
-        CommandId.map_treeDataMapPhotoRefresh
+        CommandId.map_treeDataMapPhotoRefresh,
       );
     }),
     registerCommand(CommandId.map_preview_model, "预览模型", (modal) => {
@@ -918,8 +924,8 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
                 "&modelId=" +
                 modal.description +
                 "&mapId=" +
-                packageJson.id
-            )
+                packageJson.id,
+            ),
           );
         } else {
           showInformationMessage("请先登录账号或链接地图");
@@ -939,14 +945,14 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
                   "&modelId=" +
                   modal.modelId +
                   "&mapId=" +
-                  packageJson.id
-              )
+                  packageJson.id,
+              ),
             );
           } else {
             showInformationMessage("请先登录账号或链接地图");
           }
         });
-      }
+      },
     ),
     registerCommand(
       CommandId.map_treeDataMapDataStorageConfig,
@@ -957,7 +963,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
           content: JSON.stringify(getDataConfig),
           viewColumn: vscode.ViewColumn.Two,
         });
-      }
+      },
     ),
     registerCommand(
       CommandId.map_preview_dataStorage_value,
@@ -967,11 +973,11 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
           const isJson = isValidJson(value.tooltip) ? true : false;
           const modifiedDoc = await createTempFile(
             value.tooltip,
-            value.key + " - Arena数据空间" + (isJson ? ".json" : ".txt")
+            value.key + " - Arena数据空间" + (isJson ? ".json" : ".txt"),
           );
           openTempFileDocument(modifiedDoc);
         }
-      }
+      },
     ),
     registerCommand(
       CommandId.map_preview_ui_config,
@@ -979,10 +985,10 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
       async (ui) => {
         const modifiedDoc = await createTempFile(
           ui.tooltip,
-          ui.label + " - UI元素配置项.json"
+          ui.label + " - UI元素配置项.json",
         );
         openTempFileDocument(modifiedDoc, vscode.ViewColumn.Two);
-      }
+      },
     ),
     registerCommand(CommandId.map_model_rename, "重命名模型", (modal) => {
       renameModel("map", modal);
@@ -1001,28 +1007,28 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
       "插入产品地图代码",
       (product) => {
         insertCode(product.productId);
-      }
+      },
     ),
     registerCommand(
       CommandId.map_insertCode_playerSkin,
       "插入玩家皮肤代码",
       (playerSkin) => {
         insertCode(playerSkin.label);
-      }
+      },
     ),
     registerCommand(
       CommandId.map_insertCode_playerSkin_trash,
       "插入玩家皮肤删除代码",
       () => {
         insertCode(`entity.player.clearSkin();`);
-      }
+      },
     ),
     registerCommand(
       CommandId.map_insertCode_playerSkin_all,
       "插入玩家皮肤所有代码",
       (playerSkin) => {
         insertCode(`entity.player.setSkinByName('${playerSkin.label}');`);
-      }
+      },
     ),
     registerCommand(CommandId.map_insertCode_voxel, "插入方块代码", (voxle) => {
       insertCode(voxle.label);
@@ -1032,21 +1038,21 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
       "方块名称转ID代码",
       (voxle) => {
         insertCode(`voxels.id('${voxle.label}')`);
-      }
+      },
     ),
     registerCommand(
       CommandId.map_insertCode_voxel_idToName,
       "方块ID转名称代码",
       (voxle) => {
         insertCode(`voxels.name(${voxle.description})`);
-      }
+      },
     ),
     registerCommand(
       CommandId.map_insertCode_productMapFullPath,
       "插入产品地图全路径代码",
       (product) => {
         insertCode(`entity.player.openMarketplace([${product.productId}]);`);
-      }
+      },
     ),
     registerCommand(
       CommandId.map_insertCode_uiFullPath,
@@ -1057,21 +1063,21 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
           insertCode(
             uiMapTreeDataProvider.generateUiPath(
               ui,
-              editor?.document.languageId
-            )
+              editor?.document.languageId,
+            ),
           );
         } else {
           insertCode(
-            `UiScreen.getAllScreen().find(obj => obj.name === '${ui.label}')`
+            `UiScreen.getAllScreen().find(obj => obj.name === '${ui.label}')`,
           );
         }
-      }
+      },
     ),
     registerCommand(CommandId.map_insertCode_uiPath, "插入UI路径代码", (ui) => {
       if (ui && ui.label) {
         if (ui.type === "UiScreen") {
           insertCode(
-            `UiScreen.getAllScreen().find(obj => obj.name === '${ui.label}')`
+            `UiScreen.getAllScreen().find(obj => obj.name === '${ui.label}')`,
           );
         } else if (ui.type === "") {
           insertCode(`findChildByName("${ui.label}")`);
@@ -1082,7 +1088,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
 * ${ui.label}
 * @type ${ui.type}
 */
-findChildByName("${ui.label}")`
+findChildByName("${ui.label}")`,
           );
         }
       }
@@ -1096,14 +1102,14 @@ findChildByName("${ui.label}")`
       "插入临时聊天代码",
       (tempChat) => {
         insertCode(tempChat.label);
-      }
+      },
     ),
     registerCommand(
       CommandId.map_insertCode_expandMap,
       "插入扩展地图代码",
       (expandMap) => {
         insertCode(expandMap.mapId);
-      }
+      },
     ),
     registerCommand(CommandId.map_preview_photo, "预览图片", (photo) => {
       openInternetImage(photo.label, photo.view);
@@ -1116,7 +1122,7 @@ findChildByName("${ui.label}")`
       "预览玩家皮肤",
       (playerSkin) => {
         openInternetImage(playerSkin.label, playerSkin.view);
-      }
+      },
     ),
     registerCommand(CommandId.map_preview_audio, "预览音频", (audio) => {
       openInternetAudio(audio.label, audio.view);
@@ -1131,7 +1137,7 @@ findChildByName("${ui.label}")`
       vscode.commands.executeCommand(
         CommandId.map_showMap,
         map.editHash,
-        map.label.trim()
+        map.label.trim(),
       );
     }),
     registerCommand(
@@ -1139,9 +1145,9 @@ findChildByName("${ui.label}")`
       "复制扩展地图游玩端URL",
       (map) => {
         vscode.env.clipboard.writeText(
-          apiAndPCType[apiType].pc + "play/" + map.playHash
+          apiAndPCType[apiType].pc + "play/" + map.playHash,
         );
-      }
+      },
     ),
 
     // 注册文件相关命令。
@@ -1152,7 +1158,7 @@ findChildByName("${ui.label}")`
     registerCommand(
       CommandId.file_outputName,
       "输出和更新",
-      outputAndUpdateShowBar
+      outputAndUpdateShowBar,
     ),
     registerCommand(CommandId.file_openArena, "打开Arena", () => {
       vscode.commands.executeCommand(CommandId.file_workbench);
@@ -1176,35 +1182,35 @@ findChildByName("${ui.label}")`
             openFileDocument("/server/" + e?.server.path);
           }
         });
-      }
+      },
     ),
     registerCommand(
       CommandId.file_webpackconfig_open_client,
       "打开webpack配置客户端",
       () => {
         openFileDocument("/client/webpack.config.js");
-      }
+      },
     ),
     registerCommand(
       CommandId.file_webpackconfig_open_server,
       "打开webpack配置服务器",
       () => {
         openFileDocument("/server/webpack.config.js");
-      }
+      },
     ),
     registerCommand(
       CommandId.file_tsconfig_open_server,
       "打开ts配置服务器",
       () => {
         openFileDocument("/server/tsconfig.json");
-      }
+      },
     ),
     registerCommand(
       CommandId.file_tsconfig_open_client,
       "打开ts配置客户端",
       () => {
         openFileDocument("/client/tsconfig.json");
-      }
+      },
     ),
     registerCommand(
       CommandId.file_dao3config_open_client,
@@ -1215,7 +1221,7 @@ findChildByName("${ui.label}")`
             openFileDocument("/client/" + e?.client.path);
           }
         });
-      }
+      },
     ),
     registerCommand(CommandId.file_reHMR, "重启HMR", async () => {
       await stopHMR(false);
@@ -1223,52 +1229,49 @@ findChildByName("${ui.label}")`
       OutputChannel.getInstance().show();
     }),
 
-    // 注册聊天机器人相关命令。
-    registerCommand(CommandId.chatjpt_history, "查看聊天记录", chatjptLogView),
-
     registerCommand(
       CommandId.chatjpt_onlyKnowledgeBase,
       "查询神岛API知识库内容",
-      onlyKnowledgeBase
+      onlyKnowledgeBase,
     ),
     registerCommand(CommandId.chatjpt_debug, "代码Debug", () =>
-      sendCodeToAi("代码Debug", 1)
+      sendCodeToAi("代码Debug", 1),
     ),
     registerCommand(CommandId.chatjpt_optimization, "优化重构", () =>
-      sendCodeToAi("优化重构", 2)
+      sendCodeToAi("优化重构", 2),
     ),
     registerCommand(CommandId.chatjpt_explainDetail, "详细解释", () =>
-      sendCodeToAi("详细解释", 3)
+      sendCodeToAi("详细解释", 3),
     ),
     registerCommand(CommandId.chatjpt_commentGeneration, "注释生成", () =>
-      sendCodeToAi("注释生成", 6)
+      sendCodeToAi("注释生成", 6),
     ),
     registerCommand(
       CommandId.chatjpt_naturalLanguageGenerates,
       "自然语言生成",
-      () => sendCodeToAi("自然语言生成", 5)
+      () => sendCodeToAi("自然语言生成", 5),
     ),
     registerCommand(
       CommandId.chatjpt_APIdetailedExplanationsAndExamples,
       "API详细解释和示例",
-      () => sendCodeToAi("API详细解释和示例", 8)
+      () => sendCodeToAi("API详细解释和示例", 8),
     ),
     registerCommand(
       CommandId.chatjpt_generateInspirationAndCreativity,
       "衍生更多灵感和创意",
-      () => sendCodeToAi("衍生更多灵感和创意", 9)
+      () => sendCodeToAi("衍生更多灵感和创意", 9),
     ),
     registerCommand(CommandId.chatjpt_splitKnowledge, "拆分知识点并命题", () =>
-      sendCodeToAi("拆分知识点并命题", 10)
+      sendCodeToAi("拆分知识点并命题", 10),
     ),
     registerCommand(
       CommandId.chatjpt_fastFunction,
       "快速功能",
-      highlightCodeLinesFunction
+      highlightCodeLinesFunction,
     ),
     registerCommand(CommandId.chatjpt_quickFix, "快速修复", (text, fix) => {
       sendCodeToAi(fix, 90, text);
-    })
+    }),
   );
 
   // 设置玩家皮肤快捷设置按钮
@@ -1279,8 +1282,8 @@ findChildByName("${ui.label}")`
         "设置玩家皮肤快捷设置按钮",
         (playerSkin) => {
           insertCode(`entity.player.skin.${part} = '${playerSkin.label}';`);
-        }
-      )
+        },
+      ),
     );
   });
 }
@@ -1305,60 +1308,60 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
     vscode.window.registerWebviewViewProvider(
       ChatjptViewModel.viewType,
       chatjptConfig,
-      { webviewOptions: { retainContextWhenHidden: true } }
+      { webviewOptions: { retainContextWhenHidden: true } },
     ),
 
     // 注册组件代码镜头提供程序
     vscode.languages.registerCodeLensProvider(
       [{ language: "typescript" }],
-      new ComponentUsageCodeLensProvider()
+      new ComponentUsageCodeLensProvider(),
     ),
 
     // 注册Chatjpt函数快速选择功能
     vscode.languages.registerCodeLensProvider(
       { scheme: "file" },
-      new ChatjptFunctionProvider()
+      new ChatjptFunctionProvider(),
     ),
     // 注册RGB选择颜色快捷功能
     vscode.languages.registerColorProvider(
       { scheme: "file" },
-      new RGBAColorProvider()
+      new RGBAColorProvider(),
     ),
     // 注册RGB选择颜色快捷功能
     vscode.languages.registerColorProvider(
       { scheme: "file" },
-      new Vec3ColorProvider()
+      new Vec3ColorProvider(),
     ),
     // 注册RGB选择颜色快捷功能
     vscode.languages.registerColorProvider(
       { scheme: "file" },
-      new XMLColorColorProvider()
+      new XMLColorColorProvider(),
     ),
     // 注册daoCfg快速配置功能
     vscode.languages.registerCodeLensProvider(
       { scheme: "file", language: "json" },
-      new dao3CfgProvider()
+      new dao3CfgProvider(),
     ),
     // 将代码动作提供者注册到VS Code的代码动作系统中。
     vscode.languages.registerCodeActionsProvider(
       { scheme: "file" },
-      new ChatjptCodeActionProvider()
+      new ChatjptCodeActionProvider(),
     ),
     // 创建输出频道
     OutputChannel.setOutputChannel("ArenaPro").getInstance().getOutputChannel(),
     // 注册Arena地图调试配置提供者
     vscode.debug.registerDebugConfigurationProvider(
       "arena-debugger",
-      new ArenaDebugConfigProvider()
+      new ArenaDebugConfigProvider(),
     ),
     vscode.debug.registerDebugConfigurationProvider(
       "arenapro-server-debugger",
-      new ArenaProDebugConfigProvider("Server")
+      new ArenaProDebugConfigProvider("Server"),
     ),
     vscode.debug.registerDebugConfigurationProvider(
       "arenapro-client-debugger",
-      new ArenaProDebugConfigProvider("Client")
-    )
+      new ArenaProDebugConfigProvider("Client"),
+    ),
   );
   // 注册Arena项目数据库树状视图
   storageMap = vscode.window.createTreeView("storageMap", {
@@ -1411,7 +1414,7 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
     tempChatEditMap,
     productMap,
     playerSkinMap,
-    voxelMap
+    voxelMap,
   );
 }
 

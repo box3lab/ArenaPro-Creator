@@ -214,7 +214,7 @@ async function requestAIEvaluation(scriptsContent: any): Promise<string> {
           Authorization: `Bearer ${OPENAI_API_KEY}`,
           "Content-Type": "application/json",
         },
-      }
+      },
     );
 
     return response.data.choices[0].message.content;
@@ -261,7 +261,7 @@ export async function getAIScriptReport() {
     }
 
     console.log(
-      `共扫描到 ${scripts.serverScripts.length} 个服务端脚本和 ${scripts.clientScripts.length} 个客户端脚本`
+      `共扫描到 ${scripts.serverScripts.length} 个服务端脚本和 ${scripts.clientScripts.length} 个客户端脚本`,
     );
 
     if (

@@ -2,7 +2,7 @@ import * as vscode from "vscode";
 import * as command from "@ap/command";
 import * as events from "@ap/events";
 import * as init from "@ap/init";
-import { createHttpServer, stopHttpServer } from "./tools/http";
+import { createHttpServer, stopHttpServer } from "@ap/tools/http";
 
 export let $context: vscode.ExtensionContext;
 /**

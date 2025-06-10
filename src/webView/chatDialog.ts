@@ -21,8 +21,8 @@ export async function handleCreateChat(
       auth: {};
       ua: {};
       userData: UserDataRootObject;
-    }
-  ) => void
+    },
+  ) => void,
 ) {
   const data = userDataToChat();
   if (data) {
@@ -57,7 +57,7 @@ export async function handleCreateChat(
           "Content-Type": "application/json",
         },
         responseType: "stream",
-      }
+      },
     );
 
     const reader = resp.data;
@@ -108,7 +108,7 @@ export async function onlyKnowledgeBase(msg: string) {
         "Content-Type": "application/json",
       },
       maxContentLength: Infinity,
-    }
+    },
   );
 
   return resp.data;

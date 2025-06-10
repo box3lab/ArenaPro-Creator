@@ -1,0 +1,750 @@
+
+<style>
+      body {
+        padding: 0 0px!important;
+        margin: 0;
+        background: #141414;
+        overflow: hidden;
+        font-family: 'Monaco', 'Menlo', monospace;
+      }
+      .node {
+        cursor: pointer;
+      }
+      .node-blue {
+        fill: #2b2f5a;
+        stroke: #6272a4;
+        stroke-width: 1.5px;
+      }
+      .node-green {
+        fill: #203a24;
+        stroke: #50fa7b;
+        stroke-width: 1.5px;
+      }
+      .node-red {
+        fill: #3a2024;
+        stroke: #ff5555;
+        stroke-width: 1.5px;
+      }
+      .node text {
+        fill: #f8f8f2;
+        font-size: 11px;
+        pointer-events: none;
+      }
+      .link {
+        fill: none;
+        stroke: #6272a4;
+        stroke-opacity: 0.6;
+        stroke-width: 1.5px;
+        marker-end: url(#arrow);
+        pointer-events: none;
+      }
+      .link.highlight-in {
+        stroke: #50fa7b;
+        stroke-opacity: 0.8;
+        stroke-width: 2px;
+        marker-end: url(#arrow-highlight-in);
+      }
+      .link.highlight-out {
+        stroke: #ff5555;
+        stroke-opacity: 0.8;
+        stroke-width: 2px;
+        marker-end: url(#arrow-highlight-out);
+      }
+      #arrow {
+        fill: #6272a4;
+        opacity: 0.6;
+      }
+      #arrow.highlight {
+        fill: #50fa7b;
+        opacity: 0.8;
+      }
+      .stats-panel {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: rgba(40, 42, 54, 0.95);
+        border: 1px solid #6272a4;
+        border-radius: 8px;
+        padding: 15px;
+        color: #f8f8f2;
+        font-size: 12px;
+        z-index: 1000;
+        min-width: 160px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(4px);
+      }
+      .stats-section {
+        background: rgba(68, 71, 90, 0.3);
+        border-radius: 6px;
+        padding: 10px;
+        margin-bottom: 12px;
+      }
+      .stats-item {
+        display: flex;
+        justify-content: space-between;
+        margin: 4px 0;
+        font-size: 11px;
+      }
+      .stats-value {
+        color: #8be9fd;
+        font-weight: bold;
+      }
+      .legend-item {
+        display: flex;
+        align-items: center;
+        margin: 6px 0;
+        font-size: 11px;
+      }
+      .legend-color {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        margin-right: 8px;
+      }
+      .legend-blue {
+        background: #2b2f5a;
+        border: 1.5px solid #6272a4;
+      }
+      .legend-green {
+        background: #203a24;
+        border: 1.5px solid #50fa7b;
+      }
+      .legend-red {
+        background: #3a2024;
+        border: 1.5px solid #ff5555;
+      }
+      .arrow-legend {
+        margin-top: 15px;
+        padding: 15px;
+        background: rgba(68, 71, 90, 0.3);
+        border-radius: 8px;
+      }
+      .arrow-demo {
+        display: flex;
+        align-items: center;
+        margin: 12px 0;
+        gap: 8px;
+        padding: 8px;
+        background: rgba(40, 42, 54, 0.6);
+        border-radius: 6px;
+      }
+      .arrow-line {
+        flex-grow: 1;
+        height: 2px;
+        background: #6272a4;
+        position: relative;
+      }
+      .arrow-line::after {
+        content: '';
+        position: absolute;
+        right: -6px;
+        top: -4px;
+        width: 0;
+        height: 0;
+        border-left: 8px solid #6272a4;
+        border-top: 5px solid transparent;
+        border-bottom: 5px solid transparent;
+      }
+      .legend-title {
+        color: #bd93f9;
+        font-weight: bold;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .legend-title::before {
+        content: '🎨';
+        font-size: 14px;
+      }
+      .arrow-title::before {
+        content: '➡️';
+      }
+      .node rect {
+        transition:
+          stroke-width 0.2s,
+          opacity 0.2s;
+      }
+      .node:hover rect {
+        stroke-width: 2px;
+        opacity: 0.9;
+      }
+      .tooltip {
+        position: fixed;
+        left: 20px;
+        bottom: 20px;
+        padding: 15px;
+        background: rgba(40, 42, 54, 0.95);
+        border: 1px solid #6272a4;
+        border-radius: 8px;
+        color: #f8f8f2;
+        font-size: 12px;
+        pointer-events: none;
+        z-index: 1000;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(4px);
+        max-width: 400px;
+        min-width: 300px;
+        display: none;
+        transition: opacity 0.2s ease;
+      }
+      .tooltip-title {
+        font-weight: bold;
+        color: #bd93f9;
+        margin-bottom: 10px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid rgba(98, 114, 164, 0.3);
+      }
+      .tooltip-section {
+        margin-top: 8px;
+      }
+      .tooltip-section-title {
+        color: #50fa7b;
+        margin-bottom: 5px;
+        font-size: 11px;
+      }
+      .tooltip-section.outgoing .tooltip-section-title {
+        color: #ff5555;
+      }
+      .tooltip-list {
+        margin: 0;
+        padding-left: 15px;
+        list-style-type: none;
+      }
+      .tooltip-list li {
+        margin: 3px 0;
+        font-size: 11px;
+        color: #f8f8f2;
+        opacity: 0.9;
+      }
+      .tooltip-list li::before {
+        content: '•';
+        color: #6272a4;
+        margin-right: 5px;
+        margin-left: -10px;
+      }
+      .tooltip-stats {
+        margin-top: 10px;
+        padding-top: 8px;
+        border-top: 1px solid rgba(98, 114, 164, 0.3);
+        display: flex;
+        gap: 15px;
+      }
+      .tooltip-stat {
+        font-size: 11px;
+      }
+      .tooltip-stat-value {
+        color: #8be9fd;
+        font-weight: bold;
+      }
+      .control-panel {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 1000;
+      }
+      .control-button {
+        background: rgba(40, 42, 54, 0.9);
+        border: 1px solid #6272a4;
+        border-radius: 6px;
+        color: #f8f8f2;
+        padding: 8px 16px;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+      }
+      .control-button:hover {
+        background: rgba(68, 71, 90, 0.9);
+        border-color: #bd93f9;
+      }
+      .title-overlay {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        font-size: 32px;
+        font-weight: bold;
+        color: rgba(248, 248, 242, 0.15);
+        font-family: 'Monaco', 'Menlo', monospace;
+        z-index: 1000;
+        user-select: none;
+        pointer-events: none;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        letter-spacing: 2px;
+      }
+      .arrow-hint {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid rgba(98, 114, 164, 0.3);
+        font-size: 11px;
+      }
+      .arrow-line {
+        width: 20px;
+        height: 1.5px;
+        background: #6272a4;
+        position: relative;
+      }
+      .arrow-line::after {
+        content: '';
+        position: absolute;
+        right: -4px;
+        top: -3px;
+        border-left: 5px solid #6272a4;
+        border-top: 3px solid transparent;
+        border-bottom: 3px solid transparent;
+      }
+    </style>
+
+  </head>
+  <body>
+    <div class="title-overlay" id="title"></div>
+    <div class="tooltip"></div>
+    <div class="stats-panel">
+      <div class="stats-section" id="file-stats"></div>
+      <div class="legend-item">
+        <div class="legend-color legend-blue"></div>
+        <span>有依赖</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color legend-green"></div>
+        <span>无依赖</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color legend-red"></div>
+        <span>循环依赖</span>
+      </div>
+      <div class="arrow-hint">
+        <div class="arrow-line"></div>
+        <span>指向被依赖方</span>
+      </div>
+    </div>
+    <div class="control-panel">
+      <button class="control-button" id="centerGraph">⌖ 居中视图</button>
+    </div>
+    <svg id="graph"></svg>
+
+    <script>
+      // 从外部文件加载数据
+      async function loadData() {
+        try {
+          document.getElementById('title').textContent = title;
+          initializeGraph(rawData);
+        } catch (error) {
+          console.error('加载数据失败:', error);
+          // 显示错误信息给用户
+          const errorDiv = document.createElement('div');
+          errorDiv.style.cssText = `
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(40, 42, 54, 0.95);
+            color: #ff5555;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #ff5555;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 14px;
+            z-index: 2000;
+          `;
+          errorDiv.textContent = error;
+          document.body.appendChild(errorDiv);
+        }
+      }
+
+      // 初始化图表
+      function initializeGraph(rawData) {
+        // 数据处理
+        const nodes = [];
+        const links = [];
+        const nodeMap = new Map();
+
+        // 确保所有被依赖的节点都存在
+        for (const [source, targets] of Object.entries(rawData)) {
+          if (!nodeMap.has(source)) {
+            const node = { id: source };
+            nodes.push(node);
+            nodeMap.set(source, node);
+          }
+
+          for (const target of targets) {
+            if (!nodeMap.has(target)) {
+              const node = { id: target };
+              nodes.push(node);
+              nodeMap.set(target, node);
+            }
+            links.push({
+              source: source,
+              target: target,
+            });
+          }
+        }
+
+        // 检测循环依赖
+        function findCycles(node, visited = new Set(), path = new Set()) {
+          if (path.has(node)) return true;
+          if (visited.has(node)) return false;
+
+          visited.add(node);
+          path.add(node);
+
+          const targets = rawData[node] || [];
+          for (const target of targets) {
+            if (findCycles(target, visited, path)) {
+              return true;
+            }
+          }
+
+          path.delete(node);
+          return false;
+        }
+
+        // 设置节点类型
+        for (const node of nodes) {
+          const hasDependencies = links.some(
+            (l) => l.source.id === node.id || l.target.id === node.id
+          );
+          const hasCircularDep = findCycles(node.id);
+
+          if (hasCircularDep) {
+            node.type = 'red';
+          } else if (hasDependencies) {
+            node.type = 'blue';
+          } else {
+            node.type = 'green';
+          }
+        }
+
+        // 创建SVG和缩放行为
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+
+        const svg = d3
+          .select('#graph')
+          .attr('width', width)
+          .attr('height', height);
+
+        // 创建缩放行为
+        const zoom = d3
+          .zoom()
+          .scaleExtent([0.1, 4])
+          .on('zoom', (event) => {
+            container.attr('transform', event.transform);
+          });
+
+        svg.call(zoom);
+
+        // 创建箭头标记
+        svg
+          .append('defs')
+          .selectAll('marker')
+          .data(['arrow', 'arrow-highlight-in', 'arrow-highlight-out'])
+          .join('marker')
+          .attr('id', (d) => d)
+          .attr('viewBox', '-10 -10 20 20')
+          .attr('refX', 0)
+          .attr('refY', 0)
+          .attr('markerWidth', 12)
+          .attr('markerHeight', 12)
+          .attr('orient', 'auto')
+          .append('path')
+          .attr('d', 'M-8,-8L8,0L-8,8')
+          .attr('fill', (d) => {
+            if (d === 'arrow') return '#6272a4';
+            if (d === 'arrow-highlight-in') return '#50fa7b';
+            if (d === 'arrow-highlight-out') return '#ff5555';
+          })
+          .attr('opacity', (d) => (d === 'arrow' ? 0.8 : 0.9));
+
+        const container = svg.append('g');
+        const linkGroup = container.append('g').attr('class', 'links');
+        const nodeGroup = container.append('g').attr('class', 'nodes');
+
+        // 创建力导向图
+        const simulation = d3
+          .forceSimulation(nodes)
+          .force(
+            'link',
+            d3
+              .forceLink(links)
+              .id((d) => d.id)
+              .distance(200) // 增加节点之间的距离以适应更长的文本
+          )
+          .force('charge', d3.forceManyBody().strength(-1500)) // 增加排斥力
+          .force('center', d3.forceCenter(width / 2, height / 2))
+          .force('collision', d3.forceCollide().radius(100)) // 增加碰撞半径
+          .alphaDecay(0.05)
+          .velocityDecay(0.5);
+
+        // 绘制连线
+        const link = linkGroup
+          .selectAll('path')
+          .data(links)
+          .join('path')
+          .attr('class', 'link')
+          .attr('marker-end', 'url(#arrow)');
+
+        // 创建节点
+        const node = nodeGroup
+          .selectAll('g')
+          .data(nodes)
+          .join('g')
+          .attr('class', 'node')
+          .call(
+            d3
+              .drag()
+              .on('start', dragstarted)
+              .on('drag', dragged)
+              .on('end', dragended)
+          )
+          .on('click', function(event, d) {
+            vscode.postMessage({
+              type: 'openFile',
+              filePath: d.id,
+              isClient,
+            });
+          });
+
+        // 添加节点矩形
+        node
+          .append('rect')
+          .attr('rx', 12)
+          .attr('ry', 12)
+          .attr('x', (d) => -d.id.length * 3.5) // 根据文本长度动态调整宽度
+          .attr('y', -12)
+          .attr('width', (d) => d.id.length * 7) // 根据文本长度动态调整宽度
+          .attr('height', 24)
+          .attr('class', (d) => `node-${d.type}`);
+
+        // 添加节点文本
+        node
+          .append('text')
+          .attr('text-anchor', 'middle')
+          .attr('dy', '0.35em')
+          .text((d) => d.id); // 显示完整路径
+
+        // 添加提示框
+        const tooltip = d3.select('.tooltip');
+
+        // 节点交互
+        node
+          .on('mouseover', function (event, d) {
+            // 找出所有相关的依赖关系
+            const incomingLinks = links.filter((l) => l.target.id === d.id);
+            const outgoingLinks = links.filter((l) => l.source.id === d.id);
+
+            // 构建提示框HTML
+            let tooltipContent = `
+              <div class="tooltip-title">${d.id}</div>
+            `;
+
+            if (outgoingLinks.length > 0) {
+              tooltipContent += `
+                <div class="tooltip-section outgoing">
+                  <div class="tooltip-section-title">依赖以下文件：</div>
+                  <ul class="tooltip-list">
+                    ${outgoingLinks.map((l) => `<li>${l.target.id}</li>`).join('')}
+                  </ul>
+                </div>
+              `;
+            }
+
+            if (incomingLinks.length > 0) {
+              tooltipContent += `
+                <div class="tooltip-section">
+                  <div class="tooltip-section-title">被以下文件依赖：</div>
+                  <ul class="tooltip-list">
+                    ${incomingLinks.map((l) => `<li>${l.source.id}</li>`).join('')}
+                  </ul>
+                </div>
+              `;
+            }
+
+            tooltipContent += `
+              <div class="tooltip-stats">
+                <div class="tooltip-stat">
+                  依赖数：<span class="tooltip-stat-value">${outgoingLinks.length}</span>
+                </div>
+                <div class="tooltip-stat">
+                  被依赖数：<span class="tooltip-stat-value">${incomingLinks.length}</span>
+                </div>
+              </div>
+            `;
+
+            // 显示提示框
+            tooltip
+              .style('display', 'block')
+              .style('opacity', 1)
+              .html(tooltipContent);
+
+            // 高亮相关节点和连线
+            const relatedNodes = new Set([d.id]);
+            links.forEach((l) => {
+              if (l.source.id === d.id) relatedNodes.add(l.target.id);
+              if (l.target.id === d.id) relatedNodes.add(l.source.id);
+            });
+
+            node.style('opacity', (n) => (relatedNodes.has(n.id) ? 1 : 0.3));
+            link
+              .attr('class', (l) => {
+                if (l.target.id === d.id) return 'link highlight-in';
+                if (l.source.id === d.id) return 'link highlight-out';
+                return 'link';
+              })
+              .attr('marker-end', (l) => {
+                if (l.target.id === d.id) return 'url(#arrow-highlight-in)';
+                if (l.source.id === d.id) return 'url(#arrow-highlight-out)';
+                return 'url(#arrow)';
+              });
+          })
+          .on('mouseout', function () {
+            tooltip.style('opacity', 0).style('display', 'none');
+            node.style('opacity', 1);
+            link.attr('class', 'link').attr('marker-end', 'url(#arrow)');
+          });
+
+        // 更新位置
+        simulation.on('tick', () => {
+          link.attr('d', (d) => {
+            const dx = d.target.x - d.source.x;
+            const dy = d.target.y - d.source.y;
+            const dr = Math.sqrt(dx * dx + dy * dy);
+
+            const sourceNode = d3.select(node.nodes()[nodes.indexOf(d.source)]);
+            const targetNode = d3.select(node.nodes()[nodes.indexOf(d.target)]);
+
+            const sourceWidth = sourceNode
+              .select('rect')
+              .node()
+              .getBBox().width;
+            const sourceHeight = sourceNode
+              .select('rect')
+              .node()
+              .getBBox().height;
+            const targetWidth = targetNode
+              .select('rect')
+              .node()
+              .getBBox().width;
+            const targetHeight = targetNode
+              .select('rect')
+              .node()
+              .getBBox().height;
+
+            let [sx, sy, tx, ty] = [
+              d.source.x,
+              d.source.y,
+              d.target.x,
+              d.target.y,
+            ];
+
+            const angle = Math.atan2(dy, dx);
+
+            sx += (sourceWidth / 2) * Math.cos(angle);
+            sy += (sourceHeight / 2) * Math.sin(angle);
+
+            tx -= (targetWidth / 2) * Math.cos(angle);
+            ty -= (targetHeight / 2) * Math.sin(angle);
+
+            if (dr < 150) {
+              return `M${sx},${sy}L${tx},${ty}`;
+            }
+
+            const curvature = 0.3;
+            const midX = (sx + tx) / 2;
+            const midY = (sy + ty) / 2;
+            const offsetX = -dy * curvature;
+            const offsetY = dx * curvature;
+
+            return `M${sx},${sy}
+                    Q${midX + offsetX},${midY + offsetY}
+                    ${tx},${ty}`;
+          });
+
+          node.attr('transform', (d) => `translate(${d.x},${d.y})`);
+        });
+
+        // 拖拽相关函数
+        function dragstarted(event) {
+          if (!event.active) simulation.alphaTarget(0.3).restart();
+          event.subject.fx = event.subject.x;
+          event.subject.fy = event.subject.y;
+        }
+
+        function dragged(event) {
+          event.subject.fx = event.x;
+          event.subject.fy = event.y;
+        }
+
+        function dragended(event) {
+          if (!event.active) simulation.alphaTarget(0);
+        }
+
+        // 更新统计信息
+        function updateStats() {
+          const totalFiles = nodes.length;
+          const dependentFiles = nodes.filter((n) =>
+            links.some((l) => l.target.id === n.id)
+          ).length;
+          const dependencyFiles = nodes.filter((n) =>
+            links.some((l) => l.source.id === n.id)
+          ).length;
+          const circularDeps = nodes.filter((n) => n.type === 'red').length;
+
+          document.getElementById('file-stats').innerHTML = `
+            <div class="stats-item">
+              <span>总文件</span>
+              <span class="stats-value">${totalFiles}</span>
+            </div>
+            <div class="stats-item">
+              <span>被依赖</span>
+              <span class="stats-value">${dependentFiles}</span>
+            </div>
+            <div class="stats-item">
+              <span>引用他人</span>
+              <span class="stats-value">${dependencyFiles}</span>
+            </div>
+            ${
+              circularDeps > 0
+                ? `
+            <div class="stats-item">
+              <span>循环依赖</span>
+              <span class="stats-value">${circularDeps}</span>
+            </div>`
+                : ''
+            }
+          `;
+        }
+
+        updateStats();
+
+        // 居中图表功能
+        document.getElementById('centerGraph').onclick = () => {
+          const bounds = nodeGroup.node().getBBox();
+          const dx = bounds.width;
+          const dy = bounds.height;
+          const x = bounds.x + dx / 2;
+          const y = bounds.y + dy / 2;
+          const scale = 0.9 / Math.max(dx / width, dy / height);
+          const translate = [width / 2 - scale * x, height / 2 - scale * y];
+
+          svg
+            .transition()
+            .duration(750)
+            .call(
+              zoom.transform,
+              d3.zoomIdentity.translate(translate[0], translate[1]).scale(scale)
+            );
+        };
+      }
+
+      // 加载数据并初始化图表
+      loadData();
+    </script>
+  </body>
+</html>

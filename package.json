@@ -16,7 +16,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "1.2.6",
+  "version": "1.2.7",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -33,6 +33,18 @@
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
+      {
+        "command": "ap.file.server.script.graph",
+        "title": "获取服务端入口文件依赖图",
+        "category": "ArenaPro/Graph",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.file.client.script.graph",
+        "title": "获取客户端入口文件依赖图",
+        "category": "ArenaPro/Graph",
+        "when": "ap.activated"
+      },
       {
         "command": "ap.file.ai.script.report",
         "title": "获取Ai评估脚本报告",
@@ -634,13 +646,6 @@
         "title": "长函数拆分",
         "category": "ChatJpt",
         "when": "ap.activated "
-      },
-      {
-        "command": "ap.chatjpt.history",
-        "title": "历史对话",
-        "category": "ChatJpt",
-        "icon": "$(history)",
-        "when": "ap.activated "
       }
     ],
     "viewsContainers": {
@@ -1137,11 +1142,6 @@
           "group": "config@2"
         },
         {
-          "command": "ap.chatjpt.history",
-          "when": "view == chatjpt",
-          "group": "navigation@1"
-        },
-        {
           "command": "ap.map.treeData.refresh",
           "when": "view == expandMap",
           "group": "navigation@1"
@@ -1306,7 +1306,6 @@
             "开发环境（development）"
           ]
         },
-        
         "chatjptTool.ShortcutCode": {
           "type": "boolean",
           "default": true,
@@ -1633,6 +1632,7 @@
   },
   "devDependencies": {
     "@types/express": "^5.0.1",
+    "@types/madge": "^5.0.3",
     "@types/mocha": "^10.0.7",
     "@types/node": "20.x",
     "@types/vscode": "^1.90.0",
@@ -1641,6 +1641,7 @@
     "@vscode/test-cli": "^0.0.9",
     "@vscode/test-electron": "^2.4.0",
     "eslint": "^8.57.0",
+    "null-loader": "^4.0.1",
     "prettier": "^3.4.2",
     "terser-webpack-plugin": "^5.3.10",
     "ts-loader": "^9.5.1",
@@ -1655,6 +1656,7 @@
     "axios": "^1.7.2",
     "express": "^5.1.0",
     "form-data": "^4.0.0",
-    "jsonc-parser": "^3.3.1"
+    "jsonc-parser": "^3.3.1",
+    "madge": "^8.0.0"
   }
 }

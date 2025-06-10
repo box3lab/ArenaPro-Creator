@@ -127,6 +127,7 @@ export class ChatjptViewModel implements vscode.WebviewViewProvider {
   private _getHtmlForWebview(webview: vscode.Webview) {
     const stylePathOnDisk = path.join(
       $context.extensionPath,
+      "assets",
       "chatjpt_webui",
       "assets",
     );
