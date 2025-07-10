@@ -11,7 +11,7 @@ import fs from "fs/promises";
 export default async function openFileSelected(
   options: vscode.OpenDialogOptions,
   callback: Function,
-  CommandId?: CommandId,
+  CommandId?: CommandId
 ) {
   // 显示文件打开对话框，等待用户选择文件
   const result = await vscode.window.showOpenDialog(options);
@@ -29,7 +29,7 @@ export default async function openFileSelected(
 async function uploadFiles(
   files: vscode.Uri[],
   callback: Function,
-  CommandId?: CommandId,
+  CommandId?: CommandId
 ): Promise<void> {
   // 遍历每个文件并上传
   for (const fileUri of files) {
@@ -55,7 +55,7 @@ async function uploadFiles(
  */
 async function uploadFile(
   fileUri: vscode.Uri,
-  callback: Function,
+  callback: Function
 ): Promise<void> {
   try {
     // 读取图片文件
@@ -63,6 +63,7 @@ async function uploadFile(
     // 创建 FormData 对象，用于提交文件
     let formData = new FormData();
     // 将文件添加到 FormData 对象中
+    // @ts-ignore
     formData.append("file", new Blob([imageBuffer]), "blob");
 
     // 准备请求选项
@@ -88,7 +89,7 @@ async function uploadFile(
       new Blob([JSON.stringify({ hash: response.data })], {
         type: "application/json",
       }),
-      "blob",
+      "blob"
     );
     requestOptions["data"] = formData;
     // 发送文件上传请求

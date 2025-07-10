@@ -53,12 +53,12 @@ function generateUiPaths(
     return;
   }
   const newPath = currentPath ? `${currentPath}/${node.name}` : node.name;
-  if (node.childrenIds.length > 0) {
-    paths.add(newPath);
-  }
+  paths.add(newPath);
 
-  for (const childId of node.childrenIds) {
-    generateUiPaths(uiData, childId, newPath, paths);
+  if (node.childrenIds) {
+    for (const childId of node.childrenIds) {
+      generateUiPaths(uiData, childId, newPath, paths);
+    }
   }
 }
 
