@@ -20,7 +20,7 @@ function processResources(
   dtsString: string,
   resourceType: string,
   resourceTypeEn: string,
-  mapId: string,
+  mapId: string
 ): string {
   let result = `${dtsString}
 
@@ -32,12 +32,6 @@ type Game${resourceTypeEn}Assets = `;
 
   if (resources && Object.keys(resources).length > 0) {
     for (const key of Object.keys(resources)) {
-      config[key] = {
-        prefix: `#${key}`,
-        body: [`'${key}'`],
-        description: `地图${resourceType}资源 [ID:${mapId}]`,
-        scope: "typescript,javascript",
-      };
       result += `'${key.replace(/'/g, "\\'")}' | `;
     }
     result = result.substring(0, result.length - 2) + ";";
@@ -48,13 +42,34 @@ type Game${resourceTypeEn}Assets = `;
   return result;
 }
 
+function generateUiPaths(
+  uiData: Record<string, any>,
+  nodeId: string,
+  currentPath: string,
+  paths: Set<string>
+) {
+  const node = uiData[nodeId];
+  if (!node) {
+    return;
+  }
+  const newPath = currentPath ? `${currentPath}/${node.name}` : node.name;
+  if (node.childrenIds.length > 0) {
+    paths.add(newPath);
+  }
+
+  for (const childId of node.childrenIds) {
+    generateUiPaths(uiData, childId, newPath, paths);
+  }
+}
+
 export async function transformDao3Resources(
   prop: {
     audioAsset: Record<string, any> | null;
     pictureAssets: Record<string, any> | null;
     modelAssets: Record<string, any> | null;
+    uiTree: Record<string, any> | null;
   },
-  mapId: string,
+  mapId: string
 ) {
   const config: Record<string, any> = {};
   const pathG = tempPath;
@@ -63,22 +78,17 @@ export async function transformDao3Resources(
     return;
   }
 
-  const snippetsFilePath = path.join(
-    pathG,
-    ".vscode",
-    "dao3-GameAssets.code-snippets",
-  );
   const dtsServerFilePath = path.join(
     pathG,
     "server",
     "types",
-    "GameAssets.d.ts",
+    "GameAssets.d.ts"
   );
   const dtsClientFilePath = path.join(
     pathG,
     "client",
     "types",
-    "GameAssets.d.ts",
+    "GameAssets.d.ts"
   );
   let configDts =
     "// 快捷键Alt+Y 或 右上角同步地图资源按钮，可以重新同步地图资源";
@@ -89,7 +99,7 @@ export async function transformDao3Resources(
     configDts,
     "音频",
     "Audio",
-    mapId,
+    mapId
   );
   configDts = processResources(
     prop.pictureAssets,
@@ -97,7 +107,7 @@ export async function transformDao3Resources(
     configDts,
     "图片",
     "Picture",
-    mapId,
+    mapId
   );
   configDts = processResources(
     prop.modelAssets,
@@ -105,10 +115,57 @@ export async function transformDao3Resources(
     configDts,
     "模型",
     "Model",
-    mapId,
+    mapId
   );
 
-  createDirAndWriteFile(snippetsFilePath, JSON.stringify(config, null, 2));
+  if (prop.uiTree) {
+    const allPaths = new Set<string>();
+    const screenNames: string[] = [];
+    const root = Object.values(prop.uiTree).find((v: any) => v.parentId === "");
+    if (root) {
+      for (const childId of root.childrenIds) {
+        const screenNode = prop.uiTree[childId];
+        if (screenNode) {
+          screenNames.push(screenNode.name);
+        }
+        generateUiPaths(prop.uiTree, childId, "", allPaths);
+      }
+    }
+
+    let screenDts = `
+
+/**
+ * @description [ID:${mapId}]地图UI屏幕名称
+ * @date ${formatTime()}
+ */
+type UiScreenName = `;
+    if (screenNames.length > 0) {
+      screenDts += screenNames.map((s) => `'${s}'`).join(" | ") + ";";
+    } else {
+      screenDts += "never;";
+    }
+    configDts += screenDts;
+
+    const elementPaths = Array.from(allPaths).filter((p) => p.includes("/"));
+
+    let uiDts = `
+
+/**
+ * @description [ID:${mapId}]地图UI元素路径
+ * @date ${formatTime()}
+ *
+ * 推荐配合 @dao3fun/ui-path-find 使用。
+ */
+type UiNodePath = `;
+    if (elementPaths.length > 0) {
+      const sortedPaths = elementPaths.sort();
+      uiDts += sortedPaths.map((p) => `'${p}'`).join(" | ") + ";";
+    } else {
+      uiDts += "never;";
+    }
+    configDts += uiDts;
+  }
+
   createDirAndWriteFile(dtsServerFilePath, configDts);
   createDirAndWriteFile(dtsClientFilePath, configDts);
 

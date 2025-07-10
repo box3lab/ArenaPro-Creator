@@ -31,15 +31,15 @@ export const STATIC_URL = "https://static.dao3.fun/block/";
 
 async function fetchAndTransformResource(
   response: Record<string, any>,
-  assetType: "audioAssets" | "pictureAssets",
+  assetType: "audioAssets" | "pictureAssets" | "uiTree",
   mapId: string,
-  resourceName: string,
+  resourceName: string
 ) {
   try {
     const requestOptions = { url: `${STATIC_URL}${response.data[assetType]}` };
     const resourceResponse = await get<Record<string, any>>(
       requestOptions,
-      resourceName,
+      resourceName
     );
     if (!resourceResponse) {
       showErrorMessage(`获取${resourceName}数据失败`);
@@ -114,21 +114,24 @@ export async function getDao3Resources(mapId: string) {
     return;
   }
 
-  const [audioAsset, pictureAssets] = await Promise.all([
+  const [audioAsset, pictureAssets, uiTree] = await Promise.all([
     fetchAndTransformResource(response, "audioAssets", mapId, "地图音频"),
     fetchAndTransformResource(response, "pictureAssets", mapId, "地图图片"),
+    fetchAndTransformResource(response, "uiTree", mapId, "地图UI"),
   ]);
   transformDao3Resources(
     {
       audioAsset,
       pictureAssets,
       modelAssets,
+      uiTree,
     },
-    mapId,
+    mapId
   );
   return {
     audioAsset,
     pictureAssets,
     modelAssets,
+    uiTree,
   };
 }

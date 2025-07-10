@@ -52,7 +52,7 @@ class MapTreeItem extends vscode.TreeItem {
     public readonly description: string,
     public readonly parentId: string,
     public readonly id: string,
-    public readonly iconPath: { light: vscode.Uri; dark: vscode.Uri },
+    public readonly iconPath: { light: vscode.Uri; dark: vscode.Uri }
   ) {
     super(label, collapsibleState);
   }
@@ -130,17 +130,17 @@ export default class UiMapTreeDataProvider
             path.join(
               $context.extensionPath,
               "image",
-              nodeImg_light[uiID.value.type],
-            ),
+              nodeImg_light[uiID.value.type]
+            )
           ),
           dark: vscode.Uri.file(
             path.join(
               $context.extensionPath,
               "image",
-              nodeImg_dark[uiID.value.type],
-            ),
+              nodeImg_dark[uiID.value.type]
+            )
           ),
-        },
+        }
       );
       if (uiID.childrenIds && uiID.childrenIds.length >= 1) {
         treeItem.children = this.buildTree2(data, uiID.childrenIds);
@@ -156,7 +156,7 @@ export default class UiMapTreeDataProvider
    */
   private buildTree2(
     data: Record<string, any>,
-    data2: string[],
+    data2: string[]
   ): MapTreeItem[] {
     return data2.map((item: string) => {
       const uiID = data[item];
@@ -175,23 +175,41 @@ export default class UiMapTreeDataProvider
             path.join(
               $context.extensionPath,
               "image",
-              nodeImg_light[uiID.value.data.type],
-            ),
+              nodeImg_light[uiID.value.data.type]
+            )
           ),
           dark: vscode.Uri.file(
             path.join(
               $context.extensionPath,
               "image",
-              nodeImg_dark[uiID.value.data.type],
-            ),
+              nodeImg_dark[uiID.value.data.type]
+            )
           ),
-        },
+        }
       );
       if (uiID.childrenIds && uiID.childrenIds.length >= 1) {
         treeItem.children = this.buildTree2(data, uiID.childrenIds);
       }
       return treeItem;
     });
+  }
+
+  private async getPackageJson(): Promise<any | undefined> {
+    const workspaceFolders = vscode.workspace.workspaceFolders;
+    if (!workspaceFolders || workspaceFolders.length === 0) {
+      return undefined;
+    }
+    const packageJsonPath = vscode.Uri.joinPath(
+      workspaceFolders[0].uri,
+      "package.json"
+    );
+
+    try {
+      const raw = await vscode.workspace.fs.readFile(packageJsonPath);
+      return JSON.parse(raw.toString());
+    } catch (e) {
+      return undefined;
+    }
   }
 
   /**
@@ -203,68 +221,94 @@ export default class UiMapTreeDataProvider
    * @param ui 当前的UI树项，包含UI元素的信息及其在树中的位置
    * @returns 返回生成的UI路径字符串，用于定位特定UI元素
    */
-  generateUiPath(ui: MapTreeItem, languageId?: string) {
-    // 获取当前UI元素的父级UI元素
-    let a = this.uiData[ui.parentId];
-    // 创建一个数组，用于存储从当前UI元素到根元素的路径
-    let b = [this.uiData[ui.id]];
-    // 如果父级UI元素存在，则将其添加到路径数组中
-    if (a) {
-      b.push(a);
+  async generateUiPath(ui: MapTreeItem, languageId?: string): Promise<string> {
+    const packageJson = await this.getPackageJson();
+    const hasFindChildByPath =
+      packageJson &&
+      (packageJson.dependencies?.["@dao3fun/ui-path-find"] ||
+        packageJson.devDependencies?.["@dao3fun/ui-path-find"]);
+
+    // Build the path array from the current node up to its screen.
+    let parent = this.uiData[ui.parentId];
+    const pathParts = [this.uiData[ui.id]];
+    if (parent) {
+      pathParts.push(parent);
     }
-    // 初始化路径字符串
-    let c = "";
-    // 遍历UI元素的父级链，直到达到根元素
-    while (a && a.parentId !== "ROOT_ID") {
-      a = this.uiData[a.parentId];
-      b.push(a);
+    while (parent && parent.parentId !== "ROOT_ID") {
+      parent = this.uiData[parent.parentId];
+      pathParts.push(parent);
     }
-    // 使用reduce函数反转路径数组并将其转换为字符串
-    b = b.reduce((acc, curr) => [...acc, curr], []).reverse();
-    let uiType = "",
-      uiName = "";
-    c = b
-      .map((item) => {
-        uiName = item.name;
-        // 根据UI元素的类型生成不同的路径查找方法
-        if (
-          item &&
-          item.value &&
-          item.value.type !== "screen" &&
-          item.value.data &&
-          item.value.data.type !== "scrollBox"
-        ) {
-          uiType = uiNodeType[item.value.data.type];
-          if (languageId === "typescript") {
-            return `findChildByName<${uiNodeType[item.value.data.type]}>("${item.name}")?.`;
-          } else {
-            return `findChildByName("${item.name}")?.`;
-          }
-        } else {
-          if (item && item.value && item.value.type !== "screen") {
-            return `findChildByName("${item.name}")?.`;
-          } else {
-            if (item.default_ui) {
-              return `ui.`;
+    pathParts.reverse(); // Order from screen to the selected element.
+
+    if (hasFindChildByPath) {
+      const pathString = pathParts.map((item) => item.name).join("/");
+      const lastNode = pathParts[pathParts.length - 1];
+
+      // Determine the UI type of the target element, with a fallback.
+      let itemType = "UiObject";
+      if (lastNode) {
+        const typeKey = lastNode.value?.data?.type || lastNode.value?.type;
+        if (typeKey && uiNodeType[typeKey]) {
+          itemType = uiNodeType[typeKey];
+        }
+      }
+
+      // Sanitize the label to be a valid variable name.
+      const varName = ui.label.replace(/[^a-zA-Z0-9_]/g, "_");
+
+      if (languageId === "typescript") {
+        return `const ${varName} = findChildByPath<${itemType}>('${pathString}');`;
+      } else {
+        return `/** @type {${itemType}} */\nconst ${varName} = findChildByPath('${pathString}');`;
+      }
+    } else {
+      // Fallback to the original implementation.
+      let uiType = "";
+      let uiName = "";
+      const codeString = pathParts
+        .map((item) => {
+          uiName = item.name;
+          if (
+            item &&
+            item.value &&
+            item.value.type !== "screen" &&
+            item.value.data &&
+            item.value.data.type !== "scrollBox"
+          ) {
+            uiType = uiNodeType[item.value.data.type];
+            if (languageId === "typescript") {
+              return `findChildByName<${
+                uiNodeType[item.value.data.type]
+              }>("${item.name}")?.`;
             } else {
-              return `UiScreen.getAllScreen().find(obj => obj.name === '${item.name}')?.`;
+              return `findChildByName("${item.name}")?.`;
+            }
+          } else {
+            if (item && item.value && item.value.type !== "screen") {
+              return `findChildByName("${item.name}")?.`;
+            } else {
+              if (item.default_ui) {
+                return `ui.`;
+              } else {
+                return `UiScreen.getAllScreen().find(obj => obj.name === '${item.name}')?.`;
+              }
             }
           }
-        }
-      })
-      .join("");
-    // 移除字符串末尾的不需要的字符并返回生成的UI路径
-    let text = c.slice(0, -2);
-    if (languageId !== "typescript") {
-      text =
-        `/**
+        })
+        .join("");
+
+      let text = codeString.slice(0, -2);
+      if (languageId !== "typescript") {
+        text =
+          `/**
  * ${uiName}
- * @type ${uiType || "UiBox"}
+ * @type {${uiType || "UiObject"}}
  */
 ` + text;
-    }
+      }
 
-    return text;
+      return text;
+    }
   }
 
   /**
