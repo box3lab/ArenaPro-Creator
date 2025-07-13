@@ -1463,6 +1463,18 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
     command: CommandId.project_showOnboarding,
   },
   {
+    label: "脚本检查",
+    kind: vscode.QuickPickItemKind.Separator,
+  },
+  {
+    label: "$(git-merge) 服务端文件依赖图",
+    command: CommandId.file_server_script_graph,
+  },
+  {
+    label: "$(git-merge) 客户端文件依赖图",
+    command: CommandId.file_client_script_graph,
+  },
+  {
     label: "帮助文档",
     kind: vscode.QuickPickItemKind.Separator,
   },
