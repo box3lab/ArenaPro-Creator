@@ -34,6 +34,11 @@
   "contributes": {
     "commands": [
       {
+        "command": "ap.project.showOnboarding",
+        "title": "项目快速向导",
+        "category": "ArenaPro"
+      },
+      {
         "command": "ap.activated",
         "title": "激活插件",
         "category": "ArenaPro"

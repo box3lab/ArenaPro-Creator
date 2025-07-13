@@ -9,6 +9,7 @@ import { arenaErrorMsg } from "../vscode/errorMsg";
 import { ConfigurationItem, ConfigurationKey } from "../vscode/setInsConfig";
 import { CommandId } from "@ap/command";
 import { openLoginSetting } from "@ap/user/accountsLogin";
+import { refreshOnboardingView } from "@ap/webView/onboarding";
 /**
  * 异步创建一个新的项目。
  *
@@ -47,6 +48,7 @@ export default async function createProject() {
       .get(ConfigurationKey.INSTALL_SCRIPT);
     if (script) {
       arenaTerminal.sendText(script as string, true);
+      refreshOnboardingView();
       return;
     }
     if (await createrProjectNullMsg()) {

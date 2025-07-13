@@ -14,6 +14,7 @@ import { CommandId, storageMapTreeDataProvider } from "@ap/command";
 import { getESCCfg, insertComponent } from "@ap/util/mapFile/componentPresets";
 import { mcpServer } from "@ap/tools/mcp";
 import { onlyKnowledgeBase } from "@ap/webView/chatDialog";
+import { refreshOnboardingView } from "@ap/webView/onboarding";
 import * as z from "zod";
 
 export function onAllEvents(context: vscode.ExtensionContext): void {
@@ -30,7 +31,7 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
           }
         }
       },
-    })
+    }),
   );
 
   // 监听文件创建事件
@@ -42,7 +43,7 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
           insertComponent(fileUri, ecsCfg);
         });
       }
-    })
+    }),
   );
 
   //监听设置文件配置变化
@@ -60,7 +61,14 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
         setAPIType();
         logout();
       }
-    })
+    }),
+  );
+
+  // 监听工作区变化，刷新引导页
+  context.subscriptions.push(
+    vscode.workspace.onDidChangeWorkspaceFolders(() => {
+      refreshOnboardingView();
+    }),
   );
 
   // 监听当前活动的文本编辑器变化
@@ -71,7 +79,7 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
         setFilePath(event);
         setHMRToolStatus();
       }
-    })
+    }),
   );
 
   // 监听当前活动的文本编辑器保存时
@@ -79,16 +87,21 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
     vscode.workspace.onDidSaveTextDocument(
       async (document: vscode.TextDocument) => {
         const fileName = path.basename(document.uri.fsPath);
+        if (fileName === "dao3.config.json") {
+          refreshOnboardingView();
+        }
         if (fileName === "GameAPI.d.ts" || fileName === "ClientAPI.d.ts") {
           showWarningMessage(
             "请勿手动修改" +
               fileName +
-              "，因插件具有自动检测更新机制，发现差异将拉取云端文件并覆盖本地文件。"
+              "，因插件具有自动检测更新机制，发现差异将拉取云端文件并覆盖本地文件。",
           );
         }
         if (fileName === "GameAssets.d.ts") {
           showWarningMessage(
-            "请勿手动修改" + fileName + "，避免资源与地图不同步可能导致的错误。"
+            "请勿手动修改" +
+              fileName +
+              "，避免资源与地图不同步可能导致的错误。",
           );
         }
         if (fileName.includes("Arena数据空间")) {
@@ -106,8 +119,8 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
             storageMapTreeDataProvider.refresh();
           }
         }
-      }
-    )
+      },
+    ),
   );
 }
 
@@ -121,7 +134,7 @@ export function registerCommand(
   command: string,
   name: string,
   callback: (...args: any[]) => any,
-  thisArg?: any
+  thisArg?: any,
 ) {
   // 保留的核心命令列表
   const essentialCommands: CommandId[] = [
@@ -159,7 +172,7 @@ export function registerCommand(
         try {
           const result = await vscode.commands.executeCommand(
             command,
-            extra?.args
+            extra?.args,
           );
 
           return {
@@ -180,7 +193,7 @@ export function registerCommand(
             ],
           };
         }
-      }
+      },
     );
   }
 
@@ -201,5 +214,5 @@ mcpServer.tool(
         },
       ],
     };
-  }
+  },
 );

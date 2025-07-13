@@ -16,7 +16,7 @@ export async function getMadgeData(isClient: boolean) {
   const madgePath = path.join(
     getFilePath() ?? "",
     type,
-    config?.[type].path ?? ""
+    config?.[type].path ?? "",
   );
 
   // 获取依赖关系数据
@@ -32,7 +32,7 @@ export async function getMadgeData(isClient: boolean) {
   fs.writeFileSync(
     path.join($context.extensionPath, "assets", "nodeGraph.js"),
     jsContent,
-    "utf8"
+    "utf8",
   );
   nodeGraphView();
 }

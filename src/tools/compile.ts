@@ -155,41 +155,41 @@ export async function buildNUpload() {
             scripts.server.pack(
               path.resolve(
                 pathAndFileName2Config?.server.base || "./server",
-                pathAndFileName2Config?.server.path || "src/App.ts"
+                pathAndFileName2Config?.server.path || "src/App.ts",
               ),
               path.resolve(
                 serverDist,
                 pathAndFileName2Config?.server.fileName ||
-                  AppConfig.extension.compile.typescript.outputBundle.server
-              )
+                  AppConfig.extension.compile.typescript.outputBundle.server,
+              ),
             ),
           () =>
             scripts.client.pack(
               path.resolve(
                 pathAndFileName2Config?.client.base || "./client",
-                pathAndFileName2Config?.client.path || "src/clientApp.ts"
+                pathAndFileName2Config?.client.path || "src/clientApp.ts",
               ),
 
               path.resolve(
                 clientDist,
                 pathAndFileName2Config?.client.fileName ||
-                  AppConfig.extension.compile.typescript.outputBundle.client
-              )
+                  AppConfig.extension.compile.typescript.outputBundle.client,
+              ),
             ),
         ],
-        AppConfig.extension.compile.typescript.allowParallel
+        AppConfig.extension.compile.typescript.allowParallel,
       );
 
       console.log(paths[0], paths[1]);
       async function checkAndUploadFile(
-        path: string
+        path: string,
       ): Promise<{ error: boolean; msg: string }> {
         try {
           if (!path || !(await isFileExists(path))) {
             stopCompileBuildToolObj();
             showErrorMessage(
               arenaErrorMsg.DESCRIPTION_FAILED_TO_PACKAGE_WEBPACK +
-                "，原因：捆绑js文件不存在。"
+                "，原因：捆绑js文件不存在。",
             );
             return {
               error: true,
@@ -203,7 +203,7 @@ export async function buildNUpload() {
           showErrorMessage(
             arenaErrorMsg.DESCRIPTION_FAILED_TO_PACKAGE_WEBPACK +
               "，原因：" +
-              error
+              error,
           );
           outputWrapper.error("Error checking file existence:" + error);
           return {
@@ -284,7 +284,7 @@ export async function buildNUpload() {
         paths.map((path) => read(path, { mode: READ, raw: true })) as [
           Promise<any>,
           Promise<any>,
-        ]
+        ],
       );
 
       // 上传文件内容。
@@ -292,7 +292,7 @@ export async function buildNUpload() {
         arenaProNPMPackagesConfig,
         contents,
         pathAndFileName2Config?.server.fileName,
-        pathAndFileName2Config?.client.fileName
+        pathAndFileName2Config?.client.fileName,
       );
       // 完成上传，显示成功消息和耗时。
       const msg =
@@ -320,10 +320,10 @@ export async function buildNUpload() {
       // 如果过程中出现错误，显示错误消息。
       console.log(err);
       showErrorMessage(
-        err instanceof Error ? err.message || "" : "出现错误: " + err
+        err instanceof Error ? err.message || "" : "出现错误: " + err,
       );
       outputWrapper.error(
-        "An error occurred during building and uploading task: " + err
+        "An error occurred during building and uploading task: " + err,
       );
       stopCompileBuildToolObj();
       compileMsg =
@@ -338,7 +338,7 @@ export function stopCompileBuildToolObj() {
   CreateStatusBar.buildToolObj.text = "$(arena-up-icon) 完整构建项目";
   const toip = new vscode.MarkdownString(
     CreateStatusBar.buildToolObj_text,
-    true
+    true,
   );
   toip.isTrusted = true;
   CreateStatusBar.buildToolObj.tooltip = toip;
@@ -347,7 +347,7 @@ export function stopCompileBuildToolObj() {
 export async function upLoadJsFile(
   isServer: boolean,
   filePath: string,
-  fileName: string
+  fileName: string,
 ) {
   const { READ } = ReadMode;
   const contents = await read(filePath, { mode: READ, raw: true });
@@ -372,7 +372,7 @@ export async function upLoadJsFile(
     isServer ? 0 : 1,
     contents,
     fileName,
-    fileName
+    fileName,
   );
   return res;
 }

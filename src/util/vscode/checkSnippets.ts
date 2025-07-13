@@ -43,7 +43,7 @@ async function fetchApiData(): Promise<string> {
 // 如果远程内容与当前文件内容不同，更新文件。
 async function updateFileIfNeeded(
   filePath: string,
-  remoteText: string
+  remoteText: string,
 ): Promise<void> {
   // 读取代码片段文件内容。
   const snippetsText = await read(filePath, { mode: ReadMode.READ });

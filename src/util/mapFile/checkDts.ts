@@ -30,10 +30,10 @@ export default async function checkDts(isShowMsg?: boolean): Promise<void> {
 
     // 验证并清理客户端和服务器的 API 路径。
     const clientAPIPath = validateAndSanitizePath(
-      arenaProFileConfig.typescript.client.base || "./client"
+      arenaProFileConfig.typescript.client.base || "./client",
     );
     const serverAPIPath = validateAndSanitizePath(
-      arenaProFileConfig.typescript.server.base || "./server"
+      arenaProFileConfig.typescript.server.base || "./server",
     );
     // 如果路径无效，打印错误并返回。
     if (!clientAPIPath || !serverAPIPath) {
@@ -46,7 +46,7 @@ export default async function checkDts(isShowMsg?: boolean): Promise<void> {
     if (!pathG) {
       if (isShowMsg) {
         showErrorMessage(
-          arenaErrorMsg.FAILED_TO_PULL_THE_CLOUD_SERVER_GOD_ISLAND_DTS_UNABLE_TO_DETECT_UPDATES
+          arenaErrorMsg.FAILED_TO_PULL_THE_CLOUD_SERVER_GOD_ISLAND_DTS_UNABLE_TO_DETECT_UPDATES,
         );
       }
 
@@ -54,17 +54,17 @@ export default async function checkDts(isShowMsg?: boolean): Promise<void> {
     }
     const clientAPIFilePath = path.join(
       pathG,
-      clientAPIPath + "/types/ClientAPI.d.ts"
+      clientAPIPath + "/types/ClientAPI.d.ts",
     );
     const gameAPIFilePath = path.join(
       pathG,
-      serverAPIPath + "/types/GameAPI.d.ts"
+      serverAPIPath + "/types/GameAPI.d.ts",
     );
     // 如果文件路径不存在，直接返回。
     if (!gameAPIFilePath || !clientAPIFilePath) {
       if (isShowMsg) {
         showErrorMessage(
-          arenaErrorMsg.SHENJIMA_SERVERCLIENT_DTS_DOES_NOT_EXIST_AND_CANNOT_DETECT_UPDATES
+          arenaErrorMsg.SHENJIMA_SERVERCLIENT_DTS_DOES_NOT_EXIST_AND_CANNOT_DETECT_UPDATES,
         );
       }
 
@@ -98,7 +98,7 @@ export default async function checkDts(isShowMsg?: boolean): Promise<void> {
         gameAPIText,
         apiData.gameAPI,
         "服务端",
-        isShowMsg
+        isShowMsg,
       );
     }
     if (clientAPIText) {
@@ -107,7 +107,7 @@ export default async function checkDts(isShowMsg?: boolean): Promise<void> {
         clientAPIText,
         apiData.clientAPI,
         "客户端",
-        isShowMsg
+        isShowMsg,
       );
     }
   } catch (error) {
@@ -148,7 +148,7 @@ async function updateFileIfNeeded(
   fileText: string | Buffer,
   remoteText: string,
   id: string,
-  isShowMsg?: boolean
+  isShowMsg?: boolean,
 ): Promise<void> {
   // 如果当前内容与远程内容不同，则更新文件。
   if (remoteText && fileText !== remoteText) {
@@ -157,7 +157,7 @@ async function updateFileIfNeeded(
     if (await openDiffMsg(`神岛${id} d.ts有新版本，已自动同步。`)) {
       const originalDoc = await createTempFile(
         fileText as string,
-        id + ".d.ts"
+        id + ".d.ts",
       );
       const modifiedFileUri = vscode.Uri.file(filePath);
       const title = `${id}d.ts更新预览（左：旧版，右：最新版）`;

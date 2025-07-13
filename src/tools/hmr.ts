@@ -38,6 +38,11 @@ interface hmrObj {
   isPackage?: boolean;
 }
 const hmr: Record<string, [hmrObj, hmrObj] | null> = {};
+
+export function isHmrActive(buildPath: string): boolean {
+  return !!hmr[buildPath];
+}
+
 export async function startHMR() {
   const buildPath = getFilePath();
   if (!buildPath) {

@@ -46,13 +46,13 @@ function findProjectRootSync(dir: string, depth = 3): string | undefined {
 }
 
 /**
- * 异步获取文件路径。
+ * 获取文件路径。
  *
  * 根据传入的名称，返回一个临时路径或工作区路径。如果没有传入名称，则直接返回路径；
  * 如果传入了名称，则返回包含名称的路径。
  *
  * @param name 可选参数，用于指定要获取的文件或目录的名称。
- * @returns 返回一个Promise，解析为字符串类型的文件路径或undefined。
+ * @returns 解析为字符串类型的文件路径或undefined。
  */
 export default function getFilePath(name?: string): string | undefined {
   // 检查是否存在临时路径
@@ -108,7 +108,7 @@ export function setFilePath(editor: vscode.TextEditor) {
           vscode.commands.executeCommand(
             "setContext",
             CommandId.ap_activated,
-            true
+            true,
           );
           // 更新构建工具提示文本，包括Arena-Ts构建图标和当前工作区文件夹的名称。
           if (CreateStatusBar.buildToolObj.tooltip !== buildMsg) {
@@ -129,7 +129,7 @@ export function setFilePath(editor: vscode.TextEditor) {
           vscode.commands.executeCommand(
             "setContext",
             CommandId.ap_activated,
-            false
+            false,
           );
         }
         // 找到对应的工作区文件夹后，中断循环。

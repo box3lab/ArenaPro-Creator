@@ -98,6 +98,7 @@ import { onlyKnowledgeBase } from "@ap/webView/chatDialog";
 import { getAIScriptReport } from "@ap/util/aiCodeInteraction/scriptScoring";
 import { getMadgeData } from "@ap/types/madge";
 import { showLoginView } from "@ap/webView/login";
+import { showOnboardingView } from "@ap/webView/onboarding";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const uiMapTreeDataProvider = new UiMapTreeDataProvider();
@@ -192,6 +193,8 @@ export enum CommandId {
   file_nodeJs_setting = "ap.file.nodeJs.setting",
   // 显示Arena资源管理器
   file_openArena = "ap.file.openArena",
+  // 显示项目引导
+  project_showOnboarding = "ap.project.showOnboarding",
   // 激活并显示Arena资源管理器
   file_workbench = "workbench.view.extension.arenaExplorer",
   // 停止webpack hmr
@@ -401,6 +404,11 @@ export enum CommandId {
  */
 export function registerAllCommands(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
+    registerCommand(
+      CommandId.project_showOnboarding,
+      "项目快速向导",
+      showOnboardingView
+    ),
     registerCommand(CommandId.ap_activated, "激活插件", () => {
       console.log("激活插件");
     }),
@@ -500,7 +508,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
     // 注册帮助命令，打开API在线文档。
     registerCommand(CommandId.userCenterTool_api_help, "API在线文档", () => {
       vscode.env.openExternal(
-        vscode.Uri.parse("https://docs.box3lab.com/api/")
+        vscode.Uri.parse("https://docs.box3lab.com/apapi/")
       );
     }),
     // 注册帮助命令，打开插件帮助文档。
@@ -1449,6 +1457,10 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
   {
     label: "$(notebook-kernel-select) 地图游玩数据",
     command: CommandId.map_playData,
+  },
+  {
+    label: "$(output-view-icon) 项目快速向导",
+    command: CommandId.project_showOnboarding,
   },
   {
     label: "帮助文档",

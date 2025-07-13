@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="onboarding.css">
+</head>
+<body>
+    <div class="container">
+        <h1>ArenaPro Creator 项目引导</h1>
+        <p class="subtitle">根据以下步骤检查并配置你的项目，快速开始创作！</p>
+        <ul class="checklist">
+            <li id="check-env">
+                <div class="status-icon"></div>
+                <div class="check-content">
+                    <h3>1. 检查环境版本</h3>
+                    <p class="description">Node.js 和 npm 是运行和构建 TypeScript 项目的基础。ArenaPro 需要它们来编译你的代码。</p>
+                    <p id="env-status" class="status-text">正在检查 Node.js 和 npm 版本...</p>
+                </div>
+                <div class="check-action">
+                    <a href="https://nodejs.org/" class="button-link">安装 Node.js</a>
+                </div>
+            </li>
+            <li id="check-login">
+                <div class="status-icon"></div>
+                <div class="check-content">
+                    <h3>2. 登录神岛账号</h3>
+                    <p class="description">登录后才能将你的本地代码项目与云端神岛地图关联，并上传代码。</p>
+                    <p id="login-status" class="status-text">正在检查登录状态...</p>
+                </div>
+                <div class="check-action">
+                    <button id="login-btn" class="button">登录</button>
+                </div>
+            </li>
+            <li id="check-workspace">
+                <div class="status-icon"></div>
+                <div class="check-content">
+                    <h3>3. 打开项目工作区</h3>
+                    <p class="description">请打开一个文件夹作为你的神岛代码项目根目录。所有地图代码项目文件都应位于此工作区中。</p>
+                    <p id="workspace-status" class="status-text">正在检查工作区状态...</p>
+                </div>
+                <div class="check-action">
+                    <button id="open-folder-btn" class="button">打开文件夹</button>
+                </div>
+            </li>
+            <li id="check-project">
+                <div class="status-icon"></div>
+                <div class="check-content">
+                    <h3>4. 初始化神岛项目</h3>
+                    <p class="description">初始化会创建 `dao3.config.json` 文件，它是你神岛代码项目的核心配置文件，用于定义入口文件、地图ID等。</p>
+                    <p id="project-status" class="status-text">正在检查 dao3.config.json 文件...</p>
+                </div>
+                <div class="check-action">
+                    <button id="create-project-btn" class="button">创建项目</button>
+                </div>
+            </li>
+            <li id="check-dependencies">
+                <div class="status-icon"></div>
+                <div class="check-content">
+                    <h3>5. 安装项目依赖</h3>
+                    <p class="description">项目依赖是运行神岛其他功能所必需的代码库。它们将被安装在 `node_modules` 目录下。</p>
+                    <p id="dependencies-status" class="status-text">正在检查 node_modules 目录...</p>
+                </div>
+                <div class="check-action">
+                    <button id="install-deps-btn" class="button">安装依赖</button>
+                </div>
+            </li>
+            <li id="check-map">
+                <div class="status-icon"></div>
+                <div class="check-content">
+                    <h3>6. 连接到云端地图</h3>
+                    <p class="description">将你的神岛代码项目与一个云端地图ID关联，这样你才能将代码和资源上传到正确的地图中。</p>
+                    <p id="map-status" class="status-text">正在检查地图连接状态...</p>
+                </div>
+                <div class="check-action">
+                    <button id="link-map-btn" class="button">连接地图</button>
+                </div>
+            </li>
+            <li id="check-hmr">
+                <div class="status-icon"></div>
+                <div class="check-content">
+                    <h3>7. 启动 HMR (热模块重载)</h3>
+                    <p class="description">HMR 可以在你修改代码后，无需手动编译项目，实时将改动推送到编辑器，极大地提升开发效率。</p>
+                    <p id="hmr-status" class="status-text">正在检查 HMR 状态...</p>
+                </div>
+                <div class="check-action">
+                    <button id="start-hmr-btn" class="button">启动 HMR</button>
+                </div>
+            </li>
+        </ul>
+
+        <div class="footer-links">
+            <a class="button-link" id="help-doc-link">帮助文档</a>
+            <a class="button-link" id="qq-group-link">加入QQ群</a>
+        </div>
+    </div>
+    <script src="onboarding.js"></script>
+</body>
+</html> 

@@ -21,32 +21,32 @@ export function showLoginView() {
       localResourceRoots: [
         vscode.Uri.joinPath($context.extensionUri, "assets"),
       ],
-    }
+    },
   );
 
   panel.iconPath = vscode.Uri.joinPath(
     $context.extensionUri,
     "image",
-    "icon.png"
+    "icon.png",
   );
 
   const htmlPathOnDisk = vscode.Uri.joinPath(
     $context.extensionUri,
     "assets",
     "login",
-    "login.html"
+    "login.html",
   );
   const cssPathOnDisk = vscode.Uri.joinPath(
     $context.extensionUri,
     "assets",
     "login",
-    "login.css"
+    "login.css",
   );
   const jsPathOnDisk = vscode.Uri.joinPath(
     $context.extensionUri,
     "assets",
     "login",
-    "login.js"
+    "login.js",
   );
 
   const cssUri = panel.webview.asWebviewUri(cssPathOnDisk);
@@ -56,11 +56,11 @@ export function showLoginView() {
 
   htmlContent = htmlContent.replace(
     '<link rel="stylesheet" href="login.css">',
-    `<link rel="stylesheet" href="${cssUri}">`
+    `<link rel="stylesheet" href="${cssUri}">`,
   );
   htmlContent = htmlContent.replace(
     '<script src="login.js"></script>',
-    `<script src="${jsUri}"></script>`
+    `<script src="${jsUri}"></script>`,
   );
 
   panel.webview.html = htmlContent;
@@ -96,6 +96,6 @@ export function showLoginView() {
       }
     },
     undefined,
-    $context.subscriptions
+    $context.subscriptions,
   );
 }

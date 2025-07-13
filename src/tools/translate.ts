@@ -74,7 +74,7 @@ function importReplacer(content: string, replace: (path: string) => string) {
   const dynamicMatches = content.match(dynamicImportRegex);
   if (dynamicMatches?.length) {
     throw new Error(
-      "请不要使用动态导入语句，无法分析路径: " + dynamicMatches[0]
+      "请不要使用动态导入语句，无法分析路径: " + dynamicMatches[0],
     );
   }
 
@@ -91,7 +91,7 @@ const JSReplacer = (path: string) =>
  */
 function resolveConflict(
   paths: string[],
-  { allowJs }: { allowJs: boolean | undefined }
+  { allowJs }: { allowJs: boolean | undefined },
 ): Map<string, string> {
   const solved = new Map<string, string>();
   paths.forEach((p) => {
@@ -106,7 +106,7 @@ function resolveConflict(
           i++;
           if (i > 1000) {
             throw new Error(
-              "Cannot solve naming conflict for more than 1000 files."
+              "Cannot solve naming conflict for more than 1000 files.",
             );
           }
         }
@@ -161,7 +161,7 @@ class Scripts {
     const rootDir = path.resolve(Scripts.rootDir);
     const output = new OutputWrapper(
       OutputChannel.getInstance(),
-      "Requirements Installer"
+      "Requirements Installer",
     );
 
     if (!isFileExists(path.resolve(rootDir, "package.json"))) {
@@ -213,7 +213,7 @@ class Scripts {
           "--save-dev",
           ...required,
         ],
-        { cwd: rootDir, shell: true }
+        { cwd: rootDir, shell: true },
       );
 
       npmProcess.stdout.on("data", (data) => {
@@ -263,13 +263,13 @@ class Scripts {
         baseDir: config.server.base,
         tempDir: path.resolve(
           config.server.base,
-          AppConfig.extension.compile.compileDistDir
+          AppConfig.extension.compile.compileDistDir,
         ),
         entry: path.resolve(config.server.base, config.server.entry),
         output: path.resolve(
           config.server.base,
           AppConfig.extension.compile.compileDistDir,
-          config.server.output
+          config.server.output,
         ),
         webpack: config.server.webpack,
         jsUpdate: config.jsUpdate,
@@ -283,13 +283,13 @@ class Scripts {
         baseDir: config.client.base,
         tempDir: path.resolve(
           config.client.base,
-          AppConfig.extension.compile.compileDistDir
+          AppConfig.extension.compile.compileDistDir,
         ),
         entry: path.resolve(config.client.base, config.client.entry),
         output: path.resolve(
           config.client.base,
           AppConfig.extension.compile.compileDistDir,
-          config.client.output
+          config.client.output,
         ),
         webpack: config.client.webpack,
         jsUpdate: config.jsUpdate,
@@ -303,14 +303,14 @@ class Scripts {
   private calculateDist(tsconfigPath: string, tsconfig: any): string {
     const rootDir = path.resolve(
       path.parse(tsconfigPath).dir,
-      tsconfig?.compilerOptions?.rootDir || path.parse(tsconfigPath).dir
+      tsconfig?.compilerOptions?.rootDir || path.parse(tsconfigPath).dir,
     );
     return path.resolve(
       path.resolve(
         path.parse(tsconfigPath).dir,
-        tsconfig?.compilerOptions?.outDir || "."
+        tsconfig?.compilerOptions?.outDir || ".",
       ),
-      path.relative(rootDir, this.config.baseDir)
+      path.relative(rootDir, this.config.baseDir),
     );
   }
 
@@ -343,7 +343,7 @@ class Scripts {
     const logger = new Logger("TypeScript Compiler", logFile);
     const output = new OutputWrapper(
       OutputChannel.getInstance(),
-      `${this.config.type} TSC`
+      `${this.config.type} TSC`,
     );
 
     try {
@@ -355,7 +355,7 @@ class Scripts {
         {
           cwd: path.parse(tsconfigPath).dir,
           shell: true,
-        }
+        },
       );
       let errorMsg = "";
       await new Promise<void>((resolve, reject) => {
@@ -456,7 +456,7 @@ class Scripts {
             ],
           },
         },
-      }
+      },
     );
 
     console.log("Webpack config:", webpackConfig);
@@ -469,8 +469,8 @@ class Scripts {
       head = this.getLoader(
         resolveIfNotAbsolue(
           this.config.webpack,
-          path.parse(getFilePath(BASE_CFG_JSON) || "").dir
-        )
+          path.parse(getFilePath(BASE_CFG_JSON) || "").dir,
+        ),
       );
     } else {
       head = { head: "", tail: (_: string, value: string) => value };
@@ -479,7 +479,7 @@ class Scripts {
     // 由于TerserPlugin的问题，需要使用webpack-cli
     await this.config.folderReader.writeFile(
       path.resolve(this.config.tempDir, "webpack.config.js"),
-      this.configToString(webpackConfig as any, head.head, head.tail)
+      this.configToString(webpackConfig as any, head.head, head.tail),
     );
 
     return await this.webpackProcess();
@@ -550,7 +550,7 @@ class Scripts {
     };
     console.log(
       "Webpack path:",
-      path.resolve(this.config.tempDir, "webpack.config.js")
+      path.resolve(this.config.tempDir, "webpack.config.js"),
     );
     console.log("Webpack config:", webpackConfig);
 
@@ -562,8 +562,8 @@ class Scripts {
       head = this.getLoader(
         resolveIfNotAbsolue(
           this.config.webpack,
-          path.parse(getFilePath(BASE_CFG_JSON) || "").dir
-        )
+          path.parse(getFilePath(BASE_CFG_JSON) || "").dir,
+        ),
       );
     } else {
       head = { head: "", tail: (_: string, value: string) => value };
@@ -572,7 +572,7 @@ class Scripts {
     // 写入webpack配置文件
     await this.config.folderReader.writeFile(
       path.resolve(this.config.tempDir, "webpack.config.js"),
-      this.configToString(webpackConfig as any, head.head, head.tail)
+      this.configToString(webpackConfig as any, head.head, head.tail),
     );
     return path.resolve(this.config.tempDir, "webpack.config.js");
   }
@@ -580,7 +580,7 @@ class Scripts {
   public async startHmrServer(
     webpackConfigPath: string,
     onUpdated: (file: string, fileName: string, time: number) => Promise<void>,
-    onClose: (code: number | null) => void
+    onClose: (code: number | null) => void,
   ) {
     if (
       this.config.npmPackages &&
@@ -596,7 +596,7 @@ class Scripts {
     }
     const outputWrapper = new OutputWrapper(
       OutputChannel.getInstance(),
-      "HMR " + this.config.type
+      "HMR " + this.config.type,
     );
     OutputChannel.getInstance().show();
     const logDir = path.resolve(this.config.baseDir, ".log");
@@ -604,7 +604,7 @@ class Scripts {
       outputWrapper.warn(
         "当前项目是" +
           this.config.npmPackages +
-          "组件库（npm包），最终上传npmjs前需要完整编译一次项目。"
+          "组件库（npm包），最终上传npmjs前需要完整编译一次项目。",
       );
     }
     outputWrapper.info("Checking dependencies...");
@@ -619,7 +619,7 @@ class Scripts {
       .info("Starting HMR " + this.config.type)
       .info("Use webpack config path: " + webpackConfigPath)
       .info(
-        "Use spawn args: npx webpack --watch --config " + webpackConfigPath
+        "Use spawn args: npx webpack --watch --config " + webpackConfigPath,
       );
 
     // for some reason, we cannot launch webpack-dev-server
@@ -632,7 +632,7 @@ class Scripts {
     const webpackProcess = spawn(
       "npx",
       ["webpack", "--watch", "--config", webpackConfigPath],
-      { shell: true, cwd: tempDir, signal }
+      { shell: true, cwd: tempDir, signal },
     );
     const dist = await this.getDist();
     webpackProcess.stdout.on("data", async (data) => {
@@ -645,7 +645,7 @@ class Scripts {
         if (dataStr.includes("ERROR")) {
           const logFile = path.resolve(
             logDir,
-            Date.now() + "_hmr_typescript.log"
+            Date.now() + "_hmr_typescript.log",
           );
           const logger = new Logger("Webpack-Ts Compiler", logFile);
           logger.error(dataStr.replace(/\x1b\[[0-9;]*m/g, ""));
@@ -660,12 +660,12 @@ class Scripts {
           await onUpdated(
             path.resolve(dist, match[1] + ".js"),
             match[1] + ".js",
-            time
+            time,
           );
         }
       } else {
         outputWrapper.info(
-          "The script will not be uploaded to the map temporarily!"
+          "The script will not be uploaded to the map temporarily!",
         );
       }
       CreateStatusBar.buildHMRToolObj.text = "$(arena-flash-icon) HMR";
@@ -701,7 +701,7 @@ class Scripts {
                 stdio: "ignore",
                 shell: true,
                 cwd: tempDir,
-              }
+              },
             );
           } else {
             // 对于类Unix系统（Mac、Linux）
@@ -761,7 +761,7 @@ class Scripts {
       showProgress("正在运行Webpack", async (progress) => {
         const outputWrapper = new OutputWrapper(
           OutputChannel.getInstance(),
-          `${this.config.type} Webpack`
+          `${this.config.type} Webpack`,
         );
 
         progress.report({ message: "正在运行Webpack" });
@@ -773,7 +773,7 @@ class Scripts {
             "--config",
             path.resolve(this.config.tempDir, "webpack.config.js"),
           ],
-          { shell: true, cwd: this.config.tempDir }
+          { shell: true, cwd: this.config.tempDir },
         );
         webpackProcess.stdout.on("data", (data) => {
           const dataStr = data.toString();
@@ -801,11 +801,11 @@ class Scripts {
 
           const tsconfigPath = path.resolve(
             this.config.baseDir,
-            "tsconfig.json"
+            "tsconfig.json",
           );
           const dist = this.calculateDist(
             tsconfigPath,
-            await safeReadJSONC(tsconfigPath)
+            await safeReadJSONC(tsconfigPath),
           );
 
           console.log("Webpack process finished.", dist);
@@ -819,15 +819,15 @@ class Scripts {
       filePaths.map(async (p) => {
         const content = await this.config.folderReader.readFile(p);
         const newContent = requireReplacer(content, (p) =>
-          p.startsWith(".") ? JSReplacer(p) : p
+          p.startsWith(".") ? JSReplacer(p) : p,
         );
         return await this.config.folderReader.writeFile(p, newContent);
-      })
+      }),
     );
   }
   public async readDist() {
     return await this.config.folderReader.readRaw(
-      path.resolve(this.config.output)
+      path.resolve(this.config.output),
     );
   }
   async readTsConfig(p: string) {
@@ -838,7 +838,7 @@ class Scripts {
   configToString(
     config: Record<string, Object | number | string | String | any[] | RegExp>,
     content?: string,
-    handler?: (varName: string, value: string) => string
+    handler?: (varName: string, value: string) => string,
   ): string {
     const varName = "__CONFIG__";
     const head = (content || "") + ";\n" + `var ${varName} = `;
@@ -852,7 +852,7 @@ class Scripts {
         }
         return value;
       },
-      4
+      4,
     );
 
     // 替换标记为字符串和正则表达式的部分
@@ -861,7 +861,7 @@ class Scripts {
       .replace(
         /"__REGEXP__(.*?)__FLAGS__(.*?)"/g,
         (_, source, flags) =>
-          `new RegExp(${JSON.stringify(source).replace("\\\\", "\\")}, ${JSON.stringify(flags)})`
+          `new RegExp(${JSON.stringify(source).replace("\\\\", "\\")}, ${JSON.stringify(flags)})`,
       );
     if (handler) {
       finalBody = handler(varName, finalBody);
@@ -902,7 +902,7 @@ class FolderReader {
   }
   async cleanDirContents(
     dirPath: string,
-    includedFolders: string[]
+    includedFolders: string[],
   ): Promise<void> {
     const files = await fs.readdir(dirPath);
     for (const file of files) {
