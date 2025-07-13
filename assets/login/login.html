@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login to ArenaPro</title>
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+    <div class="container">
+        <h1>欢迎使用ArenaPro Creator</h1>
+        <div class="login-methods">
+            <button id="one-click-login" class="button">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-box-arrow-up-right" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd" d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5z"/>
+                    <path fill-rule="evenodd" d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0v-5z"/>
+                </svg>
+                一键授权
+            </button>
+            <div class="separator">或 两步授权</div>
+            <div class="token-login">
+                <div class="input-group">
+                    <div class="paste-container">
+                        <input type="text" id="token-input" class="paste-input" placeholder="点击右侧按钮粘贴神岛 Token" readonly>
+                        <button id="paste-token-btn" class="button-paste">粘贴</button>
+                    </div>
+                    <div class="input-help"><a href="#" id="get-token-link">获取 Token</a></div>
+                    <div id="token-error" class="error-message"></div>
+                </div>
+                <div class="input-group">
+                    <div class="paste-container">
+                        <input type="text" id="ua-input" class="paste-input" placeholder="点击右侧按钮粘贴浏览器 User-Agent" readonly>
+                        <button id="paste-ua-btn" class="button-paste">粘贴</button>
+                    </div>
+                    <div class="input-help"><a href="#" id="get-ua-link">获取 User-Agent</a></div>
+                    <div id="ua-error" class="error-message"></div>
+                </div>
+                <!-- <button id="token-login-btn" class="button secondary">登录</button> -->
+            </div>
+        </div>
+        <div id="confirmation-dialog" style="display: none;">
+            <div class="confirmation-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            </div>
+            <h2>请在浏览器中完成授权</h2>
+            <p>请在浏览器新打开的页面中完成授权，完成后，请根据情况点击下方按钮。</p>
+            <p class="help-text">如果页面打开后显示 404，请参照<a href="https://docs.box3lab.com/arenapro/auth.html" title="安装说明">此教程</a>安装浏览器授权插件。</p>
+            <div class="confirmation-buttons">
+                <button id="confirm-yes" class="button">我已成功登录</button>
+                <button id="confirm-no" class="button secondary">返回</button>
+            </div>
+        </div>
+        <footer class="page-footer">
+            <p>授权服务由 神奇代码岛(dao3.fun) 提供</p>
+            <p>&copy; 2024-2025 神岛实验室(box3lab.com). All Rights Reserved.</p>
+        </footer>
+    </div>
+    <script src="login.js"></script>
+</body>
+</html> 

@@ -97,6 +97,7 @@ import { registerCommand } from "@ap/events";
 import { onlyKnowledgeBase } from "@ap/webView/chatDialog";
 import { getAIScriptReport } from "@ap/util/aiCodeInteraction/scriptScoring";
 import { getMadgeData } from "@ap/types/madge";
+import { showLoginView } from "@ap/webView/login";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const uiMapTreeDataProvider = new UiMapTreeDataProvider();
@@ -478,8 +479,8 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
     ),
     registerCommand(
       CommandId.userCenterTool_setting,
-      "用户设置",
-      openLoginSetting
+      "用户登陆",
+      showLoginView
     ),
     registerCommand(
       CommandId.chatjpt_setting,
