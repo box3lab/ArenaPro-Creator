@@ -400,6 +400,9 @@ export enum CommandId {
  */
 export function registerAllCommands(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
+    registerCommand(CommandId.ap_activated, "激活插件", () => {
+      console.log("激活插件");
+    }),
     registerCommand(
       CommandId.file_server_script_graph,
       "获取服务端入口文件依赖图",

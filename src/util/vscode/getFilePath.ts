@@ -3,9 +3,48 @@ import path from "path";
 import * as vscode from "vscode";
 import { CreateStatusBar } from "@ap/init";
 import { CommandId } from "@ap/command";
-import { read, ReadMode } from "../fs";
 import { BASE_CFG_JSON } from "../packageJson";
 import { buildMsg } from "@ap/tools/compile";
+import * as fs from "fs";
+
+/**
+ * 同步地寻找项目根目录（包含 `package.json` 的目录）。
+ *
+ * @param dir 起始搜索目录
+ * @param depth 搜索深度
+ * @returns 如果找到，返回项目根目录的路径，否则返回 `undefined`。
+ */
+function findProjectRootSync(dir: string, depth = 3): string | undefined {
+  if (depth < 0) {
+    return undefined;
+  }
+
+  const packageJsonPath = path.join(dir, BASE_CFG_JSON);
+  if (fs.existsSync(packageJsonPath)) {
+    return dir;
+  }
+
+  // only read dir if it exists
+  if (!fs.existsSync(dir)) {
+    return undefined;
+  }
+
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    if (entry.isDirectory()) {
+      if (entry.name === "node_modules" || entry.name.startsWith(".")) {
+        continue;
+      }
+      const root = findProjectRootSync(path.join(dir, entry.name), depth - 1);
+      if (root) {
+        return root;
+      }
+    }
+  }
+
+  return undefined;
+}
+
 /**
  * 异步获取文件路径。
  *
@@ -28,13 +67,19 @@ export default function getFilePath(name?: string): string | undefined {
   } else {
     const workspaceFolders = vscode.workspace.workspaceFolders;
     if (workspaceFolders?.length === 1) {
-      setTempPath(workspaceFolders[0].uri.fsPath);
-      setActivated(true);
-      return workspaceFolders[0].uri.fsPath;
-    } else {
-      setTempPath(undefined);
-      return undefined;
+      const projectRoot = findProjectRootSync(workspaceFolders[0].uri.fsPath);
+      if (projectRoot) {
+        setTempPath(projectRoot);
+        setActivated(true);
+        if (!name) {
+          return projectRoot;
+        } else {
+          return path.join(projectRoot, name);
+        }
+      }
     }
+    setTempPath(undefined);
+    return undefined;
   }
 }
 
@@ -45,7 +90,7 @@ export default function getFilePath(name?: string): string | undefined {
  *
  * @param editor Visual Studio Code的文本编辑器实例。
  */
-export async function setFilePath(editor: vscode.TextEditor) {
+export function setFilePath(editor: vscode.TextEditor) {
   // 获取当前编辑器中文件的URI。
   const fileUri = editor.document.uri;
   // 获取当前工作区的所有文件夹。
@@ -56,13 +101,27 @@ export async function setFilePath(editor: vscode.TextEditor) {
     for (const folder of workspaceFolders) {
       // 检查当前文件是否属于当前工作区文件夹。
       if (fileUri.path.toLowerCase().includes(folder.uri.path.toLowerCase())) {
-        // 设置临时路径为当前工作区文件夹的文件系统路径。
-        setTempPath(folder.uri.fsPath);
-        try {
-          await read(path.join(folder.uri.fsPath, BASE_CFG_JSON), {
-            mode: ReadMode.READ,
-          });
-        } catch (error) {
+        const projectRoot = findProjectRootSync(folder.uri.fsPath);
+        if (projectRoot) {
+          // 设置临时路径为当前工作区文件夹的文件系统路径。
+          setTempPath(projectRoot);
+          vscode.commands.executeCommand(
+            "setContext",
+            CommandId.ap_activated,
+            true
+          );
+          // 更新构建工具提示文本，包括Arena-Ts构建图标和当前工作区文件夹的名称。
+          if (CreateStatusBar.buildToolObj.tooltip !== buildMsg) {
+            CreateStatusBar.buildToolObj.text =
+              "$(arena-up-icon) 完整构建项目（" +
+              path.basename(projectRoot) +
+              "）";
+          }
+          CreateStatusBar.buildToolObj.show();
+          CreateStatusBar.buildHMRToolObj.show();
+          CreateStatusBar.userCenterToolObj.show();
+          setActivated(true);
+        } else {
           CreateStatusBar.buildToolObj.hide();
           CreateStatusBar.buildHMRToolObj.hide();
           CreateStatusBar.userCenterToolObj.hide();
@@ -70,24 +129,9 @@ export async function setFilePath(editor: vscode.TextEditor) {
           vscode.commands.executeCommand(
             "setContext",
             CommandId.ap_activated,
-            false,
+            false
           );
-          return;
         }
-        vscode.commands.executeCommand(
-          "setContext",
-          CommandId.ap_activated,
-          true,
-        );
-        // 更新构建工具提示文本，包括Arena-Ts构建图标和当前工作区文件夹的名称。
-        if (CreateStatusBar.buildToolObj.tooltip !== buildMsg) {
-          CreateStatusBar.buildToolObj.text =
-            "$(arena-up-icon) 完整构建项目（" + folder.name + "）";
-        }
-        CreateStatusBar.buildToolObj.show();
-        CreateStatusBar.buildHMRToolObj.show();
-        CreateStatusBar.userCenterToolObj.show();
-        setActivated(true);
         // 找到对应的工作区文件夹后，中断循环。
         break;
       }

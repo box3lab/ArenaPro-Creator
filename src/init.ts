@@ -2,7 +2,6 @@ import * as vscode from "vscode";
 import * as command from "@ap/command";
 import { setLogin } from "@ap/util/request";
 import checkDts from "@ap/util/mapFile/checkDts";
-import checkSnippets from "@ap/util/vscode/checkSnippets";
 import { delTempFolder } from "@ap/util/vscode/tempFile";
 import { componentUsageProvider } from "@ap/util/mapFile/componentUsageProvider";
 import { checkNodeEnvironment } from "@ap/util/vscode/checkNodeEnv";
@@ -14,7 +13,7 @@ export async function init(context: vscode.ExtensionContext) {
   setLogin();
   await delTempFolder();
   checkDts(false);
-  checkSnippets();
+  getResourceAll();
   componentUsageProvider();
 }
 
@@ -65,7 +64,7 @@ export class CreateStatusBar {
     context.subscriptions.push(
       this.userCenterToolObj,
       this.buildToolObj,
-      this.buildHMRToolObj,
+      this.buildHMRToolObj
     );
   }
 
@@ -77,7 +76,7 @@ export class CreateStatusBar {
     // 创建状态栏项并设置其属性
     const toolObj = this.createStatusBarItem(
       vscode.StatusBarAlignment.Right,
-      100,
+      100
     );
     toolObj.text = "$(arena-icon)";
     toolObj.command = command.CommandId.userCenterTool_showBar;
@@ -111,7 +110,7 @@ export class CreateStatusBar {
     const toolObj = this.createStatusBarItem(vscode.StatusBarAlignment.Left, 1);
     const toip = new vscode.MarkdownString(
       this.buildHMRToolObj_reStartText,
-      true,
+      true
     );
     toip.isTrusted = true;
     toolObj.text = "$(arena-flash-icon) HMR";
@@ -129,7 +128,7 @@ export class CreateStatusBar {
    */
   private static createStatusBarItem(
     alignment: vscode.StatusBarAlignment,
-    priority: number,
+    priority: number
   ): vscode.StatusBarItem {
     // 创建并返回状态栏项对象
     const toolObj = vscode.window.createStatusBarItem(alignment, priority);
@@ -137,12 +136,13 @@ export class CreateStatusBar {
   }
 }
 import { exec } from "child_process";
+import { getResourceAll } from "./user/map/getGroupProject";
 
 function checkGitCommand(context: vscode.ExtensionContext) {
   exec("git --version", (error, stdout, stderr) => {
     if (error) {
       vscode.window.showErrorMessage(
-        "Git is not installed or not available in PATH.",
+        "Git is not installed or not available in PATH."
       );
       console.error("Git check error:", stderr);
       return;

@@ -30,7 +30,7 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
           }
         }
       },
-    }),
+    })
   );
 
   // 监听文件创建事件
@@ -42,7 +42,7 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
           insertComponent(fileUri, ecsCfg);
         });
       }
-    }),
+    })
   );
 
   //监听设置文件配置变化
@@ -60,7 +60,7 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
         setAPIType();
         logout();
       }
-    }),
+    })
   );
 
   // 监听当前活动的文本编辑器变化
@@ -68,11 +68,10 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
     vscode.window.onDidChangeActiveTextEditor((event) => {
       // 当有编辑器被更变时，更新文件路径
       if (event) {
-        setFilePath(event).then(() => {
-          setHMRToolStatus();
-        });
+        setFilePath(event);
+        setHMRToolStatus();
       }
-    }),
+    })
   );
 
   // 监听当前活动的文本编辑器保存时
@@ -80,25 +79,16 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
     vscode.workspace.onDidSaveTextDocument(
       async (document: vscode.TextDocument) => {
         const fileName = path.basename(document.uri.fsPath);
-        if (
-          fileName === "GameAPI.d.ts" ||
-          fileName === "ClientAPI.d.ts" ||
-          fileName === "dao3-ap.code-snippets"
-        ) {
+        if (fileName === "GameAPI.d.ts" || fileName === "ClientAPI.d.ts") {
           showWarningMessage(
             "请勿手动修改" +
               fileName +
-              "，因插件具有自动检测更新机制，发现差异将拉取云端文件并覆盖本地文件。",
+              "，因插件具有自动检测更新机制，发现差异将拉取云端文件并覆盖本地文件。"
           );
         }
-        if (
-          fileName === "GameAssets.d.ts" ||
-          fileName === "dao3-GameAssets.code-snippets"
-        ) {
+        if (fileName === "GameAssets.d.ts") {
           showWarningMessage(
-            "请勿手动修改" +
-              fileName +
-              "，避免资源与地图不同步可能导致的错误。",
+            "请勿手动修改" + fileName + "，避免资源与地图不同步可能导致的错误。"
           );
         }
         if (fileName.includes("Arena数据空间")) {
@@ -116,8 +106,8 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
             storageMapTreeDataProvider.refresh();
           }
         }
-      },
-    ),
+      }
+    )
   );
 }
 
@@ -131,7 +121,7 @@ export function registerCommand(
   command: string,
   name: string,
   callback: (...args: any[]) => any,
-  thisArg?: any,
+  thisArg?: any
 ) {
   // 保留的核心命令列表
   const essentialCommands: CommandId[] = [
@@ -169,7 +159,7 @@ export function registerCommand(
         try {
           const result = await vscode.commands.executeCommand(
             command,
-            extra?.args,
+            extra?.args
           );
 
           return {
@@ -190,7 +180,7 @@ export function registerCommand(
             ],
           };
         }
-      },
+      }
     );
   }
 
@@ -211,5 +201,5 @@ mcpServer.tool(
         },
       ],
     };
-  },
+  }
 );
