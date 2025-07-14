@@ -64,22 +64,34 @@ export default function getFilePath(name?: string): string | undefined {
       // 如果传入了名称，返回临时路径与名称拼接的结果
       return path.join(tempPath, name);
     }
-  } else {
-    const workspaceFolders = vscode.workspace.workspaceFolders;
-    if (workspaceFolders?.length === 1) {
-      const projectRoot = findProjectRootSync(workspaceFolders[0].uri.fsPath);
-      if (projectRoot) {
-        setTempPath(projectRoot);
-        setActivated(true);
-        if (!name) {
-          return projectRoot;
-        } else {
-          return path.join(projectRoot, name);
-        }
-      }
-    }
+  }
+
+  const workspaceFolders = vscode.workspace.workspaceFolders;
+  if (!workspaceFolders || workspaceFolders.length === 0) {
     setTempPath(undefined);
-    return undefined;
+    return undefined; // No workspace folder, so we can't do anything.
+  }
+
+  const workspacePath = workspaceFolders[0].uri.fsPath;
+  const projectRoot = findProjectRootSync(workspacePath);
+
+  if (projectRoot) {
+    setTempPath(projectRoot);
+    setActivated(true);
+    if (!name) {
+      return projectRoot;
+    } else {
+      return path.join(projectRoot, name);
+    }
+  } else {
+    // Fallback to the root of the first workspace folder.
+    setTempPath(workspacePath);
+    setActivated(false);
+    if (!name) {
+      return workspacePath;
+    } else {
+      return path.join(workspacePath, name);
+    }
   }
 }
 
@@ -108,7 +120,7 @@ export function setFilePath(editor: vscode.TextEditor) {
           vscode.commands.executeCommand(
             "setContext",
             CommandId.ap_activated,
-            true,
+            true
           );
           // 更新构建工具提示文本，包括Arena-Ts构建图标和当前工作区文件夹的名称。
           if (CreateStatusBar.buildToolObj.tooltip !== buildMsg) {
@@ -129,7 +141,7 @@ export function setFilePath(editor: vscode.TextEditor) {
           vscode.commands.executeCommand(
             "setContext",
             CommandId.ap_activated,
-            false,
+            false
           );
         }
         // 找到对应的工作区文件夹后，中断循环。

@@ -33,13 +33,13 @@ async function fetchAndTransformResource(
   response: Record<string, any>,
   assetType: "audioAssets" | "pictureAssets" | "uiTree",
   mapId: string,
-  resourceName: string,
+  resourceName: string
 ) {
   try {
     const requestOptions = { url: `${STATIC_URL}${response.data[assetType]}` };
     const resourceResponse = await get<Record<string, any>>(
       requestOptions,
-      resourceName,
+      resourceName
     );
     if (!resourceResponse) {
       showErrorMessage(`获取${resourceName}数据失败`);
@@ -54,12 +54,9 @@ async function fetchAndTransformResource(
 }
 
 export async function getResourceAll() {
-  const packageJson = await getPackageJson<PackageConfig>("map");
-  if (packageJson) {
-    const mapId = packageJson.id;
-    if (mapId) {
-      return await getDao3Resources(mapId);
-    }
+  const mapConfig = await getPackageJson<PackageConfig["map"]>("map");
+  if (mapConfig && mapConfig.id) {
+    return await getDao3Resources(mapConfig.id);
   }
   return "失败";
 }
@@ -126,7 +123,7 @@ export async function getDao3Resources(mapId: string) {
       modelAssets,
       uiTree,
     },
-    mapId,
+    mapId
   );
   return {
     audioAsset,
