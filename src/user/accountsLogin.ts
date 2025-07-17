@@ -57,7 +57,7 @@ export async function login(isShowInput: boolean = true) {
       setInsConfig(
         ConfigurationItem.USER_CENTER_TOOL,
         ConfigurationKey.ACCOUNT_TOKEN,
-        dataJson
+        dataJson,
       );
       setUserAuth(dataJson, ua);
     } else {
@@ -77,12 +77,12 @@ export async function login(isShowInput: boolean = true) {
       setInsConfig(
         ConfigurationItem.USER_CENTER_TOOL,
         ConfigurationKey.ACCOUNT_TOKEN,
-        ""
+        "",
       );
       setInsConfig(
         ConfigurationItem.USER_CENTER_TOOL,
         ConfigurationKey.USER_AGNET,
-        ""
+        "",
       );
       if (await loginNullMsg(errorMsg)) {
         loginWithOneClick();
@@ -118,7 +118,7 @@ export async function logout() {
 export function openLoginSetting() {
   vscode.commands.executeCommand(
     CommandId.ap_openSettings,
-    "@ext:box3lab.box3arenapro " + ConfigurationItem.USER_CENTER_TOOL
+    "@ext:box3lab.box3arenapro " + ConfigurationItem.USER_CENTER_TOOL,
   );
 }
 /**
@@ -151,12 +151,12 @@ function isValidJson(jsonString: string): false | undefined | string {
 
 export async function loginWithToken(
   token: string | undefined,
-  ua: string | undefined
+  ua: string | undefined,
 ) {
   if (!token || !ua) {
     vscode.commands.executeCommand(CommandId.userCenterTool_setting);
     showInformationMessage(
-      "没有输入神岛账号Token或用户代理，现已跳转至神岛账号设置界面"
+      "没有输入神岛账号Token或用户代理，现已跳转至神岛账号设置界面",
     );
     return "没有输入神岛账号Token或用户代理，现已跳转至神岛账号设置界面";
   }
@@ -165,14 +165,14 @@ export async function loginWithToken(
   await setInsConfig(
     ConfigurationItem.USER_CENTER_TOOL,
     ConfigurationKey.USER_AGNET,
-    ua
+    ua,
   );
   const dataJson = isValidJson(token);
   if (dataJson) {
     await setInsConfig(
       ConfigurationItem.USER_CENTER_TOOL,
       ConfigurationKey.ACCOUNT_TOKEN,
-      dataJson
+      dataJson,
     );
     setUserAuth(dataJson, ua);
   } else {
@@ -191,12 +191,12 @@ export async function loginWithToken(
     setInsConfig(
       ConfigurationItem.USER_CENTER_TOOL,
       ConfigurationKey.ACCOUNT_TOKEN,
-      ""
+      "",
     );
     setInsConfig(
       ConfigurationItem.USER_CENTER_TOOL,
       ConfigurationKey.USER_AGNET,
-      ""
+      "",
     );
     if (await loginNullMsg(errorMsg)) {
       loginWithOneClick();
@@ -214,7 +214,7 @@ export async function loginWithToken(
 export async function loginInput() {
   loginTokenMsg(
     "获取神岛账号Token方法请打开以下网址：https://code-api-pc.dao3.fun/auth/user",
-    "https://code-api-pc.dao3.fun/auth/user"
+    "https://code-api-pc.dao3.fun/auth/user",
   );
   const loginToken = await vscode.window.showInputBox({
     title: "神岛账号登录",
@@ -223,7 +223,7 @@ export async function loginInput() {
   });
   loginTokenMsg(
     "获取浏览器用户代理(User-Agent)方法请打开以下网址：https://passer-by.com/browser",
-    "https://passer-by.com/browser"
+    "https://passer-by.com/browser",
   );
   const loginUA = await vscode.window.showInputBox({
     title: "神岛账号登录",
@@ -246,8 +246,8 @@ export async function loginWithOneClick() {
         "&scope=user:all" +
         "&state=" +
         loginState +
-        "&redirect_uri=http://localhost:25315/auth/callback"
-    )
+        "&redirect_uri=http://localhost:25315/auth/callback",
+    ),
   );
 }
 

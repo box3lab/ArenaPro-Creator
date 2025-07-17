@@ -50,12 +50,12 @@ export function onAllEvents(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration((event) => {
       // 检查是否影响了用户中心工具的账户令牌配置
-      if (
-        event.affectsConfiguration("userCenterTool.AccountToken") ||
-        event.affectsConfiguration("userCenterTool.UserAgnet")
-      ) {
-        login();
-      }
+      // if (
+      //   event.affectsConfiguration("userCenterTool.AccountToken") ||
+      //   event.affectsConfiguration("userCenterTool.UserAgnet")
+      // ) {
+      //   login();
+      // }
       // 检查是否影响了平台环境配置
       if (event.affectsConfiguration("nodeJsTool.Box3APIType")) {
         setAPIType();

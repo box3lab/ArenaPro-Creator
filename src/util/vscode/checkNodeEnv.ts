@@ -3,6 +3,8 @@ import { exec } from "child_process";
 import { showErrorMessage } from "./message";
 import * as os from "os";
 import { OutputChannel } from "./output";
+import getFilePath from "./getFilePath";
+import * as fs from "fs";
 
 /**
  * 检查Node.js环境是否可用
@@ -58,31 +60,24 @@ export async function checkNodeEnvironment(
         childProcess.on("close", (code) => {
           if (code !== 0) {
             outputChannel.error(`\n安装失败，退出码: ${code}`);
-            vscode.window.showErrorMessage(`安装Node.js失败，请尝试手动安装。`);
-
-            // 如果安装失败，打开安装教程
-            const nodeJsDoc = vscode.Uri.joinPath(
-              context.extensionUri,
-              "md",
-              "nodejs.md",
-            );
-            vscode.commands.executeCommand("markdown.showPreview", nodeJsDoc);
-          } else {
-            outputChannel.appendLine("\n安装成功！");
-
             vscode.window
-              .showInformationMessage(
-                "Node.js安装成功，请重启VS Code以使用完整功能。",
-                "立即重启",
+              .showErrorMessage(
+                `自动安装Node.js失败，请尝试手动安装。`,
+                "手动安装",
               )
               .then((selection) => {
-                if (selection === "立即重启") {
-                  // 重启VSCode
-                  vscode.commands.executeCommand(
-                    "workbench.action.reloadWindow",
+                if (selection === "手动安装") {
+                  vscode.env.openExternal(
+                    vscode.Uri.parse("https://nodejs.org/"),
                   );
                 }
               });
+          } else {
+            outputChannel.appendLine("\n安装成功！");
+
+            vscode.window.showInformationMessage(
+              "Node.js安装成功，请手动重启VS Code以使用完整功能。",
+            );
           }
         });
       }
@@ -148,24 +143,20 @@ export async function checkGitEnvironment(
         childProcess.on("close", (code) => {
           if (code !== 0) {
             outputChannel.error(`\n安装失败，退出码: ${code}`);
-            vscode.window.showErrorMessage(
-              `安装Git失败，请尝试手动安装。地址：https://git-scm.com/downloads`,
-            );
-          } else {
-            outputChannel.appendLine("\n安装成功完成！");
             vscode.window
-              .showInformationMessage(
-                "Git安装成功，请重启VS Code以使用完整功能。",
-                "立即重启",
-              )
+              .showErrorMessage(`自动安装Git失败，请尝试手动安装。`, "手动安装")
               .then((selection) => {
-                if (selection === "立即重启") {
-                  // 重启VSCode
-                  vscode.commands.executeCommand(
-                    "workbench.action.reloadWindow",
+                if (selection === "手动安装") {
+                  vscode.env.openExternal(
+                    vscode.Uri.parse("https://git-scm.com"),
                   );
                 }
               });
+          } else {
+            outputChannel.appendLine("\n安装成功完成！");
+            vscode.window.showInformationMessage(
+              "Git安装成功，请手动重启VS Code以使用完整功能。",
+            );
           }
         });
       }
@@ -203,16 +194,11 @@ async function checkNodeCommand(
         vscode.window
           .showWarningMessage(
             `当前Node.js版本(${version})过低，建议升级到v20或更高版本以获得更好的体验。`,
-            "了解更多",
+            "立刻升级",
           )
           .then((selection) => {
-            if (selection === "了解更多") {
-              const nodeJsDoc = vscode.Uri.joinPath(
-                context.extensionUri,
-                "md",
-                "nodejs.md",
-              );
-              vscode.commands.executeCommand("markdown.showPreview", nodeJsDoc);
+            if (selection === "立刻升级") {
+              vscode.env.openExternal(vscode.Uri.parse("https://nodejs.org/"));
             }
           });
       }
@@ -240,4 +226,34 @@ async function checkGitCommand(): Promise<boolean> {
       resolve(true);
     });
   });
+}
+
+export function checkDependencies() {
+  const nodeModulesPath = getFilePath("node_modules");
+  if (nodeModulesPath && !fs.existsSync(nodeModulesPath)) {
+    vscode.window
+      .showErrorMessage(
+        "ArenaPro：检测到项目依赖尚未安装，建议先完成依赖安装，否则将无法正常使用编译和打包功能。",
+        "一键安装",
+      )
+      .then((selection) => {
+        if (selection === "一键安装") {
+          const cmd = "npm install";
+          const arenaTerminal = vscode.window.createTerminal({
+            cwd: getFilePath(),
+            name: "ArenaPro",
+            message:
+              "欢迎使用ArenaPro Creator！项目依赖正在安装中，请耐心等待。如遇问题，请访问：https://docs.box3lab.com/arenapro/bestPractices/nodejsTest.html 获取帮助。",
+            iconPath: vscode.Uri.parse(
+              "https://static.codemao.cn/pickduck/HkblwwDdC.png?hash=FjCNOjP--1CsvhtLZVOTP2kWcRX2",
+            ),
+          });
+          arenaTerminal.show();
+          // 延迟100毫秒后，在终端中发送初始化项目的命令
+          setTimeout(async () => {
+            arenaTerminal.sendText(cmd, true);
+          }, 100);
+        }
+      });
+  }
 }

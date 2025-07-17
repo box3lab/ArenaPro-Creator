@@ -4,11 +4,20 @@ import { setLogin } from "@ap/util/request";
 import checkDts from "@ap/util/mapFile/checkDts";
 import { delTempFolder } from "@ap/util/vscode/tempFile";
 import { componentUsageProvider } from "@ap/util/mapFile/componentUsageProvider";
-import { checkNodeEnvironment } from "@ap/util/vscode/checkNodeEnv";
+import {
+  checkDependencies,
+  checkNodeEnvironment,
+} from "@ap/util/vscode/checkNodeEnv";
+import { getResourceAll } from "@ap/user/map/getGroupProject";
+
 //初始化模块。
 export async function init(context: vscode.ExtensionContext) {
-  checkNodeEnvironment(context);
-
+  // checkNodeEnvironment(context).then((res) => {
+  //   if (res) {
+  //     checkDependencies();
+  //   }
+  // });
+  checkDependencies();
   CreateStatusBar.init(context);
   setLogin();
   await delTempFolder();
@@ -134,19 +143,4 @@ export class CreateStatusBar {
     const toolObj = vscode.window.createStatusBarItem(alignment, priority);
     return toolObj;
   }
-}
-import { exec } from "child_process";
-import { getResourceAll } from "./user/map/getGroupProject";
-
-function checkGitCommand(context: vscode.ExtensionContext) {
-  exec("git --version", (error, stdout, stderr) => {
-    if (error) {
-      vscode.window.showErrorMessage(
-        "Git is not installed or not available in PATH.",
-      );
-      console.error("Git check error:", stderr);
-      return;
-    }
-    vscode.window.showInformationMessage(`Git is available: ${stdout.trim()}`);
-  });
 }

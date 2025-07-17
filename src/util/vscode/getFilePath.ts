@@ -120,7 +120,7 @@ export function setFilePath(editor: vscode.TextEditor) {
           vscode.commands.executeCommand(
             "setContext",
             CommandId.ap_activated,
-            true
+            true,
           );
           // 更新构建工具提示文本，包括Arena-Ts构建图标和当前工作区文件夹的名称。
           if (CreateStatusBar.buildToolObj.tooltip !== buildMsg) {
@@ -141,7 +141,7 @@ export function setFilePath(editor: vscode.TextEditor) {
           vscode.commands.executeCommand(
             "setContext",
             CommandId.ap_activated,
-            false
+            false,
           );
         }
         // 找到对应的工作区文件夹后，中断循环。

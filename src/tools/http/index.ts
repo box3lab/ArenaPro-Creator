@@ -473,12 +473,12 @@ async function saveUserConfig(token: string, userAgent: string): Promise<void> {
     setInsConfig(
       ConfigurationItem.USER_CENTER_TOOL,
       ConfigurationKey.ACCOUNT_TOKEN,
-      token
+      token,
     ),
     setInsConfig(
       ConfigurationItem.USER_CENTER_TOOL,
       ConfigurationKey.USER_AGNET,
-      userAgent
+      userAgent,
     ),
   ]);
 }
