@@ -1645,6 +1645,7 @@
     "@types/madge": "^5.0.3",
     "@types/mocha": "^10.0.7",
     "@types/node": "20.x",
+    "@types/node-rsa": "^1.1.4",
     "@types/vscode": "^1.90.0",
     "@typescript-eslint/eslint-plugin": "^7.14.1",
     "@typescript-eslint/parser": "^7.11.0",
@@ -1667,6 +1668,7 @@
     "express": "^5.1.0",
     "form-data": "^4.0.0",
     "jsonc-parser": "^3.3.1",
-    "madge": "^8.0.0"
+    "madge": "^8.0.0",
+    "node-rsa": "^1.1.1"
   }
 }

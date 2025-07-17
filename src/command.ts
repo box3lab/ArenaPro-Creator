@@ -6,6 +6,7 @@ import { userCenterToolShowBar } from "@ap/user/userCenterTool";
 import {
   login,
   loginInput,
+  loginWithOneClick,
   logout,
   openLoginSetting,
 } from "@ap/user/accountsLogin";
@@ -488,7 +489,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
     registerCommand(
       CommandId.userCenterTool_setting,
       "用户登陆",
-      showLoginView
+      loginWithOneClick
     ),
     registerCommand(
       CommandId.chatjpt_setting,
@@ -1437,10 +1438,6 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
   {
     label: "$(accounts-view-bar-icon) 登录神岛账号",
     command: CommandId.userCenterTool_setting,
-  },
-  {
-    label: "$(log-out) 退出登录",
-    command: CommandId.userCenterTool_accountsLogout,
   },
   {
     label: "快捷功能",
