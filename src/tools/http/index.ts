@@ -7,7 +7,7 @@ import {
   ConfigurationKey,
   setInsConfig,
 } from "@ap/util/vscode/setInsConfig";
-import { login, loginState } from "@ap/user/accountsLogin";
+import { login, loginState, setLoginState } from "@ap/user/accountsLogin";
 import NodeRSA from "node-rsa";
 
 // 常量定义
@@ -417,7 +417,7 @@ function createSuccessPage(): string {
         <h1 class="success-title">授权成功！</h1>
         <p class="success-subtitle">ArenaPro插件已成功登录</p>
         <div class="success-message">
-            恭喜！您已成功完成授权，现在可以使用所有ArenaPro功能，请返回编辑器继续使用。
+            您已成功完成授权，现在可以使用所有ArenaPro功能，请返回编辑器继续使用。
         </div>
   
     </div>
@@ -433,7 +433,10 @@ function validateAuthParams(params: any): {
   errorMessage?: string;
 } {
   if (!params.state || Number(params.state) !== loginState) {
-    return { isValid: false, errorMessage: "缺失state或前后state不匹配" };
+    return {
+      isValid: false,
+      errorMessage: "缺失state或前后state不匹配，请重新授权",
+    };
   }
 
   if (!params.access_token || params.error) {
@@ -454,7 +457,13 @@ function decryptAccessToken(encryptedToken: string): {
   try {
     const rsa = new NodeRSA(RSA_PUBLIC_KEY);
     const decryptedData = JSON.parse(rsa.decrypt(encryptedToken, "utf8"));
-
+    if (decryptedData.state !== loginState.toString()) {
+      return {
+        success: false,
+        errorMessage: "缺失state或state不匹配，请重新授权",
+      };
+    }
+    setLoginState(0);
     if (!decryptedData.token || !decryptedData.userAgent) {
       return { success: false, errorMessage: "token或userAgent缺失" };
     }
@@ -473,12 +482,12 @@ async function saveUserConfig(token: string, userAgent: string): Promise<void> {
     setInsConfig(
       ConfigurationItem.USER_CENTER_TOOL,
       ConfigurationKey.ACCOUNT_TOKEN,
-      token,
+      token
     ),
     setInsConfig(
       ConfigurationItem.USER_CENTER_TOOL,
       ConfigurationKey.USER_AGNET,
-      userAgent,
+      userAgent
     ),
   ]);
 }
