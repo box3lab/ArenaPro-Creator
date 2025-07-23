@@ -10,14 +10,14 @@ import {
 } from "@ap/util/vscode/checkNodeEnv";
 import { getResourceAll } from "@ap/user/map/getGroupProject";
 
+console.log(process.env.DB_HOST);
 //初始化模块。
 export async function init(context: vscode.ExtensionContext) {
-  // checkNodeEnvironment(context).then((res) => {
-  //   if (res) {
-  //     checkDependencies();
-  //   }
-  // });
-  checkDependencies();
+  checkNodeEnvironment(context).then((res) => {
+    if (res) {
+      checkDependencies();
+    }
+  });
   CreateStatusBar.init(context);
   setLogin();
   await delTempFolder();
@@ -73,7 +73,7 @@ export class CreateStatusBar {
     context.subscriptions.push(
       this.userCenterToolObj,
       this.buildToolObj,
-      this.buildHMRToolObj,
+      this.buildHMRToolObj
     );
   }
 
@@ -85,7 +85,7 @@ export class CreateStatusBar {
     // 创建状态栏项并设置其属性
     const toolObj = this.createStatusBarItem(
       vscode.StatusBarAlignment.Right,
-      100,
+      100
     );
     toolObj.text = "$(arena-icon)";
     toolObj.command = command.CommandId.userCenterTool_showBar;
@@ -119,7 +119,7 @@ export class CreateStatusBar {
     const toolObj = this.createStatusBarItem(vscode.StatusBarAlignment.Left, 1);
     const toip = new vscode.MarkdownString(
       this.buildHMRToolObj_reStartText,
-      true,
+      true
     );
     toip.isTrusted = true;
     toolObj.text = "$(arena-flash-icon) HMR";
@@ -137,7 +137,7 @@ export class CreateStatusBar {
    */
   private static createStatusBarItem(
     alignment: vscode.StatusBarAlignment,
-    priority: number,
+    priority: number
   ): vscode.StatusBarItem {
     // 创建并返回状态栏项对象
     const toolObj = vscode.window.createStatusBarItem(alignment, priority);

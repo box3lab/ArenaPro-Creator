@@ -61,7 +61,7 @@
     document.getElementById('help-doc-link')?.addEventListener('click', () => {
         vscode.postMessage({ 
             command: 'open-url', 
-            url: 'https://docs.box3lab.com/arenapro/' 
+            url: 'https://docs.dao3.fun/arenapro/' 
         });
     });
 

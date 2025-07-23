@@ -22,7 +22,6 @@ import {
 import { UserDataRootObject } from "@ap/types/config";
 import { CreateStatusBar } from "@ap/init";
 import { CommandId } from "@ap/command";
-import { showLoginView } from "@ap/webView/login";
 /**
  * 请求选项配置，定义了获取内容列表的API请求参数。
  */

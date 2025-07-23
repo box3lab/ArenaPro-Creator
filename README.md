@@ -1,145 +1,133 @@
 # 🚀 神岛Arena编辑器专业版 | ArenaPro Creator
 
-<div align="center">
-  
-  **重塑创作体验，释放无限可能**
-  
-  [![VS Code](https://img.shields.io/badge/VS%20Code-1.90+-blue.svg)](https://code.visualstudio.com/)
-  [![Node.js](https://img.shields.io/badge/Node.js-20+-green.svg)](https://nodejs.org/)
-  [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://gitee.com/box3lab/arena-vscode-plugin/blob/master/LICENSE)
+- **双形态编辑器**：支持 Arena 在线编辑器（轻便易上手）与 ArenaPro 本地编辑器（极致效率、专业流程），满足不同创作者需求。
+- **统一模块规范**：前后端全面采用 ES Modules，代码复用更简单，生态兼容性更强。
+- **Git 原生集成**：轻松管理分支、合并与历史追溯，团队协作无忧。
+- **NPM 生态开放**：自由引入现代 NPM 包，快速构建高质量项目。
+- **资源同步**：一键同步地图资源，自动生成资源清单，告别手动复制和路径错误。
+- **数据库可视化**：无需运行游戏，直接在 VS Code 中远程管理和编辑地图数据库。
+- **自动化代码质量**：集成 ESLint/Prettier，统一团队代码风格。
+- **VS Code 生态兼容**：支持 VS Code、Cursor、Trae 等主流 AI 编程工具。
 
-  <strong>📚 <a href="https://docs.box3lab.com/arenapro/">官方文档</a> | 
-  👥 <a href="https://qm.qq.com/q/tvrI6iSl56">QQ交流群：492953731</a> | 
-  💼 <a href="https://gitee.com/box3lab/arena-vscode-plugin">开源仓库</a></strong>
-  
-  <br>
-  <p>使用现代开发工具，打造极致神岛创作体验！</p>
+## 🆚 在线 vs 本地：选择你的最佳工作流
 
-</div>
+| 特性             | Arena 在线编辑器       | ArenaPro 本地编辑器      |
+|------------------|----------------------|-------------------------|
+| 适用场景         | 新手/快速试水         | 专业/高效/团队协作      |
+| 运行环境         | 浏览器                | VS Code 插件            |
+| 代码风格         | 基础支持              | TypeScript/ESM/自动化   |
+| 资源管理         | 手动                  | 一键同步/自动补全       |
+| 数据库操作       | 游戏内                | VS Code 可视化          |
+| 扩展能力         | 有限                  | NPM/AI/多插件           |
 
 ## 🛠️ 快速开始
 
 ### 系统要求
 
-- **Node.js v20+** (LTS版本)
-- **Visual Studio Code 1.90+**
-- **Windows 10/11 / macOS / Linux**
+- Node.js v20+
+- Visual Studio Code 1.90+
+- Windows 10/11 / macOS / Linux
 
----
+### 安装与使用
 
-## 🔥 为什么选择 ArenaPro Creator？
+1. 在 VS Code 插件市场搜索并安装 `ArenaPro Creator`。
+2. 打开神岛项目文件夹，按 `Alt + Y` 或在命令面板输入“同步地图资源”。
+3. 享受智能资源补全、数据库可视化等专业功能。
 
-**ArenaPro Creator** 彻底革新了神岛创作体验，将现代化开发工具与神岛平台无缝集成。无论你是初学者还是专业创作者，都能享受到前所未有的开发体验：
+## 💡 亮点功能详解
 
-<div align="center">
-  <table>
-    <tr>
-      <td><strong>🔥 即时热重载</strong></td>
-      <td><strong>🛠️ TypeScript支持</strong></td>
-      <td><strong>📦 npm生态系统</strong></td>
-    </tr>
-    <tr>
-      <td>代码修改即时生效，无需等待</td>
-      <td>智能提示、错误检测，告别调试噩梦</td>
-      <td>利用海量开源包，不再从零开始</td>
-    </tr>
-    <tr>
-      <td><strong>🤖 AI助手集成</strong></td>
-      <td><strong>🧩 多文件组织</strong></td>
-      <td><strong>🔍 断点调试</strong></td>
-    </tr>
-    <tr>
-      <td>Chat吉PT帮你解决各种API难题</td>
-      <td>复杂项目模块化管理，结构清晰</td>
-      <td>精准定位问题，告别盲目排查</td>
-    </tr>
-  </table>
-</div>
+### 统一模块语法
 
-## 🚀 传统编辑器 VS ArenaPro Creator
+无论前端还是后端，全部采用 ES Modules 语法：
 
-| 特性 | 传统编辑器 | **ArenaPro Creator** |
-|------|------------|----------------------|
-| **代码错误检测** | ❌ 运行时才发现错误 | ✅ **实时错误提示与修复建议** |
-| **代码提示** | ❌ 有限的API提示 | ✅ **全面智能提示，甚至自定义类型** |
-| **项目组织** | ❌ 单一文件管理 | ✅ **多层文件夹结构，模块化开发** |
-| **调试能力** | ❌ 仅控制台打印 | ✅ **断点调试，变量监视，调用栈分析** |
-| **开发速度** | ❌ 修改-上传-重载循环 | ✅ **热重载，即改即见** |
-| **多人协作** | ❌ 在线编辑易冲突 | ✅ **Git版本控制，分支管理** |
-| **代码轮子** | ❌ 复制大堆代码 | ✅ **npm包管理，即装即用** |
+```js
+import { sayHello } from "./utils";
+sayHello();
+```
 
-### 效率革命 — 10倍速度提升
+### 资源同步与自动补全
 
-独立测试表明，使用ArenaPro开发相同功能可节省 **80%** 的时间。一个通常需要1周的项目，使用ArenaPro只需1-2天！
+- 所有地图资源自动生成清单，路径自动补全，引用错误即时高亮。
+- 快捷键 `Alt + Y` 一键同步资源。
 
-### 解放你的创造力
+### 数据库可视化
 
-神岛创作的瓶颈不应该是技术限制，而应该是你的想象力。ArenaPro移除了传统开发的所有痛点：
+- 直接在 VS Code 中浏览、编辑、排序所有地图数据，无需启动游戏。
 
-- **代码补全**让你专注创意而非记忆API
-- **错误提示**消除90%的低级错误和调试时间
-- **模块化开发**轻松实现更复杂、更精彩的玩法
-- **资源管理**一站式处理所有素材，再也不用来回切换
+### 生态集成
 
-### 专业创作者的标配
+- 原生支持 Git/NPM，自动化代码质量工具，兼容主流智能编程插件。
 
-当你看到一个精美复杂的神岛地图，背后几乎都有ArenaPro的身影。所有致力于打造高质量作品的创作者都已升级到ArenaPro，因为：
+## 📚 相关链接
 
-- 只有ArenaPro能轻松管理**上万行代码**的大型项目
-- 只有ArenaPro支持**多人团队协作**开发复杂地图
-- 只有ArenaPro能实现**组件复用**，避免重复开发
-- 只有ArenaPro能将开发效率提升到一个新高度
-
-### 未来兼容性
-
-神岛平台持续进化，ArenaPro作为官方推荐的开发工具，将始终与最新功能同步。选择ArenaPro就是选择了未来，确保你的开发技能和项目永不过时。
-
-### 用户口碑验证
-
-<div align="center">
-<table>
-  <tr>
-    <td>
-      <blockquote>
-        "自从使用ArenaPro，我的开发效率提高了至少5倍，以前一个月才能完成的项目，现在一周就能搞定。"
-        <br><strong>— 1086</strong>
-      </blockquote>
-    </td>
-    <td>
-      <blockquote>
-        "作为编程新手，传统编辑器让我挫折感满满，换成ArenaPro后，智能提示和错误检查就像有了私人导师！"
-        <br><strong>— AmC</strong>
-      </blockquote>
-    </td>
-  </tr>
-  <tr>
-    <td colspan="2">
-      <blockquote>
-        "团队协作的噩梦终于结束了！有了Git集成，再也不用担心代码被覆盖或冲突了。"
-        <br><strong>— 固执的飞翔雀</strong>
-      </blockquote>
-    </td>
-  </tr>
-</table>
-</div>
+- [官方文档 (zh-CN)](https://docs.dao3.fun/arenapro/zh)
+- [QQ交流群：492953731](https://qm.qq.com/q/tvrI6iSl56)
 
 
 
 
-## 📣 社区与支持
 
-成为ArenaPro创作者社区的一员，与其他创作者交流经验、分享作品、获取支持：
+## ✨ Key Features
 
-- **[官方文档](https://docs.box3lab.com/arenapro/)** - 详细教程与API参考
-- **[QQ交流群：492953731](https://qm.qq.com/q/tvrI6iSl56)** - 实时问答与社区互动
-- **[问题反馈](https://gitee.com/box3lab/arena-vscode-plugin/issues)** - 提交bug或功能建议
+- **Dual Editor Modes**: Arena Online Editor (lightweight, beginner-friendly) & ArenaPro Local Editor (professional, efficient, for teams).
+- **Unified Module Standard**: Full ES Modules adoption for both frontend and backend, making code reuse and ecosystem compatibility easy.
+- **Native Git Integration**: Effortlessly manage branches, merges, and history—ideal for collaboration.
+- **Open NPM Ecosystem**: Leverage modern NPM packages to build high-quality projects fast.
+- **Resource Sync**: One-click map resource sync, auto-generated resource list, no more manual copying or path errors.
+- **Database Visualization**: Manage and edit map data directly in VS Code—no need to run the game.
+- **Automated Code Quality**: Built-in ESLint/Prettier for consistent team code style.
+- **VS Code Ecosystem Compatible**: Works with VS Code, Cursor, Trae, and major AI coding tools.
 
-## 📄 许可证
+## 🆚 Online vs Local: Choose Your Workflow
 
-本项目采用 [MIT 许可证](https://gitee.com/box3lab/arena-vscode-plugin/blob/master/LICENSE)。
+| Feature           | Arena Online Editor     | ArenaPro Local Editor       |
+|-------------------|------------------------|----------------------------|
+| Use Case          | Beginner/Quick Start   | Pro/Efficiency/Teamwork    |
+| Environment       | Browser                | VS Code extension          |
+| Code Style        | Basic support          | TypeScript/ESM/Automation  |
+| Resource Mgmt     | Manual                 | One-click sync/Auto-complete|
+| DB Operations     | In-game                | VS Code visualization      |
+| Extensibility     | Limited                | NPM/AI/Multi-plugin        |
 
----
+## 🛠️ Getting Started
 
-<div align="center">
-  <b>神岛ArenaPro Creator</b> - 释放你的创造力，构建神奇的虚拟世界！
-</div>
+### Requirements
+
+- Node.js v20+
+- Visual Studio Code 1.90+
+- Windows 10/11 / macOS / Linux
+
+### Installation & Usage
+
+1. Search and install `ArenaPro Creator` in the VS Code Marketplace.
+2. Open your Shendao project folder, press `Alt + Y` or run "Sync Map Resources" from the command palette.
+3. Enjoy smart resource completion, database visualization, and more.
+
+## 💡 Feature Highlights
+
+### Unified Module Syntax
+
+ES Modules everywhere, frontend & backend:
+
+```js
+import { sayHello } from "./utils";
+sayHello();
+```
+
+### Resource Sync & Auto-completion
+
+- All map resources are auto-listed for path completion and instant error highlighting.
+- One-click sync: `Alt + Y`.
+
+### Database Visualization
+
+- View, edit, and sort all map data directly in VS Code—no need to launch the game.
+
+### Ecosystem Integration
+
+- Native Git/NPM support, automated code quality tools, compatible with major AI coding plugins.
+
+## 📚 Links
+
+- [Official Documentation (en)](https://docs.dao3.fun/arenapro/en)
+
