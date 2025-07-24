@@ -14,7 +14,7 @@ function sleep(ms: number): Promise<void> {
 function insertString(
   originalStr: string,
   insertStr: string,
-  index: number
+  index: number,
 ): string {
   const start = originalStr.slice(0, index);
   const end = originalStr.slice(index);
@@ -39,7 +39,7 @@ function concatString(originalStr: string[], args: string): string;
 function concatString(originalStr: string[], args: string[]): string;
 function concatString(
   originalStr: string | string[],
-  args: string | string[]
+  args: string | string[],
 ): string {
   if (Array.isArray(originalStr)) {
     if (Array.isArray(args)) {
@@ -73,7 +73,7 @@ function concatString(
  */
 function mergeObject<T extends Record<string, any>>(
   originalObj: DeepPartial<T>,
-  newObj: T
+  newObj: T,
 ): T {
   const obj = JSON.parse(JSON.stringify(originalObj));
   for (const key in newObj) {
@@ -111,13 +111,13 @@ async function isInstalledInNpm(name: string, cwd?: string): Promise<boolean> {
         } else {
           resolve(false);
         }
-      }
+      },
     );
   });
 }
 async function isAllInstalledInNpm(
   names: string[],
-  cwd?: string
+  cwd?: string,
 ): Promise<boolean> {
   return new Promise<boolean>(async (resolve) => {
     const list = await new Promise<string>((resolve) => {
@@ -128,7 +128,7 @@ async function isAllInstalledInNpm(
         },
         (_, stdout) => {
           resolve(stdout);
-        }
+        },
       );
     });
     for (const name of names) {
@@ -149,7 +149,7 @@ async function npmInstall(name: string, cwd?: string): Promise<void> {
       (_, stdout) => {
         console.log(stdout);
         resolve();
-      }
+      },
     );
   });
 }
@@ -163,15 +163,15 @@ async function parseJSON<T, U>(json: string, defaultValue: U): Promise<T | U> {
 
 function tryRun<T, U>(
   fn: () => Promise<T>,
-  defaultValue: U
+  defaultValue: U,
 ): () => Promise<T | U>;
 function tryRun<T, U>(
   fn: () => Promise<T>,
-  defaultValue: (e: Error) => U
+  defaultValue: (e: Error) => U,
 ): () => Promise<T | U>;
 function tryRun<T, U>(
   fn: () => Promise<T>,
-  defaultValue: U | ((e: Error) => U)
+  defaultValue: U | ((e: Error) => U),
 ): () => Promise<T | U> {
   return async () => {
     try {
@@ -195,7 +195,7 @@ class Logger {
   };
   constructor(
     private prefix: string,
-    private filepath: string
+    private filepath: string,
   ) {}
   private generate(level: string, message: string): string {
     const time = new Date().toLocaleString();
@@ -212,35 +212,35 @@ class Logger {
     await this.createIfNotExist();
     return await fs.appendFile(
       this.filepath,
-      this.generate(Logger.Levels.DEBUG, message) + "\n"
+      this.generate(Logger.Levels.DEBUG, message) + "\n",
     );
   }
   async info(message: string): Promise<void> {
     await this.createIfNotExist();
     return await fs.appendFile(
       this.filepath,
-      this.generate(Logger.Levels.INFO, message) + "\n"
+      this.generate(Logger.Levels.INFO, message) + "\n",
     );
   }
   async warn(message: string): Promise<void> {
     await this.createIfNotExist();
     return await fs.appendFile(
       this.filepath,
-      this.generate(Logger.Levels.WARN, message) + "\n"
+      this.generate(Logger.Levels.WARN, message) + "\n",
     );
   }
   async error(message: string): Promise<void> {
     await this.createIfNotExist();
     return await fs.appendFile(
       this.filepath,
-      this.generate(Logger.Levels.ERROR, message) + "\n"
+      this.generate(Logger.Levels.ERROR, message) + "\n",
     );
   }
   async log(level: string, message: string): Promise<void> {
     await this.createIfNotExist();
     return await fs.appendFile(
       this.filepath,
-      this.generate(level, message) + "\n"
+      this.generate(level, message) + "\n",
     );
   }
 }
@@ -256,7 +256,7 @@ async function safeReadJSONC(p: string): Promise<Record<string, any>> {
 
 async function parallel<T, U>(
   fns: (() => Promise<U>)[],
-  par: boolean
+  par: boolean,
 ): Promise<T> {
   if (par) {
     return (await Promise.all(fns.map((fn) => fn()))) as T;
@@ -274,7 +274,7 @@ function nowLog(date: Date): string {
 type Task<T> = () => Promise<T>;
 
 function queue<T>(
-  fc: (...args: any[]) => Promise<T>
+  fc: (...args: any[]) => Promise<T>,
 ): (...args: any[]) => Promise<T> {
   let lastTask: Promise<any> = Promise.resolve();
   let taskQueue: Task<T>[] = [];

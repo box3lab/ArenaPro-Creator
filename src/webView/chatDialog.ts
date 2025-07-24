@@ -22,7 +22,7 @@ export async function onlyKnowledgeBase(msg: string) {
         "Content-Type": "application/json",
       },
       maxContentLength: Infinity,
-    }
+    },
   );
 
   return resp.data;
