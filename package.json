@@ -602,69 +602,10 @@
         "title": "显示Arena资源管理器",
         "category": "ArenaPro",
         "when": "ap.activated"
-      },
-      {
-        "command": "ap.chatjpt.code.debug",
-        "title": "纠错Debug",
-        "category": "ChatJpt",
-        "when": "ap.activated "
-      },
-      {
-        "command": "ap.chatjpt.code.optimization",
-        "title": "优化重构",
-        "category": "ChatJpt",
-        "when": "ap.activated "
-      },
-      {
-        "command": "ap.chatjpt.code.explainDetail",
-        "title": "详细解释",
-        "category": "ChatJpt",
-        "when": "ap.activated "
-      },
-      {
-        "command": "ap.chatjpt.code.commentGeneration",
-        "title": "注释生成",
-        "category": "ChatJpt",
-        "when": "ap.activated "
-      },
-      {
-        "command": "ap.chatjpt.code.naturalLanguageGenerates",
-        "title": "自然语言生成",
-        "category": "ChatJpt",
-        "when": "ap.activated "
-      },
-      {
-        "command": "ap.chatjpt.code.APIdetailedExplanationsAndExamples",
-        "title": "API详细解释和示例",
-        "category": "ChatJpt",
-        "when": "ap.activated "
-      },
-      {
-        "command": "ap.chatjpt.code.generateInspirationAndCreativity",
-        "title": "衍生更多灵感和创意",
-        "category": "ChatJpt",
-        "when": "ap.activated "
-      },
-      {
-        "command": "ap.chatjpt.code.splitKnowledge",
-        "title": "拆分知识点并命题",
-        "category": "ChatJpt",
-        "when": "ap.activated "
-      },
-      {
-        "command": "ap.chatjpt.code.longFunctionSplit",
-        "title": "长函数拆分",
-        "category": "ChatJpt",
-        "when": "ap.activated "
       }
     ],
     "viewsContainers": {
       "activitybar": [
-        {
-          "id": "chatjpt",
-          "title": "Chat吉PT",
-          "icon": "image/jpt.svg"
-        },
         {
           "id": "arenaExplorer",
           "title": "Arena地图资源管理器",
@@ -744,23 +685,8 @@
           "when": "ap.activated",
           "name": "商城"
         }
-      ],
-      "chatjpt": [
-        {
-          "type": "webview",
-          "id": "chatjpt",
-          "when": "ap.activated",
-          "name": "",
-          "icon": "image/jpt.svg"
-        }
       ]
     },
-    "submenus": [
-      {
-        "id": "chatjpt-menus",
-        "label": "Chat吉PT"
-      }
-    ],
     "menus": {
       "view/item/context": [
         {
@@ -1021,70 +947,6 @@
           "group": "cosy2@1"
         }
       ],
-      "editor/context": [
-        {
-          "group": "2_cosy",
-          "submenu": "chatjpt-menus",
-          "title": "Chat吉PT",
-          "when": "(editorLangId == javascript || editorLangId == typescript)  && ap.activated"
-        }
-      ],
-      "chatjpt-menus": [
-        {
-          "command": "ap.chatjpt.code.debug",
-          "title": "纠错Debug",
-          "when": "(editorLangId == javascript || editorLangId == typescript)  && ap.activated ",
-          "group": "cosy2@1"
-        },
-        {
-          "command": "ap.chatjpt.code.optimization",
-          "title": "优化重构",
-          "when": "(editorLangId == javascript || editorLangId == typescript)  && ap.activated ",
-          "group": "cosy2@2"
-        },
-        {
-          "command": "ap.chatjpt.code.explainDetail",
-          "title": "详细解释",
-          "when": "(editorLangId == javascript || editorLangId == typescript)  && ap.activated ",
-          "group": "cosy2@3"
-        },
-        {
-          "command": "ap.chatjpt.code.commentGeneration",
-          "title": "注释生成",
-          "when": "(editorLangId == javascript || editorLangId == typescript)  && ap.activated ",
-          "group": "cosy2@4"
-        },
-        {
-          "command": "ap.chatjpt.code.naturalLanguageGenerates",
-          "title": "自然语言生成",
-          "when": "(editorLangId == javascript || editorLangId == typescript)  && ap.activated ",
-          "group": "cosy2@5"
-        },
-        {
-          "command": "ap.chatjpt.code.APIdetailedExplanationsAndExamples",
-          "title": "API详细解释和示例",
-          "when": "(editorLangId == javascript || editorLangId == typescript)  && ap.activated ",
-          "group": "cosy2@6"
-        },
-        {
-          "command": "ap.chatjpt.code.generateInspirationAndCreativity",
-          "title": "衍生更多灵感和创意",
-          "when": "(editorLangId == javascript || editorLangId == typescript)  && ap.activated ",
-          "group": "cosy2@7"
-        },
-        {
-          "command": "ap.chatjpt.code.splitKnowledge",
-          "title": "拆分知识点并命题",
-          "when": "(editorLangId == javascript || editorLangId == typescript)  && ap.activated ",
-          "group": "cosy2@8"
-        },
-        {
-          "command": "ap.chatjpt.code.longFunctionSplit",
-          "title": "长函数拆分",
-          "when": "(editorLangId == javascript || editorLangId == typescript)  && ap.activated ",
-          "group": "cosy2@100"
-        }
-      ],
       "view/title": [
         {
           "command": "ap.map.treeData.audio.refresh",
@@ -1315,61 +1177,6 @@
             "灰度环境（preprod）",
             "开发环境（development）"
           ]
-        },
-        "chatjptTool.ShortcutCode": {
-          "type": "boolean",
-          "default": true,
-          "description": "在Ts项目中显示快捷代码按钮？"
-        },
-        "chatjptTool.ShortcutCodeFunction": {
-          "type": "boolean",
-          "default": true,
-          "description": "显示在函数（Function）上？"
-        },
-        "chatjptTool.ShortcutCodeAnyFunction": {
-          "type": "boolean",
-          "default": true,
-          "description": "显示在匿名函数（Function）上？"
-        },
-        "chatjptTool.ShortcutCodeModule": {
-          "type": "boolean",
-          "default": false,
-          "description": "显示在模块（Module）上？"
-        },
-        "chatjptTool.ShortcutCodeNamespace": {
-          "type": "boolean",
-          "default": false,
-          "description": "显示在命名空间（Namespace）上？"
-        },
-        "chatjptTool.ShortcutCodeClass": {
-          "type": "boolean",
-          "default": false,
-          "description": "显示在类（Class）上？"
-        },
-        "chatjptTool.ShortcutCodeMethod": {
-          "type": "boolean",
-          "default": true,
-          "description": "显示在方法（Method）上？"
-        },
-        "chatjptTool.ShortcutCodeConstructor": {
-          "type": "boolean",
-          "default": true,
-          "description": "显示在构造函数（Constructor）上？"
-        },
-        "chatjptTool.ShortcutCodeEnum": {
-          "type": "boolean",
-          "default": false,
-          "description": "显示在枚举（Enum）上？"
-        },
-        "chatjptTool.ShortcutCodeInterface": {
-          "type": "boolean",
-          "default": true,
-          "description": "显示在接口（Interface）上？"
-        },
-        "chatjptTool.ShortcutCodeVariable": {
-          "type": "boolean",
-          "default": false,
-          "description": "显示在变量（Variable）上？"
         }
       }
     },
@@ -1402,13 +1209,7 @@
           "fontCharacter": "\\E908"
         }
       },
-      "arena-chatjpt-icon": {
-        "description": "arena-chatjpt-icon",
-        "default": {
-          "fontPath": "image/arenapro.woff",
-          "fontCharacter": "\\E904"
-        }
-      },
+     
       "arena-down-icon": {
         "description": "arena-down-icon",
         "default": {

@@ -17,16 +17,8 @@ import createProject from "@ap/util/mapFile/createProject";
 import checkDts from "@ap/util/mapFile/checkDts";
 import selectBox3Comment from "@ap/user/message/getCommentList";
 import selectBox3SysComment from "@ap/user/message/getSysMsgList";
-import sendCodeToAi, {
-  openChatjptSetting,
-} from "@ap/util/aiCodeInteraction/menus";
-import {
-  ChatjptFunctionProvider,
-  highlightCodeLinesFunction,
-} from "@ap/util/aiCodeInteraction/functionDecorator";
+
 import { dao3CfgProvider } from "@ap/util/mapFile/dao3CfgQuick";
-import { ChatjptCodeActionProvider } from "@ap/util/aiCodeInteraction/quickFix";
-import { setChatjptConfig, ChatjptViewModel } from "@ap/webView/chatjpt";
 import { OutputChannel } from "@ap/util/vscode/output";
 import { outputAndUpdateShowBar } from "@ap/util/mapFile/setOutputAndUpdate";
 import MapTreeDataProvider from "@ap/util/mapFile/tree/expandMap";
@@ -354,38 +346,8 @@ export enum CommandId {
   // 复制Arena扩展地图游玩端直链树处理
   map_copy_url_expandMap_play = "ap.map.copy.url.expandMap.play",
   // ──── Chat吉PT AI工具 ───────────────────────────────────────────
-  // 激活并显示Chatjpt窗口
-  chatjpt_workbench = "workbench.view.extension.chatjpt",
-  // 激活快速询问功能
-  chatjpt_fastFunction_activated = "ap.chatjpt.code.fastFunction.activated",
-  // 调起Chat吉PT设置界面
-  chatjpt_setting = "ap.chatjpt.setting",
-
   // 仅查询知识库
   chatjpt_onlyKnowledgeBase = "ap.chatjpt.onlyKnowledgeBase",
-
-  // 快速修复代码
-  chatjpt_quickFix = "ap.chatjpt.code.quickFix",
-  // Debug代码
-  chatjpt_debug = "ap.chatjpt.code.debug",
-  // 优化重构
-  chatjpt_optimization = "ap.chatjpt.code.optimization",
-  // 详细解释
-  chatjpt_explainDetail = "ap.chatjpt.code.explainDetail",
-  // 注释生成
-  chatjpt_commentGeneration = "ap.chatjpt.code.commentGeneration",
-  // 自然语言生成
-  chatjpt_naturalLanguageGenerates = "ap.chatjpt.code.naturalLanguageGenerates",
-  // API详细解释和示例
-  chatjpt_APIdetailedExplanationsAndExamples = "ap.chatjpt.code.APIdetailedExplanationsAndExamples",
-  // 衍生更多灵感和创意
-  chatjpt_generateInspirationAndCreativity = "ap.chatjpt.code.generateInspirationAndCreativity",
-  // 拆分知识点并命题
-  chatjpt_splitKnowledge = "ap.chatjpt.code.splitKnowledge",
-  // 快速选择代码
-  chatjpt_fastFunction = "ap.chatjpt.code.fastFunction",
-  // 注释生成
-  chatjpt_git = "ap.chatjpt.git",
 
   // ──── ECS架构 ───────────────────────────────────────────
   // 注册属性
@@ -490,11 +452,7 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
       "用户登陆",
       loginWithOneClick
     ),
-    registerCommand(
-      CommandId.chatjpt_setting,
-      "Chat吉PT设置",
-      openChatjptSetting
-    ),
+
     registerCommand(
       CommandId.file_nodeJs_setting,
       "NodeJs设置",
@@ -1242,45 +1200,7 @@ findChildByName("${ui.label}")`
       CommandId.chatjpt_onlyKnowledgeBase,
       "查询神岛API知识库内容",
       onlyKnowledgeBase
-    ),
-    registerCommand(CommandId.chatjpt_debug, "代码Debug", () =>
-      sendCodeToAi("代码Debug", 1)
-    ),
-    registerCommand(CommandId.chatjpt_optimization, "优化重构", () =>
-      sendCodeToAi("优化重构", 2)
-    ),
-    registerCommand(CommandId.chatjpt_explainDetail, "详细解释", () =>
-      sendCodeToAi("详细解释", 3)
-    ),
-    registerCommand(CommandId.chatjpt_commentGeneration, "注释生成", () =>
-      sendCodeToAi("注释生成", 6)
-    ),
-    registerCommand(
-      CommandId.chatjpt_naturalLanguageGenerates,
-      "自然语言生成",
-      () => sendCodeToAi("自然语言生成", 5)
-    ),
-    registerCommand(
-      CommandId.chatjpt_APIdetailedExplanationsAndExamples,
-      "API详细解释和示例",
-      () => sendCodeToAi("API详细解释和示例", 8)
-    ),
-    registerCommand(
-      CommandId.chatjpt_generateInspirationAndCreativity,
-      "衍生更多灵感和创意",
-      () => sendCodeToAi("衍生更多灵感和创意", 9)
-    ),
-    registerCommand(CommandId.chatjpt_splitKnowledge, "拆分知识点并命题", () =>
-      sendCodeToAi("拆分知识点并命题", 10)
-    ),
-    registerCommand(
-      CommandId.chatjpt_fastFunction,
-      "快速功能",
-      highlightCodeLinesFunction
-    ),
-    registerCommand(CommandId.chatjpt_quickFix, "快速修复", (text, fix) => {
-      sendCodeToAi(fix, 90, text);
-    })
+    )
   );
 
   // 设置玩家皮肤快捷设置按钮
@@ -1308,29 +1228,13 @@ export function executeAllCommands(): void {
  * @param context VS Code扩展上下文，用于管理扩展的生命周期和订阅事件。
  */
 export function registerAllActions(context: vscode.ExtensionContext): void {
-  const chatjptConfig = new ChatjptViewModel();
-  // 设置 chatjpt 视图对象，以便后续操作可以使用此上下文。
-  setChatjptConfig(chatjptConfig);
-
   context.subscriptions.push(
-    // 注册Chat吉PT Web视图。
-    vscode.window.registerWebviewViewProvider(
-      ChatjptViewModel.viewType,
-      chatjptConfig,
-      { webviewOptions: { retainContextWhenHidden: true } }
-    ),
-
     // 注册组件代码镜头提供程序
     vscode.languages.registerCodeLensProvider(
       [{ language: "typescript" }],
       new ComponentUsageCodeLensProvider()
     ),
 
-    // 注册Chatjpt函数快速选择功能
-    vscode.languages.registerCodeLensProvider(
-      { scheme: "file" },
-      new ChatjptFunctionProvider()
-    ),
     // 注册RGB选择颜色快捷功能
     vscode.languages.registerColorProvider(
       { scheme: "file" },
@@ -1351,11 +1255,7 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
       { scheme: "file", language: "json" },
       new dao3CfgProvider()
     ),
-    // 将代码动作提供者注册到VS Code的代码动作系统中。
-    vscode.languages.registerCodeActionsProvider(
-      { scheme: "file" },
-      new ChatjptCodeActionProvider()
-    ),
+
     // 创建输出频道
     OutputChannel.setOutputChannel("ArenaPro").getInstance().getOutputChannel(),
     // 注册Arena地图调试配置提供者
@@ -1489,9 +1389,5 @@ export const userCenterToolItems: ExtendedQuickPickItem[] = [
   {
     label: "$(settings-gear) NodeJs相关",
     command: CommandId.file_nodeJs_setting,
-  },
-  {
-    label: "$(settings-gear) Chat吉PT",
-    command: CommandId.chatjpt_setting,
   },
 ];

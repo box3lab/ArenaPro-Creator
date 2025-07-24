@@ -47,6 +47,7 @@ function createErrorPage(errorMessage: string): string {
       <html lang="zh-CN">
       <head>
           <meta charset="UTF-8">
+          <link rel="icon" href="https://assets.box3.fun/u226/NJ2V0DqDB2L6/00CVarTOCZ1TiDwpIcZ5QWSgeFHgpJxiiY4aC8KroOk.png"></link>
           <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>授权失败 - ArenaPro</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -59,40 +60,24 @@ function createErrorPage(errorMessage: string): string {
         
         body {
             font-family: 'Inter', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-color: #1E1E1E;
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
             padding: 20px;
-            position: relative;
-            overflow: hidden;
-        }
-        
-        body::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="1" fill="white" opacity="0.1"/><circle cx="80" cy="80" r="1" fill="white" opacity="0.1"/><circle cx="40" cy="60" r="1" fill="white" opacity="0.1"/><circle cx="90" cy="30" r="1" fill="white" opacity="0.1"/><circle cx="10" cy="90" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
-            pointer-events: none;
+            color: #E0E0E0;
         }
         
         .error-container {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(20px);
-            border-radius: 24px;
+            background-color: #2D2D2D;
+            border-radius: 16px;
             padding: 48px 40px;
             text-align: center;
             max-width: 480px;
             width: 100%;
-            box-shadow: 
-                0 20px 25px -5px rgba(0, 0, 0, 0.1), 
-                0 10px 10px -5px rgba(0, 0, 0, 0.04),
-                0 0 0 1px rgba(255, 255, 255, 0.1);
-            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid #3A3A3A;
             animation: slideIn 0.6s ease-out;
         }
         
@@ -108,85 +93,59 @@ function createErrorPage(errorMessage: string): string {
         }
         
         .error-icon {
-            width: 80px;
-            height: 80px;
+            width: 60px;
+            height: 60px;
             margin: 0 auto 24px;
-            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            background-color: #D9534F;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            position: relative;
             animation: pulse 2s ease-in-out infinite;
         }
         
         .error-icon::before {
             content: '✗';
             color: white;
-            font-size: 36px;
+            font-size: 28px;
             font-weight: 600;
         }
         
         @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(217, 83, 79, 0.4); }
+            50% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(217, 83, 79, 0); }
         }
         
         .error-title {
             font-size: 28px;
             font-weight: 700;
-            color: #1a1a1a;
+            color: #E0E0E0;
             margin-bottom: 16px;
-            line-height: 1.2;
         }
         
         .error-subtitle {
             font-size: 16px;
-            color: #666;
+            color: #888888;
             margin-bottom: 24px;
-            font-weight: 400;
         }
         
         .error-message {
-            background: #fef2f2;
-            border: 1px solid #fecaca;
+            background-color: #3A3A3A;
+            border: 1px solid #555;
             border-radius: 12px;
             padding: 16px;
-            color: #dc2626;
+            color: #E0E0E0;
             font-size: 14px;
             font-weight: 500;
             margin-bottom: 32px;
             word-break: break-word;
-        }
-        
-        .retry-button {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-            border: none;
-            padding: 14px 28px;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            display: inline-block;
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
-        }
-        
-        .retry-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.5);
-        }
-        
-        .retry-button:active {
-            transform: translateY(0);
+            text-align: left;
         }
         
         .footer-text {
             margin-top: 24px;
             font-size: 12px;
-            color: #999;
+            color: #888888;
         }
     </style>
         </head>
@@ -210,6 +169,7 @@ function createSuccessPage(): string {
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
+      <link rel="icon" href="https://assets.box3.fun/u226/NJ2V0DqDB2L6/00CVarTOCZ1TiDwpIcZ5QWSgeFHgpJxiiY4aC8KroOk.png"></link>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>授权成功 - ArenaPro</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -222,40 +182,24 @@ function createSuccessPage(): string {
         
         body {
             font-family: 'Inter', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-color: #1E1E1E;
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
             padding: 20px;
-            position: relative;
-            overflow: hidden;
-        }
-        
-        body::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="1" fill="white" opacity="0.1"/><circle cx="80" cy="80" r="1" fill="white" opacity="0.1"/><circle cx="40" cy="60" r="1" fill="white" opacity="0.1"/><circle cx="90" cy="30" r="1" fill="white" opacity="0.1"/><circle cx="10" cy="90" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
-            pointer-events: none;
+            color: #E0E0E0;
         }
         
         .success-container {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(20px);
-            border-radius: 24px;
+            background-color: #2D2D2D;
+            border-radius: 16px;
             padding: 48px 40px;
             text-align: center;
             max-width: 480px;
             width: 100%;
-            box-shadow: 
-                0 20px 25px -5px rgba(0, 0, 0, 0.1), 
-                0 10px 10px -5px rgba(0, 0, 0, 0.04),
-                0 0 0 1px rgba(255, 255, 255, 0.1);
-            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid #3A3A3A;
             animation: slideIn 0.6s ease-out;
         }
         
@@ -271,22 +215,21 @@ function createSuccessPage(): string {
         }
         
         .success-icon {
-            width: 80px;
-            height: 80px;
+            width: 60px;
+            height: 60px;
             margin: 0 auto 24px;
-            background: linear-gradient(135deg, #10b981, #059669);
+            background-color: #28a745;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            position: relative;
             animation: bounce 1.5s ease-in-out;
         }
         
         .success-icon::before {
             content: '✓';
             color: white;
-            font-size: 36px;
+            font-size: 28px;
             font-weight: 700;
         }
         
@@ -305,121 +248,49 @@ function createSuccessPage(): string {
         .success-title {
             font-size: 28px;
             font-weight: 700;
-            color: #1a1a1a;
+            color: #E0E0E0;
             margin-bottom: 16px;
-            line-height: 1.2;
         }
         
         .success-subtitle {
             font-size: 16px;
-            color: #666;
+            color: #888888;
             margin-bottom: 24px;
-            font-weight: 400;
         }
         
         .success-message {
-            background: #f0fdf4;
-            border: 1px solid #bbf7d0;
+            background-color: #3A3A3A;
+            border: 1px solid #555;
             border-radius: 12px;
             padding: 20px;
-            color: #166534;
+            color: #E0E0E0;
             font-size: 16px;
             font-weight: 500;
             margin-bottom: 32px;
-            position: relative;
         }
-        
-        .success-message::before {
-            content: '🎉';
-            position: absolute;
-            top: -10px;
-            left: 20px;
-            font-size: 20px;
-            background: white;
-            padding: 0 8px;
-        }
-        
-        .action-buttons {
-            display: flex;
-            gap: 16px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-        
-        .primary-button {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-            border: none;
-            padding: 14px 28px;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            display: inline-block;
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
-        }
-        
-        .primary-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.5);
-        }
-        
-        .secondary-button {
-            background: transparent;
-            color: #667eea;
-            border: 2px solid #667eea;
-            padding: 12px 26px;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            display: inline-block;
-        }
-        
-        .secondary-button:hover {
-            background: #667eea;
-            color: white;
-            transform: translateY(-2px);
-        }
-        
+
         .footer-text {
             margin-top: 24px;
             font-size: 12px;
-            color: #999;
+            color: #888888;
         }
         
         .countdown {
             margin-top: 16px;
             font-size: 14px;
-            color: #666;
+            color: #888888;
             font-weight: 500;
-        }
-        
-        @media (max-width: 480px) {
-            .action-buttons {
-                flex-direction: column;
-            }
-            
-            .primary-button,
-            .secondary-button {
-                width: 100%;
-            }
         }
     </style>
 </head>
 <body>
     <div class="success-container">
         <div class="success-icon"></div>
-        <h1 class="success-title">授权成功！</h1>
+        <h1 class="success-title">授权成功!</h1>
         <p class="success-subtitle">ArenaPro插件已成功登录</p>
         <div class="success-message">
             您已成功完成授权，现在可以使用所有ArenaPro功能，请返回编辑器继续使用。
         </div>
-  
     </div>
 </body>
 </html>`;
@@ -432,13 +303,14 @@ function validateAuthParams(params: any): {
   isValid: boolean;
   errorMessage?: string;
 } {
-  if (!params.state || Number(params.state) !== loginState) {
-    return {
-      isValid: false,
-      errorMessage: "缺失state或前后state不匹配，请重新授权",
-    };
+  if (!params.error) {
+    if (!params.state || Number(params.state) !== loginState) {
+      return {
+        isValid: false,
+        errorMessage: "缺失state或state不匹配，请重新授权",
+      };
+    }
   }
-
   if (!params.access_token || params.error) {
     return { isValid: false, errorMessage: params.error || "缺失access_token" };
   }
