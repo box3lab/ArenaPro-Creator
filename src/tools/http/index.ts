@@ -423,10 +423,6 @@ function handleMcpMessages(req: Request, res: Response): void {
 export function createHttpServer(): express.Application {
   const app = express();
 
-  // 中间件
-  app.use(express.json());
-  app.use(express.urlencoded({ extended: true }));
-
   // 路由
   app.get(MCP_ENDPOINT, handleMcpConnection);
   app.get(AUTH_CALLBACK_ENDPOINT, handleAuthCallback);
