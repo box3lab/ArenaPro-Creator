@@ -20,7 +20,7 @@ function processResources(
   dtsString: string,
   resourceType: string,
   resourceTypeEn: string,
-  mapId: string,
+  mapId: string
 ): string {
   let result = `${dtsString}
 
@@ -46,7 +46,7 @@ function generateUiPaths(
   uiData: Record<string, any>,
   nodeId: string,
   currentPath: string,
-  paths: Set<string>,
+  paths: Set<string>
 ) {
   const node = uiData[nodeId];
   if (!node) {
@@ -69,7 +69,7 @@ export async function transformDao3Resources(
     modelAssets: Record<string, any> | null;
     uiTree: Record<string, any> | null;
   },
-  mapId: string,
+  mapId: string
 ) {
   const config: Record<string, any> = {};
   const pathG = tempPath;
@@ -82,13 +82,13 @@ export async function transformDao3Resources(
     pathG,
     "server",
     "types",
-    "GameAssets.d.ts",
+    "GameAssets.d.ts"
   );
   const dtsClientFilePath = path.join(
     pathG,
     "client",
     "types",
-    "GameAssets.d.ts",
+    "GameAssets.d.ts"
   );
   let configDts =
     "// 快捷键Alt+Y 或 右上角同步地图资源按钮，可以重新同步地图资源";
@@ -99,7 +99,7 @@ export async function transformDao3Resources(
     configDts,
     "音频",
     "Audio",
-    mapId,
+    mapId
   );
   configDts = processResources(
     prop.pictureAssets,
@@ -107,7 +107,7 @@ export async function transformDao3Resources(
     configDts,
     "图片",
     "Picture",
-    mapId,
+    mapId
   );
   configDts = processResources(
     prop.modelAssets,
@@ -115,7 +115,7 @@ export async function transformDao3Resources(
     configDts,
     "模型",
     "Model",
-    mapId,
+    mapId
   );
 
   if (prop.uiTree) {
@@ -153,8 +153,6 @@ type UiScreenName = `;
 /**
  * @description [ID:${mapId}]地图UI元素路径
  * @date ${formatTime()}
- *
- * 推荐配合 @dao3fun/ui-path-find 使用。
  */
 type UiNodePath = `;
     if (elementPaths.length > 0) {
