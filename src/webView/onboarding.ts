@@ -116,7 +116,7 @@ function checkWorkspace() {
  */
 async function checkProjectInitialization() {
   const configPath = getFilePath("dao3.config.json");
-  if (!configPath) {
+  if (!configPath || !fs.existsSync(configPath)) {
     return {
       status: "error",
       text: "当前不是有效的神岛项目，请点击右侧按钮进行初始化。",
@@ -135,7 +135,7 @@ async function checkProjectInitialization() {
  */
 async function checkDependencies() {
   const nodeModulesPath = getFilePath("node_modules");
-  if (!nodeModulesPath) {
+  if (!nodeModulesPath || !fs.existsSync(nodeModulesPath)) {
     return {
       status: "error",
       text: "项目依赖未安装，请点击右侧按钮进行安装。",

@@ -29,19 +29,13 @@ export async function getBox3MapUiList(): Promise<
         };
         const response2 = await get<Record<string, any>>(
           requestOptions2,
-          "地图UI界面",
+          "地图UI界面"
         );
         if (!response2) {
           showErrorMessage(`获取地图UI数据失败`);
           return;
         }
-        const requestOptions3 = {
-          url: "engine/default-screen-id?mapId=" + mapId + "&mode=edit",
-        };
-        const response3 = await Box3Get(requestOptions3, "地图UI界面");
-        if (response3.data) {
-          response2[response3.data].default_ui = true;
-        }
+
         return response2;
       }
     }

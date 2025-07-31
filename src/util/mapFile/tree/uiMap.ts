@@ -52,7 +52,7 @@ class MapTreeItem extends vscode.TreeItem {
     public readonly description: string,
     public readonly parentId: string,
     public readonly id: string,
-    public readonly iconPath: { light: vscode.Uri; dark: vscode.Uri },
+    public readonly iconPath: { light: vscode.Uri; dark: vscode.Uri }
   ) {
     super(label, collapsibleState);
   }
@@ -122,7 +122,7 @@ export default class UiMapTreeDataProvider
           : vscode.TreeItemCollapsibleState.None,
         JSON.stringify(uiID.value.data),
         uiNodeType[uiID.value.type],
-        uiID.default_ui ? "【默认】" : "",
+        "",
         uiID.parentId,
         uiID.id,
         {
@@ -130,17 +130,17 @@ export default class UiMapTreeDataProvider
             path.join(
               $context.extensionPath,
               "image",
-              nodeImg_light[uiID.value.type],
-            ),
+              nodeImg_light[uiID.value.type]
+            )
           ),
           dark: vscode.Uri.file(
             path.join(
               $context.extensionPath,
               "image",
-              nodeImg_dark[uiID.value.type],
-            ),
+              nodeImg_dark[uiID.value.type]
+            )
           ),
-        },
+        }
       );
       if (uiID.childrenIds && uiID.childrenIds.length >= 1) {
         treeItem.children = this.buildTree2(data, uiID.childrenIds);
@@ -156,7 +156,7 @@ export default class UiMapTreeDataProvider
    */
   private buildTree2(
     data: Record<string, any>,
-    data2: string[],
+    data2: string[]
   ): MapTreeItem[] {
     return data2.map((item: string) => {
       const uiID = data[item];
@@ -175,17 +175,17 @@ export default class UiMapTreeDataProvider
             path.join(
               $context.extensionPath,
               "image",
-              nodeImg_light[uiID.value.data.type],
-            ),
+              nodeImg_light[uiID.value.data.type]
+            )
           ),
           dark: vscode.Uri.file(
             path.join(
               $context.extensionPath,
               "image",
-              nodeImg_dark[uiID.value.data.type],
-            ),
+              nodeImg_dark[uiID.value.data.type]
+            )
           ),
-        },
+        }
       );
       if (uiID.childrenIds && uiID.childrenIds.length >= 1) {
         treeItem.children = this.buildTree2(data, uiID.childrenIds);
@@ -201,7 +201,7 @@ export default class UiMapTreeDataProvider
     }
     const packageJsonPath = vscode.Uri.joinPath(
       workspaceFolders[0].uri,
-      "package.json",
+      "package.json"
     );
 
     try {
@@ -287,11 +287,7 @@ export default class UiMapTreeDataProvider
             if (item && item.value && item.value.type !== "screen") {
               return `findChildByName("${item.name}")?.`;
             } else {
-              if (item.default_ui) {
-                return `ui.`;
-              } else {
-                return `UiScreen.getAllScreen().find(obj => obj.name === '${item.name}')?.`;
-              }
+              return `UiScreen.getAllScreen().find(obj => obj.name === '${item.name}')?.`;
             }
           }
         })
