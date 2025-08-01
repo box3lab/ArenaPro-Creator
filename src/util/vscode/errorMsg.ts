@@ -13,7 +13,7 @@ export enum arenaErrorMsg {
 
   FAILED_TO_OBTAIN_THE_LIST = "获取失败，列表为空",
 
-  LOG_IN_AND_CONFIGURE_MAP_EDITHASH_CORRECTLY = "请登录并正确配置地图editHash",
+  LOG_IN_AND_CONFIGURE_MAP_EDITHASH_CORRECTLY = "缺少编辑hash。无法打开地图",
 
   CONFIGURE_MAP_ID = "请正确配置地图id",
 

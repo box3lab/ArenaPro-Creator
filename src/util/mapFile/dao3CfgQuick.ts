@@ -13,7 +13,7 @@ let codeLenses: vscode.CodeLens[] = [];
 export class dao3CfgProvider implements vscode.CodeLensProvider {
   public async provideCodeLenses(
     document: vscode.TextDocument,
-    token: vscode.CancellationToken,
+    token: vscode.CancellationToken
   ): Promise<vscode.CodeLens[]> {
     codeLenses = [];
     let dao3CfgJson = JSON.parse(document.getText());
@@ -22,14 +22,14 @@ export class dao3CfgProvider implements vscode.CodeLensProvider {
       new RegExp(/(?:"map"\s*:\s*\{)([\s\S]*)(\})/),
       createsMapCodeLens,
       document,
-      output,
+      output
     );
     output = dao3CfgJson.ArenaPro.outputAndUpdate[0] ?? "bundle.js";
     findPatternInText(
       new RegExp(/(?:"outputAndUpdate"\s*:\s*\[)([\s\S]*)(\])/),
       createsOutputAndUpdateCodeLens,
       document,
-      output,
+      output
     );
     return codeLenses;
   }
@@ -39,10 +39,10 @@ async function findPatternInText(
   pattern: RegExp,
   createCodeLensFunction: (
     line: vscode.TextLine,
-    output: string | Record<string, any>,
+    output: string | Record<string, any>
   ) => void,
   document: vscode.TextDocument,
-  output: string | Record<string, any>,
+  output: string | Record<string, any>
 ) {
   let text = document.getText();
   let regex = new RegExp(pattern);
@@ -56,7 +56,7 @@ async function findPatternInText(
 
 async function createsMapCodeLens(
   line: vscode.TextLine,
-  output: string | Record<string, any>,
+  output: string | Record<string, any>
 ) {
   let mapJson = output as Record<string, any>;
   let data1 = await getMapByEditHashAndId(mapJson);
@@ -77,14 +77,14 @@ async function createsMapCodeLens(
     tooltip:
       "同步扩展地图中[模型/图片/音频/UI]资源，并写入类型声明文件及代码片段",
   };
-  let command3 = {
-    title: "$(breakpoints-view-icon) 打开创作端",
-    command: CommandId.map_showMap,
-  };
+  // let command3 = {
+  //   title: "$(breakpoints-view-icon) 打开创作端",
+  //   command: CommandId.map_showMap,
+  // };
   codeLenses.push(new vscode.CodeLens(line.range, command1));
   if (mapJson.id) {
     codeLenses.push(new vscode.CodeLens(line.range, command2));
-    codeLenses.push(new vscode.CodeLens(line.range, command3));
+    // codeLenses.push(new vscode.CodeLens(line.range, command3));
   }
 }
 
@@ -99,7 +99,7 @@ async function getMapByEditHashAndId(packageJson: Record<string, any>) {
     let data;
     for (const item of mapLish) {
       data = item.subMaps.find(
-        (item) => item.editHash === editHash && item.id === id,
+        (item) => item.editHash === editHash && item.id === id
       );
       if (data) {
         data["detail"] = item.detail;
@@ -112,7 +112,7 @@ async function getMapByEditHashAndId(packageJson: Record<string, any>) {
 
 function createsOutputAndUpdateCodeLens(
   line: vscode.TextLine,
-  output: string | Record<string, any>,
+  output: string | Record<string, any>
 ) {
   if (typeof output === "object") {
     output = output.name;

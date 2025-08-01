@@ -92,7 +92,7 @@ export async function getBox3MapList(): Promise<ExtendedQuickPickItem[]> {
       auditStatus: item.auditStatus,
       publishedVersionId: item.publishedVersionId,
       reason: item.reason,
-    }),
+    })
   );
   mapLish = dataSource;
   expandMap.description = `共${dataSource.length}项`;
@@ -133,7 +133,6 @@ export default async function selectBox3Map() {
       if (selectedOption.subMaps.length === 1) {
         const result = await updatePackageJson("map", {
           id: selectedOption.description,
-          editHash: selectedOption.editHash,
           playHash: selectedOption.playHash,
         });
         if (result) {
@@ -146,7 +145,7 @@ export default async function selectBox3Map() {
       } else {
         const result = await selectBox3AffiliateMap(
           selectedOption.label,
-          selectedOption.subMaps,
+          selectedOption.subMaps
         );
         return result;
       }
@@ -160,7 +159,7 @@ export default async function selectBox3Map() {
 
 async function selectBox3AffiliateMap(
   label: string,
-  subMaps: Record<string, any>,
+  subMaps: Record<string, any>
 ) {
   try {
     const dataSource: ExtendedQuickPickItem[] = subMaps.map((item: Item) => ({
@@ -238,12 +237,12 @@ export async function selectBox3MapExpandDetail(map: ExtendedQuickPickItem) {
         vscode.commands.executeCommand(
           CommandId.map_showMap,
           map.editHash,
-          map.label.trim(),
+          map.label.trim()
         );
       }
       if (selectedOption.type === 2) {
         vscode.env.clipboard.writeText(
-          apiAndPCType[apiType].pc + "play/" + map.playHash,
+          apiAndPCType[apiType].pc + "play/" + map.playHash
         );
       }
     }

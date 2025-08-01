@@ -89,16 +89,12 @@
               "type": "string",
               "description": "地图项目的ID，用于指定上传编译后的文件到指定地图"
             },
-            "editHash": {
-              "type": "string",
-              "description": "地图项目的创作端Hash，用于在VSCode中访问地图创作端"
-            },
             "playHash": {
               "type": "string",
               "description": "地图项目的游玩端Hash"
             }
           },
-          "required": ["id", "editHash"]
+          "required": ["id"]
         },
         "npmPackage": {
           "type": "string",

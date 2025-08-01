@@ -16,7 +16,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "1.3.4",
+  "version": "1.3.5",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -616,11 +616,11 @@
     "viewsWelcome": [
       {
         "view": "expandMap",
-        "contents": "暂未获取到扩展地图。你可以：\n[普通转扩展地图](https://dao3.fun/creator)\n此功能受创作者权限影响。"
+        "contents": "暂未获取到扩展地图。你可以：\n[普通转扩展地图](https://dao3.fun/creator)"
       },
       {
         "view": "storageMap",
-        "contents": "请先配置当前地图的数据空间名：\n[配置数据空间名【组】](command:ap.map.treeData.dataStorage.group.link)\n或\n[配置数据空间名【普通】](command:ap.map.treeData.dataStorage.link)\n此功能受创作者权限影响，无权限会出现'permission deny'字样。"
+        "contents": "请先配置当前地图的数据空间名：\n[配置数据空间名【组】](command:ap.map.treeData.dataStorage.group.link)\n或\n[配置数据空间名【普通】](command:ap.map.treeData.dataStorage.link)"
       }
     ],
     "views": {
@@ -1137,10 +1137,6 @@
     ],
     "configuration": {
       "properties": {
-        "userCenterTool.AccountFast": {
-          "type": "null",
-          "markdownDescription": "快速登陆神岛账户，无需手动填入Token及User-Agent\n\n点击快速授权：https://dao3.fun/arenapro/auth\n\n需安装浏览器插件"
-        },
         "userCenterTool.UserAgnet": {
           "type": "string",
           "editPresentation": "multilineText",
@@ -1150,11 +1146,6 @@
           "type": "string",
           "editPresentation": "multilineText",
           "markdownDescription": "设置神岛账号Token\n\n获取方式：https://code-api-pc.dao3.fun/auth/user"
-        },
-        "nodeJsTool.OpenMap": {
-          "type": "boolean",
-          "default": false,
-          "description": "是否使用系统浏览器打开创作端？"
         },
         "nodeJsTool.EnableHmrTsErrorPopupLogging": {
           "type": "boolean",
