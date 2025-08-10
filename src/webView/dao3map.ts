@@ -11,70 +11,87 @@ import {
 import path from "path";
 import { $context } from "@ap/extension";
 import { PackageConfig } from "@ap/types/config";
-export default function box3MapView(editHash?: string, label?: string) {
-  const isOpenBrowser = vscode.workspace
-    .getConfiguration(ConfigurationItem.NODEJS_TOOL)
-    .get(ConfigurationKey.OPEN_MAP) as Boolean;
+import { getBox3MapList, mapList } from "@ap/user/map/getMapList";
+export default async function box3MapView(editHash?: string, label?: string) {
+  const isOpenBrowser = true;
+
+  if (!auth) {
+    showErrorMessage(arenaErrorMsg.LOG_IN_AND_CONFIGURE_MAP_EDITHASH_CORRECTLY);
+    return;
+  }
+
+  const authEncoded = encodeHTML(auth);
+
   if (editHash) {
-    if (auth) {
-      const authEncoded = encodeHTML(auth);
-      if (isOpenBrowser) {
-        openExternal(editHash, authEncoded);
-        return;
-      }
-      createWebviewPanel(editHash, authEncoded, label);
-      return;
-    } else {
-      showErrorMessage(
-        arenaErrorMsg.LOG_IN_AND_CONFIGURE_MAP_EDITHASH_CORRECTLY,
-      );
+    openMap(editHash, authEncoded, isOpenBrowser, label);
+    return;
+  }
+
+  try {
+    const packageJson = await getPackageJson<PackageConfig>("map");
+    if (!packageJson?.id) {
+      showErrorMessage(arenaErrorMsg.LOG_IN_AND_CONFIGURE_MAP_EDITHASH_CORRECTLY);
       return;
     }
+
+    const mapId = packageJson.id.toString();
+    let map = mapList.find((item) => item.description === mapId);
+
+    if (!map) {
+      const freshMapList = await getBox3MapList();
+      map = freshMapList.find((item) => item.description === mapId);
+    }
+
+    if (map) {
+      openMap(map.editHash, authEncoded, isOpenBrowser);
+    } else {
+      showErrorMessage(arenaErrorMsg.LOG_IN_AND_CONFIGURE_MAP_EDITHASH_CORRECTLY);
+    }
+  } catch (error) {
+    showErrorMessage(arenaErrorMsg.INITIALIZATION_FAILED_TRY_TO_REOPEN_THE_PLUG_IN);
   }
-  getPackageJson<PackageConfig>("map")
-    .then((packageJson) => {
-      if (packageJson?.editHash && auth && packageJson?.editHash.length > 0) {
-        const editHash = encodeHTML(packageJson.editHash);
-        const authEncoded = encodeHTML(auth);
-        if (isOpenBrowser) {
-          openExternal(editHash, authEncoded);
-          return;
-        }
-        createWebviewPanel(editHash, authEncoded);
-      } else {
-        showErrorMessage(
-          arenaErrorMsg.LOG_IN_AND_CONFIGURE_MAP_EDITHASH_CORRECTLY,
-        );
-      }
-    })
-    .catch((error) => {
-      showErrorMessage(
-        arenaErrorMsg.INITIALIZATION_FAILED_TRY_TO_REOPEN_THE_PLUG_IN,
-      );
-    });
 }
+
+function openMap(
+  editHash: string,
+  authEncoded: string,
+  isOpenBrowser: boolean,
+  label?: string
+) {
+  if (isOpenBrowser) {
+    openExternal(editHash, authEncoded);
+  } else {
+    createWebviewPanel(editHash, authEncoded, label);
+  }
+}
+
+getPackageJson<PackageConfig>("map").catch((error) => {
+  showErrorMessage(
+    arenaErrorMsg.INITIALIZATION_FAILED_TRY_TO_REOPEN_THE_PLUG_IN
+  );
+});
 
 function createWebviewPanel(
   editHash: string,
   authEncoded: string,
-  label?: string,
+  label?: string
 ) {
   const web = vscode.window.createWebviewPanel(
     "arenaPro",
     label ?? "地图创作端",
     vscode.ViewColumn.Active,
-    { enableScripts: true, retainContextWhenHidden: true },
+    { enableScripts: true, retainContextWhenHidden: true }
   );
   web.webview.html = getWebviewContent(editHash, authEncoded);
   web.iconPath = vscode.Uri.file(
-    path.join($context.extensionPath, "image", "arena.svg"),
+    path.join($context.extensionPath, "image", "arena.svg")
   );
 }
 function openExternal(editHash: string, authEncoded: string) {
   vscode.env.openExternal(
     vscode.Uri.parse(
-      `${apiAndPCType[apiType].pc}edit/${editHash}?token=${authEncoded}`,
-    ),
+      `${apiAndPCType[apiType].pc}edit/${editHash}?token=${authEncoded}`
+    )
   );
 }
 function getWebviewContent(editHash: string, auth: string) {

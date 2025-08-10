@@ -62,6 +62,7 @@ const requestOptions = {
   },
 };
 
+export let mapList: ExtendedQuickPickItem[] = [];
 /**
  * 异步获取扩展地图列表数组。
  * @returns 返回承诺，解析为数据项数组。
@@ -94,9 +95,9 @@ export async function getBox3MapList(): Promise<ExtendedQuickPickItem[]> {
       reason: item.reason,
     })
   );
-  mapLish = dataSource;
+  mapList = dataSource;
   expandMap.description = `共${dataSource.length}项`;
-  return mapLish;
+  return mapList;
 }
 
 export default async function selectBox3Map() {

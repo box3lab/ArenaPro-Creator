@@ -77,14 +77,14 @@ async function createsMapCodeLens(
     tooltip:
       "同步扩展地图中[模型/图片/音频/UI]资源，并写入类型声明文件及代码片段",
   };
-  // let command3 = {
-  //   title: "$(breakpoints-view-icon) 打开创作端",
-  //   command: CommandId.map_showMap,
-  // };
+  let command3 = {
+    title: "$(breakpoints-view-icon) 打开创作端",
+    command: CommandId.map_showMap,
+  };
   codeLenses.push(new vscode.CodeLens(line.range, command1));
   if (mapJson.id) {
     codeLenses.push(new vscode.CodeLens(line.range, command2));
-    // codeLenses.push(new vscode.CodeLens(line.range, command3));
+    codeLenses.push(new vscode.CodeLens(line.range, command3));
   }
 }
 
