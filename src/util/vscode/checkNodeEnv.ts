@@ -5,6 +5,8 @@ import * as os from "os";
 import { OutputChannel } from "./output";
 import getFilePath from "./getFilePath";
 import * as fs from "fs";
+import { getPackageJson } from "../packageJson";
+import { PackageConfig } from "@ap/types/config";
 
 /**
  * 检查Node.js环境是否可用
@@ -12,7 +14,7 @@ import * as fs from "fs";
  * @returns 返回一个Promise，解析为布尔值表示Node.js环境是否可用
  */
 export async function checkNodeEnvironment(
-  context: vscode.ExtensionContext,
+  context: vscode.ExtensionContext
 ): Promise<boolean> {
   try {
     const hasNodeJs = await checkNodeCommand(context);
@@ -33,7 +35,7 @@ export async function checkNodeEnvironment(
       const result = await vscode.window.showErrorMessage(
         "ArenaPro：未检测到Node.js环境，请先安装Node.js才能使用完整功能。",
         "一键安装",
-        "取消",
+        "取消"
       );
 
       if (result === "一键安装" && installCommand) {
@@ -63,12 +65,12 @@ export async function checkNodeEnvironment(
             vscode.window
               .showErrorMessage(
                 `自动安装Node.js失败，请尝试手动安装。`,
-                "手动安装",
+                "手动安装"
               )
               .then((selection) => {
                 if (selection === "手动安装") {
                   vscode.env.openExternal(
-                    vscode.Uri.parse("https://nodejs.org/"),
+                    vscode.Uri.parse("https://nodejs.org/")
                   );
                 }
               });
@@ -76,7 +78,7 @@ export async function checkNodeEnvironment(
             outputChannel.appendLine("\n安装成功！");
 
             vscode.window.showInformationMessage(
-              "Node.js安装成功，请手动重启VS Code以使用完整功能。",
+              "Node.js安装成功，请手动重启VS Code以使用完整功能。"
             );
           }
         });
@@ -96,7 +98,7 @@ export async function checkNodeEnvironment(
  * @returns 返回一个Promise，解析为布尔值表示Git环境是否可用
  */
 export async function checkGitEnvironment(
-  context: vscode.ExtensionContext,
+  context: vscode.ExtensionContext
 ): Promise<boolean> {
   try {
     const hasGit = await checkGitCommand();
@@ -116,7 +118,7 @@ export async function checkGitEnvironment(
       const result = await vscode.window.showInformationMessage(
         "ArenaPro：未检测到Git环境，请先安装Git才能使用完整功能。",
         "一键安装",
-        "取消",
+        "取消"
       );
 
       if (result === "一键安装" && installCommand) {
@@ -148,14 +150,14 @@ export async function checkGitEnvironment(
               .then((selection) => {
                 if (selection === "手动安装") {
                   vscode.env.openExternal(
-                    vscode.Uri.parse("https://git-scm.com"),
+                    vscode.Uri.parse("https://git-scm.com")
                   );
                 }
               });
           } else {
             outputChannel.appendLine("\n安装成功完成！");
             vscode.window.showInformationMessage(
-              "Git安装成功，请手动重启VS Code以使用完整功能。",
+              "Git安装成功，请手动重启VS Code以使用完整功能。"
             );
           }
         });
@@ -174,7 +176,7 @@ export async function checkGitEnvironment(
  * @returns 返回一个Promise，解析为布尔值表示Node.js命令是否可用
  */
 async function checkNodeCommand(
-  context: vscode.ExtensionContext,
+  context: vscode.ExtensionContext
 ): Promise<boolean> {
   return new Promise((resolve) => {
     const cmd = "node -v";
@@ -194,7 +196,7 @@ async function checkNodeCommand(
         vscode.window
           .showWarningMessage(
             `当前Node.js版本(${version})过低，建议升级到v20或更高版本以获得更好的体验。`,
-            "立刻升级",
+            "立刻升级"
           )
           .then((selection) => {
             if (selection === "立刻升级") {
@@ -240,26 +242,67 @@ export function checkDependencies() {
     vscode.window
       .showErrorMessage(
         "ArenaPro：检测到项目依赖尚未安装，建议先完成依赖安装，否则将无法正常使用编译和打包功能。",
-        "一键安装",
+        "一键安装"
       )
-      .then((selection) => {
+      .then(async (selection) => {
         if (selection === "一键安装") {
-          const cmd = "npm install";
-          const arenaTerminal = vscode.window.createTerminal({
-            cwd: getFilePath(),
-            name: "ArenaPro",
-            message:
-              "欢迎使用ArenaPro Creator！项目依赖正在安装中，请耐心等待。如遇问题，请访问：https://docs.dao3.fun/arenapro/zh/bestPractices/nodejsTest.html 获取帮助。",
-            iconPath: vscode.Uri.parse(
-              "https://static.codemao.cn/pickduck/HkblwwDdC.png?hash=FjCNOjP--1CsvhtLZVOTP2kWcRX2",
-            ),
-          });
-          arenaTerminal.show();
-          // 延迟100毫秒后，在终端中发送初始化项目的命令
-          setTimeout(async () => {
-            arenaTerminal.sendText(cmd, true);
-          }, 100);
+          const select = await checkDependenciesFile();
+          if (select) {
+            const cmd = `${select} install`;
+            const arenaTerminal = vscode.window.createTerminal({
+              cwd: getFilePath(),
+              name: "ArenaPro",
+              message:
+                "欢迎使用ArenaPro Creator！项目依赖正在安装中，请耐心等待。如遇问题，请访问：https://docs.dao3.fun/arenapro/zh/bestPractices/nodejsTest.html 获取帮助。",
+              iconPath: vscode.Uri.parse(
+                "https://static.codemao.cn/pickduck/HkblwwDdC.png?hash=FjCNOjP--1CsvhtLZVOTP2kWcRX2"
+              ),
+            });
+            arenaTerminal.show();
+            // 延迟100毫秒后，在终端中发送初始化项目的命令
+            setTimeout(async () => {
+              arenaTerminal.sendText(cmd, true);
+            }, 100);
+          }
         }
       });
   }
+}
+
+// 检查依赖文件，检测优先级：dao3cfg > npm > yarn > pnpm > bun
+export async function checkDependenciesFile() {
+  const arenaProPackageManager =
+    await getPackageJson<PackageConfig["packageManager"]>("packageManager");
+
+  if (arenaProPackageManager) {
+    return arenaProPackageManager;
+  }
+
+  const npmPath = getFilePath("package-lock.json");
+  if (npmPath && fs.existsSync(npmPath)) {
+    return "npm";
+  }
+
+  const yarnPath = getFilePath("yarn.lock");
+  if (yarnPath && fs.existsSync(yarnPath)) {
+    return "yarn";
+  }
+
+  const pnpmPath = getFilePath("pnpm-lock.yaml");
+  if (pnpmPath && fs.existsSync(pnpmPath)) {
+    return "pnpm";
+  }
+
+  const bunPath = getFilePath("bun.lock");
+  if (bunPath && fs.existsSync(bunPath)) {
+    return "bun";
+  }
+  const select = await vscode.window.showInformationMessage(
+    "未能检测到项目的依赖文件，请选择包管理器",
+    "npm",
+    "yarn",
+    "pnpm",
+    "bun"
+  );
+  return select || "npm";
 }

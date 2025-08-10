@@ -6,6 +6,7 @@ import getFilePath from "@ap/util/vscode/getFilePath";
 import * as vscode from "vscode";
 import { arenaErrorMsg } from "../util/vscode/errorMsg";
 import { CommandId } from "@ap/command";
+import { checkDependenciesFile } from "@ap/util/vscode/checkNodeEnv";
 
 export default async function downloadNPMPackage(name: string, view: string) {
   // 获取工作区的文件夹的路径。
@@ -28,7 +29,7 @@ export default async function downloadNPMPackage(name: string, view: string) {
     name: "ArenaPro",
     message: "神岛npm包名：" + name + " | 使用介绍： " + view,
     iconPath: vscode.Uri.parse(
-      "https://static.codemao.cn/pickduck/HkblwwDdC.png?hash=FjCNOjP--1CsvhtLZVOTP2kWcRX2",
+      "https://static.codemao.cn/pickduck/HkblwwDdC.png?hash=FjCNOjP--1CsvhtLZVOTP2kWcRX2"
     ),
   });
   // 显示终端
@@ -36,8 +37,8 @@ export default async function downloadNPMPackage(name: string, view: string) {
   // 延迟100毫秒后，在终端中发送初始化项目的命令
   setTimeout(async () => {
     arenaTerminal.sendText(
-      `npm --registry=https://mirrors.cloud.tencent.com/npm/ i ${name}@latest`,
-      true,
+      `${await checkDependenciesFile()} --registry=https://mirrors.cloud.tencent.com/npm/ install ${name}@latest`,
+      true
     );
   }, 100);
 }

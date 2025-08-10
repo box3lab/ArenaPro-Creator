@@ -5,6 +5,7 @@ import * as vscode from "vscode";
 
 export type PackageConfig = Record<string, any> & {
   npmPackage?: "server" | "client";
+  packageManager?: "npm" | "yarn" | "pnpm" | "bun";
   file: {
     typescript: {
       server: {

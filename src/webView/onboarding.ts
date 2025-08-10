@@ -12,6 +12,7 @@ import {
 } from "@ap/util/vscode/setInsConfig";
 import { CommandId } from "@ap/command";
 import { isHmrActive } from "@ap/tools/hmr";
+import { checkDependencies as checkDependencies2 } from "@ap/util/vscode/checkNodeEnv";
 
 // --- Globals ---
 let currentPanel: vscode.WebviewPanel | undefined = undefined;
@@ -39,7 +40,7 @@ async function checkEnvironment() {
     const nodeVersion = nodeVersionOutput.trim();
     const majorVersion = parseInt(
       nodeVersion.replace("v", "").split(".")[0],
-      10,
+      10
     );
 
     if (majorVersion < 20) {
@@ -244,11 +245,7 @@ function handleWebviewMessage(message: any) {
       vscode.commands.executeCommand(CommandId.ap_files_focusFilesExplorer);
       return;
     case "install-dependencies":
-      const installTerminal = vscode.window.createTerminal({
-        name: "ArenaPro",
-      });
-      installTerminal.sendText("npm install");
-      installTerminal.show();
+      checkDependencies2();
       return;
     case "create-project":
       const createTerminal = vscode.window.createTerminal({
@@ -257,7 +254,7 @@ function handleWebviewMessage(message: any) {
           "欢迎使用ArenaPro Creator！程序正在创建中，请耐心等待。如遇问题，请访问：https://docs.dao3.fun/arenapro/zh/bestPractices/nodejsTest.html 获取帮助。",
       });
       createTerminal.sendText(
-        "npx --registry=https://mirrors.cloud.tencent.com/npm/ create-arena-project@latest .",
+        "npx --registry=https://mirrors.cloud.tencent.com/npm/ create-arena-project@latest ."
       );
       createTerminal.show();
       return;
@@ -291,32 +288,32 @@ function createAndSetupPanel(): vscode.WebviewPanel {
       localResourceRoots: [
         vscode.Uri.joinPath($context.extensionUri, "assets"),
       ],
-    },
+    }
   );
 
   panel.iconPath = vscode.Uri.joinPath(
     $context.extensionUri,
     "image",
-    "icon.png",
+    "icon.png"
   );
 
   const htmlPath = vscode.Uri.joinPath(
     $context.extensionUri,
     "assets",
     "onboarding",
-    "onboarding.html",
+    "onboarding.html"
   );
   const cssPath = vscode.Uri.joinPath(
     $context.extensionUri,
     "assets",
     "onboarding",
-    "onboarding.css",
+    "onboarding.css"
   );
   const jsPath = vscode.Uri.joinPath(
     $context.extensionUri,
     "assets",
     "onboarding",
-    "onboarding.js",
+    "onboarding.js"
   );
 
   const cssUri = panel.webview.asWebviewUri(cssPath);
@@ -326,11 +323,11 @@ function createAndSetupPanel(): vscode.WebviewPanel {
   htmlContent = htmlContent
     .replace(
       '<link rel="stylesheet" href="onboarding.css">',
-      `<link rel="stylesheet" href="${cssUri}">`,
+      `<link rel="stylesheet" href="${cssUri}">`
     )
     .replace(
       '<script src="onboarding.js"></script>',
-      `<script src="${jsUri}"></script>`,
+      `<script src="${jsUri}"></script>`
     );
 
   panel.webview.html = htmlContent;
@@ -368,13 +365,13 @@ export function showOnboardingView() {
       }
     },
     null,
-    $context.subscriptions,
+    $context.subscriptions
   );
 
   currentPanel.webview.onDidReceiveMessage(
     handleWebviewMessage,
     undefined,
-    $context.subscriptions,
+    $context.subscriptions
   );
 
   performChecks(currentPanel);
