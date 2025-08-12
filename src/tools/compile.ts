@@ -24,6 +24,10 @@ import path from "path";
 import { CreateStatusBar } from "@ap/init";
 import { getPathAndFileName2Config } from "../util/vscode/getPathAndFileName2Config";
 import { isDevelopment } from "./isDevelopment";
+import {
+  checkDependencies,
+  checkDependenciesPath,
+} from "@ap/util/vscode/checkNodeEnv";
 
 function solveIfNotAbsolute(temp: string, base?: string) {
   if (tempPath) {
@@ -135,8 +139,15 @@ export async function buildNUpload() {
       });
 
       // 安装依赖
-      progress.report({ message: "正在检测/安装依赖" });
-      await Scripts.installRequirements();
+      progress.report({ message: "正在检测项目依赖" });
+      const checkDependenciesPathRes = checkDependenciesPath();
+      if (!checkDependenciesPathRes) {
+        stopCompileBuildToolObj();
+        const msg = "项目依赖未安装，请先安装依赖再编译";
+        outputWrapper.error(msg);
+        checkDependencies();
+        return msg;
+      }
 
       // 报告进度，表示正在准备阶段。
       progress.report({ message: "正在编译" });

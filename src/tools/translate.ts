@@ -351,14 +351,11 @@ class Scripts {
     try {
       const tasks: Promise<void>[] = [];
 
-      const tscProcess = spawn(
-        "npx",
-        ["tsc", "--project", path.parse(tsconfigPath).dir],
-        {
-          cwd: path.parse(tsconfigPath).dir,
-          shell: true,
-        }
-      );
+      const dir = path.parse(tsconfigPath).dir;
+      const tscProcess = spawn("npx", ["tsc", "--project", `"${dir}"`], {
+        cwd: dir,
+        shell: true,
+      });
       let errorMsg = "";
       await new Promise<void>((resolve, reject) => {
         tscProcess.stdout.on("data", (data) => {
@@ -633,7 +630,7 @@ class Scripts {
     const tempDir = this.config.tempDir;
     const webpackProcess = spawn(
       "npx",
-      ["webpack", "--watch", "--config", webpackConfigPath],
+      ["webpack", "--watch", "--config", `"${webpackConfigPath}"`],
       { shell: true, cwd: tempDir, signal }
     );
     const dist = await this.getDist();
@@ -773,7 +770,7 @@ class Scripts {
           [
             "webpack",
             "--config",
-            path.resolve(this.config.tempDir, "webpack.config.js"),
+            `"${path.resolve(this.config.tempDir, "webpack.config.js")}"`,
           ],
           { shell: true, cwd: this.config.tempDir }
         );

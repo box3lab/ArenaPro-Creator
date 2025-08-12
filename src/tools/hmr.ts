@@ -25,6 +25,10 @@ import { isDevelopment } from "./isDevelopment";
 import { CreateStatusBar } from "@ap/init";
 import { CommandId } from "@ap/command";
 import { removeStringValues } from "@ap/util/mapFile/removeStringValues";
+import {
+  checkDependencies,
+  checkDependenciesPath,
+} from "@ap/util/vscode/checkNodeEnv";
 
 function solveIfNotAbsolute(temp: string, base?: string) {
   if (tempPath) {
@@ -51,13 +55,13 @@ export async function startHMR() {
   }
   if (hmr[buildPath] === null) {
     showErrorMessage(
-      arenaErrorMsg.THE_CURRENT_PROJECT_HMR_SERVER_IS_READY_TO_START_PLEASE_DO_NOT_REPEAT_THE_OPERATION,
+      arenaErrorMsg.THE_CURRENT_PROJECT_HMR_SERVER_IS_READY_TO_START_PLEASE_DO_NOT_REPEAT_THE_OPERATION
     );
     return;
   }
   if (hmr[buildPath]) {
     showErrorMessage(
-      arenaErrorMsg.THE_MODULE_HOT_SWAP_SERVER_IS_ALREADY_RUNNING,
+      arenaErrorMsg.THE_MODULE_HOT_SWAP_SERVER_IS_ALREADY_RUNNING
     );
     return;
   }
@@ -78,12 +82,19 @@ export async function startHMR() {
     showErrorMessage(arenaErrorMsg.CONFIGURE_TYPESCRIPT_INFORMATION);
     return;
   }
+
+  const checkDependenciesPathRes = checkDependenciesPath();
+  if (!checkDependenciesPathRes) {
+    checkDependencies();
+    return;
+  }
+
   hmr[buildPath] = null;
   showProgress("正在启动HMR服务器", async (progress) => {
     Scripts.setRootDir(buildPath);
     const outputWrapper = new OutputWrapper(
       OutputChannel.getInstance(),
-      "HMR Runtime",
+      "HMR Runtime"
     );
     // 根据配置信息初始化客户端对象，用于后续的上传操作。
     const client = new Client({
@@ -103,13 +114,13 @@ export async function startHMR() {
         result.clientName = "_client_" + path.parse(result.name).name;
         result.serverEntry = path.resolve(
           pathAndFileName2Config?.server.base || "./server",
-          result.serverEntry,
+          result.serverEntry
         );
         result.clientEntry = path.resolve(
           pathAndFileName2Config?.client.base || "./client",
-          result.clientEntry,
+          result.clientEntry
         );
-      },
+      }
     );
     const scripts = Scripts.createScripts({
       server: {
@@ -135,6 +146,7 @@ export async function startHMR() {
       jsUpdate: arenaProFileConfig.typescript.jsUpdate,
       outputNameList,
     });
+
     console.log("Starting HMR");
 
     progress.report({ message: "校验完成，正在准备启动..." });
@@ -142,31 +154,31 @@ export async function startHMR() {
     const serverWp = await scripts.server.setupHmr(
       path.resolve(
         pathAndFileName2Config?.server.base || "./server",
-        pathAndFileName2Config?.server.path || "src/App.ts",
+        pathAndFileName2Config?.server.path || "src/App.ts"
       ),
       path.resolve(
         pathAndFileName2Config?.server.base || "./server",
         await scripts.server.getDist(),
-        pathAndFileName2Config?.server.fileName || "_server_bundle.js",
-      ),
+        pathAndFileName2Config?.server.fileName || "_server_bundle.js"
+      )
     );
     const clientWp = await scripts.client.setupHmr(
       path.resolve(
         pathAndFileName2Config?.client.base || "./client",
-        pathAndFileName2Config?.client.path || "src/clientApp.ts",
+        pathAndFileName2Config?.client.path || "src/clientApp.ts"
       ),
       path.resolve(
         pathAndFileName2Config?.client.base || "./client",
         await scripts.client.getDist(),
-        pathAndFileName2Config?.client.fileName || "_client_bundle.js",
-      ),
+        pathAndFileName2Config?.client.fileName || "_client_bundle.js"
+      )
     );
 
     const upload = async (
       isServer: boolean,
       filePath: string,
       fileName: string,
-      time: number,
+      time: number
     ) => {
       return new Promise(async (resolve) => {
         const { READ } = ReadMode;
@@ -179,7 +191,7 @@ export async function startHMR() {
           contents,
           fileName,
           fileName,
-          arenaProNPMPackagesConfig,
+          arenaProNPMPackagesConfig
         );
         resolve(res);
         if (userData && userData.data) {
@@ -205,7 +217,7 @@ export async function startHMR() {
       async (
         filePath: string,
         fileName: string,
-        time: number,
+        time: number
       ): Promise<void> => {
         outputWrapper.info("Server changed: " + filePath);
         const result = await upload(true, filePath, fileName, time);
@@ -221,14 +233,14 @@ export async function startHMR() {
           hmr[buildPath][0].pid = undefined;
         }
         setHMRToolStatus(buildPath);
-      },
+      }
     );
     const clientHmr = await scripts.client.startHmrServer(
       clientWp,
       async (
         filePath: string,
         fileName: string,
-        time: number,
+        time: number
       ): Promise<void> => {
         outputWrapper.info("Client changed: " + filePath);
         const result = await upload(false, filePath, fileName, time);
@@ -244,7 +256,7 @@ export async function startHMR() {
           hmr[buildPath][1].pid = undefined;
         }
         setHMRToolStatus(buildPath);
-      },
+      }
     );
     hmr[buildPath] = [serverHmr, clientHmr];
     setHMRToolStatus(buildPath);
@@ -328,7 +340,7 @@ function resetStatusBar() {
   // 创建并设置重新启动提示的Markdown字符串
   const toip = new vscode.MarkdownString(
     CreateStatusBar.buildHMRToolObj_reStartText,
-    true,
+    true
   );
   setTooltip(toip);
 }
@@ -366,7 +378,7 @@ function createTooltip(hmrItem: [any, any]): vscode.MarkdownString {
     `服务端进程PID：${hmrItem[0]?.pid || "已关闭/未启动"}\n\n客户端进程PID：${
       hmrItem[1]?.pid || "已关闭/未启动"
     }\n\n---\n` + CreateStatusBar.buildHMRToolObj_stopText,
-    true,
+    true
   );
 }
 

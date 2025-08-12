@@ -231,14 +231,7 @@ async function checkGitCommand(): Promise<boolean> {
 }
 
 export function checkDependencies() {
-  const nodeModulesPath = getFilePath("node_modules");
-  const dao3ConfigPath = getFilePath("dao3.config.json");
-  if (
-    nodeModulesPath &&
-    dao3ConfigPath &&
-    !fs.existsSync(nodeModulesPath) &&
-    fs.existsSync(dao3ConfigPath)
-  ) {
+  if (!checkDependenciesPath()) {
     vscode.window
       .showErrorMessage(
         "ArenaPro：检测到项目依赖尚未安装，建议先完成依赖安装，否则将无法正常使用编译和打包功能。",
@@ -267,6 +260,21 @@ export function checkDependencies() {
         }
       });
   }
+}
+export function checkDependenciesPath() {
+  const nodeModulesPath = getFilePath("node_modules");
+  const dao3ConfigPath = getFilePath("dao3.config.json");
+  if (
+    nodeModulesPath &&
+    dao3ConfigPath &&
+    !fs.existsSync(nodeModulesPath) &&
+    fs.existsSync(dao3ConfigPath)
+  ) {
+    console.log("项目依赖未安装");
+    return false;
+  }
+  console.log("项目依赖已安装");
+  return true;
 }
 
 // 检查依赖文件，检测优先级：dao3cfg > npm > yarn > pnpm > bun
