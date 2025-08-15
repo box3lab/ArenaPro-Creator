@@ -8,6 +8,7 @@ import {
 } from "@ap/util/vscode/message";
 import { transformDao3Resources } from "./transformDao3Resources";
 import { arenaErrorMsg } from "@ap/util/vscode/errorMsg";
+import { getProductMapList } from "./getMapProductList";
 
 export async function getGroupProject(mapId: string) {
   const requestOptions = {
@@ -33,13 +34,13 @@ async function fetchAndTransformResource(
   response: Record<string, any>,
   assetType: "audioAssets" | "pictureAssets" | "uiTree",
   mapId: string,
-  resourceName: string,
+  resourceName: string
 ) {
   try {
     const requestOptions = { url: `${STATIC_URL}${response.data[assetType]}` };
     const resourceResponse = await get<Record<string, any>>(
       requestOptions,
-      resourceName,
+      resourceName
     );
     if (!resourceResponse) {
       showErrorMessage(`获取${resourceName}数据失败`);
@@ -105,6 +106,9 @@ export async function getDao3Resources(mapId: string) {
     } while (offset < totalCount);
   });
 
+  // 获取地图商城列表
+  const productMapList = (await getProductMapList()) as Record<string, any>;
+
   const response = await getGroupProject(mapId);
   if (!response) {
     showErrorMessage(`获取地图数据失败`);
@@ -122,13 +126,15 @@ export async function getDao3Resources(mapId: string) {
       pictureAssets,
       modelAssets,
       uiTree,
+      productMapList,
     },
-    mapId,
+    mapId
   );
   return {
     audioAsset,
     pictureAssets,
     modelAssets,
     uiTree,
+    productMapList,
   };
 }
