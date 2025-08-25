@@ -77,7 +77,9 @@ export default class VoxelMapTreeDataProvider
         key,
         vscode.TreeItemCollapsibleState.Collapsed,
       );
-      treeItem.children = this.buildTree2(value);
+      treeItem.children = this.buildTree2(
+        value as Record<string, (string | number)[]>,
+      );
       data.push(treeItem);
     });
     return data;
