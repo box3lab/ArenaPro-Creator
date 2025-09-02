@@ -6,6 +6,8 @@ import {
 } from "@ap/util/vscode/message";
 import { openFileDocument } from "@ap/util/vscode/openAndWriteTextDocument";
 import path from "path";
+import { collectUiTraversalData } from "@ap/util/mapFile/uiPathUtils";
+import { generateUiIndex } from "@ap/user/map/generateUiIndex";
 
 function formatTime() {
   return new Intl.DateTimeFormat("zh-CN", {
@@ -40,26 +42,6 @@ type Game${resourceTypeEn}Assets = `;
   }
 
   return result;
-}
-
-function generateUiPaths(
-  uiData: Record<string, any>,
-  nodeId: string,
-  currentPath: string,
-  paths: Set<string>
-) {
-  const node = uiData[nodeId];
-  if (!node) {
-    return;
-  }
-  const newPath = currentPath ? `${currentPath}/${node.name}` : node.name;
-  paths.add(newPath);
-
-  if (node.childrenIds) {
-    for (const childId of node.childrenIds) {
-      generateUiPaths(uiData, childId, newPath, paths);
-    }
-  }
 }
 
 export async function transformDao3Resources(
@@ -138,18 +120,7 @@ type GameProductAssets = `;
     configDts += productDts;
   }
   if (prop.uiTree) {
-    const allPaths = new Set<string>();
-    const screenNames: string[] = [];
-    const root = Object.values(prop.uiTree).find((v: any) => v.parentId === "");
-    if (root) {
-      for (const childId of root.childrenIds) {
-        const screenNode = prop.uiTree[childId];
-        if (screenNode) {
-          screenNames.push(screenNode.name);
-        }
-        generateUiPaths(prop.uiTree, childId, "", allPaths);
-      }
-    }
+    const { screenNames, elementPaths } = collectUiTraversalData(prop.uiTree);
 
     let screenDts = `
 
@@ -165,8 +136,6 @@ type UiScreenName = `;
     }
     configDts += screenDts;
 
-    const elementPaths = Array.from(allPaths).filter((p) => p.includes("/"));
-
     let uiDts = `
 
 /**
@@ -181,6 +150,9 @@ type UiNodePath = `;
       uiDts += "never;";
     }
     configDts += uiDts;
+
+    // 生成 UI 索引类文件，便于通过属性访问 UI 节点
+    await generateUiIndex(prop.uiTree, mapId);
   }
 
   createDirAndWriteFile(dtsServerFilePath, configDts);

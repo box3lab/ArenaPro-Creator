@@ -180,7 +180,6 @@ async function selectBox3AffiliateMap(
     if (selectedOption) {
       const result = await updatePackageJson("map", {
         id: selectedOption.description,
-        editHash: selectedOption.editHash,
         playHash: selectedOption.playHash,
       });
       if (result) {

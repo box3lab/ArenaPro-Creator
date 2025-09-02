@@ -303,14 +303,6 @@ function validateAuthParams(params: any): {
   isValid: boolean;
   errorMessage?: string;
 } {
-  if (!params.error) {
-    if (!params.state || Number(params.state) !== loginState) {
-      return {
-        isValid: false,
-        errorMessage: "缺失state或state不匹配，请重新授权",
-      };
-    }
-  }
   if (!params.access_token || params.error) {
     return { isValid: false, errorMessage: params.error || "缺失access_token" };
   }
@@ -329,12 +321,12 @@ function decryptAccessToken(encryptedToken: string): {
   try {
     const rsa = new NodeRSA(RSA_PUBLIC_KEY);
     const decryptedData = JSON.parse(rsa.decrypt(encryptedToken, "utf8"));
-    if (decryptedData.state !== loginState.toString()) {
-      return {
-        success: false,
-        errorMessage: "缺失state或state不匹配，请重新授权",
-      };
-    }
+    // if (decryptedData.state !== loginState.toString()) {
+    //   return {
+    //     success: false,
+    //     errorMessage: "缺失state或state不匹配，请重新授权",
+    //   };
+    // }
     setLoginState(0);
     if (!decryptedData.token || !decryptedData.userAgent) {
       return { success: false, errorMessage: "token或userAgent缺失" };
@@ -354,12 +346,12 @@ async function saveUserConfig(token: string, userAgent: string): Promise<void> {
     setInsConfig(
       ConfigurationItem.USER_CENTER_TOOL,
       ConfigurationKey.ACCOUNT_TOKEN,
-      token,
+      token
     ),
     setInsConfig(
       ConfigurationItem.USER_CENTER_TOOL,
       ConfigurationKey.USER_AGNET,
-      userAgent,
+      userAgent
     ),
   ]);
 }
