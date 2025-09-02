@@ -237,11 +237,14 @@ ${union}
  *   idx.uiImage_logo;
  * }
  */
-export default function find<Name extends keyof typeof __UiIndexCtorMap>(
+export default function find<Name extends string>(
   screenName: Name
-): InstanceType<(typeof __UiIndexCtorMap)[Name]> | undefined;
+): Name extends keyof typeof __UiIndexCtorMap
+  ? InstanceType<(typeof __UiIndexCtorMap)[Name]>
+  : never;
+// eslint-disable-next-line no-redeclare
 export default function find(
-  screenName: keyof typeof __UiIndexCtorMap
+  screenName: string
 ): __AnyUiIndex | undefined {
   type ScreenKey = keyof typeof __UiIndexCtorMap;
   const name = screenName as ScreenKey;
@@ -265,14 +268,44 @@ export default function find(
   const baseFile = `// 本文件由ArenaPro工具自动生成，请勿手动修改
 // 生成时间: ${formatTime()}
 
+/**
+ * ClientUIWindow 是所有 UiIndex_XXX 屏幕索引类的基类。
+ *
+ * 职责：
+ * - 维护屏幕内各 UI 元素的路径缓存，避免重复查找。
+ * - 提供按路径查找元素的基础方法。
+ * - 在构造时根据传入的 PATHS 进行一次性预热，以提升后续 getter 访问的性能。
+ *
+ * 成员说明：
+ * - ui: 构造时注入的 UiScreen 实例，即目标屏幕。
+ * - __paths: 该屏幕下需要缓存的 UI 元素完整路径列表，由具体 UiIndex_XXX 子类提供。
+ * - __cache: 以完整路径为键的缓存表，值为 UiElement 或 UiScreen。
+ *
+ * 使用方式：
+ * - 由生成的 UiIndex_XXX 子类在 super(ui, PATHS) 时传入屏幕与路径列表。
+ * - 子类的各个强类型 getter 会从 __cache 中按索引读取对应路径的元素。
+ */
 export default class ClientUIWindow {
+  /** 以完整路径为键的元素缓存表 */
   protected __cache: Record<string, UiElement | UiScreen | undefined> = {};
+
+  /**
+   * @param ui 目标屏幕实例
+   * @param __paths 需要预热缓存的完整路径列表
+   */
   constructor(
     protected ui?: UiScreen,
     private __paths?: readonly string[]
   ) {
     this.__warmup();
   }
+
+  /**
+   * 根据完整路径查找 UI 元素。路径以斜杠分隔，从屏幕根开始。
+   * 例如: root/boxA/textB
+   * @param path 完整路径
+   * @returns 找到则返回 UiScreen 或 UiElement，否则返回 undefined
+   */
   protected getByPath(path: string): UiScreen | UiElement | undefined {
     const parts = path.split('/').filter(Boolean);
     let cur: UiScreen | UiElement | undefined = this.ui;
@@ -281,6 +314,11 @@ export default class ClientUIWindow {
     }
     return cur;
   }
+
+  /**
+   * 按 __paths 进行一次性预热，将每个路径对应的元素写入 __cache。
+   * 若 ui 或 __paths 为空则直接返回。
+   */
   private __warmup() {
     if (!this.ui || !this.__paths?.length) {
       return;
