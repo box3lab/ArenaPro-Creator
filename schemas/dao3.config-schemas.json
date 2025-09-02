@@ -52,6 +52,11 @@
                       "type": "boolean",
                       "default": false,
                       "description": "是否开启webpack打包创作者模式？开启后将不压缩不混淆代码。优先级比 file.typescript.developmentAll 低"
+                    },
+                    "uiIndexPrefix": {
+                      "type": "string",
+                      "default": "",
+                      "description": "UiIndex 生成时用于筛选 UI 节点名称的前缀（例如：\"U_\"）。仅当节点名以此前缀开头时才会被收集并生成 getter，且 getter 名中会剥离此前缀。若未设置该前缀，将对所有节点生成 getter。"
                     }
                   },
                   "required": ["entry"]

@@ -21,6 +21,7 @@ export type PackageConfig = Record<string, any> & {
         ECS?: boolean;
         development?: boolean;
         webpack?: string;
+        uiIndexPrefix?: string;
       };
       developmentAll?: boolean | null;
       jsUpdate?: boolean;

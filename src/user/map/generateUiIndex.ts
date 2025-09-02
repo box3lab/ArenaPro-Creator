@@ -2,6 +2,8 @@ import path from "path";
 import fs from "fs";
 import { tempPath } from "@ap/util/tempPath";
 import { createDirAndWriteFile } from "@ap/util/fs";
+import { getPackageJson } from "@ap/util/packageJson";
+import { PackageConfig } from "@ap/types/config";
 
 function formatTime() {
   return new Intl.DateTimeFormat("zh-CN", {
@@ -66,7 +68,10 @@ function mapTypeToPrefix(tsType: string): string {
   }
 }
 
-function collectPathsByScreen(uiTree: Record<string, any>) {
+function collectPathsByScreen(
+  uiTree: Record<string, any>,
+  namePrefix?: string
+) {
   const root = Object.values(uiTree).find((v: any) => v.parentId === "");
   const result = new Map<string, { path: string; typeTs: string }[]>(); // screenName -> items under screen
   if (!root) {
@@ -83,7 +88,10 @@ function collectPathsByScreen(uiTree: Record<string, any>) {
       return;
     }
     const newPath = currentPath ? `${currentPath}/${node.name}` : node.name;
-    acc.push({ path: newPath, typeTs: mapTypeToTs(getNodeTypeKey(node)) });
+    // 仅当节点名满足指定前缀（若配置了前缀）时，才纳入统计；若未配置前缀，则全部纳入
+    if (!namePrefix || String(node.name || "").startsWith(namePrefix)) {
+      acc.push({ path: newPath, typeTs: mapTypeToTs(getNodeTypeKey(node)) });
+    }
     if (node.childrenIds) {
       for (const childId of node.childrenIds) {
         walk(childId, newPath, acc);
@@ -128,11 +136,21 @@ export async function generateUiIndex(
   const targetIndexFile = path.join(outRoot, "index.ts");
   const targetBaseFile = path.join(outRoot, "ClientUIWindow.ts");
 
-  const byScreen = collectPathsByScreen(uiTree);
+  // 读取包内配置以决定是否按前缀过滤 UI 节点
+  const arenaProFileConfig =
+    await getPackageJson<PackageConfig["file"]>("file");
+  const uiIndexNamePrefix: string =
+    arenaProFileConfig?.typescript.client.uiIndexPrefix || "";
+
+  const byScreen = collectPathsByScreen(uiTree, uiIndexNamePrefix);
 
   let indexHead = `// 本文件由ArenaPro生成的UI索引工具，UiIndex文件夹均为自动生成，请勿手动修改
 // 地图ID: ${mapId}
 // 生成时间: ${formatTime()}
+//
+// - 可在 dao3.config.json -> file.typescript.client.uiIndexPrefix 中设置标签前缀（例如："U_"）。
+// - 仅当节点名以此前缀开头时，才会生成对应的强类型 getter；且 getter 名会剥离此前缀。
+// - 若未设置该前缀，将对所有节点生成 getter。
 `;
 
   const generated: { screen: string; className: string; fileName: string }[] =
@@ -162,14 +180,31 @@ ${__paths}
     // 去重同名 getter（按路径最后一段命名时可能重复），使用全路径兜底；仍重复则追加序号
     const usedNames = new Set<string>();
     const usedCounts = new Map<string, number>();
+    const stripPrefix = (name: string): string => {
+      const n = String(name || "");
+      if (!uiIndexNamePrefix) {
+        return n;
+      }
+      return n.startsWith(uiIndexNamePrefix)
+        ? n.slice(uiIndexNamePrefix.length)
+        : n;
+    };
     __sorted.forEach((it, idx) => {
       const p = it.path;
       const last = p.split("/").pop() || p;
       const prefix = mapTypeToPrefix(it.typeTs);
-      let base = sanitizePropName(last);
+      // 若配置了前缀，生成属性名时从节点名中剥离该前缀
+      const strippedLast = stripPrefix(last) || last;
+      let base = sanitizePropName(strippedLast);
       let prop = `${prefix}_${base}`;
       if (usedNames.has(prop)) {
-        base = sanitizePropName(p.replace(/\//g, "_"));
+        // 兜底：使用全路径，但对最后一段仍做前缀剥离
+        const segs = p.split("/");
+        if (segs.length > 0) {
+          const tail = segs[segs.length - 1];
+          segs[segs.length - 1] = stripPrefix(tail) || tail;
+        }
+        base = sanitizePropName(segs.join("_"));
         prop = `${prefix}_${base}`;
       }
       // 若仍重复，追加递增序号
@@ -214,6 +249,9 @@ type __AnyUiIndex =
 ${union}
 ;
 
+// 缓存：同一屏幕名的索引实例只构建一次，后续重复调用直接复用
+const __UiIndexCache = new Map<string, __AnyUiIndex>();
+
 /**
  * 通过屏幕名获取该屏幕对应的 UI 索引实例。
  * 
@@ -237,14 +275,14 @@ ${union}
  *   idx.uiImage_logo;
  * }
  */
-export default function find<Name extends string>(
+export default function find<Name extends keyof typeof __UiIndexCtorMap>(
   screenName: Name
 ): Name extends keyof typeof __UiIndexCtorMap
   ? InstanceType<(typeof __UiIndexCtorMap)[Name]>
   : never;
 // eslint-disable-next-line no-redeclare
 export default function find(
-  screenName: string
+  screenName: keyof typeof __UiIndexCtorMap
 ): __AnyUiIndex | undefined {
   type ScreenKey = keyof typeof __UiIndexCtorMap;
   const name = screenName as ScreenKey;
@@ -252,13 +290,20 @@ export default function find(
   if (!Ctor) {
     return undefined;
   }
+  // 若已有缓存，直接返回
+  const cached = __UiIndexCache.get(String(screenName));
+  if (cached) {
+    return cached;
+  }
   const uiScreen = UiScreen.getAllScreen().find(
     (s: UiScreen) => s.name === screenName
   );
   if (!uiScreen) {
     return undefined;
   }
-  return new Ctor(uiScreen);
+  const instance = new Ctor(uiScreen) as __AnyUiIndex;
+  __UiIndexCache.set(String(screenName), instance);
+  return instance;
 }
 `;
 
