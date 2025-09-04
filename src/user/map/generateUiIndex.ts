@@ -485,58 +485,6 @@ export default class ClientUIWindow {
     }
     return out.length ? out : undefined;
   }
-
-  /**
-   * 按类型分组返回当前屏幕下的元素命中，元素类型已随分组收窄。
-   * 不应用谓词，等价于对每种类型调用一次 \`findBy(kind)\`。
-   * 
-   * @example
-   * const groups = idx?.groupByType();
-   */
-  public groupByType(): {
-    UiBox: Array<{ path: string; name: string; el: UiBox | undefined }>;
-    UiImage: Array<{ path: string; name: string; el: UiImage | undefined }>;
-    UiInput: Array<{ path: string; name: string; el: UiInput | undefined }>;
-    UiScrollBox: Array<{ path: string; name: string; el: UiScrollBox | undefined }>;
-    UiText: Array<{ path: string; name: string; el: UiText | undefined }>;
-  } {
-    const buckets = {
-      UiBox: [] as Array<{ path: string; name: string; el: UiBox | undefined }>,
-      UiImage: [] as Array<{ path: string; name: string; el: UiImage | undefined }>,
-      UiInput: [] as Array<{ path: string; name: string; el: UiInput | undefined }>,
-      UiScrollBox: [] as Array<{ path: string; name: string; el: UiScrollBox | undefined }>,
-      UiText: [] as Array<{ path: string; name: string; el: UiText | undefined }>,
-    };
-
-    const paths = this.__paths || [];
-    for (let i = 0; i < paths.length; i++) {
-      const p = paths[i] as string;
-      const meta = (this.__meta?.[i] ?? { path: p, type: 'UiBox', name: p.split('/').pop() || p }) as Readonly<{
-        path: string;
-        type: UiKind;
-        name: string;
-      }>;
-      const elAny = this.__cache[p] as UiElement | undefined;
-      switch (meta.type) {
-        case 'UiBox':
-          buckets.UiBox.push({ path: meta.path, name: meta.name, el: elAny as UiBox | undefined });
-          break;
-        case 'UiImage':
-          buckets.UiImage.push({ path: meta.path, name: meta.name, el: elAny as UiImage | undefined });
-          break;
-        case 'UiInput':
-          buckets.UiInput.push({ path: meta.path, name: meta.name, el: elAny as UiInput | undefined });
-          break;
-        case 'UiScrollBox':
-          buckets.UiScrollBox.push({ path: meta.path, name: meta.name, el: elAny as UiScrollBox | undefined });
-          break;
-        case 'UiText':
-          buckets.UiText.push({ path: meta.path, name: meta.name, el: elAny as UiText | undefined });
-          break;
-      }
-    }
-    return buckets;
-  }
 }
 `;
   createDirAndWriteFile(targetBaseFile, baseFile);
