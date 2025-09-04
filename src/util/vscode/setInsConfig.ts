@@ -9,6 +9,7 @@ export enum ConfigurationKey {
   USER_AGNET = "UserAgnet",
   OPEN_MAP = "OpenMap",
   INSTALL_SCRIPT = "InstallScript",
+  GAME_ASSETS_SYNC = "GameAssetsSync",
   BOX3_API_TYPE = "Box3APIType",
   ENABLE_HMR_TS_ERROR_POPUP_LOGGING = "EnableHmrTsErrorPopupLogging",
 }

@@ -16,7 +16,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "1.4.1",
+  "version": "1.4.2",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -1157,6 +1157,21 @@
           "editPresentation": "multilineText",
           "default": "npx --registry=https://mirrors.cloud.tencent.com/npm/ create-arena-project@latest .",
           "description": "新建Arena-Ts项目时执行的脚本"
+        },
+        "nodeJsTool.GameAssetsSync": {
+          "type": "number",
+          "default": 5,
+          "description": "游戏资源自动同步的时间间隔（单位：分钟）。\n当检测到资源差异时，将自动弹窗提示是否同步。\n若不需要自动同步，请将其设置为 0。",
+          "enum": [
+            0,
+            1,
+            3,
+            5,
+            10,
+            20,
+            30,
+            60
+          ]
         },
         "nodeJsTool.Box3APIType": {
           "type": "string",

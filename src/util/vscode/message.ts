@@ -16,6 +16,15 @@ export function showErrorMessage(error: any): void {
   }
 }
 
+export async function overrideAssetsConfirmMsg(): Promise<boolean> {
+  const select = await vscode.window.showInformationMessage(
+    "检测到地图资源有更新，是否覆盖本地 GameAssets.d.ts？",
+    "覆盖",
+    "取消"
+  );
+  return select === "覆盖";
+}
+
 export function showInformationMessage(message: string): void {
   vscode.window.showInformationMessage(message);
 }

@@ -6,9 +6,21 @@ import {
   showInformationMessage,
   showProgress,
 } from "@ap/util/vscode/message";
-import { transformDao3Resources } from "./transformDao3Resources";
+import {
+  buildGameAssetsDts,
+  transformDao3Resources,
+} from "./transformDao3Resources";
 import { arenaErrorMsg } from "@ap/util/vscode/errorMsg";
 import { getProductMapList } from "./getMapProductList";
+import * as vscode from "vscode";
+import {
+  ConfigurationItem,
+  ConfigurationKey,
+} from "@ap/util/vscode/setInsConfig";
+import { isFileExists, readFile } from "@ap/util/fs";
+import path from "path";
+import { tempPath } from "@ap/util/tempPath";
+import { overrideAssetsConfirmMsg } from "@ap/util/vscode/message";
 
 export async function getGroupProject(mapId: string) {
   const requestOptions = {
@@ -26,6 +38,74 @@ export async function getGroupProject(mapId: string) {
     return;
   }
   return response;
+}
+
+function getSyncIntervalMinutes(): number {
+  const v = vscode.workspace
+    .getConfiguration(ConfigurationItem.NODEJS_TOOL)
+    .get<number | string>(ConfigurationKey.GAME_ASSETS_SYNC);
+  const n = typeof v === "string" ? parseInt(v, 10) : v;
+  return Number.isFinite(n as number) ? (n as number) : 0;
+}
+
+let gameAssetsSyncTimer: NodeJS.Timer | undefined;
+
+async function checkAndSyncOnce() {
+  const mapConfig = await getPackageJson<PackageConfig["map"]>("map");
+  if (mapConfig && mapConfig.id) {
+    const mapId = mapConfig.id;
+    const prop = await getDao3Resources(mapId, false);
+    if (!prop) {
+      return;
+    }
+    const dts = buildGameAssetsDts(prop, mapId);
+
+    const basePath = tempPath;
+    if (!basePath) {
+      return;
+    }
+    const serverDts = path.join(basePath, "server", "types", "GameAssets.d.ts");
+
+    const exists = await isFileExists(serverDts);
+    if (!exists) {
+      // 首次不存在，直接写入
+      await transformDao3Resources(prop, mapId);
+      return;
+    }
+
+    const current = await readFile(serverDts);
+    if (current === dts) {
+      // 无差异，不更新
+      return;
+    }
+
+    setTimeout(async () => {
+      // 有差异，询问是否覆盖
+      const confirm = await overrideAssetsConfirmMsg();
+      if (confirm) {
+        await transformDao3Resources(prop, mapId);
+      }
+    }, 800);
+  }
+}
+
+export function startGameAssetsAutoSync() {
+  const minutes = getSyncIntervalMinutes();
+  if (gameAssetsSyncTimer) {
+    clearInterval(gameAssetsSyncTimer as NodeJS.Timeout);
+    gameAssetsSyncTimer = undefined;
+  }
+  if (!minutes || minutes <= 0) {
+    return; // 关闭自动同步
+  }
+
+  // 周期执行
+  gameAssetsSyncTimer = setInterval(
+    () => {
+      checkAndSyncOnce();
+    },
+    minutes * 60 * 1000
+  );
 }
 
 export const STATIC_URL = "https://static.dao3.fun/block/";
@@ -69,7 +149,7 @@ interface Item {
   previewImage: string;
 }
 
-export async function getDao3Resources(mapId: string) {
+export async function getDao3Resources(mapId: string, isWrite: boolean = true) {
   let offset = 0;
   let totalCount = 0;
   const modelAssets: Record<string, any> = {};
@@ -120,16 +200,18 @@ export async function getDao3Resources(mapId: string) {
     fetchAndTransformResource(response, "pictureAssets", mapId, "地图图片"),
     fetchAndTransformResource(response, "uiTree", mapId, "地图UI"),
   ]);
-  transformDao3Resources(
-    {
-      audioAsset,
-      pictureAssets,
-      modelAssets,
-      uiTree,
-      productMapList,
-    },
-    mapId
-  );
+  if (isWrite) {
+    transformDao3Resources(
+      {
+        audioAsset,
+        pictureAssets,
+        modelAssets,
+        uiTree,
+        productMapList,
+      },
+      mapId
+    );
+  }
   return {
     audioAsset,
     pictureAssets,
