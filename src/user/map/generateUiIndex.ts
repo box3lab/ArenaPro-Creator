@@ -174,8 +174,17 @@ export class ${className} extends ClientUIWindow {
 ${__paths}
   ] as const;
   constructor(ui: UiScreen) {
-    super(ui, ${className}.PATHS);
+    super(ui, ${className}.PATHS, ${className}.META);
   }
+  // 元信息：与 PATHS 一一对应，用于调试、过滤和检索
+  static readonly META = [
+${__sorted
+  .map((i, idx) => {
+    const last = (i.path.split("/").pop() || i.path).replace(/`/g, "\\`");
+    return `    { path: ${className}.PATHS[${idx}], type: '${i.typeTs}', name: '${last}' },`;
+  })
+  .join("\n")}
+  ] as const;
 `;
     // 去重同名 getter（按路径最后一段命名时可能重复），使用全路径兜底；仍重复则追加序号
     const usedNames = new Set<string>();
@@ -278,7 +287,7 @@ const __UiIndexCache = new Map<string, __AnyUiIndex>();
 export default function find<Name extends keyof typeof __UiIndexCtorMap>(
   screenName: Name
 ): Name extends keyof typeof __UiIndexCtorMap
-  ? InstanceType<(typeof __UiIndexCtorMap)[Name]>
+  ? InstanceType<(typeof __UiIndexCtorMap)[Name]> | undefined
   : never;
 // eslint-disable-next-line no-redeclare
 export default function find(
@@ -324,15 +333,16 @@ export default function find(
  * 成员说明：
  * - ui: 构造时注入的 UiScreen 实例，即目标屏幕。
  * - __paths: 该屏幕下需要缓存的 UI 元素完整路径列表，由具体 UiIndex_XXX 子类提供。
+ * - __meta: 与 __paths 一一对应的元信息列表，包含 path、type、name。
  * - __cache: 以完整路径为键的缓存表，值为 UiElement 或 UiScreen。
- *
- * 使用方式：
- * - 由生成的 UiIndex_XXX 子类在 super(ui, PATHS) 时传入屏幕与路径列表。
- * - 子类的各个强类型 getter 会从 __cache 中按索引读取对应路径的元素。
  */
+type UiKind = 'UiBox' | 'UiImage' | 'UiInput' | 'UiScrollBox' | 'UiText';
+
 export default class ClientUIWindow {
   /** 以完整路径为键的元素缓存表 */
   protected __cache: Record<string, UiElement | UiScreen | undefined> = {};
+  /** 与 __paths 对齐的元信息 */
+  private __meta?: ReadonlyArray<Readonly<{ path: string; type: UiKind; name: string }>>;
 
   /**
    * @param ui 目标屏幕实例
@@ -340,8 +350,10 @@ export default class ClientUIWindow {
    */
   constructor(
     protected ui?: UiScreen,
-    private __paths?: readonly string[]
+    private __paths?: ReadonlyArray<string>,
+    meta?: ReadonlyArray<Readonly<{ path: string; type: UiKind; name: string }>>
   ) {
+    this.__meta = meta;
     this.__warmup();
   }
 
@@ -371,6 +383,159 @@ export default class ClientUIWindow {
     for (const p of this.__paths) {
       this.__cache[p] = this.getByPath(p);
     }
+  }
+
+  /**
+   * 获取当前屏幕的 PATHS 列表。
+   */
+  public getPaths(): ReadonlyArray<string> {
+    return (this.__paths as ReadonlyArray<string>) || [];
+  }
+
+  /**
+   * 获取当前屏幕的 Meta 列表。
+   */
+  public getMeta(): ReadonlyArray<{ path: string; type: UiKind; name: string }> {
+    return (this.__meta as ReadonlyArray<{ path: string; type: UiKind; name: string }>) || [];
+  }
+
+  /**
+   * 按条件过滤当前屏幕下的 UI 元素。
+   *
+   * @returns 命中的 { path, type, name, el } 列表；若无命中则返回 undefined
+   *
+   * @example
+   * // 仅按类型：返回 UiText 元素命中
+   * const texts = idx?.findBy('UiText');
+   *
+   * // 类型 + 条件：此时 el 被收窄为 UiImage | undefined
+   * const imgs = idx?.findBy('UiImage', (meta, el) => meta.name === "img_1" && el?.visible === true);
+   * 
+   * // 不指定类型
+   * const hits = idx?.findBy((meta, el) => meta.name.includes('btn'));
+   */
+  public findBy(
+    predicate: (
+      /** 元数据 */
+      meta: Readonly<{ path: string; name: string }>,
+      /** UI元素 */
+      el: UiElement | undefined
+    ) => boolean
+  ): Array<{ path: string; name: string; el: UiElement | undefined }> | undefined;
+  public findBy<K extends UiKind>(
+    /** 指定UI类型 */
+    kind: K,
+    predicate?: (
+      /** 元数据 */
+      meta: Readonly<{ path: string; name: string }>,
+      /** 指定后的UI元素 */
+      el: (
+        K extends 'UiBox' ? UiBox :
+        K extends 'UiImage' ? UiImage :
+        K extends 'UiInput' ? UiInput :
+        K extends 'UiScrollBox' ? UiScrollBox :
+        K extends 'UiText' ? UiText :
+        UiElement
+      ) | undefined
+    ) => boolean
+  ): Array<{
+    /** 元素路径*/
+    path: string;
+    /** 节点名称*/
+    name: string;
+    /** UI元素 */
+    el: (
+      K extends 'UiBox' ? UiBox :
+      K extends 'UiImage' ? UiImage :
+      K extends 'UiInput' ? UiInput :
+      K extends 'UiScrollBox' ? UiScrollBox :
+      K extends 'UiText' ? UiText :
+      UiElement
+    ) | undefined;
+  }> | undefined;
+
+  // 实现体
+  public findBy(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    kindOrPredicate: any,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    maybePredicate?: any
+  ): Array<{ path: string; name: string; el: UiElement | undefined }> | undefined {
+    const out: Array<{ path: string; name: string; el: UiElement | undefined }> = [];
+    const paths = this.__paths || [];
+    const hasKind = typeof kindOrPredicate === 'string';
+    const kind: UiKind | undefined = hasKind ? kindOrPredicate as UiKind : undefined;
+    const predicate: (m: Readonly<{ path: string; name: string }>, e: UiElement | undefined) => boolean =
+      hasKind ? (maybePredicate ?? (() => true)) : kindOrPredicate;
+
+    for (let i = 0; i < paths.length; i++) {
+      const p = paths[i] as string;
+      const meta = (this.__meta?.[i] ?? { path: p, type: 'UiBox', name: p.split('/').pop() || p }) as Readonly<{
+        path: string;
+        type: UiKind;
+        name: string;
+      }>;
+      if (kind && meta.type !== kind) {
+        continue;
+      };
+      const el = this.__cache[p] as UiElement | undefined;
+      if (predicate(meta, el)) {
+        out.push({ ...meta, el });
+      }
+    }
+    return out.length ? out : undefined;
+  }
+
+  /**
+   * 按类型分组返回当前屏幕下的元素命中，元素类型已随分组收窄。
+   * 不应用谓词，等价于对每种类型调用一次 \`findBy(kind)\`。
+   * 
+   * @example
+   * const groups = idx?.groupByType();
+   */
+  public groupByType(): {
+    UiBox: Array<{ path: string; name: string; el: UiBox | undefined }>;
+    UiImage: Array<{ path: string; name: string; el: UiImage | undefined }>;
+    UiInput: Array<{ path: string; name: string; el: UiInput | undefined }>;
+    UiScrollBox: Array<{ path: string; name: string; el: UiScrollBox | undefined }>;
+    UiText: Array<{ path: string; name: string; el: UiText | undefined }>;
+  } {
+    const buckets = {
+      UiBox: [] as Array<{ path: string; name: string; el: UiBox | undefined }>,
+      UiImage: [] as Array<{ path: string; name: string; el: UiImage | undefined }>,
+      UiInput: [] as Array<{ path: string; name: string; el: UiInput | undefined }>,
+      UiScrollBox: [] as Array<{ path: string; name: string; el: UiScrollBox | undefined }>,
+      UiText: [] as Array<{ path: string; name: string; el: UiText | undefined }>,
+    };
+
+    const paths = this.__paths || [];
+    for (let i = 0; i < paths.length; i++) {
+      const p = paths[i] as string;
+      const meta = (this.__meta?.[i] ?? { path: p, type: 'UiBox', name: p.split('/').pop() || p }) as Readonly<{
+        path: string;
+        type: UiKind;
+        name: string;
+      }>;
+      const elAny = this.__cache[p] as UiElement | undefined;
+      switch (meta.type) {
+        case 'UiBox':
+          buckets.UiBox.push({ path: meta.path, name: meta.name, el: elAny as UiBox | undefined });
+          break;
+        case 'UiImage':
+          buckets.UiImage.push({ path: meta.path, name: meta.name, el: elAny as UiImage | undefined });
+          break;
+        case 'UiInput':
+          buckets.UiInput.push({ path: meta.path, name: meta.name, el: elAny as UiInput | undefined });
+          break;
+        case 'UiScrollBox':
+          buckets.UiScrollBox.push({ path: meta.path, name: meta.name, el: elAny as UiScrollBox | undefined });
+          break;
+        case 'UiText':
+          buckets.UiText.push({ path: meta.path, name: meta.name, el: elAny as UiText | undefined });
+          break;
+      }
+    }
+    return buckets;
   }
 }
 `;
