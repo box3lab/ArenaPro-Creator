@@ -3,6 +3,9 @@ import { getBox3MapUiList } from "@ap/user/map/getMapUiList";
 import { CommandId } from "@ap/command";
 import path from "path";
 import { $context } from "@ap/extension";
+import { getPackageJson } from "@ap/util/packageJson";
+import { PackageConfig } from "@ap/types/config";
+import { showWarningMessage } from "@ap/util/vscode/message";
 
 interface Node {
   [key: string]: string;
@@ -30,10 +33,27 @@ const uiNodeType: Node = {
   screen: "UiScreen",
   input: "UiInput",
   image: "UiImage",
-  scrollBox: "",
+  scrollBox: "UiScrollBox",
   text: "UiText",
   box: "UiBox",
 };
+
+// Keep the same sanitization logic as generateUiIndex.ts
+function sanitizePropName(input: string): string {
+  // 允许 Unicode 字母/数字、下划线、$；其他字符替换为下划线，并确保标识符首字符合法
+  const trimmed = String(input ?? "").trim();
+  let base = trimmed.replace(/[^\p{L}\p{N}_$]/gu, "_");
+  if (!base) {
+    base = "_";
+  }
+  // 不能以数字开头；若首字符不合法，则前置下划线
+  if (!/^[\p{L}_$]/u.test(base)) {
+    base = `_${base}`;
+  }
+  // 合并多余下划线
+  base = base.replace(/_+/g, "_");
+  return base;
+}
 
 /**
  * 表示 Visual Studio Code 中地图树视图的一个项目。
@@ -194,24 +214,6 @@ export default class UiMapTreeDataProvider
     });
   }
 
-  private async getPackageJson(): Promise<any | undefined> {
-    const workspaceFolders = vscode.workspace.workspaceFolders;
-    if (!workspaceFolders || workspaceFolders.length === 0) {
-      return undefined;
-    }
-    const packageJsonPath = vscode.Uri.joinPath(
-      workspaceFolders[0].uri,
-      "package.json"
-    );
-
-    try {
-      const raw = await vscode.workspace.fs.readFile(packageJsonPath);
-      return JSON.parse(raw.toString());
-    } catch (e) {
-      return undefined;
-    }
-  }
-
   /**
    * 生成UI路径的函数
    *
@@ -221,13 +223,7 @@ export default class UiMapTreeDataProvider
    * @param ui 当前的UI树项，包含UI元素的信息及其在树中的位置
    * @returns 返回生成的UI路径字符串，用于定位特定UI元素
    */
-  async generateUiPath(ui: MapTreeItem, languageId?: string): Promise<string> {
-    const packageJson = await this.getPackageJson();
-    const hasFindChildByPath =
-      packageJson &&
-      (packageJson.dependencies?.["@dao3fun/ui-path-find"] ||
-        packageJson.devDependencies?.["@dao3fun/ui-path-find"]);
-
+  async generateUiPath(ui: MapTreeItem): Promise<string> {
     // Build the path array from the current node up to its screen.
     let parent = this.uiData[ui.parentId];
     const pathParts = [this.uiData[ui.id]];
@@ -240,71 +236,47 @@ export default class UiMapTreeDataProvider
     }
     pathParts.reverse(); // Order from screen to the selected element.
 
-    if (hasFindChildByPath) {
-      const pathString = pathParts.map((item) => item.name).join("/");
-      const lastNode = pathParts[pathParts.length - 1];
+    // Always use simplified format: find('屏幕名称').类型前缀_节点名字
+    const screenName = pathParts.length > 0 ? pathParts[0].name : "";
+    const rawNodeName = this.uiData[ui.id]?.name || ui.label || "";
+    const currentNode = this.uiData[ui.id];
+    const typeKey = currentNode?.value?.data?.type || currentNode?.value?.type;
+    const typeName =
+      typeKey && uiNodeType[typeKey] ? uiNodeType[typeKey] : "UiNode";
+    const typePrefix =
+      typeName.charAt(0).toLowerCase() + typeName.slice(1) + "_";
 
-      // Determine the UI type of the target element, with a fallback.
-      let itemType = "UiObject";
-      if (lastNode) {
-        const typeKey = lastNode.value?.data?.type || lastNode.value?.type;
-        if (typeKey && uiNodeType[typeKey]) {
-          itemType = uiNodeType[typeKey];
-        }
-      }
-
-      // Sanitize the label to be a valid variable name.
-      const varName = ui.label.replace(/[^a-zA-Z0-9_]/g, "_");
-
-      if (languageId === "typescript") {
-        return `const ${varName} = findChildByPath<${itemType}>('${pathString}');`;
-      } else {
-        return `/** @type {${itemType}} */\nconst ${varName} = findChildByPath('${pathString}');`;
-      }
-    } else {
-      // Fallback to the original implementation.
-      let uiType = "";
-      let uiName = "";
-      const codeString = pathParts
-        .map((item) => {
-          uiName = item.name;
-          if (
-            item &&
-            item.value &&
-            item.value.type !== "screen" &&
-            item.value.data &&
-            item.value.data.type !== "scrollBox"
-          ) {
-            uiType = uiNodeType[item.value.data.type];
-            if (languageId === "typescript") {
-              return `findChildByName<${
-                uiNodeType[item.value.data.type]
-              }>("${item.name}")?.`;
-            } else {
-              return `findChildByName("${item.name}")?.`;
-            }
-          } else {
-            if (item && item.value && item.value.type !== "screen") {
-              return `findChildByName("${item.name}")?.`;
-            } else {
-              return `UiScreen.getAllScreen().find(obj => obj.name === '${item.name}')?.`;
-            }
-          }
-        })
-        .join("");
-
-      let text = codeString.slice(0, -2);
-      if (languageId !== "typescript") {
-        text =
-          `/**
- * ${uiName}
- * @type {${uiType || "UiObject"}}
- */
-` + text;
-      }
-
-      return text;
+    // Read optional UI index name prefix from config and strip it from node name
+    const arenaProFileConfig =
+      await getPackageJson<PackageConfig["file"]>("file");
+    const uiIndexNamePrefix: string =
+      arenaProFileConfig?.typescript.client.uiIndexPrefix || "";
+    // If a prefix is configured, ensure the node name contains it; otherwise warn and skip.
+    if (
+      uiIndexNamePrefix &&
+      !String(rawNodeName).startsWith(uiIndexNamePrefix)
+    ) {
+      showWarningMessage(
+        `当前已配置 uiIndexPrefix="${uiIndexNamePrefix}"，但节点名 "${rawNodeName}" 未包含该前缀，已取消插入。`
+      );
+      return "";
     }
+    const strippedName = uiIndexNamePrefix
+      ? String(rawNodeName).slice(uiIndexNamePrefix.length)
+      : String(rawNodeName);
+
+    // Align with generateUiIndex.ts: it does not generate getters for UiNode
+    if (typeName === "UiNode") {
+      showWarningMessage(
+        `当前节点类型未映射为具体 UI 类型（UiNode），索引未生成，请为节点选择可识别的类型。`
+      );
+      return "";
+    }
+
+    // Sanitize node name to a valid identifier for property access (match generateUiIndex.ts)
+    const nodeProp = sanitizePropName(String(strippedName));
+
+    return `const ${typePrefix}${nodeProp} = find('${screenName}')?.${typePrefix}${nodeProp};`;
   }
 
   /**

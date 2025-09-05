@@ -128,9 +128,19 @@ export async function generateUiIndex(
   }
 
   const outRoot = path.join(basePath, "client", "UiIndex");
-  // 清空输出目录，确保每次同步是干净的
+  // 清空输出目录，但保留 UiIndex/assets 子目录
   try {
-    fs.rmSync(outRoot, { recursive: true, force: true });
+    // 确保根目录存在
+    fs.mkdirSync(outRoot, { recursive: true });
+    // 仅删除除 assets 以外的内容
+    const entries = fs.readdirSync(outRoot, { withFileTypes: true });
+    for (const ent of entries) {
+      if (ent.name === "assets") {
+        continue; // 保留 assets 及其中内容
+      }
+      const target = path.join(outRoot, ent.name);
+      fs.rmSync(target, { recursive: true, force: true });
+    }
   } catch {}
   const screensDir = path.join(outRoot, "screens");
   const targetIndexFile = path.join(outRoot, "index.ts");
@@ -176,7 +186,7 @@ ${__paths}
   constructor(ui: UiScreen) {
     super(ui, ${className}.PATHS, ${className}.META);
   }
-  // 元信息：与 PATHS 一一对应，用于调试、过滤和检索
+
   static readonly META = [
 ${__sorted
   .map((i, idx) => {
@@ -224,10 +234,11 @@ ${__sorted
         prop = `${key}_${cur}`;
       }
       usedNames.add(prop);
-      fileOut += `  /** 
-      * @type ${it.typeTs}
-      * @description ${screen}/${p}
-      */
+      fileOut += `  
+  /** 
+  * @type ${it.typeTs}
+  * @description ${screen}/${p}
+  */
   get ${prop}(): ${it.typeTs} { return this.__cache[${className}.PATHS[${idx}]] as ${it.typeTs}; }
 `;
     });

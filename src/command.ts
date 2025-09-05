@@ -33,8 +33,10 @@ import openAndWriteTextDocument, {
   openTempFileDocument,
 } from "@ap/util/vscode/openAndWriteTextDocument";
 import openInternetImage from "@ap/webView/img";
-import openFileSelected from "@ap/user/map/uploadFile";
+import openFileSelected, { resType } from "@ap/user/map/uploadFile";
 import { setBox3MapPhoto } from "@ap/user/map/setMapData";
+import { updateGamePictureUrlIndex } from "@ap/user/map/generateGamePictureUrl";
+import { updateGameAudioUrlIndex } from "@ap/user/map/generateGameAudioUrl";
 import { getPackageJson } from "@ap/util/packageJson";
 import { openNodeSetting, PackageConfig } from "@ap/types/config";
 import {
@@ -286,8 +288,10 @@ export enum CommandId {
   map_treeDataMapPlayerSkinRefresh = "ap.map.treeData.playerSkin.refresh",
   // 刷新Arena图片临时聊天频道视图
   map_treeDataMapTempChatEditRefresh = "ap.map.treeData.tempChatEdit.refresh",
+  // Arena音频上传处理
+  map_treeDataMapAudioUpload = "ap.map.treeData.audio.upload",
   // Arena图片上传处理
-  map_treeDataMapPhotoUpload = "ap.map.treeData.photo.upload",
+  map_treeDataMapPicUpload = "ap.map.treeData.photo.upload",
   // Arena扩展地图树处理
   map_treeDataExpandMapUpload = "ap.map.treeDataExpandMapUpload",
   // Arena临时频道树处理
@@ -308,8 +312,6 @@ export enum CommandId {
   map_insertCode_photo = "ap.map.insertCode.photo",
   // 插入ArenaUI完整路径树处理
   map_insertCode_uiFullPath = "ap.map.insertCode.uiFullPath",
-  // 插入ArenaUI路径树处理
-  map_insertCode_uiPath = "ap.map.insertCode.uiPath",
   // 查看Arena图片预览图树处理
   map_preview_photo = "ap.map.preview.photo",
   // 复制Arena图片直链接树处理
@@ -861,24 +863,76 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
       "选择扩展地图临时聊天",
       selectBox3MapTempChatDetail
     ),
-    registerCommand(CommandId.map_treeDataMapPhotoUpload, "上传图片", () => {
-      openFileSelected(
-        {
-          canSelectFiles: true,
-          canSelectFolders: false,
-          canSelectMany: true,
-          title: "选择需上传的图片文件[支持批量上传]",
-          openLabel: "上传",
-          filters: {
-            图片文件: ["jfif", "pjpeg", "jpg", "jpeg", "pjp", "png"],
+    registerCommand(
+      CommandId.map_treeDataMapPicUpload,
+      "批量上传图片（本地维护）",
+      () => {
+        openFileSelected(
+          {
+            canSelectFiles: true,
+            canSelectFolders: false,
+            canSelectMany: true,
+            title: "选择需上传的图片文件[支持批量上传]",
+            openLabel: "上传",
+            filters: {
+              图片文件: ["jfif", "pjpeg", "jpg", "jpeg", "pjp", "png"],
+            },
           },
-        },
-        (v: Record<string, any>) => {
-          setBox3MapPhoto(v);
-        },
-        CommandId.map_treeDataMapPhotoRefresh
-      );
-    }),
+          async (res: resType, localName?: string) => {
+            try {
+              const v = res.data;
+              const value = v.url;
+              if (localName && value) {
+                await updateGamePictureUrlIndex([
+                  {
+                    name: localName,
+                    value,
+                  },
+                ]);
+              }
+            } catch (e) {
+              console.warn("生成图片索引枚举失败:", e);
+            }
+          },
+          CommandId.map_treeDataMapPhotoRefresh
+        );
+      }
+    ),
+    registerCommand(
+      CommandId.map_treeDataMapAudioUpload,
+      "批量上传音频（本地维护）",
+      () => {
+        openFileSelected(
+          {
+            canSelectFiles: true,
+            canSelectFolders: false,
+            canSelectMany: true,
+            title: "选择需上传的音频文件[支持批量上传]",
+            openLabel: "上传",
+            filters: {
+              音频文件: ["mp3", "wav", "ogg", "webm"],
+            },
+          },
+          async (res: resType, localName?: string) => {
+            try {
+              const v = res.data;
+              const value = v.url;
+              if (localName && value) {
+                await updateGameAudioUrlIndex([
+                  {
+                    name: localName,
+                    value,
+                  },
+                ]);
+              }
+            } catch (e) {
+              console.warn("生成音频索引枚举失败:", e);
+            }
+          },
+          CommandId.map_treeDataMapPhotoRefresh
+        );
+      }
+    ),
     registerCommand(CommandId.map_preview_model, "预览模型", (modal) => {
       openInternetImage(modal.label, modal.view);
     }),
@@ -1024,42 +1078,17 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
     ),
     registerCommand(
       CommandId.map_insertCode_uiFullPath,
-      "插入UI全路径代码",
+      "插入UI搜索代码",
       (ui) => {
         if (typeof ui.type !== "string" || ui.type !== "UiScreen") {
-          const editor = vscode.window.activeTextEditor;
-          uiMapTreeDataProvider
-            .generateUiPath(ui, editor?.document.languageId)
-            .then((path) => {
-              insertCode(path);
-            });
+          uiMapTreeDataProvider.generateUiPath(ui).then((path) => {
+            insertCode(path);
+          });
         } else {
-          insertCode(
-            `UiScreen.getAllScreen().find(obj => obj.name === '${ui.label}')`
-          );
+          insertCode(`find('${ui.label}');`);
         }
       }
     ),
-    registerCommand(CommandId.map_insertCode_uiPath, "插入UI路径代码", (ui) => {
-      if (ui && ui.label) {
-        if (ui.type === "UiScreen") {
-          insertCode(
-            `UiScreen.getAllScreen().find(obj => obj.name === '${ui.label}')`
-          );
-        } else if (ui.type === "") {
-          insertCode(`findChildByName("${ui.label}")`);
-        } else {
-          insertCode(
-            `findChildByName<${ui.type}>("${ui.label}")`,
-            `/**
-* ${ui.label}
-* @type ${ui.type}
-*/
-findChildByName("${ui.label}")`
-          );
-        }
-      }
-    }),
 
     registerCommand(CommandId.file_upLoad, "上传JS文件", upLoadJsFileType),
     registerCommand(CommandId.file_debugger, "快速调试", fastDebugger),

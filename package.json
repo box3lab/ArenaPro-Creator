@@ -16,7 +16,7 @@
     "ArenaPro",
     "Creator"
   ],
-  "version": "1.4.2",
+  "version": "1.4.4",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -488,13 +488,20 @@
       },
       {
         "command": "ap.map.insertCode.uiFullPath",
-        "title": "插入元素完整路径",
+        "title": "插入元素搜索代码",
         "icon": "$(go-to-file)",
         "when": "ap.activated"
       },
       {
-        "command": "ap.map.insertCode.uiPath",
-        "title": "插入元素当前路径",
+        "command": "ap.map.treeData.photo.upload",
+        "title": "批量上传图片（本地维护）",
+        "icon": "$(diff-insert)",
+        "when": "ap.activated"
+      },
+      {
+        "command": "ap.map.treeData.audio.upload",
+        "title": "批量上传音频（本地维护）",
+        "icon": "$(diff-insert)",
         "when": "ap.activated"
       },
       {
@@ -735,11 +742,6 @@
           "group": "inline"
         },
         {
-          "command": "ap.map.insertCode.uiPath",
-          "when": "view == uiMap",
-          "group": "navigation@1"
-        },
-        {
           "command": "ap.map.preview.ui.config",
           "when": "view == uiMap",
           "group": "navigation@2"
@@ -944,6 +946,15 @@
         {
           "command": "ap.map.resource",
           "when": "  resourceFilename == GameAssets.d.ts && ap.activated",
+          "group": "cosy2@1"
+        },
+        {
+          "command": "ap.map.treeData.audio.upload",
+          "when": "  resourceFilename == GameAudioUrl.ts && ap.activated",
+          "group": "cosy2@1"
+        }, {
+          "command": "ap.map.treeData.photo.upload",
+          "when": "  resourceFilename == GamePictureUrl.ts && ap.activated",
           "group": "cosy2@1"
         }
       ],
@@ -1215,7 +1226,6 @@
           "fontCharacter": "\\E908"
         }
       },
-     
       "arena-down-icon": {
         "description": "arena-down-icon",
         "default": {
