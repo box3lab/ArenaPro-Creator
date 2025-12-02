@@ -93,6 +93,7 @@ import { onlyKnowledgeBase } from "@ap/webView/chatDialog";
 import { getAIScriptReport } from "@ap/util/aiCodeInteraction/scriptScoring";
 import { getMadgeData } from "@ap/types/madge";
 import { showOnboardingView } from "@ap/webView/onboarding";
+import { dataSpaceProvider } from "@ap/util/mapFile/dataSpaceProvider";
 const mapTreeDataProvider = new MapTreeDataProvider();
 const modelsMapTreeDataProvider = new ModelsMapTreeDataProvider();
 const uiMapTreeDataProvider = new UiMapTreeDataProvider();
@@ -810,46 +811,68 @@ export function registerAllCommands(context: vscode.ExtensionContext): void {
     registerCommand(
       CommandId.map_treeDataMapLinkGroupStorage,
       "链接组数据空间",
-      (ev) => {
+      (storageNameFromArg?: string) => {
+        const useName = (name: string | undefined) => {
+          if (!name) {
+            return;
+          }
+          getMapStorageList({
+            storageName: name,
+            isGroup: true,
+            offset: 0,
+            constraint: {},
+          }).then(() => {
+            storageMapTreeDataProvider.refresh();
+          });
+        };
+
+        if (storageNameFromArg && storageNameFromArg.trim()) {
+          useName(storageNameFromArg.trim());
+          vscode.commands.executeCommand(CommandId.file_workbench);
+          return;
+        }
+
         vscode.window
           .showInputBox({
             title: "数据空间",
             prompt: "请输入当前地图下的“组”数据空间名称",
           })
           .then((storageName) => {
-            if (storageName) {
-              getMapStorageList({
-                storageName,
-                isGroup: true,
-                offset: 0,
-                constraint: {},
-              }).then(() => {
-                storageMapTreeDataProvider.refresh();
-              });
-            }
+            useName(storageName?.trim());
           });
       }
     ),
     registerCommand(
       CommandId.map_treeDataMapLinkDataStorage,
       "链接普通数据空间",
-      () => {
+      (storageNameFromArg?: string) => {
+        const useName = (name: string | undefined) => {
+          if (!name) {
+            return;
+          }
+          getMapStorageList({
+            storageName: name,
+            isGroup: false,
+            offset: 0,
+            constraint: {},
+          }).then(() => {
+            storageMapTreeDataProvider.refresh();
+          });
+        };
+
+        if (storageNameFromArg && storageNameFromArg.trim()) {
+          useName(storageNameFromArg.trim());
+          vscode.commands.executeCommand(CommandId.file_workbench);
+          return;
+        }
+
         vscode.window
           .showInputBox({
             title: "数据空间",
             prompt: "请输入当前地图下的“普通”数据空间名称",
           })
           .then((storageName) => {
-            if (storageName) {
-              getMapStorageList({
-                storageName,
-                isGroup: false,
-                offset: 0,
-                constraint: {},
-              }).then(() => {
-                storageMapTreeDataProvider.refresh();
-              });
-            }
+            useName(storageName?.trim());
           });
       }
     ),
@@ -1284,7 +1307,11 @@ export function registerAllActions(context: vscode.ExtensionContext): void {
       { scheme: "file", language: "json" },
       new dao3CfgProvider()
     ),
-
+    // 注册数据空间快速配置功能
+    vscode.languages.registerCodeLensProvider(
+      { scheme: "file" },
+      new dataSpaceProvider()
+    ),
     // 创建输出频道
     OutputChannel.setOutputChannel("ArenaPro").getInstance().getOutputChannel(),
     // 注册Arena地图调试配置提供者
